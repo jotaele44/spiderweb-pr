@@ -1,10 +1,10 @@
 {
   "schema_version": "spiderweb.jp-flood-live-receipt/v1",
-  "generated_at": "2026-11-25T21:48:13.736446+00:00",
-  "source_main_sha": "940bc320ac9aa4b4bf70c02b62731187ef89adc3",
-  "workflow_run_id": 45705820309,
-  "workflow_run_number": 16,
-  "event_name": "push",
+  "generated_at": "2026-11-29T10:25:33.646610+00:00",
+  "source_main_sha": "4f5a3f1e50e335e17814dad4780a49573bbdd094",
+  "workflow_run_id": 46251953801,
+  "workflow_run_number": 17,
+  "event_name": "schedule",
   "transition": {
     "status": "PASS",
     "listed_count": 77,
