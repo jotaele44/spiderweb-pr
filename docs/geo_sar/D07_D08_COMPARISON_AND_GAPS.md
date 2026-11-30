@@ -30,13 +30,17 @@ relationships.
 ### What already exists for the pilot pair
 
 The elevation lane ran the first method on 2026-11-24 at eight sites across
-the island (`docs/sources/dem_lidar_comparison.md`, receipt in
-`evidence/dem_sources/lidar_comparison_2026-11-24/`). One site is the pilot's
+the island and re-ran it on 2026-11-26 with each survey's own geoid
+(`docs/sources/dem_lidar_comparison.md`, receipt in
+`evidence/dem_sources/lidar_comparison_2026-11-26/`). One site is the pilot's
 tile position x81y203. There, on a lattice of 1/9 arc-second, the 2024 survey
-minus the 2018 survey has a median of -0.07 m over 8,458,491 cells; across all
-eight sites the median is -0.14 m. That document gives two explanations it
-could not separate. This is real, prior evidence and is the starting point
-for the pilot comparison. It is one of four zone 19N tile positions in the
+minus the 2018 survey has a median of -0.07 m over 8,458,491 cells as
+published, and -0.12 m with both surveys on one geoid; across all eight sites
+the medians are -0.14 m and -0.15 m. That document attributes the pattern
+between sites to the change of geoid (GEOID12B to GEOID18), about 3 cm of the
+level to a 2018 bias at the 2024 survey's checkpoints, and the slope-dependent
+rest to ground classification, the last as an inference only. This is real,
+prior evidence and is the starting point for the pilot comparison. It is one of four zone 19N tile positions in the
 pilot, it is not computed per segment, and the method is not yet registered
 as qualified.
 
@@ -69,9 +73,12 @@ no number is computed for them.
 
 For the pilot pair (2018 against 2024, same provider, same resolution, same
 tile scheme in zone 19N): overlap, transformation and temporal order pass.
-Both are stated to be on the same vertical datum; the label itself is
-contested (stated NAVD88, behaves as PRVD02; open registry conflict
-`3dep_vertical_datum_label`), which does not prevent differencing the two.
+Both are on PRVD02 by their own project metadata, reached through different
+geoid models (GEOID12B for 2018, GEOID18 for 2024). The provider's tile
+summaries say NAVD88, and that conflict stays open
+(`3dep_vertical_datum_label`). The elevation catalogue keeps the two as
+separate layers of one group, so a difference must state its basis: as
+published, or with both on one geoid.
 Integrity cannot be evaluated because no file is held, and licence is
 unverified. The pair is therefore **blocked** today, on acquisition and
 licence only.
