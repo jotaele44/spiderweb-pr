@@ -77,7 +77,7 @@ a source; otherwise the entry would be `unverified`, which fails closed.
 |---|---|---|---|---|---|---|
 | `noaa_ngs_topobathy_dem_2015_6211` | 2015 NOAA NGS Topobathy Lidar DEM: Puerto Rico | not named | LIDAR (Topobathymetric Lidar) | topobathymetric | undeclared | T2 |
 | `noaa_ngs_topobathy_lidar_2019_9390` | 2019 NOAA NGS Topobathy Lidar: Puerto Rico | not named | LIDAR (Topobathymetric Lidar) | point cloud | undeclared | T2 |
-| `pr_commonwealth_lidar_2016` | 2016 Commonwealth of Puerto Rico Project Lidar | not named | LIDAR (Lidar-Topo) | point cloud | NAVD88 | T2 |
+| `pr_commonwealth_lidar_2016` | 2016 Commonwealth of Puerto Rico Project Lidar | not named | LIDAR (Lidar-Topo) | point cloud | PRVD02 (GEOID12B) | T2 |
 | `usace_fema_topobathy_dem_2018_8571` | 2018 USACE FEMA Topobathy Lidar DEM: Puerto Rico | not named | LIDAR (Topobathymetric Lidar) | topobathymetric | undeclared | T2 |
 | `usace_lidar_2004_pr` | 2004 USACE Lidar: Puerto Rico | not named | LIDAR (Lidar-Topo) | point cloud | undeclared | T2 |
 | `usace_ncmp_topobathy_dem_2016_5154` | 2016 USACE NCMP Topobathy Lidar DEM: Puerto Rico | not named | LIDAR (Topobathymetric Lidar) | topobathymetric | PRVD02 | T2 |
@@ -330,8 +330,14 @@ Landsat and SRTM dependent measurements.
   comparison script applies one explicitly for measurement only: each survey's own
   geoid (GEOID12B for 2018, GEOID18 for D24), NAD83(2011) to ITRF2014 at the survey
   epoch, then EGM96 or EGM2008.
-- The geoid of the 2016 Commonwealth lidar (`pr_commonwealth_lidar_2016`, NAVD88 from
-  the elevation inventory) was not read from its own metadata.
+- The 2016 Commonwealth lidar (`pr_commonwealth_lidar_2016`, USGS project
+  PR_PuertoRico_2015) is PRVD02 through GEOID12B in its vendor metadata; the
+  elevation inventory says NAVD88. NOAA's Digital Coast copy (dataset 8630) is
+  re-referenced to PRVD02 through GEOID18, so a layer built from it is a different
+  realization from the USGS deliverables. Receipt:
+  `evidence/dem_sources/3dep_vertical_realization_2026-11-30/geoid_statements_2016.json`.
+- The merge policy has no epoch rule. The 2016 and 2018 point clouds share platform,
+  surface, datum and geoid, so they pass, although Hurricane Maria fell between them.
 - No EGM2008 to EGM96 conversion is applied in the catalog's merge policy, so COP30
   stays a separate layer from SRTM, NASADEM and AW3D30.
 - AW3D30's datum is cited from its distributor, not yet from JAXA's own document.
