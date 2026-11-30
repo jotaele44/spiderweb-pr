@@ -366,7 +366,12 @@ def test_dataset_identity_and_survey_window_match_the_elevation_catalogue(ledger
             product["acquisition_window"]["start"],
             product["acquisition_window"]["end"],
         ) == window
-        assert product["vertical_datum"] == "NAVD88"
+        # The provider's tiles state NAVD88; the surveys' own metadata says PRVD02,
+        # each through its own geoid. The catalogue records PRVD02 and keeps the
+        # stated wording, and the conflict above stays open.
+        assert product["vertical_datum"] == "PRVD02"
+        assert "NAVD88" in product["vertical_datum_as_stated"]
+        assert product["geoid_model"] in {"GEOID12B", "GEOID18"}
     for asset in ledger["assets"]:
         assert asset["dataset_catalog_id"] in products
         assert (

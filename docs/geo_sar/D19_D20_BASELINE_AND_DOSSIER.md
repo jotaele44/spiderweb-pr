@@ -32,7 +32,7 @@ Work in flight elsewhere that touches this programme:
 | Where | What | Relevance |
 |---|---|---|
 | spiderweb-pr branch `feat/aoi-acquisition-workbench` | Area-of-interest selector and catalogue work, unmerged since September | Overlaps the selection toolbar; not evaluated in detail |
-| spiderweb-pr main; run dated 2026-11-24 | Comparison of the 2024 and 2018 lidar surveys at eight sites | Already covers one pilot tile position; the pilot's comparison method (D18 C03) |
+| spiderweb-pr main; runs dated 2026-11-24 and 2026-11-26 | Comparison of the 2024 and 2018 lidar surveys at eight sites | Already covers one pilot tile position; the pilot's comparison method (D18 C03) |
 | spiderweb-pr branch `claude/ilap-lidar-change-screen` | Island-wide change screen of the same two surveys | Unmerged; not evaluated |
 | spiderweb-pr pull request 419 | Native reference exports for another provider | Merge blocked; independent |
 | mucaro-ai pull request 343 | Draft supervisor proof worker | The nearest Federation alternative to the local ledger |

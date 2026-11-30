@@ -23,8 +23,8 @@ Seven registries exist. Each belongs to one lane. None references another.
 | Inventory | Entries | Notes |
 |---|---|---|
 | `data_sources/elevation/dem_platform_catalog.yml` | 30 products, 19 non-product registrations, 6 recorded conflicts | The only cross-lane dataset catalogue; elevation only. Holds both pilot surveys with their windows. |
-| `data_sources/elevation/lidar_comparison_tiles.json` | 8 sites | Files used by the lidar comparison of 2026-11-24; records 477 files of this family over Puerto Rico |
-| `evidence/dem_sources/lidar_comparison_2026-11-24/tiles_provenance.json` | 18 files with SHA-256 | Bytes not kept. Three are pilot files. |
+| `data_sources/elevation/lidar_comparison_tiles.json` | 8 sites | Files used by the lidar comparison of 2026-11-24, re-run 2026-11-26; records 477 files of this family over Puerto Rico |
+| `evidence/dem_sources/lidar_comparison_2026-11-26/tiles_provenance.json` | 18 files with SHA-256 | Bytes not kept. Three are pilot files. The same hashes were read on 2026-11-24 and 2026-11-26. |
 | `registry/spatial/source_manifestations.json` | 28 files | USGS 3DEP 1 m, one bounding box. Before this work 20 of 28 had no footprint; no checksum on any |
 | `registry/geo_sar/pilot_001_asset_ledger.json` | 28 files | Same 28, all footprints read from the files, bound to 42 segments |
 | `data/tiger/2026/pr_source_inventory.csv` | 796 rows | Census TIGER 2026 file inventory |
