@@ -69,6 +69,27 @@ def test_lpc_vert_cs() -> None:
     assert mod.lpc_vert_cs("no crs here") is None
 
 
+def test_parse_campaigns_from_the_vendor_lineage() -> None:
+    text = ("The lidar data were acquired over two different acquisition campaigns. The first campaign occurred from "
+            "January 26, 2016 through May 15, 2016 and acquired two thousand ... The second campaign occurred from\n"
+            "December 8, 2016 through March 16, 2017 and acquired ...")
+    assert mod.parse_campaigns(text) == [{"start": "2016-01-26", "end": "2016-05-15"},
+                                         {"start": "2016-12-08", "end": "2017-03-16"}]
+    assert mod.parse_campaigns("no campaign here") == []
+
+
+def test_2016_collection_receipt() -> None:
+    stated = json.loads((REPO_ROOT / "evidence" / "dem_sources" / "3dep_vertical_realization_2026-11-30"
+                         / "geoid_statements_2016.json").read_text())
+    usgs = stated["usgs_deliverables"]
+    assert (usgs["vertical_datums"], usgs["geoid_models"]) == (["PRVD02"], ["GEOID12B"])
+    assert len(usgs["files"]) == 4 and all(f["etag"] for f in usgs["files"])
+    assert usgs["campaigns"] == [{"start": "2016-01-26", "end": "2016-05-15"}, {"start": "2016-12-08", "end": "2017-03-16"}]
+    noaa = stated["noaa_bulk_point_cloud"]
+    assert (noaa["vertical_datum"], noaa["geoid_model"]) == ("PRVD02", "GEOID18")  # NOAA's re-referenced copy
+    assert stated["differences_report_2016_2018"]["etag"]
+
+
 def test_bilinear_corners_and_centre() -> None:
     w = np.array([[0.0, 1.0], [2.0, 3.0]])
     assert mod.bilinear(w, 0.0, 0.0) == 0.0 and mod.bilinear(w, 1.0, 1.0) == 3.0
