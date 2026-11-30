@@ -54,12 +54,14 @@ Pilot `GEOSAR-PILOT-001`. Tests: `tests/test_geo_sar_pilot.py` (30 cases) and
 
 ## What the repository already held (reconciled, not re-derived)
 
-The elevation lane compared the two surveys at eight sites on 2026-11-24. One
-site is this pilot's tile position x81y203.
+The elevation lane compared the two surveys at eight sites on 2026-11-24 and
+re-ran the comparison on 2026-11-26. One site is this pilot's tile position
+x81y203.
 
 9. Three pilot files were fetched then: the 2024 file and 2018 lots D and H at
-   x81y203. Their SHA-256 values are recorded in
-   `evidence/dem_sources/lidar_comparison_2026-11-24/tiles_provenance.json`.
+   x81y203. They were fetched again for the re-run with the same SHA-256
+   values, recorded in
+   `evidence/dem_sources/lidar_comparison_2026-11-26/tiles_provenance.json`.
    The bytes were not kept. The ledger carries each hash as
    `prior_acquisition`; its own integrity fields stay empty.
 10. For all three, the size then equals the size now, and the object tag then
@@ -70,9 +72,10 @@ site is this pilot's tile position x81y203.
     of 1/9 arc-second: median -0.07 m, 2.0 % of cells beyond 1 m
     (`docs/sources/dem_lidar_comparison.md`).
 13. Survey windows are 2018-04-17 to 2019-04-19 and 2023-12-27 to 2025-03-20.
-    Both are stated to be on NAVD88; the same document shows the heights
-    behave as PRVD02. The conflict is open in the elevation catalogue and is
-    carried on every asset.
+    The provider's tile summaries state NAVD88. The surveys' own project
+    metadata says PRVD02, reached through GEOID12B (2018) and GEOID18 (2024),
+    and the elevation catalogue records that. The conflict stays open there
+    and is carried on every asset.
 14. The elevation catalogue counts 477 files of this dataset family over
     Puerto Rico. The pilot's 28 are 5.9 % of that.
 
