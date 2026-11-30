@@ -9,6 +9,13 @@ GitHub Release using the matching section below (T6-53).
 
 ## [Unreleased]
 
+### Fixed
+- **Visualization engine review findings.** Publication export now re-verifies the
+  artifact and receipt on disk; a non-metre vertical unit is rejected
+  (`UNSUPPORTED_VERTICAL_UNIT`); a 3D run without a DEM reports `NO_RASTER` instead of
+  crashing; and the selected measurement date also filters connections in the section and
+  3D views. See `docs/GEOSPATIAL_VISUALIZATION_ENGINE.md`.
+
 ### Added
 - The 2016 Commonwealth lidar (USGS project PR_PuertoRico_2015, NOAA dataset 8630)
   is recorded from its own metadata (`scripts/check_3dep_vertical_realization.py
