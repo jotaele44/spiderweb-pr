@@ -418,7 +418,7 @@ def discover(
 
     # Reconcile with evidence other lanes already hold for the same files.
     prior_receipt = (
-        "evidence/dem_sources/lidar_comparison_2026-11-24/tiles_provenance.json"
+        "evidence/dem_sources/lidar_comparison_2026-11-26/tiles_provenance.json"
     )
     by_url = {
         entry["url"]: (site, entry)
@@ -452,7 +452,7 @@ def discover(
         asset["prior_acquisition"] = {
             "receipt": prior_receipt,
             "site": site,
-            "acquired_on": "2026-11-24",
+            "acquired_on": "2026-11-26",
             "computed_sha256": entry["sha256"],
             "bytes": entry["bytes"],
             "object_tag_then": entry["etag"],
