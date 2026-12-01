@@ -21,14 +21,24 @@ Boundaries that are deliberate:
   north-west corner of each image, and the registry supplies the cell size.
 * Rendering needs ``rasterio`` (in the ``server`` extra). Without it the dataset and
   footprint routes still work and the tile route answers 503.
+
+Caching: rendered tiles are kept in a small in-memory LRU and in a disk cache
+under ``cache_root()`` (the desktop workspace when ``SPIDERWEB_DATA_HOME`` is
+set), bounded by ``ERI_TILE_CACHE_MAX_BYTES`` (default 500 MiB, ``0`` disables,
+``unlimited`` never evicts). ``scripts/prewarm_eri_tiles.py`` fills it ahead of
+time. The disk cache is an optimisation only: any failure to read or write it
+is logged and the tile is rendered instead.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import math
+import os
 import re
+import shutil
 import struct
 import threading
 import zlib
@@ -48,7 +58,6 @@ log = logging.getLogger("priis.backend.eri")
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = ROOT / "configs" / "eri_imagery_sources.yaml"
-CACHE_DIR = ROOT / "cache" / "eri_imagery"
 BUCKET_URL = "https://noaa-eri-pds.s3.amazonaws.com"
 
 TILE_SIZE = 256
@@ -56,6 +65,15 @@ TILE_SIZE = 256
 # registry keeps real requests well under it; this guards a bad registry edit.
 MAX_IMAGES_PER_TILE = 24
 TILE_CACHE_ENTRIES = 512
+# Disk tile cache. RENDER_VERSION is part of the cache path: bump it whenever a
+# change to rendering would make previously stored tiles wrong.
+RENDER_VERSION = 1
+DATA_HOME_ENV = "SPIDERWEB_DATA_HOME"
+TILE_CACHE_BUDGET_ENV = "ERI_TILE_CACHE_MAX_BYTES"
+DEFAULT_TILE_CACHE_BYTES = 500 * 1024 * 1024
+# Eviction trims to this fraction of the budget so it does not run on every put.
+EVICT_TO_FRACTION = 0.9
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 LIST_TIMEOUT_S = 30
 _WEB_MERCATOR_HALF = 20037508.342789244
 _S3_NS = "{http://s3.amazonaws.com/doc/2006-03-01/}"
@@ -107,6 +125,39 @@ class Footprint:
     @property
     def url(self) -> str:
         return f"{BUCKET_URL}/{quote(self.key)}"
+
+
+def cache_root(environ: dict[str, str] | None = None) -> Path:
+    """Writable cache directory: the desktop workspace when one is configured.
+
+    A desktop install can live in a read-only directory; its setup picks a
+    writable workspace and exports it as SPIDERWEB_DATA_HOME (desktop/config.py).
+    """
+    env = os.environ if environ is None else environ
+    home = env.get(DATA_HOME_ENV, "").strip()
+    base = Path(home) if home else ROOT
+    return base / "cache" / "eri_imagery"
+
+
+def tile_cache_budget(environ: dict[str, str] | None = None) -> int | None:
+    """Disk budget in bytes; None means unlimited and 0 disables the disk cache."""
+    env = os.environ if environ is None else environ
+    raw = env.get(TILE_CACHE_BUDGET_ENV, "").strip().lower()
+    if not raw:
+        return DEFAULT_TILE_CACHE_BYTES
+    if raw in {"unlimited", "none"}:
+        return None
+    try:
+        value = int(raw)
+    except ValueError:
+        value = -1
+    if value < 0:
+        log.warning(
+            "%s must be a byte count, 0 or 'unlimited'; using the default",
+            TILE_CACHE_BUDGET_ENV,
+        )
+        return DEFAULT_TILE_CACHE_BYTES
+    return value
 
 
 def load_registry(path: Path = REGISTRY_PATH) -> dict[str, Any]:
@@ -200,10 +251,10 @@ class FootprintIndex:
 
     def __init__(
         self,
-        cache_dir: Path = CACHE_DIR,
+        cache_dir: Path | None = None,
         lister: Callable[[Dataset], list[Footprint]] = list_footprints,
     ) -> None:
-        self._cache_dir = cache_dir
+        self._cache_dir = cache_dir if cache_dir is not None else cache_root()
         self._lister = lister
         self._memory: dict[str, list[Footprint]] = {}
         self._lock = threading.Lock()
@@ -471,6 +522,265 @@ class TileCache:
                 self._entries.popitem(last=False)
 
 
+# ─── Disk cache ────────────────────────────────────────────────────────────────
+
+
+def dataset_fingerprint(dataset: Dataset) -> str:
+    """Short hash of what the tiles depend on, so a registry edit misses the cache."""
+    material = f"{dataset.prefix}|{dataset.cell_arcsec}"
+    return hashlib.sha256(material.encode("utf-8")).hexdigest()[:8]
+
+
+class DiskTileCache:
+    """Rendered tiles on disk, bounded by a byte budget, least recently read first out.
+
+    Layout: ``{root}/tiles/r{RENDER_VERSION}/{dataset_id}-{fingerprint}/``
+    then ``{z}/{x}/{y}.png``.
+    Reads touch the file's mtime, so eviction removes the tiles viewed least
+    recently. Writes go to a temporary file and are renamed into place, which is
+    atomic across threads and server processes. The running byte total is built
+    by one scan on first write and kept per process.
+    """
+
+    def __init__(
+        self, root: Path, budget: int | None = DEFAULT_TILE_CACHE_BYTES
+    ) -> None:
+        self.root = root
+        self.directory = root / "tiles" / f"r{RENDER_VERSION}"
+        self.budget = budget
+        self._lock = threading.Lock()
+        self._total: int | None = None
+
+    @property
+    def enabled(self) -> bool:
+        return self.budget != 0
+
+    def path(self, dataset: Dataset, z: int, x: int, y: int) -> Path:
+        folder = f"{dataset.id}-{dataset_fingerprint(dataset)}"
+        return self.directory / folder / str(z) / str(x) / f"{y}.png"
+
+    def contains(self, dataset: Dataset, z: int, x: int, y: int) -> bool:
+        return self.enabled and self.path(dataset, z, x, y).is_file()
+
+    def get(self, dataset: Dataset, z: int, x: int, y: int) -> bytes | None:
+        if not self.enabled:
+            return None
+        path = self.path(dataset, z, x, y)
+        try:
+            data = path.read_bytes()
+        except FileNotFoundError:
+            return None
+        except OSError as exc:
+            log.warning("could not read cached ERI tile for %s (%s)", dataset.id, exc)
+            return None
+        if not data.startswith(PNG_SIGNATURE):
+            # Truncated or foreign file: drop it so the tile is rendered again.
+            self._remove(path, len(data))
+            return None
+        try:
+            os.utime(path)
+        except OSError:
+            pass  # recency is best effort; the tile itself is fine
+        return data
+
+    def put(self, dataset: Dataset, z: int, x: int, y: int, data: bytes) -> None:
+        if not self.enabled:
+            return
+        path = self.path(dataset, z, x, y)
+        tmp = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+        with self._lock:
+            self._ensure_total_locked()
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                previous = path.stat().st_size
+            except FileNotFoundError:
+                previous = 0
+            tmp.write_bytes(data)
+            os.replace(tmp, path)
+        except OSError as exc:  # read-only or full disk: serve without caching
+            log.warning("could not cache ERI tile for %s (%s)", dataset.id, exc)
+            try:
+                tmp.unlink(missing_ok=True)
+            except OSError:
+                pass
+            return
+        with self._lock:
+            self._total = (self._total or 0) + len(data) - previous
+            if self.budget is not None and self._total > self.budget:
+                self._evict_locked()
+
+    def stats(self) -> dict[str, Any]:
+        with self._lock:
+            total = self._ensure_total_locked()
+            entries = sum(1 for _ in self._files()) if self.enabled else 0
+        return {
+            "directory": str(self.directory),
+            "entries": entries,
+            "bytes": total,
+            "budget_bytes": self.budget,
+            "enabled": self.enabled,
+        }
+
+    # Internals; the *_locked methods expect self._lock to be held.
+
+    def _files(self) -> Iterable[Path]:
+        if not self.directory.is_dir():
+            return []
+        return self.directory.rglob("*.png")
+
+    def _ensure_total_locked(self) -> int:
+        if self._total is None:
+            self._drop_stale_render_versions()
+            total = 0
+            for path in self._files():
+                try:
+                    total += path.stat().st_size
+                except OSError:
+                    continue
+            self._total = total
+        return self._total
+
+    def _drop_stale_render_versions(self) -> None:
+        parent = self.directory.parent
+        if not parent.is_dir():
+            return
+        for entry in parent.iterdir():
+            if (
+                entry.is_dir()
+                and re.fullmatch(r"r\d+", entry.name)
+                and entry != self.directory
+            ):
+                shutil.rmtree(entry, ignore_errors=True)
+
+    def _evict_locked(self) -> None:
+        assert self.budget is not None
+        target = int(self.budget * EVICT_TO_FRACTION)
+        candidates = []
+        for path in self._files():
+            try:
+                info = path.stat()
+            except OSError:
+                continue
+            candidates.append((info.st_mtime, info.st_size, path))
+        candidates.sort()
+        total = sum(size for _, size, _ in candidates)
+        for _, size, path in candidates:
+            if total <= target:
+                break
+            try:
+                path.unlink()
+            except OSError:
+                continue
+            total -= size
+        self._total = total
+
+    def _remove(self, path: Path, size: int) -> None:
+        try:
+            path.unlink()
+        except OSError:
+            return
+        with self._lock:
+            if self._total is not None:
+                self._total = max(0, self._total - size)
+
+
+# ─── Tile service ──────────────────────────────────────────────────────────────
+
+
+class FootprintsUnavailable(RuntimeError):
+    """The bucket listing for a dataset could not be read."""
+
+
+class TooManyImages(RuntimeError):
+    """The tile covers more source images than MAX_IMAGES_PER_TILE."""
+
+
+class TileRenderFailed(RuntimeError):
+    """No image under the tile could be read."""
+
+
+class TileService:
+    """Memory LRU, then disk, then render; shared by the HTTP route and pre-warming.
+
+    Concurrent requests for the same tile wait for one render instead of each
+    reading the same remote images.
+    """
+
+    def __init__(
+        self,
+        index: FootprintIndex,
+        disk: DiskTileCache,
+        render: Callable[[list[Footprint], int, int, int], bytes] = render_tile,
+        memory: TileCache | None = None,
+    ) -> None:
+        self.index = index
+        self.disk = disk
+        self.memory = memory or TileCache()
+        self._render = render
+        self._guard = threading.Lock()
+        self._inflight: dict[tuple[str, int, int, int], list[Any]] = {}
+
+    def footprints(self, dataset: Dataset) -> list[Footprint]:
+        try:
+            return self.index.get(dataset)
+        except Exception as exc:  # noqa: BLE001 - upstream listing failure
+            log.warning("ERI listing failed for %s (%s)", dataset.id, exc)
+            raise FootprintsUnavailable(str(exc)) from exc
+
+    def is_cached(self, dataset: Dataset, z: int, x: int, y: int) -> bool:
+        key = (dataset.id, z, x, y)
+        return self.memory.get(key) is not None or self.disk.contains(dataset, z, x, y)
+
+    def tile(self, dataset: Dataset, z: int, x: int, y: int) -> bytes:
+        key = (dataset.id, z, x, y)
+        cached = self._cached(dataset, key)
+        if cached is not None:
+            return cached
+        with self._guard:
+            slot = self._inflight.setdefault(key, [threading.Lock(), 0])
+            slot[1] += 1
+        try:
+            with slot[0]:
+                cached = self._cached(dataset, key)
+                if cached is not None:
+                    return cached
+                png = self._render_tile(dataset, z, x, y)
+                self.memory.put(key, png)
+                self.disk.put(dataset, z, x, y, png)
+                return png
+        finally:
+            with self._guard:
+                slot[1] -= 1
+                if slot[1] == 0:
+                    self._inflight.pop(key, None)
+
+    def _cached(self, dataset: Dataset, key: tuple[str, int, int, int]) -> bytes | None:
+        png = self.memory.get(key)
+        if png is not None:
+            return png
+        _, z, x, y = key
+        png = self.disk.get(dataset, z, x, y)
+        if png is not None:
+            self.memory.put(key, png)
+        return png
+
+    def _render_tile(self, dataset: Dataset, z: int, x: int, y: int) -> bytes:
+        hits = footprints_for_tile(self.footprints(dataset), z, x, y)
+        if len(hits) > MAX_IMAGES_PER_TILE:
+            raise TooManyImages(f"{len(hits)} images")
+        try:
+            return self._render(hits, z, x, y)
+        except RendererUnavailable:
+            raise
+        except Exception as exc:  # noqa: BLE001 - upstream read failure
+            # Tile coordinates are deliberately not logged here: on the HTTP
+            # path they come from the request. render_tile already logs each
+            # image that failed by its bucket key, which locates the problem.
+            log.warning("ERI tile render failed for %s (%s)", dataset.id, exc)
+            raise TileRenderFailed(str(exc)) from exc
+
+
 # ─── Router ────────────────────────────────────────────────────────────────────
 
 
@@ -478,11 +788,19 @@ def create_router(
     registry_path: Path = REGISTRY_PATH,
     index: FootprintIndex | None = None,
     render: Callable[[list[Footprint], int, int, int], bytes] = render_tile,
+    disk: DiskTileCache | None = None,
 ) -> APIRouter:
     registry = load_registry(registry_path)
     datasets = datasets_from_registry(registry)
-    footprint_index = index or FootprintIndex()
-    tile_cache = TileCache()
+    service = TileService(
+        index=index or FootprintIndex(),
+        disk=(
+            disk
+            if disk is not None
+            else DiskTileCache(cache_root(), tile_cache_budget())
+        ),
+        render=render,
+    )
     router = APIRouter(prefix="/imagery/eri", tags=["imagery"])
 
     def dataset_or_404(dataset_id: str) -> Dataset:
@@ -493,9 +811,8 @@ def create_router(
 
     def footprints_or_502(dataset: Dataset) -> list[Footprint]:
         try:
-            return footprint_index.get(dataset)
-        except Exception as exc:  # noqa: BLE001 - upstream listing failure
-            log.warning("ERI listing failed for %s (%s)", dataset.id, exc)
+            return service.footprints(dataset)
+        except FootprintsUnavailable as exc:
             raise HTTPException(502, "NOAA ERI bucket listing is unavailable") from exc
 
     @router.get("/datasets")
@@ -532,29 +849,25 @@ def create_router(
             )
         if not (0 <= x < (1 << z) and 0 <= y < (1 << z)):
             raise HTTPException(404, "tile is outside the tile grid")
-        headers = {"Cache-Control": "public, max-age=86400"}
-        cache_key = (dataset.id, z, x, y)
-        cached = tile_cache.get(cache_key)
-        if cached is not None:
-            return Response(cached, media_type="image/png", headers=headers)
-
-        hits = footprints_for_tile(footprints_or_502(dataset), z, x, y)
-        if len(hits) > MAX_IMAGES_PER_TILE:
-            raise HTTPException(422, "tile covers too many source images; zoom in")
         try:
-            png = render(hits, z, x, y)
+            png = service.tile(dataset, z, x, y)
+        except FootprintsUnavailable as exc:
+            raise HTTPException(502, "NOAA ERI bucket listing is unavailable") from exc
+        except TooManyImages as exc:
+            raise HTTPException(
+                422, "tile covers too many source images; zoom in"
+            ) from exc
         except RendererUnavailable as exc:
             raise HTTPException(
                 503, "ERI tile rendering needs rasterio (install the 'server' extra)"
             ) from exc
-        except Exception as exc:  # noqa: BLE001 - upstream read failure
-            # The tile coordinates are deliberately not logged: they come from
-            # the request path. render_tile already logs each image that failed
-            # by its bucket key, which locates the problem.
-            log.warning("ERI tile render failed for %s (%s)", dataset.id, exc)
+        except TileRenderFailed as exc:
             raise HTTPException(502, "NOAA ERI imagery could not be read") from exc
-        tile_cache.put(cache_key, png)
-        return Response(png, media_type="image/png", headers=headers)
+        return Response(
+            png,
+            media_type="image/png",
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
 
     return router
 
