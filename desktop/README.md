@@ -26,7 +26,10 @@ Offline caveat: map basemap tiles are fetched from the internet
 all other data, tables, and charts keep working. The same holds for the
 "Aerial imagery" layer on the Spatial map: its tiles are rendered on demand
 from NOAA's public `noaa-eri-pds` bucket, so with no connection the flight
-list still loads but the imagery and its footprints report an error.
+list still loads but the imagery and its footprints report an error. Tiles
+you have already viewed, or pre-rendered with `scripts/prewarm_eri_tiles.py`,
+are kept in the workspace (`cache/eri_imagery/`, up to 500 MB by default) and
+still load offline.
 
 The launcher also looks after the installation. When an update changes the
 requirements it reinstalls before starting, and when a set-up app fails to
