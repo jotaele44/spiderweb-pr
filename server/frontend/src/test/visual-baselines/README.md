@@ -23,9 +23,11 @@ With a URL-restricted `VITE_CESIUM_ION_TOKEN`, inspect both viewport profiles
 in a live browser without saving Google imagery. The runtime marker must move
 from `google-loading` to `google-photorealistic` within 15 seconds;
 `google-photorealistic` means the first tile's content has loaded, not merely
-that the tileset's root resolved. A rejected or timed-out load, or a tile
-failure before any content has loaded, switches to `grid-fallback`, reports a
-basemap error, and fails Google-provider approval.
+that the tileset's root resolved. A rejected or timed-out load, or content that
+stalls (a tile failed, nothing else is in flight and nothing has loaded, even
+after one automatic retry with a fresh tileset), switches to `grid-fallback`,
+reports a basemap error, and fails Google-provider approval. A single failed
+tile does not do this while sibling tiles are still loading.
 
 Approve only when all of these are visible in portrait and landscape:
 
