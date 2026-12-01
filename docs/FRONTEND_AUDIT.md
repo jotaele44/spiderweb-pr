@@ -346,9 +346,11 @@ is a defect today — each is documented as intentional in
   was wired to it alongside the NOAA imagery work. The default remains
   `tile.openstreetmap.org`. Fonts were self-hosted during the offline hardening;
   tiles were not. Bundling or caching tiles is the remaining offline gap. The
-  NOAA aerial imagery layer has the same dependency and more: every tile is
-  rendered by the backend from GeoTIFFs in the public `noaa-eri-pds` bucket, so
-  it needs both the backend and the network.
+  NOAA aerial imagery layer has the same dependency and more: a tile not yet in
+  the backend's disk cache is rendered from GeoTIFFs in the public
+  `noaa-eri-pds` bucket, so it needs both the backend and the network. Tiles
+  already cached (viewed before, or pre-rendered with
+  `scripts/prewarm_eri_tiles.py`) need only the backend.
 - **`/catalog` has no UI.** The backend serves it; nothing in the app calls it.
 - **Browser chrome cannot follow the theme toggle.** `index.html` gained a
   description, a `<noscript>` fallback and a web manifest for the previously
