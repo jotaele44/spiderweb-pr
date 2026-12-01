@@ -22,8 +22,16 @@ Nothing raster is stored: DEM tiles and the NGS geoid grids are read as
 cloud-optimised GeoTIFF windows over HTTP. The receipt is written under
 ``evidence/dem_sources/3dep_vertical_realization_<date>/``.
 
+``--collection 2016`` reads the earlier island-wide collection instead (USGS
+project PR_PuertoRico_2015, NOAA Digital Coast dataset 8630, listed in the
+elevation inventory as "2016 Commonwealth of Puerto Rico Project Lidar"): the
+vendor FGDC metadata of its deliverables, NOAA's bulk index and InPort record
+(NOAA redistributes the point cloud re-referenced), and the 2018 project's
+report comparing the two collections, cited by its tag only.
+
     python scripts/check_3dep_vertical_realization.py                 # statements, checkpoints, receipt
     python scripts/check_3dep_vertical_realization.py --update-config # also write stated_geoid into the tile config
+    python scripts/check_3dep_vertical_realization.py --collection 2016
 """
 
 from __future__ import annotations
@@ -56,6 +64,18 @@ GEOID_GRIDS = {"GEOID12B": "https://cdn.proj.org/us_noaa_g2012bp0.tif", "GEOID18
 TNM_API = "https://tnmaccess.nationalmap.gov/api/v1/products"
 USER_AGENT = "spiderweb-pr-3dep-vertical-realization/1.0"
 CA_BUNDLE = "/root/.ccr/ca-bundle.crt"
+RECEIPT_2016 = REPO_ROOT / "evidence" / "dem_sources" / "3dep_vertical_realization_2026-11-30"
+PROJECT_2016 = "PR_PuertoRico_2015"  # USGS project name of the 2015-2017 collection
+VENDOR_XML_2016 = (
+    "best_use_xml/USGS_Puerto_Rico_DEM.xml",
+    "reports/vendor_provided_xml/USGS_Puerto_Rico_CLASSIFIED_LAS.xml",
+    "reports/vendor_provided_xml/USGS_Puerto_Rico_PROJECT.xml",
+    "reports/vendor_provided_xml/USGS_Puerto_Rico_SURVEY_CHECKPOINTS.xml",
+)
+NOAA_8630_INDEX = "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/geoid18/8630/index.html"
+INPORT_54852 = "https://www.fisheries.noaa.gov/inport/item/54852/inport-xml"
+DIFFERENCES_REPORT = (f"{BUCKET}/{METADATA}/{PROJECT_2018}/PR_PRVI_A_2018/reports/"
+                      "PuertoRico_LiDAR_Differences_2016and2018.pdf")
 
 
 # -- pure helpers (unit-tested) ---------------------------------------------------
@@ -107,6 +127,17 @@ def lpc_vert_cs(report_text: str) -> str | None:
     """The VERT_CS name in a USGS LPC report, e.g. 'PRVD02 height - Geoid18 (Meters)'."""
     m = re.search(r'VERT_CS\["([^"]+)"', report_text)
     return m.group(1) if m else None
+
+
+_CAMPAIGN = re.compile(r"campaign occurred from (\w+ \d{1,2}, \d{4}) through (\w+ \d{1,2}, \d{4})")
+
+
+def parse_campaigns(text: str) -> list[dict]:
+    """Acquisition campaigns stated as 'campaign occurred from <date> through <date>'."""
+    def iso(d: str) -> str:
+        return time.strftime("%Y-%m-%d", time.strptime(d, "%B %d, %Y"))
+
+    return [{"start": iso(a), "end": iso(b)} for a, b in _CAMPAIGN.findall(_clean(text))]
 
 
 def bilinear(window: np.ndarray, frac_row: float, frac_col: float) -> float:
@@ -236,6 +267,57 @@ def statements(config: dict) -> dict:
     }
 
 
+def statements_2016() -> dict:
+    """The 2015-2017 collection's datum and geoid in its own and NOAA's records."""
+    import html as html_lib
+
+    base = f"{BUCKET}/{METADATA}/{PROJECT_2016}/{PROJECT_2016}"
+    files, campaigns = [], []
+    for rel in VENDOR_XML_2016:
+        url = f"{base}/{rel}"
+        text = get(url).decode("utf-8", "replace")
+        dates = {k: (re.search(rf"<{k}>(\d{{8}})</{k}>", text) or [None, None])[1] for k in ("begdate", "enddate")}
+        files.append({"url": url, "etag": etag(url), **fgdc_vertical(text), **dates})
+        if rel.endswith("PROJECT.xml"):
+            campaigns = parse_campaigns(text)
+    stated = [f[k] for f in files for k in ("altdatum", "geoid_element", "datum_sentence") if f[k]]
+
+    page = _clean(re.sub(r"<[^>]+>", " ", html_lib.unescape(get(NOAA_8630_INDEX).decode("utf-8", "replace"))))
+    noaa = re.search(r"Vertical datum [^.]*? using GEOID\d+\w*", page, re.I)
+    noaa_statement = noaa.group(0) if noaa else None
+
+    inport = {"url": INPORT_54852}
+    try:
+        xml = html_lib.unescape(get(INPORT_54852).decode("utf-8", "replace"))
+        start = re.search(r"<start-date-time>([^<]+)", xml)
+        end = re.search(r"<end-date-time>([^<]+)", xml)
+        note = re.search(r"Note that the vertical datum[^.]*\.", xml)
+        inport.update({"start": start.group(1)[:10] if start else None, "end": end.group(1)[:10] if end else None,
+                       "bulk_download_note": _clean(note.group(0)) if note else None})
+    except OSError as exc:  # recorded, not worked around
+        inport["not_retrieved"] = f"{exc.__class__.__name__}: {exc}"
+
+    return {
+        "generated": time.strftime("%Y-%m-%d"),
+        "collection": {
+            "usgs_project": PROJECT_2016, "noaa_dataset": 8630, "inport_item": 54852,
+            "inventory_name": "2016 Commonwealth of Puerto Rico Project Lidar",
+        },
+        "usgs_deliverables": {
+            "files": files, "campaigns": campaigns,
+            "vertical_datums": sorted({d for d in map(datum_of, stated) if d}),
+            "geoid_models": sorted({g for g in map(normalize_geoid, stated) if g}),
+        },
+        "noaa_bulk_point_cloud": {
+            "url": NOAA_8630_INDEX, "statement": noaa_statement,
+            "vertical_datum": datum_of(noaa_statement), "geoid_model": normalize_geoid(noaa_statement),
+        },
+        "inport": inport,
+        "differences_report_2016_2018": {"url": DIFFERENCES_REPORT, "etag": etag(DIFFERENCES_REPORT),
+                                         "note": "cited, not parsed"},
+    }
+
+
 def update_config(config: dict, stated: dict) -> dict:
     """Write each lidar part's project-level datum and geoid into the tile config."""
     blocks = {b["project"]: b for b in stated["surveys"]["2018"]["blocks"]}
@@ -339,7 +421,20 @@ def main(argv=None) -> int:
     p.add_argument("--receipt-dir", default=str(DEFAULT_RECEIPT))
     p.add_argument("--update-config", action="store_true", help="write stated_geoid and the project datum into the tile config")
     p.add_argument("--skip-checkpoints", action="store_true")
+    p.add_argument("--collection", choices=("3dep", "2016"), default="3dep",
+                   help="2016: the 2015-2017 collection (PR_PuertoRico_2015) instead of the 2018 and D24 surveys")
     args = p.parse_args(argv)
+    if args.collection == "2016":
+        out = Path(args.receipt_dir) if args.receipt_dir != str(DEFAULT_RECEIPT) else RECEIPT_2016
+        out.mkdir(parents=True, exist_ok=True)
+        stated = statements_2016()
+        (out / "geoid_statements_2016.json").write_text(json.dumps(stated, indent=2) + "\n")
+        usgs, noaa = stated["usgs_deliverables"], stated["noaa_bulk_point_cloud"]
+        print(f"USGS deliverables: {usgs['vertical_datums']} {usgs['geoid_models']}; campaigns {usgs['campaigns']}", flush=True)
+        print(f"NOAA bulk point cloud: {noaa['vertical_datum']} {noaa['geoid_model']}", flush=True)
+        print(f"InPort: {stated['inport']}", flush=True)
+        print(f"receipt -> {out}", flush=True)
+        return 0
     out = Path(args.receipt_dir)
     out.mkdir(parents=True, exist_ok=True)
     config = json.loads(CONFIG_PATH.read_text())

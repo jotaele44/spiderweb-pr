@@ -186,7 +186,14 @@ Over all eight sites at 1 arc-second, D24 minus 2018 is -0.14 m as published and
   smallest in the karst. A horizontal shift would raise some slopes and lower others by
   aspect, so it cannot give one sign on every slope. Better ground detection under
   vegetation in D24, or debris and low regrowth that stayed in the 2018 ground class
-  after Hurricane Maria, fits (T4); this comparison does not separate them.
+  after Hurricane Maria, fits. The 2018 project documents the second mechanism (T2):
+  its own comparison with the 2016 collection
+  (`PR_PRVI_A_2018/reports/PuertoRico_LiDAR_Differences_2016and2018.pdf` on prd-tnm)
+  shows "few to no" ground points under post-storm regrowth, says it is "difficult ...
+  to differentiate the ground from potential vegetation", and in one example finds the
+  2018 ground about 35 cm above 2016's on average, "the majority" of it higher. That
+  report is qualitative and covers other tiles; this comparison does not measure the
+  mechanism at these sites.
 
 Confidence:
 
@@ -195,7 +202,7 @@ Confidence:
 | 2018 used GEOID12B and D24 used GEOID18 | Both surveys' own metadata, every sub-project (T1) | High |
 | The geoid change sets the site-to-site pattern of D24 - 2018 | r = 0.76 over 8 sites; spread 0.045 to 0.031 m | Moderate (8 sites) |
 | About 3 cm of the level is a 2018 bias in open terrain | 91 D24 checkpoints (T1 survey heights) | Moderate (checkpoints are D24's own) |
-| The slope-dependent rest is ground classification | Pattern only (T4) | Low |
+| The slope-dependent rest is ground classification | Pattern, plus the 2018 project's own report of degraded ground detection under regrowth (T2) | Low-moderate (not measured at these sites) |
 
 ## NCEI regional DEMs at the sites they cover
 
@@ -270,9 +277,9 @@ narrow peaks; the summit is the cell where that shows most.
 ## Open leads
 
 - NGS PRVD02 benchmarks against both lidar surveys: a tie independent of either survey.
-- The 2016 Commonwealth lidar (`pr_commonwealth_lidar_2016`) is still recorded as NAVD88
-  from the elevation inventory; its own metadata and geoid were not read. The 2018
-  project folder holds a "PuertoRico_LiDAR_Differences_2016and2018" report.
+- The 2016 collection (PRVD02 through GEOID12B, the same geoid as 2018) against the
+  2018 lidar on flat, open ground: a test of whether the 2018 ground surface sits high
+  only where vegetation regrew.
 - The 1.24 m disagreement between the two NCEI Mayagüez DEMs, both stated as MHW.
 - The -0.30 m offset of NCEI San Juan 2015 against the lidar, both PRVD02.
 - Coastal topobathy lidar DEMs (6211, 5154, 8571) have no fetcher, so they were not

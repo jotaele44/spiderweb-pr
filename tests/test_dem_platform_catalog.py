@@ -189,6 +189,7 @@ def test_3dep_products_record_prvd02_and_their_geoid(catalog: dict) -> None:
         "usgs_3dep_1m_pr_prvi_2018": "GEOID12B",
         "usgs_lidar_2018_hurricane_maria": "GEOID12B",
         "usgs_3dep_1m_pr_puertoricousvi_d24": "GEOID18",
+        "pr_commonwealth_lidar_2016": "GEOID12B",
     }
     for sid, geoid in expected.items():
         p = products[sid]

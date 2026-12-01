@@ -586,20 +586,23 @@
       "sensor_type": null,
       "consumed_by": [],
       "distribution_hosts": [
-        "NOAA InPort / US Interagency Elevation Inventory"
+        "NOAA InPort / US Interagency Elevation Inventory",
+        "USGS The National Map (project PR_PuertoRico_2015)",
+        "NOAA Digital Coast (dataset 8630, point cloud re-referenced to PRVD02 via GEOID18)"
       ],
       "platform_status": "verified",
-      "notes": "",
+      "notes": "USGS project PR_PuertoRico_2015, NOAA InPort 54852 (\"2015-2017 USGS Puerto Rico Lidar\"), NOAA Digital Coast 8630. The vendor (Leading Edge Geomatics) states two campaigns, 2016-01-26 to 2016-05-15 and 2016-12-08 to 2017-03-16; the elevation inventory and InPort give a start of 2015-09-19, which no campaign date matches. NOAA's bulk LAZ copy is re-referenced to PRVD02 through GEOID18 (InPort: \"the vertical datum (hence elevations) of the files here are different than described in this document\"); the USGS deliverables stay PRVD02 through GEOID12B.",
       "source_id": "pr_commonwealth_lidar_2016",
       "name": "2016 Commonwealth of Puerto Rico Project Lidar",
       "platform_class": "airborne",
       "surface_model": "point_cloud",
       "acquisition_window": {
-        "start": "2015-09-19",
+        "start": "2016-01-26",
         "end": "2017-03-16"
       },
-      "vertical_datum": "NAVD88",
-      "vertical_datum_as_stated": "NAVD88 (USIEI)",
+      "vertical_datum": "PRVD02",
+      "vertical_datum_as_stated": "NAVD88 (USIEI); PRVD02, Geoid 12B in the vendor metadata of the USGS deliverables",
+      "geoid_model": "GEOID12B",
       "horizontal_datum": "NAD83",
       "native_resolution": "0.7 m point spacing",
       "acquisition_roots": [
@@ -619,6 +622,28 @@
         "evidence_tier": "T2",
         "source": "USIEI attributes SourceDataType Lidar-Topo, QL2, vertical RMSE 9.3 cm (evidence/access_points/source_discovery/2026-11-16/raw/point_buffer_inap_pr_000003/USIEI_TOPOGRAPHIC_LIDAR_00.bin); the aircraft is not named",
         "checked": "2026-11-23"
+      },
+      "vertical_datum_basis": {
+        "evidence_tier": "T1",
+        "sources": [
+          {
+            "source": "Vendor FGDC metadata of the USGS deliverables (https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml and reports/vendor_provided_xml/USGS_Puerto_Rico_CLASSIFIED_LAS.xml, _PROJECT.xml, _SURVEY_CHECKPOINTS.xml)",
+            "location": "spref/vertdef/altsys/altdatum; lidar/ldrinfo/ldrgeoid; abstract",
+            "statement": "Puerto Rico Vertical Datum of 2002 (Geoid 12B); National Geodetic Survey (NGS) Geoid12B; vertical datum PRVD02, Geoid 12B"
+          },
+          {
+            "source": "NOAA Digital Coast dataset 8630 bulk index (https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/geoid18/8630/index.html)",
+            "location": "page header",
+            "statement": "Vertical datum Puerto Rico Vertical Datum of 2002 (PRVD02) using GEOID18 (NOAA's re-referenced copy of the point cloud)"
+          },
+          {
+            "source": "US Interagency Elevation Inventory, record 5D816592-6817-452A-B5D6-EFF421B3434C",
+            "location": "VerticalDatum",
+            "statement": "NAVD88"
+          }
+        ],
+        "receipt": "evidence/dem_sources/3dep_vertical_realization_2026-11-30/geoid_statements_2016.json",
+        "checked": "2026-11-30"
       }
     },
     {

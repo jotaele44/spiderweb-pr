@@ -1,0 +1,82 @@
+{
+  "generated": "2026-11-30",
+  "collection": {
+    "usgs_project": "PR_PuertoRico_2015",
+    "noaa_dataset": 8630,
+    "inport_item": 54852,
+    "inventory_name": "2016 Commonwealth of Puerto Rico Project Lidar"
+  },
+  "usgs_deliverables": {
+    "files": [
+      {
+        "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml",
+        "etag": "f824f1d7be2493d7a4fa18a5992a8d32",
+        "altdatum": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+        "geoid_element": null,
+        "datum_sentence": "Vertical Datum of 2002 (Geoid12B)",
+        "begdate": "20160126",
+        "enddate": "20170316"
+      },
+      {
+        "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/reports/vendor_provided_xml/USGS_Puerto_Rico_CLASSIFIED_LAS.xml",
+        "etag": "b4ef6917fb33bd7696ed4821c3cef9e7",
+        "altdatum": "Puerto Rico Vertical Datum of 2002 (Geoid 12B)",
+        "geoid_element": "National Geodetic Survey (NGS) Geoid12B",
+        "datum_sentence": "Vertical Datum of 2002 (Geoid 12B)",
+        "begdate": "20160126",
+        "enddate": "20170316"
+      },
+      {
+        "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/reports/vendor_provided_xml/USGS_Puerto_Rico_PROJECT.xml",
+        "etag": "eb5d4431a36e6445418583d09a8e38a4",
+        "altdatum": "Puerto Rico Vertical Datum of 2002 (Geoid 12B)",
+        "geoid_element": "National Geodetic Survey (NGS) Geoid12B",
+        "datum_sentence": "Vertical Datum of 2002 (Geoid 12B)",
+        "begdate": "20160126",
+        "enddate": "20170316"
+      },
+      {
+        "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/reports/vendor_provided_xml/USGS_Puerto_Rico_SURVEY_CHECKPOINTS.xml",
+        "etag": "93c72c89b154236beed32d2e238e595b",
+        "altdatum": "Puerto Rico Vertical Datum of 2002 (Geoid 12B)",
+        "geoid_element": null,
+        "datum_sentence": "Vertical Datum of 2002 (Geoid 12B)",
+        "begdate": "20160126",
+        "enddate": "20170316"
+      }
+    ],
+    "campaigns": [
+      {
+        "start": "2016-01-26",
+        "end": "2016-05-15"
+      },
+      {
+        "start": "2016-12-08",
+        "end": "2017-03-16"
+      }
+    ],
+    "vertical_datums": [
+      "PRVD02"
+    ],
+    "geoid_models": [
+      "GEOID12B"
+    ]
+  },
+  "noaa_bulk_point_cloud": {
+    "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/geoid18/8630/index.html",
+    "statement": "Vertical Datum Puerto Rico Vertical Datum of 2002 (PRVD02) using GEOID18",
+    "vertical_datum": "PRVD02",
+    "geoid_model": "GEOID18"
+  },
+  "inport": {
+    "url": "https://www.fisheries.noaa.gov/inport/item/54852/inport-xml",
+    "start": "2015-09-19",
+    "end": "2017-03-16",
+    "bulk_download_note": "Note that the vertical datum (hence elevations) of the files here are different than described in this document."
+  },
+  "differences_report_2016_2018": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_VirginIslands_2018_D18/PR_PRVI_A_2018/reports/PuertoRico_LiDAR_Differences_2016and2018.pdf",
+    "etag": "2e84617f32f70ecdadcdf2fbc886c391",
+    "note": "cited, not parsed"
+  }
+}
