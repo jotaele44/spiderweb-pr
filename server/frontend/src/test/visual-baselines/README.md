@@ -17,6 +17,14 @@ reviewed before replacing prior baselines. The runner also verifies the
 rendered runtime marker and fails before writing a PNG unless the active
 basemap is exactly `grid`.
 
+## Camera framing
+
+The regional 3D camera keeps its constants (450 km initial height, heading 0,
+pitch -55, 250 m minimum, 1,050 km maximum). A view's *center* is the ground
+point the camera looks at, not the point under the camera: `cameraFraming.ts`
+places the camera behind the center, along the heading, so the pitched view
+lands on it. Recentering, the initial view and 3D site flights all use it.
+
 ## Live Google calibration (not a stored baseline)
 
 With a URL-restricted `VITE_CESIUM_ION_TOKEN`, inspect both viewport profiles
@@ -31,16 +39,18 @@ tile does not do this while sibling tiles are still loading.
 
 Approve only when all of these are visible in portrait and landscape:
 
-- Puerto Rico has textured terrain at the recentered view, with recognizable
-  urban 3D detail where Google provides it;
+- Puerto Rico is in the frame at the recentered view (the camera is placed
+  behind the configured centre so the pitched view is aimed at it, not at open
+  ocean beyond it), with textured terrain and recognizable urban 3D detail
+  where Google provides it;
 - the full island can be reached without crossing the 1,050 km ceiling;
 - at maximum height, the intended regional context (eastern Hispaniola,
   Puerto Rico, the Virgin Islands, and St. Croix) is neither materially clipped
   nor replaced by excessive unrelated extent;
 - Google Maps and dynamic data-provider attribution remain legible and are not
   obscured by application controls;
-- the Puerto Rico recenter control returns to the same center, height, heading,
-  and pitch in both orientations.
+- the Puerto Rico recenter control returns to the same view (the viewed center,
+  height, heading, and pitch) in both orientations.
 
 The 1,050 km ceiling is falsified only by a live failure of the regional-context
 criterion above. If falsified, record viewport, device scale, measured height,

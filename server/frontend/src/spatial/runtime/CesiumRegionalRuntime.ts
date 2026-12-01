@@ -8,6 +8,7 @@ import * as Cesium from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import { CESIUM_ION_TOKEN } from "../../config";
 import { clampRegionalCameraHeight, REGIONAL_CAMERA_CONSTRAINTS } from "../config/regionalScene";
+import { framedCameraDestination, viewCenterOnGround } from "./cameraFraming";
 import type { CameraView, SpatialRuntime, SpatialSceneConfig, Unsubscribe } from "./SpatialRuntime";
 
 // Cesium resolves Workers/ThirdParty/Assets/Widgets via runtime string paths
@@ -69,6 +70,21 @@ function addDeterministicGrid(viewer: Cesium.Viewer): void {
     glowWidth: 2,
     backgroundColor: Cesium.Color.fromCssColorString("#0a2633"),
   }));
+}
+
+/**
+ * Destination and orientation for a view that looks at `center`. The camera is
+ * placed behind the centre (see cameraFraming.ts) instead of directly above it,
+ * so the centre is what the pitched view actually shows. Height, heading and
+ * pitch are the unchanged regional constants.
+ */
+function framedView(center: readonly [number, number], heightM: number) {
+  const heading = Cesium.Math.toRadians(REGIONAL_CAMERA_CONSTRAINTS.cesium.headingDegrees);
+  const pitch = Cesium.Math.toRadians(REGIONAL_CAMERA_CONSTRAINTS.cesium.pitchDegrees);
+  return {
+    destination: framedCameraDestination(center, heightM, heading, pitch),
+    orientation: { heading, pitch, roll: 0 },
+  };
 }
 
 function zoomToAltitude(zoom: number): number {
@@ -179,18 +195,9 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
         style: Cesium.LabelStyle.FILL_AND_OUTLINE,
       },
     });
-    viewer.camera.setView({
-      destination: Cesium.Cartesian3.fromDegrees(
-        longitude,
-        latitude,
-        REGIONAL_CAMERA_CONSTRAINTS.cesium.initialHeightMeters,
-      ),
-      orientation: {
-        heading: Cesium.Math.toRadians(REGIONAL_CAMERA_CONSTRAINTS.cesium.headingDegrees),
-        pitch: Cesium.Math.toRadians(REGIONAL_CAMERA_CONSTRAINTS.cesium.pitchDegrees),
-        roll: 0,
-      },
-    });
+    viewer.camera.setView(
+      framedView([longitude, latitude], REGIONAL_CAMERA_CONSTRAINTS.cesium.initialHeightMeters),
+    );
     viewer.resize();
     viewer.scene.requestRender();
     this.firstFrame = window.requestAnimationFrame(() => {
@@ -218,37 +225,26 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
 
   resetView(options?: { animate?: boolean }): void {
     if (!this.viewer || !this.initialCenter) return;
-    const [longitude, latitude] = this.initialCenter;
-    const destination = Cesium.Cartesian3.fromDegrees(
-      longitude,
-      latitude,
+    const { destination, orientation } = framedView(
+      this.initialCenter,
       REGIONAL_CAMERA_CONSTRAINTS.cesium.initialHeightMeters,
     );
-    const orientation = {
-      heading: Cesium.Math.toRadians(REGIONAL_CAMERA_CONSTRAINTS.cesium.headingDegrees),
-      pitch: Cesium.Math.toRadians(REGIONAL_CAMERA_CONSTRAINTS.cesium.pitchDegrees),
-      roll: 0,
-    };
     if (options?.animate === false) this.viewer.camera.setView({ destination, orientation });
     else void this.viewer.camera.flyTo({ destination, orientation, duration: 1.2 });
   }
 
   setView(view: CameraView, options?: { animate?: boolean; speed?: number }): void {
     if (!this.viewer) return;
-    const destination = Cesium.Cartesian3.fromDegrees(
-      view.center[0],
-      view.center[1],
-      clampRegionalCameraHeight(zoomToAltitude(view.zoom)),
-    );
     // Orientation must be explicit: setView/flyTo inherit the camera's current
     // pitch when it's omitted, so moving to a low regional altitude while the
     // camera still holds the default global-view pitch aims it at the horizon
     // (empty space) instead of the ground — a black scene, not an error.
-    const orientation = {
-      heading: Cesium.Math.toRadians(REGIONAL_CAMERA_CONSTRAINTS.cesium.headingDegrees),
-      pitch: Cesium.Math.toRadians(REGIONAL_CAMERA_CONSTRAINTS.cesium.pitchDegrees),
-      roll: 0,
-    };
+    // framedView also places the camera behind view.center so the centre (a
+    // selected site, for example) is what the pitched view shows.
+    const { destination, orientation } = framedView(
+      view.center,
+      clampRegionalCameraHeight(zoomToAltitude(view.zoom)),
+    );
     if (options?.animate === false) {
       this.viewer.camera.setView({ destination, orientation });
     } else {
@@ -262,9 +258,11 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
 
   getView(): CameraView {
     if (!this.viewer) return { center: [0, 0], zoom: 0 };
-    const carto = Cesium.Cartographic.fromCartesian(this.viewer.camera.position);
+    const { camera, canvas } = this.viewer;
+    const carto = Cesium.Cartographic.fromCartesian(camera.position);
     return {
-      center: [Cesium.Math.toDegrees(carto.longitude), Cesium.Math.toDegrees(carto.latitude)],
+      // The centre is the ground point the view is aimed at, matching setView.
+      center: viewCenterOnGround(camera, canvas.clientWidth, canvas.clientHeight),
       zoom: altitudeToZoom(carto.height),
     };
   }
