@@ -26,6 +26,8 @@ const h = vi.hoisted(() => {
   class FakeTileset {
     readonly tileLoad = new FakeEvent();
     readonly tileFailed = new FakeEvent();
+    /** Mirrors Cesium3DTileset.tilesLoaded: true when nothing is left in flight. */
+    tilesLoaded = false;
     destroyed = false;
     readonly destroy = vi.fn(() => {
       this.destroyed = true;
@@ -60,7 +62,8 @@ const h = vi.hoisted(() => {
     };
     readonly imageryLayers = { addImageryProvider: vi.fn() };
     readonly entities = { add: vi.fn() };
-    readonly camera = { setView: vi.fn() };
+    readonly camera = { setView: vi.fn(), flyTo: vi.fn(), position: { fake: "camera-position" } };
+    readonly canvas = { clientWidth: 390, clientHeight: 499 };
     readonly resize = vi.fn();
     constructor() {
       state.viewers.push(this);
@@ -78,8 +81,12 @@ const h = vi.hoisted(() => {
     viewers: [] as FakeViewer[],
   };
   const createGoogle = vi.fn();
+  // cameraFraming.ts is covered against real Cesium math in its own test; here
+  // it is replaced so these tests only check how the runtime uses it.
+  const framedCameraDestination = vi.fn((..._args: unknown[]) => ({ fake: "framed-destination" }));
+  const viewCenterOnGround = vi.fn((..._args: unknown[]): [number, number] => [-66.1, 18.3]);
 
-  return { FakeEvent, FakeTileset, FakeViewer, state, createGoogle };
+  return { FakeEvent, FakeTileset, FakeViewer, state, createGoogle, framedCameraDestination, viewCenterOnGround };
 });
 
 // Partial mock: other modules (regionalScene) read tile settings from config, so
@@ -103,12 +110,17 @@ vi.mock("cesium", () => {
     Rectangle: { fromDegrees: () => ({}) },
     Cartesian2: class {},
     Cartesian3: { fromDegrees: () => ({}) },
-    Cartographic: { fromCartesian: () => ({}) },
+    Cartographic: { fromCartesian: () => ({ longitude: 0, latitude: 0, height: 450_000 }) },
     LabelStyle: { FILL_AND_OUTLINE: 0 },
     Math: { toRadians: (degrees: number) => degrees, toDegrees: (radians: number) => radians },
     createGooglePhotorealistic3DTileset: h.createGoogle,
   };
 });
+
+vi.mock("./cameraFraming", () => ({
+  framedCameraDestination: h.framedCameraDestination,
+  viewCenterOnGround: h.viewCenterOnGround,
+}));
 
 const CONFIG = {
   basemapStyle: { version: 8, sources: {}, layers: [] },
@@ -117,6 +129,7 @@ const CONFIG = {
 } as unknown as SpatialSceneConfig;
 
 const TIMEOUT_MS = 15_000;
+const GOOGLE_STALL_CHECK_MS = 300; // mirrors the runtime's pause before judging a stall
 
 async function start() {
   // Imported per test after vi.resetModules(): the runtime module keeps the
@@ -151,6 +164,8 @@ beforeEach(() => {
   h.state.token = "test-token";
   h.state.viewers.length = 0;
   h.createGoogle.mockReset();
+  h.framedCameraDestination.mockClear();
+  h.viewCenterOnGround.mockClear();
 });
 
 afterEach(() => {
@@ -196,18 +211,124 @@ describe("CesiumRegionalRuntime Google provider lifecycle", () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
-  it("falls back immediately when a tile fails before any content has loaded", async () => {
-    const { container, onError, viewer, tileset } = await startWithRoot();
+  it("keeps waiting after one tile fails while siblings are still in flight", async () => {
+    const { container, onError, tileset } = await startWithRoot();
 
+    tileset.tilesLoaded = false; // siblings still loading
     tileset.tileFailed.raise();
-    expect(marker(container)).toBe("grid-fallback");
-    expect(viewer.items).toHaveLength(0);
-    expect(tileset.destroyed).toBe(true);
-    expect(onError).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(GOOGLE_STALL_CHECK_MS * 3);
+    expect(marker(container)).toBe("google-loading");
+    expect(h.createGoogle).toHaveBeenCalledTimes(1);
+    expect(onError).not.toHaveBeenCalled();
 
-    // The timeout was cleared by the fallback, so it must not fire a second one.
+    tileset.tileLoad.raise(); // a sibling's content arrives
+    expect(marker(container)).toBe("google-photorealistic");
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it("retries once with a fresh tileset when a failure leaves nothing in flight", async () => {
+    const { container, onError, viewer, tileset } = await startWithRoot();
+    const second = new h.FakeTileset();
+    h.createGoogle.mockResolvedValueOnce(second);
+
+    tileset.tilesLoaded = true; // nothing else is loading
+    tileset.tileFailed.raise();
+    await vi.advanceTimersByTimeAsync(GOOGLE_STALL_CHECK_MS);
+
+    expect(h.createGoogle).toHaveBeenCalledTimes(2);
+    expect(tileset.destroyed).toBe(true);
+    expect(viewer.items).toEqual([second]);
+    expect(marker(container)).toBe("google-loading");
+    expect(onError).not.toHaveBeenCalled();
+
+    second.tileLoad.raise();
+    expect(marker(container)).toBe("google-photorealistic");
     await vi.advanceTimersByTimeAsync(TIMEOUT_MS * 2);
+    expect(marker(container)).toBe("google-photorealistic");
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it("falls back to the grid when the retry stalls too", async () => {
+    const { container, onError, viewer, tileset } = await startWithRoot();
+    const second = new h.FakeTileset();
+    h.createGoogle.mockResolvedValueOnce(second);
+
+    tileset.tilesLoaded = true;
+    tileset.tileFailed.raise();
+    await vi.advanceTimersByTimeAsync(GOOGLE_STALL_CHECK_MS);
+    expect(h.createGoogle).toHaveBeenCalledTimes(2);
+
+    second.tilesLoaded = true;
+    second.tileFailed.raise();
+    await vi.advanceTimersByTimeAsync(GOOGLE_STALL_CHECK_MS);
+
+    expect(marker(container)).toBe("grid-fallback");
+    expect(h.createGoogle).toHaveBeenCalledTimes(2); // no third attempt
+    expect(second.destroyed).toBe(true);
+    expect(viewer.items).toHaveLength(0);
     expect(onError).toHaveBeenCalledTimes(1);
+  });
+
+  it("judges several failures in one burst once, after the pause", async () => {
+    const { tileset } = await startWithRoot();
+    h.createGoogle.mockResolvedValueOnce(new h.FakeTileset());
+
+    tileset.tilesLoaded = false;
+    tileset.tileFailed.raise();
+    await vi.advanceTimersByTimeAsync(100);
+    tileset.tileFailed.raise();
+    tileset.tileFailed.raise();
+    tileset.tilesLoaded = true; // the last request has now finished
+    await vi.advanceTimersByTimeAsync(GOOGLE_STALL_CHECK_MS);
+
+    expect(h.createGoogle).toHaveBeenCalledTimes(2); // exactly one retry
+  });
+
+  it("still bounds both attempts with the 15 s startup timeout", async () => {
+    const { container, onError, tileset } = await startWithRoot();
+    h.createGoogle.mockReturnValueOnce(new Promise(() => undefined)); // retry never answers
+
+    tileset.tilesLoaded = true;
+    tileset.tileFailed.raise();
+    await vi.advanceTimersByTimeAsync(GOOGLE_STALL_CHECK_MS);
+    expect(h.createGoogle).toHaveBeenCalledTimes(2);
+
+    await vi.advanceTimersByTimeAsync(TIMEOUT_MS - GOOGLE_STALL_CHECK_MS - 1);
+    expect(marker(container)).toBe("google-loading");
+    await vi.advanceTimersByTimeAsync(1);
+    expect(marker(container)).toBe("grid-fallback");
+    expect(onError).toHaveBeenCalledTimes(1);
+  });
+
+  it("discards a retry tileset that resolves after the timeout fallback", async () => {
+    const { container, viewer, tileset } = await startWithRoot();
+    const late = new h.FakeTileset();
+    let resolveRetry: (value: unknown) => void = () => undefined;
+    h.createGoogle.mockReturnValueOnce(new Promise((resolve) => { resolveRetry = resolve; }));
+
+    tileset.tilesLoaded = true;
+    tileset.tileFailed.raise();
+    await vi.advanceTimersByTimeAsync(TIMEOUT_MS);
+    expect(marker(container)).toBe("grid-fallback");
+
+    resolveRetry(late);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(late.destroy).toHaveBeenCalled();
+    expect(viewer.items).toHaveLength(0);
+    expect(marker(container)).toBe("grid-fallback");
+  });
+
+  it("does not retry or fall back if destroyed between a failure and the pause", async () => {
+    const { runtime, container, onError, tileset } = await startWithRoot();
+
+    tileset.tilesLoaded = true;
+    tileset.tileFailed.raise();
+    runtime.destroy();
+    await vi.advanceTimersByTimeAsync(TIMEOUT_MS * 2);
+
+    expect(h.createGoogle).toHaveBeenCalledTimes(1);
+    expect(marker(container)).toBe("google-loading");
+    expect(onError).not.toHaveBeenCalled();
   });
 
   it("ignores tile failures after content has loaded", async () => {
@@ -324,5 +445,82 @@ describe("CesiumRegionalRuntime Google provider lifecycle", () => {
     expect(h.createGoogle).toHaveBeenCalledTimes(2);
     expect(next.viewer.items).toContain(tileset);
     expect(marker(next.container)).toBe("google-loading");
+  });
+});
+
+describe("CesiumRegionalRuntime camera framing", () => {
+  const FRAMED = { fake: "framed-destination" };
+  // The Cesium fake's toRadians is the identity, so radians equal the degree constants.
+  const HEADING = 0;
+  const PITCH = -55;
+
+  it("frames the initial view on the configured centre at the unchanged height, heading and pitch", async () => {
+    h.state.token = "";
+    const { viewer } = await start();
+
+    expect(h.framedCameraDestination).toHaveBeenCalledWith([-66.35, 18.22], 450_000, HEADING, PITCH);
+    expect(viewer.camera.setView).toHaveBeenCalledWith({
+      destination: FRAMED,
+      orientation: { heading: HEADING, pitch: PITCH, roll: 0 },
+    });
+  });
+
+  it("recenters on the configured centre, instantly or with the 1.2 s flight", async () => {
+    h.state.token = "";
+    const { runtime, viewer } = await start();
+    h.framedCameraDestination.mockClear();
+    viewer.camera.setView.mockClear();
+
+    runtime.resetView({ animate: false });
+    expect(h.framedCameraDestination).toHaveBeenLastCalledWith([-66.35, 18.22], 450_000, HEADING, PITCH);
+    expect(viewer.camera.setView).toHaveBeenCalledWith({
+      destination: FRAMED,
+      orientation: { heading: HEADING, pitch: PITCH, roll: 0 },
+    });
+
+    runtime.resetView();
+    expect(viewer.camera.flyTo).toHaveBeenCalledWith({
+      destination: FRAMED,
+      orientation: { heading: HEADING, pitch: PITCH, roll: 0 },
+      duration: 1.2,
+    });
+  });
+
+  it("flies to a site by framing the site itself, at the altitude for the requested zoom", async () => {
+    h.state.token = "";
+    const { runtime, viewer } = await start();
+    h.framedCameraDestination.mockClear();
+
+    runtime.setView({ center: [-66.15, 18.4], zoom: 11 });
+    // zoom 11 maps to 40,000,000 / 2^11 m
+    expect(h.framedCameraDestination).toHaveBeenLastCalledWith([-66.15, 18.4], 40_000_000 / 2 ** 11, HEADING, PITCH);
+    expect(viewer.camera.flyTo).toHaveBeenLastCalledWith(expect.objectContaining({ destination: FRAMED, duration: 1.5 }));
+
+    runtime.setView({ center: [-66.15, 18.4], zoom: 11 }, { animate: false });
+    expect(viewer.camera.setView).toHaveBeenLastCalledWith({
+      destination: FRAMED,
+      orientation: { heading: HEADING, pitch: PITCH, roll: 0 },
+    });
+  });
+
+  it("keeps the 250 m and 1,050 km height limits when framing a requested view", async () => {
+    h.state.token = "";
+    const { runtime } = await start();
+
+    runtime.setView({ center: [-66.35, 18.22], zoom: 0 }); // would be 40,000 km
+    expect(h.framedCameraDestination).toHaveBeenLastCalledWith([-66.35, 18.22], 1_050_000, HEADING, PITCH);
+
+    runtime.setView({ center: [-66.35, 18.22], zoom: 30 }); // would be about 4 cm
+    expect(h.framedCameraDestination).toHaveBeenLastCalledWith([-66.35, 18.22], 250, HEADING, PITCH);
+  });
+
+  it("reports the viewed ground point as the centre, and the zoom from the camera height", async () => {
+    h.state.token = "";
+    const { runtime } = await start();
+
+    const view = runtime.getView();
+    expect(h.viewCenterOnGround).toHaveBeenCalledWith(expect.anything(), 390, 499);
+    expect(view.center).toEqual([-66.1, 18.3]);
+    expect(view.zoom).toBeCloseTo(Math.log2(40_000_000 / 450_000), 5);
   });
 });
