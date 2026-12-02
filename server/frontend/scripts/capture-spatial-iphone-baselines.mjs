@@ -30,7 +30,9 @@ try {
     });
     await page.goto(baseUrl, { waitUntil: "networkidle" });
     await page.getByRole("tab", { name: "Spatial", exact: true }).click();
-    await page.getByRole("button", { name: "Recenter map on Puerto Rico" }).waitFor();
+    // The accessible name is "Recenter PR: recenter the map on Puerto Rico" (it must
+    // contain the visible text), so match on the visible part.
+    await page.getByRole("button", { name: /Recenter PR/ }).waitFor();
     const spatialHost = page.locator("[data-spatial-basemap]").first();
     await spatialHost.waitFor();
     const basemap = await spatialHost.getAttribute("data-spatial-basemap");
