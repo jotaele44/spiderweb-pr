@@ -7,7 +7,8 @@ with the Spiderweb imagery provider bridge.
 
 Every sub-module import below is guarded, so one failure (requests, numpy or
 Pillow missing on iOS, provider stack unavailable) does not poison the whole
-package. ``__all__`` lists only the names that actually imported.
+package. ``__all__`` lists only the names that actually imported, and
+``IMPORT_ERRORS`` records why any sub-module did not.
 
 Public API surface:
   analyze_node()                  Core tile analysis
@@ -32,17 +33,28 @@ __author__ = "Spiderweb-PR / EarthGPT"
 from .log_utils import error, log, warn
 from .tile_utils import lat_lon_to_tile, node_id_for, tile_bbox, tile_center
 
+#: Optional sub-modules that failed to import, mapped to the error. requests,
+#: Pillow and numpy may be absent (e.g. on iOS), so these imports must not
+#: break the package; the names they would provide are left out of __all__.
+#: Look here first when an expected name is missing from ``earthgpt``.
+IMPORT_ERRORS: dict[str, str] = {}
+
+
+def _import_failed(module: str, exc: Exception) -> None:
+    IMPORT_ERRORS[module] = f"{type(exc).__name__}: {exc}"
+
+
 # ── Core pipeline (needs requests via tiles.py) ───────────────────────────────
 try:
     from .pipeline import analyze_node
-except Exception:
-    pass
+except Exception as exc:
+    _import_failed("pipeline", exc)
 
 # ── Metrics ───────────────────────────────────────────────────────────────────
 try:
     from .metrics import compute_node_metrics, compute_single_metrics
-except Exception:
-    pass
+except Exception as exc:
+    _import_failed("metrics", exc)
 
 # ── Imagery provider bridge ───────────────────────────────────────────────────
 # Routes fetches through GIBS / Sentinel Hub when EARTHGPT_TILE_PROVIDER is set.
@@ -53,30 +65,30 @@ try:
         fetch_tile_xy_with_provenance,
         provider_name,
     )
-except Exception:
-    pass
+except Exception as exc:
+    _import_failed("tiles_provider", exc)
 
 # ── OSM tile fetch (legacy / iOS fallback) ────────────────────────────────────
 try:
     from .tiles import fetch_tile_rgb, fetch_tile_rgb_xy
-except Exception:
-    pass
+except Exception as exc:
+    _import_failed("tiles", exc)
 
 # ── Seam detection (Layer 2) ──────────────────────────────────────────────────
 try:
     from .seam_graph import build_seam_graph
 
     detect_seams = build_seam_graph  # vNext compat alias
-except Exception:
-    pass
+except Exception as exc:
+    _import_failed("seam_graph", exc)
 
 # ── Seam chain building (Layer 3) ─────────────────────────────────────────────
 try:
     from .seam_chain import build_seam_chains
 
     build_chains = build_seam_chains  # compat alias
-except Exception:
-    pass
+except Exception as exc:
+    _import_failed("seam_chain", exc)
 
 # ── Corridor graph (Layer 4) ──────────────────────────────────────────────────
 try:
@@ -84,31 +96,31 @@ try:
 
     build_corridor_graph = build_corridor_candidates  # compat aliases
     extract_corridors = build_corridor_candidates
-except Exception:
-    pass
+except Exception as exc:
+    _import_failed("corridor_graph", exc)
 
 # ── Target ranking (Layer 5) ──────────────────────────────────────────────────
 try:
     from .target_ranker import run_target_ranker
-except Exception:
-    pass
+except Exception as exc:
+    _import_failed("target_ranker", exc)
 
 try:
     from .ranking import rank_candidates
-except Exception:
-    pass
+except Exception as exc:
+    _import_failed("ranking", exc)
 
 # ── Propagation / refinement ──────────────────────────────────────────────────
 try:
     from .propagation import propagate_scores
-except Exception:
-    pass
+except Exception as exc:
+    _import_failed("propagation", exc)
 
 # ── I/O utilities ─────────────────────────────────────────────────────────────
 try:
     from .io_utils import read_jsonl, write_jsonl
-except Exception:
-    pass
+except Exception as exc:
+    _import_failed("io_utils", exc)
 
 _PUBLIC_NAMES = (
     "__version__",

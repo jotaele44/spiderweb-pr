@@ -79,16 +79,32 @@ def _bytes_to_pil(data: bytes) -> Any:
         return None
 
 
+_IMAGERY_LABELS = {"gibs": "GIBS", "sentinelhub": "Sentinel Hub"}
+
+
+def _imagery_provider_class(prov: str) -> Optional[type]:
+    """Return the imagery provider class for ``prov``, or None.
+
+    The loaders are looked up when called, not stored in a table, so tests can
+    monkeypatch ``_load_gibs_provider`` / ``_load_sentinelhub_provider``.
+    """
+    if prov == "gibs":
+        return _load_gibs_provider()
+    if prov == "sentinelhub":
+        return _load_sentinelhub_provider()
+    return None
+
+
 def _fetch_via_imagery(
-    loader: Any,
-    label: str,
+    prov: str,
     x: int,
     y: int,
     zoom: int,
     date_range: str,
 ) -> Any:
-    """Fetch a tile through an imagery provider class and return a PIL image."""
-    provider_cls = loader()
+    """Fetch a tile through an imagery provider and return a PIL image."""
+    label = _IMAGERY_LABELS[prov]
+    provider_cls = _imagery_provider_class(prov)
     if provider_cls is None:
         return None
     try:
@@ -108,12 +124,6 @@ def _fetch_via_osm(x: int, y: int, zoom: int) -> Any:
     except Exception as exc:
         error(f"tiles_provider: OSM fetch failed for {zoom}/{x}/{y}: {exc}")
         return None
-
-
-_IMAGERY_LOADERS = {
-    "gibs": ("GIBS", lambda: _load_gibs_provider()),
-    "sentinelhub": ("Sentinel Hub", lambda: _load_sentinelhub_provider()),
-}
 
 
 # ── Public API ────────────────────────────────────────────────────────────────
@@ -142,12 +152,14 @@ def fetch_tile_xy_with_provenance(
     prov = resolve_provider(provider)
     dr = date_range or config.IMAGERY_DATE_RANGE
 
-    if prov in _IMAGERY_LOADERS:
-        label, loader = _IMAGERY_LOADERS[prov]
-        img = _fetch_via_imagery(loader, label, x, y, zoom, dr)
+    if prov in _IMAGERY_LABELS:
+        img = _fetch_via_imagery(prov, x, y, zoom, dr)
         if img is not None:
             return img, prov
-        warn(f"tiles_provider: {label} failed, falling back to OSM for {zoom}/{x}/{y}")
+        warn(
+            f"tiles_provider: {_IMAGERY_LABELS[prov]} failed, "
+            f"falling back to OSM for {zoom}/{x}/{y}"
+        )
     elif prov != "osm":
         warn(f"tiles_provider: unknown provider {prov!r}; using OSM")
 
