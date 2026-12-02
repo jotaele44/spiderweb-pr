@@ -46,5 +46,13 @@ def tile_neighbors(x: int, y: int, zoom: int, n: int = 8) -> list[tuple[int, int
     return neighbours
 
 
+def tile_bbox(x: int, y: int, zoom: int) -> list[float]:
+    """Return (west, south, east, north) bbox for an XYZ tile in EPSG:4326."""
+    lat_nw, lon_nw = tile_to_lat_lon(x, y, zoom)
+    lat_se, lon_se = tile_to_lat_lon(x + 1, y + 1, zoom)
+    # west, south, east, north
+    return [lon_nw, lat_se, lon_se, lat_nw]
+
+
 def node_id_for(x: int, y: int, zoom: int) -> str:
     return f"{zoom}_{x}_{y}"

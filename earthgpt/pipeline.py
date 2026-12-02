@@ -6,7 +6,7 @@ Always returns a valid dict even on failure.
 """
 
 import time
-from typing import Optional
+from typing import Any, Callable, Optional
 
 from .tiles import fetch_tile_rgb_xy
 from .metrics import compute_single_metrics
@@ -33,12 +33,18 @@ def analyze_node(
     zoom: int,
     lat: Optional[float] = None,
     lon: Optional[float] = None,
+    *,
+    fetch: Optional[Callable[[int, int, int], Any]] = None,
 ) -> dict:
     """
     Analyze a single tile at (x, y, zoom).
 
     Fetches the tile, computes metrics, returns a result dict.
     Always returns a valid dict — never raises.
+
+    ``fetch`` is an optional ``(x, y, zoom) -> image`` callable; it defaults to
+    the OSM fetch in tiles.py. Callers that route through another imagery
+    provider (see tiles_provider.py) pass their own fetcher here.
 
     Required output fields:
         node_id, lat, lon, x, y, zoom,
@@ -59,7 +65,7 @@ def analyze_node(
     }
 
     try:
-        img = fetch_tile_rgb_xy(x, y, zoom)
+        img = (fetch or fetch_tile_rgb_xy)(x, y, zoom)
         metrics = compute_single_metrics(img, zoom=zoom)
         return {**base, **metrics}
     except Exception as exc:

@@ -8,6 +8,7 @@ import * as Cesium from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import { CESIUM_ION_TOKEN } from "../../config";
 import { clampRegionalCameraHeight, REGIONAL_CAMERA_CONSTRAINTS } from "../config/regionalScene";
+import { framedCameraDestination, viewCenterOnGround } from "./cameraFraming";
 import type { CameraView, SpatialRuntime, SpatialSceneConfig, Unsubscribe } from "./SpatialRuntime";
 
 // Cesium resolves Workers/ThirdParty/Assets/Widgets via runtime string paths
@@ -33,6 +34,9 @@ Cesium.Ion.defaultAccessToken = CESIUM_ION_TOKEN;
 // parity between 2D and 3D camera framing.
 const ZOOM0_ALTITUDE_M = 40_000_000;
 const GOOGLE_TILESET_LOAD_TIMEOUT_MS = 15_000;
+// After a tile fails, wait this long for sibling requests to show up in flight
+// before judging that the tileset has stalled.
+const GOOGLE_STALL_CHECK_MS = 300;
 
 // createGooglePhotorealistic3DTileset keeps one module-level cached ion resource
 // (asset 2275207) and hands that same Resource object to every
@@ -66,6 +70,21 @@ function addDeterministicGrid(viewer: Cesium.Viewer): void {
     glowWidth: 2,
     backgroundColor: Cesium.Color.fromCssColorString("#0a2633"),
   }));
+}
+
+/**
+ * Destination and orientation for a view that looks at `center`. The camera is
+ * placed behind the centre (see cameraFraming.ts) instead of directly above it,
+ * so the centre is what the pitched view actually shows. Height, heading and
+ * pitch are the unchanged regional constants.
+ */
+function framedView(center: readonly [number, number], heightM: number) {
+  const heading = Cesium.Math.toRadians(REGIONAL_CAMERA_CONSTRAINTS.cesium.headingDegrees);
+  const pitch = Cesium.Math.toRadians(REGIONAL_CAMERA_CONSTRAINTS.cesium.pitchDegrees);
+  return {
+    destination: framedCameraDestination(center, heightM, heading, pitch),
+    orientation: { heading, pitch, roll: 0 },
+  };
 }
 
 function zoomToAltitude(zoom: number): number {
@@ -123,25 +142,7 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
       // The scene exposes no geocoder. If one is added later, Google's usage
       // rules require that it be the Google geocoder; keep this acknowledgment
       // explicit so a Cesium default cannot be introduced silently.
-      void createGoogleTileset()
-        .then((tileset) => {
-          if (
-            this.viewer !== viewer
-            || viewer.isDestroyed()
-            || loadGeneration !== this.providerLoadGeneration
-            || this.basemapFailed
-          ) {
-            tileset.destroy();
-            return;
-          }
-          // The root tileset resolving only proves the ion endpoint answered.
-          // Keep the startup timeout armed and the marker at google-loading
-          // until a tile's content has actually loaded; see watchProviderTileset.
-          viewer.scene.primitives.add(tileset);
-          this.watchProviderTileset(viewer, container, tileset, loadGeneration);
-          viewer.scene.requestRender();
-        })
-        .catch(() => this.activateGridFallback(viewer, container, loadGeneration));
+      this.loadGoogleProvider(viewer, container, loadGeneration, 1);
       this.providerLoadTimeout = window.setTimeout(
         () => this.activateGridFallback(viewer, container, loadGeneration),
         GOOGLE_TILESET_LOAD_TIMEOUT_MS,
@@ -194,18 +195,9 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
         style: Cesium.LabelStyle.FILL_AND_OUTLINE,
       },
     });
-    viewer.camera.setView({
-      destination: Cesium.Cartesian3.fromDegrees(
-        longitude,
-        latitude,
-        REGIONAL_CAMERA_CONSTRAINTS.cesium.initialHeightMeters,
-      ),
-      orientation: {
-        heading: Cesium.Math.toRadians(REGIONAL_CAMERA_CONSTRAINTS.cesium.headingDegrees),
-        pitch: Cesium.Math.toRadians(REGIONAL_CAMERA_CONSTRAINTS.cesium.pitchDegrees),
-        roll: 0,
-      },
-    });
+    viewer.camera.setView(
+      framedView([longitude, latitude], REGIONAL_CAMERA_CONSTRAINTS.cesium.initialHeightMeters),
+    );
     viewer.resize();
     viewer.scene.requestRender();
     this.firstFrame = window.requestAnimationFrame(() => {
@@ -233,37 +225,26 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
 
   resetView(options?: { animate?: boolean }): void {
     if (!this.viewer || !this.initialCenter) return;
-    const [longitude, latitude] = this.initialCenter;
-    const destination = Cesium.Cartesian3.fromDegrees(
-      longitude,
-      latitude,
+    const { destination, orientation } = framedView(
+      this.initialCenter,
       REGIONAL_CAMERA_CONSTRAINTS.cesium.initialHeightMeters,
     );
-    const orientation = {
-      heading: Cesium.Math.toRadians(REGIONAL_CAMERA_CONSTRAINTS.cesium.headingDegrees),
-      pitch: Cesium.Math.toRadians(REGIONAL_CAMERA_CONSTRAINTS.cesium.pitchDegrees),
-      roll: 0,
-    };
     if (options?.animate === false) this.viewer.camera.setView({ destination, orientation });
     else void this.viewer.camera.flyTo({ destination, orientation, duration: 1.2 });
   }
 
   setView(view: CameraView, options?: { animate?: boolean; speed?: number }): void {
     if (!this.viewer) return;
-    const destination = Cesium.Cartesian3.fromDegrees(
-      view.center[0],
-      view.center[1],
-      clampRegionalCameraHeight(zoomToAltitude(view.zoom)),
-    );
     // Orientation must be explicit: setView/flyTo inherit the camera's current
     // pitch when it's omitted, so moving to a low regional altitude while the
     // camera still holds the default global-view pitch aims it at the horizon
     // (empty space) instead of the ground — a black scene, not an error.
-    const orientation = {
-      heading: Cesium.Math.toRadians(REGIONAL_CAMERA_CONSTRAINTS.cesium.headingDegrees),
-      pitch: Cesium.Math.toRadians(REGIONAL_CAMERA_CONSTRAINTS.cesium.pitchDegrees),
-      roll: 0,
-    };
+    // framedView also places the camera behind view.center so the centre (a
+    // selected site, for example) is what the pitched view shows.
+    const { destination, orientation } = framedView(
+      view.center,
+      clampRegionalCameraHeight(zoomToAltitude(view.zoom)),
+    );
     if (options?.animate === false) {
       this.viewer.camera.setView({ destination, orientation });
     } else {
@@ -277,9 +258,11 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
 
   getView(): CameraView {
     if (!this.viewer) return { center: [0, 0], zoom: 0 };
-    const carto = Cesium.Cartographic.fromCartesian(this.viewer.camera.position);
+    const { camera, canvas } = this.viewer;
+    const carto = Cesium.Cartographic.fromCartesian(camera.position);
     return {
-      center: [Cesium.Math.toDegrees(carto.longitude), Cesium.Math.toDegrees(carto.latitude)],
+      // The centre is the ground point the view is aimed at, matching setView.
+      center: viewCenterOnGround(camera, canvas.clientWidth, canvas.clientHeight),
       zoom: altitudeToZoom(carto.height),
     };
   }
@@ -305,6 +288,43 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     this.providerLoadTimeout = null;
   }
 
+  private isCurrentProvider(viewer: Cesium.Viewer, loadGeneration: number): boolean {
+    return (
+      this.viewer === viewer
+      && !viewer.isDestroyed()
+      && loadGeneration === this.providerLoadGeneration
+      && !this.basemapFailed
+    );
+  }
+
+  /**
+   * Creates the Google tileset and hands it to the watcher. `attempt` is 1 for
+   * the initial load and 2 for the single retry after content stalled. A
+   * rejected creation (bad token, no network) is not retried: the ion endpoint
+   * answer is cached by Cesium for the page's lifetime anyway.
+   */
+  private loadGoogleProvider(
+    viewer: Cesium.Viewer,
+    container: HTMLElement,
+    loadGeneration: number,
+    attempt: 1 | 2,
+  ): void {
+    void createGoogleTileset()
+      .then((tileset) => {
+        if (!this.isCurrentProvider(viewer, loadGeneration)) {
+          tileset.destroy();
+          return;
+        }
+        // The root tileset resolving only proves the ion endpoint answered.
+        // Keep the startup timeout armed and the marker at google-loading
+        // until a tile's content has actually loaded; see watchProviderTileset.
+        viewer.scene.primitives.add(tileset);
+        this.watchProviderTileset(viewer, container, tileset, loadGeneration, attempt);
+        viewer.scene.requestRender();
+      })
+      .catch(() => this.activateGridFallback(viewer, container, loadGeneration));
+  }
+
   /**
    * Decides when the Google provider counts as usable. Cesium reports tile
    * content failures only through `tileFailed` (never by rejecting the
@@ -314,25 +334,28 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
    * - first `tileLoad`: content is rendering, so mark google-photorealistic and
    *   stop the startup timeout. No primitives are touched here: Cesium raises
    *   `tileLoad` during tileset traversal.
-   * - `tileFailed` before any content loaded: fail closed to the grid.
+   * - `tileFailed` before any content loaded: one failed tile is not fatal while
+   *   siblings are still in flight (Cesium keeps loading them), so judge only
+   *   after a short pause, and only if nothing is left in flight and nothing has
+   *   loaded (`tilesLoaded`). That is a stall: retry once with a fresh tileset
+   *   (a transient failure showed up as a single 400 on the first tile request),
+   *   and fall back to the grid if the second attempt stalls as well.
    * - `tileFailed` after content loaded: individual tiles fail routinely and the
    *   scene is still usable, so the listeners are already detached and Cesium's
    *   default console logging applies.
-   * - neither event: the startup timeout (still armed) falls back to the grid.
+   * - neither event: the startup timeout (still armed across both attempts)
+   *   falls back to the grid.
    */
   private watchProviderTileset(
     viewer: Cesium.Viewer,
     container: HTMLElement,
     tileset: Cesium.Cesium3DTileset,
     loadGeneration: number,
+    attempt: 1 | 2,
   ): void {
+    let stallCheck: number | null = null;
     const onTileLoad = (): void => {
-      if (
-        this.viewer !== viewer
-        || viewer.isDestroyed()
-        || loadGeneration !== this.providerLoadGeneration
-        || this.basemapFailed
-      ) return;
+      if (!this.isCurrentProvider(viewer, loadGeneration)) return;
       this.detachTilesetListeners?.();
       this.detachTilesetListeners = null;
       this.clearProviderLoadTimeout();
@@ -340,15 +363,43 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
       viewer.scene.requestRender();
     };
     const onTileFailed = (): void => {
-      this.activateGridFallback(viewer, container, loadGeneration);
+      if (stallCheck !== null) return;
+      stallCheck = window.setTimeout(() => {
+        stallCheck = null;
+        if (!this.isCurrentProvider(viewer, loadGeneration) || tileset.isDestroyed()) return;
+        // Still loading something: the next failure, a tileLoad or the startup
+        // timeout decides.
+        if (!tileset.tilesLoaded) return;
+        this.failProviderAttempt(viewer, container, loadGeneration, attempt);
+      }, GOOGLE_STALL_CHECK_MS);
     };
     tileset.tileLoad.addEventListener(onTileLoad);
     tileset.tileFailed.addEventListener(onTileFailed);
     this.providerTileset = tileset;
     this.detachTilesetListeners = () => {
+      if (stallCheck !== null) {
+        window.clearTimeout(stallCheck);
+        stallCheck = null;
+      }
       tileset.tileLoad.removeEventListener(onTileLoad);
       tileset.tileFailed.removeEventListener(onTileFailed);
     };
+  }
+
+  /** Content stalled: nothing in flight and nothing loaded. */
+  private failProviderAttempt(
+    viewer: Cesium.Viewer,
+    container: HTMLElement,
+    loadGeneration: number,
+    attempt: 1 | 2,
+  ): void {
+    if (!this.isCurrentProvider(viewer, loadGeneration)) return;
+    if (attempt === 2) {
+      this.activateGridFallback(viewer, container, loadGeneration);
+      return;
+    }
+    this.removeProviderTileset(viewer);
+    this.loadGoogleProvider(viewer, container, loadGeneration, 2);
   }
 
   private removeProviderTileset(viewer: Cesium.Viewer): void {
