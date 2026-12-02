@@ -24,7 +24,9 @@
       "control": "Data used to adjust or calibrate heights.",
       "geolocation": "Data used only to place pixels (terrain correction)."
     },
-    "vertical_datum": "Normalised labels: EGM96, EGM2008, PRVD02, NAVD88, MHW, MLLW, MSL (assumed), undeclared. vertical_datum_as_stated keeps the source's own words; vertical_datum_basis, where present, cites them. geoid_model, where present, names the hybrid geoid through which a survey reached a leveled datum (GEOID12B, GEOID18); two products on one datum through different geoids are kept as separate layers of one group."
+    "vertical_datum": "Normalised labels: EGM96, EGM2008, PRVD02, NAVD88, MHW, MLLW, MSL (assumed), undeclared. vertical_datum_as_stated keeps the source's own words; vertical_datum_basis, where present, cites them. geoid_model, where present, names the hybrid geoid through which a survey reached a leveled datum (GEOID12B, GEOID18); two products on one datum through different geoids are kept as separate layers of one group.",
+    "acquisition_window": "Collection window {start, end}: full dates, or a bare year or year-month that spans the whole period; null when not stated. Products whose windows do not overlap are separate collection epochs and are kept as separate layers of one group.",
+    "event": "A registered disturbance that changed the surface (hurricane, earthquake, landslide, dredging). When the merge policy keeps collection epochs apart, it names any event dated strictly between them. Add others the same way, each with a cited basis."
   },
   "products": [
     {
@@ -2153,6 +2155,25 @@
           "check": "abs_at_most"
         }
       ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "hurricane_maria_2017",
+      "name": "Hurricane Maria",
+      "date": "2017-09-20",
+      "kind": "hurricane",
+      "basis": {
+        "evidence_tier": "T1",
+        "sources": [
+          {
+            "source": "NOAA National Hurricane Center, Tropical Cyclone Report: Hurricane Maria (AL152017), R. J. Pasch, A. B. Penny and R. Berg, revised 4 January 2023, https://www.nhc.noaa.gov/data/tcr/AL152017_Maria.pdf (ETag \"6fa558-5f173f176c89f\")",
+            "statement": "Maria’s center crossed the southeast coast of Puerto Rico near Yabucoa around 1015 UTC 20 September",
+            "location": "Synoptic History, p. 2"
+          }
+        ],
+        "checked": "2026-12-02"
+      }
     }
   ]
 }

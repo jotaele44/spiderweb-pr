@@ -217,3 +217,14 @@ def test_geoid_statements_receipt_names_one_geoid_per_survey() -> None:
     assert stated["surveys"]["d24"]["geoid_models"] == ["GEOID18"]
     assert len(stated["surveys"]["d24"]["parts"]) == 6
     assert {b["project"] for b in stated["surveys"]["2018"]["blocks"]} == {f"PR_PRVI_{x}_2018" for x in "ADEFH"}
+
+
+def test_events_are_cited_and_maria_falls_between_the_lidar_collections(catalog: dict) -> None:
+    events = {e["event_id"]: e for e in catalog["events"]}
+    maria = events["hurricane_maria_2017"]
+    assert (maria["date"], maria["kind"], maria["basis"]["evidence_tier"]) == ("2017-09-20", "hurricane", "T1")
+    source = maria["basis"]["sources"][0]
+    assert "AL152017" in source["source"] and "Yabucoa" in source["statement"] and "20 September" in source["statement"]
+    products = products_by_id(catalog)
+    assert products["pr_commonwealth_lidar_2016"]["acquisition_window"]["end"] < maria["date"]
+    assert maria["date"] < products["usgs_lidar_2018_hurricane_maria"]["acquisition_window"]["start"]

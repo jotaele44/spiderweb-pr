@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import datetime as dt
 
 import pytest
 
@@ -13,7 +14,10 @@ from source_adapters.dem_platform.catalog import (  # noqa: E402
     products_by_id,
 )
 from source_adapters.dem_platform.policy import (  # noqa: E402
+    epoch_layers,
+    epoch_of,
     evaluate_platform_mix,
+    events_between,
     geolocation_dependencies,
     independent,
     layer_groups,
@@ -27,6 +31,11 @@ LANDSAT = "configs/remote_monitoring/providers.yaml#landsat_archive"
 @pytest.fixture(scope="module")
 def products() -> dict:
     return products_by_id(load_catalog())
+
+
+@pytest.fixture(scope="module")
+def events() -> list:
+    return load_catalog()["events"]
 
 
 def test_empty_selection_needs_review() -> None:
@@ -50,24 +59,53 @@ def test_spaceborne_and_airborne_stay_separate(products: dict) -> None:
     assert "mixed vertical datums" in joined
 
 
-def test_two_lidar_epochs_stay_separate_layers_of_one_group(products: dict) -> None:
-    # Both are PRVD02, reached through different geoids (2018: GEOID12B, D24: GEOID18).
-    result = evaluate_platform_mix([products["usgs_3dep_1m_pr_prvi_2018"], products["usgs_3dep_1m_pr_puertoricousvi_d24"]])
-    assert result.review_status == "pass"
-    assert result.merge_policy == "same_datum_separate_geoid_layers"
+def test_2018_and_d24_separate_by_geoid_and_epoch(products: dict, events: list) -> None:
+    # Both are PRVD02, reached through different geoids (2018: GEOID12B, D24: GEOID18), five years apart.
+    result = evaluate_platform_mix([products["usgs_3dep_1m_pr_prvi_2018"], products["usgs_3dep_1m_pr_puertoricousvi_d24"]],
+                                   events=events)
+    assert (result.merge_policy, result.review_status) == ("same_group_separate_layers", "pass")
     assert result.vertical_datums == ("PRVD02",)
     assert result.geoid_models == ("GEOID12B", "GEOID18")
+    assert result.separated_by == ("geoid_model", "acquisition_window")
+    assert result.epochs == ("2018-04-17..2019-04-19", "2023-12-27..2025-03-20")
     assert result.reasons == ()
-    assert result.notes and "difference them before any merge" in result.notes[0]
+    assert len(result.notes) == 2 and all("difference them before any merge" in n for n in result.notes)
+    assert "Maria" not in " ".join(result.notes)  # Maria came before both
 
 
-def test_same_geoid_products_merge_as_before(products: dict) -> None:
+def test_2016_and_2018_point_clouds_separate_by_epoch_naming_maria(products: dict, events: list) -> None:
+    # Same platform, surface, datum and geoid; Hurricane Maria fell between the two collections.
+    result = evaluate_platform_mix([products["pr_commonwealth_lidar_2016"], products["usgs_lidar_2018_hurricane_maria"]],
+                                   events=events)
+    assert (result.merge_policy, result.review_status) == ("same_group_separate_layers", "pass")
+    assert result.geoid_models == ("GEOID12B",)
+    assert result.separated_by == ("acquisition_window",)
+    assert result.epochs == ("2016-01-26..2017-03-16", "2018-04-17..2019-04-19")
+    assert result.notes == (
+        "collection windows 2016-01-26..2017-03-16 and 2018-04-17..2019-04-19 do not overlap; "
+        "Hurricane Maria (2017-09-20) falls between them: keep one layer per collection epoch "
+        "and difference them before any merge",)
+
+
+def test_epochs_separate_even_without_registered_events(products: dict) -> None:
+    result = evaluate_platform_mix([products["pr_commonwealth_lidar_2016"], products["usgs_lidar_2018_hurricane_maria"]])
+    assert result.merge_policy == "same_group_separate_layers"
+    assert "falls between" not in result.notes[0]
+
+
+def test_same_geoid_same_window_products_merge_as_before(products: dict) -> None:
     d24 = products["usgs_3dep_1m_pr_puertoricousvi_d24"]
     twin = copy.deepcopy(d24)
     twin["source_id"] = "d24_twin"
     result = evaluate_platform_mix([d24, twin])
     assert result.merge_policy == "same_platform_class_same_surface_same_datum"
-    assert result.notes == ()
+    assert (result.notes, result.separated_by) == ((), ())
+
+
+def test_srtm_and_nasadem_share_one_epoch(products: dict, events: list) -> None:
+    result = evaluate_platform_mix([products["nasa_srtmgl1_v003"], products["nasa_nasadem_hgt_v001"]], events=events)
+    assert result.merge_policy == "same_platform_class_same_surface_same_datum"
+    assert result.epochs == ("2000-02-11..2000-02-21",)
 
 
 def test_undeclared_geoid_counts_as_a_separate_realization(products: dict) -> None:
@@ -75,22 +113,74 @@ def test_undeclared_geoid_counts_as_a_separate_realization(products: dict) -> No
     unknown = copy.deepcopy(d24)
     unknown["source_id"], unknown["geoid_model"] = "d24_unknown_geoid", None
     result = evaluate_platform_mix([d24, unknown])
-    assert result.merge_policy == "same_datum_separate_geoid_layers"
+    assert result.merge_policy == "same_group_separate_layers"
+    assert result.separated_by == ("geoid_model",)
     assert result.geoid_models == ("GEOID18", "undeclared")
 
 
-def test_layer_groups_split_by_geoid_within_one_group(products: dict) -> None:
-    selected = [products[i] for i in ("usgs_3dep_1m_pr_prvi_2018", "usgs_3dep_1m_pr_puertoricousvi_d24", "nasa_srtmgl1_v003")]
+def _with_window(product: dict, source_id: str, start: str | None, end: str | None) -> dict:
+    out = copy.deepcopy(product)
+    out["source_id"], out["acquisition_window"] = source_id, {"start": start, "end": end}
+    return out
+
+
+@pytest.mark.parametrize("start, end, window", [
+    ("2016-01-26", "2017-03-16", (dt.date(2016, 1, 26), dt.date(2017, 3, 16))),
+    ("2019", "2019", (dt.date(2019, 1, 1), dt.date(2019, 12, 31))),
+    ("2020-02", "2020-02", (dt.date(2020, 2, 1), dt.date(2020, 2, 29))),
+    ("2016-01-26", None, (dt.date(2016, 1, 26), dt.date(2016, 1, 26))),
+    (None, None, None),
+])
+def test_epoch_of_reads_dates_years_and_nulls(products: dict, start, end, window) -> None:
+    assert epoch_of(_with_window(products["usgs_3dep_1m_pr_puertoricousvi_d24"], "x", start, end)) == window
+
+
+def test_overlapping_windows_join_one_layer(products: dict) -> None:
+    base = products["usgs_3dep_1m_pr_puertoricousvi_d24"]
+    layers = epoch_layers([_with_window(base, "c", "2018", "2018"),
+                           _with_window(base, "a", "2016-01-01", "2016-06-30"),
+                           _with_window(base, "b", "2016-05-01", "2016-12-31"),
+                           _with_window(base, "u", None, None)])
+    assert [(layer["label"], layer["source_ids"]) for layer in layers] == [
+        ("2016-01-01..2016-12-31", ("a", "b")), ("2018-01-01..2018-12-31", ("c",)), ("undated", ("u",))]
+
+
+def test_undated_products_are_a_layer_of_their_own(products: dict) -> None:
+    base = products["usgs_3dep_1m_pr_puertoricousvi_d24"]
+    result = evaluate_platform_mix([_with_window(base, "dated", "2019", "2019"), _with_window(base, "u", None, None)])
+    assert result.separated_by == ("acquisition_window",)
+    assert result.epochs == ("2019-01-01..2019-12-31", "undated")
+    assert "u has no collection window and cannot be placed in time" in result.notes[0]
+    assert "do not overlap" not in result.notes[0]
+
+
+def test_an_event_counts_only_strictly_between_windows() -> None:
+    earlier, later = (dt.date(2016, 1, 1), dt.date(2017, 3, 16)), (dt.date(2018, 4, 17), dt.date(2019, 1, 1))
+    def on(day: str) -> list:
+        return events_between(earlier, later, [{"name": "e", "date": day}])
+    assert on("2017-09-20") and on("2017-03-17") and on("2018-04-16")
+    assert not on("2017-03-16") and not on("2018-04-17") and not on("2016-06-01") and not on("2019-06-01")
+
+
+def test_layer_groups_split_by_geoid_and_epoch(products: dict) -> None:
+    selected = [products[i] for i in ("usgs_3dep_1m_pr_prvi_2018", "usgs_3dep_1m_pr_puertoricousvi_d24", "nasa_srtmgl1_v003",
+                                      "pr_commonwealth_lidar_2016", "usgs_lidar_2018_hurricane_maria")]
     groups = layer_groups(selected)
     assert groups[("airborne", "bare_earth", "PRVD02")] == {
-        "GEOID12B": ("usgs_3dep_1m_pr_prvi_2018",), "GEOID18": ("usgs_3dep_1m_pr_puertoricousvi_d24",)}
-    assert groups[("spaceborne", "radar_scattering_surface", "EGM96")] == {"undeclared": ("nasa_srtmgl1_v003",)}
+        ("GEOID12B", "2018-04-17..2019-04-19"): ("usgs_3dep_1m_pr_prvi_2018",),
+        ("GEOID18", "2023-12-27..2025-03-20"): ("usgs_3dep_1m_pr_puertoricousvi_d24",)}
+    assert groups[("airborne", "point_cloud", "PRVD02")] == {
+        ("GEOID12B", "2016-01-26..2017-03-16"): ("pr_commonwealth_lidar_2016",),
+        ("GEOID12B", "2018-04-17..2019-04-19"): ("usgs_lidar_2018_hurricane_maria",)}
+    assert groups[("spaceborne", "radar_scattering_surface", "EGM96")] == {
+        ("undeclared", "2000-02-11..2000-02-21"): ("nasa_srtmgl1_v003",)}
 
 
 def test_policy_dict_keeps_its_keys(products: dict) -> None:
     d = evaluate_platform_mix([products["nasa_srtmgl1_v003"]]).as_dict()
     assert {"source_ids", "platform_classes", "surface_models", "vertical_datums", "merge_policy", "review_status", "reasons"} <= d.keys()
     assert d["geoid_models"] == ["undeclared"] and d["notes"] == []
+    assert d["separated_by"] == [] and d["epochs"] == ["2000-02-11..2000-02-21"]
 
 
 def test_compiled_products_are_never_merged_as_independent(products: dict) -> None:

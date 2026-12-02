@@ -162,14 +162,29 @@ checks that each observation still holds; when one is fixed, mark the conflict
 - **Undeclared datum.** `undeclared` always needs review (for example the 2004 USACE lidar,
   whose datum is "User Specified"). COP30 (EGM2008) and AW3D30 (EGM96) now have cited
   datums; see [Vertical datums of COP30 and AW3D30](#vertical-datums-of-cop30-and-aw3d30).
-- **One datum, different geoid realizations.** A leveled datum such as PRVD02 is reached
-  from GNSS heights through a hybrid geoid, recorded in the optional `geoid_model`. When
-  sources otherwise pass but use different geoids (or one does not state it), the result
-  is `same_datum_separate_geoid_layers` with `pass` and a note: they stay in one group,
-  one layer per geoid, so the difference between them can be measured before any merge.
-  The 2018 and D24 3DEP DEMs are this case (GEOID12B and GEOID18).
-  `layer_groups()` returns the grouping (platform class, surface, datum) and its layers
-  by geoid; `check --sources` prints both.
+- **Same group, separate layers.** Sources that otherwise pass are still kept apart,
+  as separate layers of one group, when they differ in either of two ways. The result
+  is `same_group_separate_layers` with `pass`. `separated_by` names the reasons and each
+  one gets a note, so the difference between the layers can be measured before any merge.
+  - *Geoid realization.* A leveled datum such as PRVD02 is reached from GNSS heights
+    through a hybrid geoid, recorded in the optional `geoid_model`. Different geoids, or
+    one not stated, are separate layers. The 2018 and D24 3DEP DEMs are this case
+    (GEOID12B and GEOID18).
+  - *Collection epoch.* Products whose `acquisition_window`s do not overlap measured
+    different surfaces. Overlapping windows join one epoch, and a bare year spans the
+    whole year. A product with no window is its own `undated` layer, which cannot be
+    placed in time. The 2016 Commonwealth and 2018 Maria point clouds are this case
+    (2016-01-26..2017-03-16 and 2018-04-17..2019-04-19). The 2018 and D24 DEMs differ in
+    epoch as well as geoid. `epochs` lists the layers' windows.
+- **Events between epochs.** The catalog's `events` register holds disturbances that
+  changed the surface, each with a cited basis. A note names any event dated strictly
+  between two windows; for the 2016 and 2018 point clouds it reads "Hurricane Maria
+  (2017-09-20) falls between them". The first entry is Hurricane Maria, whose center
+  crossed the southeast coast near Yabucoa around 1015 UTC on 20 September 2017 (NHC
+  Tropical Cyclone Report AL152017, p. 2; T1). Others are added the same way.
+
+`layer_groups()` returns each grouping (platform class, surface, datum) with its layers
+keyed by geoid and epoch. `check --sources` prints both and passes the catalog's events.
 
 `shared_acquisition_roots()` decides whether two sources can corroborate each
 other. Roots are canonical ids, not platform names: NASA's CMR records name the
@@ -336,8 +351,10 @@ Landsat and SRTM dependent measurements.
   re-referenced to PRVD02 through GEOID18, so a layer built from it is a different
   realization from the USGS deliverables. Receipt:
   `evidence/dem_sources/3dep_vertical_realization_2026-11-30/geoid_statements_2016.json`.
-- The merge policy has no epoch rule. The 2016 and 2018 point clouds share platform,
-  surface, datum and geoid, so they pass, although Hurricane Maria fell between them.
+- The event register holds one event, Hurricane Maria. Disturbances between the 2018
+  and D24 collections, such as the January 2020 earthquakes in southwestern Puerto Rico
+  and Hurricane Fiona (September 2022), are not registered yet. So the note for 2018
+  against D24 separates the epochs but names no event.
 - No EGM2008 to EGM96 conversion is applied in the catalog's merge policy, so COP30
   stays a separate layer from SRTM, NASADEM and AW3D30.
 - AW3D30's datum is cited from its distributor, not yet from JAXA's own document.
