@@ -10,6 +10,22 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Fixed
+- **EarthGPT imagery bridge and priis.db import.** Before this, three things failed.
+  The GIBS provider never loaded (wrong class name) and fell back to OSM without a word.
+  The importer could not read ranked targets, which carry `centroid_lat`/`centroid_lon`
+  rather than `lat`/`lon`: the CLI exited 3 on its default input and the LLM tool wrote
+  them at (0, 0). `analyze_location` also reported a provider it never fetched from.
+  `earthgpt/tiles_provider.py` now returns the provider that served each tile, and
+  `pipeline.analyze_node` takes an optional `fetch=`. `integration/earthgpt_sqlite_import.py`
+  is the single import path: it detects tile and corridor rows and skips rows without
+  coordinates and failed tiles. Site and anomaly IDs are keyed on coordinates, and every
+  site is tagged `earthgpt_predicted`. `llm/earthgpt_tool.py` reuses it. Seam chains carry
+  no coordinates and are no longer accepted.
+  Anomaly rows follow the PRIIS API contract the frontend validates
+  (`server/frontend/src/schemas/priis.ts`): category `imagery` (tiles) or `spatial`
+  (corridors), band `lo`/`md`/`hi`, score 0–1, factors as `{tag, note}`, and JSON arrays
+  for contracts and events. A location rescored below the anomaly threshold has its earlier
+  importer-written anomaly removed rather than left stale.
 - **Visualization engine review findings.** Publication export now re-verifies the
   artifact and receipt on disk; a non-metre vertical unit is rejected
   (`UNSUPPORTED_VERTICAL_UNIT`); a 3D run without a DEM reports `NO_RASTER` instead of

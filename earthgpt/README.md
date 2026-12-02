@@ -11,6 +11,22 @@ release pipeline.
   corridor graphing, lightweight feature extraction.
 - `async_fetch.py`, `cache_index.py`, `io_utils.py`, `ios_profile.py` — fetch,
   caching, and IO helpers.
+- `tiles_provider.py` — imagery provider bridge. Routes tile fetches through
+  OSM (`tiles.py`, the default), NASA GIBS or Sentinel Hub
+  (`imagery/providers/`), falling back to OSM when a provider fails.
+  `fetch_tile_xy_with_provenance()` returns the provider that actually served
+  the tile. Pass it to `pipeline.analyze_node(..., fetch=...)` to score
+  provider imagery.
+
+## Configuration
+- `EARTHGPT_TILE_PROVIDER` — `osm` (default), `gibs` or `sentinelhub`.
+- `EARTHGPT_DATE_RANGE` — `YYYY-MM-DD/YYYY-MM-DD` for GIBS / Sentinel Hub
+  (default `2024-01-01/2024-03-31`).
+- The GIBS layer is the imagery package's `IMAGERY_GIBS_LAYER`; Sentinel Hub
+  needs `SENTINELHUB_CLIENT_ID` / `SENTINELHUB_CLIENT_SECRET`.
+
+To load EarthGPT output into `priis.db`, see
+`integration/earthgpt_sqlite_import.py` (CLI) and `llm/earthgpt_tool.py`.
 
 ## Install
 ```bash
