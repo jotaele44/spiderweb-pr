@@ -43,8 +43,11 @@ python3 scripts/prewarm_eri_tiles.py --dataset pre_event_2022_cb2201a --bbox=-66
 ```
 
 Drop `--dry-run` to render. Write the bbox with `=`, since its west longitude
-starts with `-`. A run whose estimated size exceeds the budget is refused unless
-`--force` is given.
+starts with `-`. The whole area has to fit, tiles already cached included: a run
+whose area would exceed 90 % of the budget (the level eviction trims to) is
+refused unless `--force` is given. A run succeeds only if every tile of the area
+is in the cache at the end; a tile that could not be saved, or was evicted,
+makes it exit 1.
 
 ## Key public entry points
 
