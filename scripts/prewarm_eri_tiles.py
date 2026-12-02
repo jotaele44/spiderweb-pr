@@ -21,8 +21,10 @@ Write the bbox as ``--bbox=W,S,E,N``: Puerto Rico's west longitudes start with
 
 The cache directory and budget are the backend's: SPIDERWEB_DATA_HOME selects
 the desktop workspace, ERI_TILE_CACHE_MAX_BYTES the budget (default 500 MiB).
-A run whose estimated size exceeds the budget is refused, because it would
-evict its own output; pass --force to run it anyway.
+The whole area must fit, tiles already cached included: a run whose area would
+exceed 90 % of the budget is refused, because eviction would delete part of it;
+pass --force to run it anyway. The run succeeds only if every tile of the area
+is in the cache at the end.
 """
 
 from __future__ import annotations
@@ -134,7 +136,12 @@ def run(
     force: bool = False,
     out: Callable[[str], None] = print,
 ) -> int:
-    """Plan, check the budget, render. Returns a process exit code."""
+    """Plan, check the budget, render, confirm. Returns a process exit code.
+
+    Success means every tile of the requested area is on disk at the end, not
+    merely that it was rendered: a tile the cache could not store, or one evicted
+    during the run, makes the run fail.
+    """
     disk = service.disk
     if not disk.enabled:
         out(
@@ -143,8 +150,9 @@ def run(
         )
         return 2
 
+    targets: list[tuple[eri.Dataset, Tile]] = []
     jobs: list[tuple[eri.Dataset, Tile]] = []
-    already = 0
+    cached_bytes = 0
     for dataset in datasets:
         try:
             footprints = service.footprints(dataset)
@@ -152,32 +160,51 @@ def run(
             out(f"{dataset.id}: bucket listing unavailable ({exc})")
             return 1
         tiles, too_dense = plan_tiles(dataset, footprints, bbox, zooms)
-        todo = [t for t in tiles if not disk.contains(dataset, *t)]
-        already += len(tiles) - len(todo)
-        jobs.extend((dataset, t) for t in todo)
-        line = f"{dataset.id}: {len(tiles)} tiles with imagery, {len(todo)} to render"
+        todo = 0
+        for tile in tiles:
+            targets.append((dataset, tile))
+            size = disk.cached_size(dataset, *tile)
+            if size is None:
+                jobs.append((dataset, tile))
+                todo += 1
+            else:
+                cached_bytes += size
+        line = f"{dataset.id}: {len(tiles)} tiles with imagery, {todo} to render"
         if too_dense:
             cap = eri.MAX_IMAGES_PER_TILE
             line += f", {too_dense} skipped (over {cap} images; zoom in)"
         out(line)
 
+    already = len(targets) - len(jobs)
     estimate = len(jobs) * ESTIMATED_TILE_BYTES
+    # The whole area has to fit, cached tiles included, and below the level
+    # eviction trims to, or the run would delete part of what it was asked for.
+    target_bytes = cached_bytes + estimate
     budget = disk.budget
     budget_text = "unlimited" if budget is None else f"{budget / 1e6:.0f} MB"
     out(
-        f"Total: {len(jobs)} to render, {already} already cached, "
-        f"~{estimate / 1e6:.0f} MB estimated, budget {budget_text},"
+        f"Total: {len(jobs)} to render, {already} already cached; "
+        f"area ~{target_bytes / 1e6:.0f} MB ({cached_bytes / 1e6:.0f} MB cached"
+        f" + ~{estimate / 1e6:.0f} MB to render), budget {budget_text},"
         f" cache {disk.directory}"
     )
     if dry_run or not jobs:
         return 0
-    if budget is not None and estimate > budget and not force:
-        out(
-            "Refusing: the estimate exceeds the cache budget, so the run would evict "
-            f"its own tiles. Narrow --bbox/--zooms, raise {eri.TILE_CACHE_BUDGET_ENV}, "
-            "or pass --force."
-        )
-        return 2
+    if budget is not None and target_bytes > budget * eri.EVICT_TO_FRACTION:
+        if not force:
+            out(
+                "Refusing: the area would not fit in the cache budget, so the run "
+                "would evict part of it. Narrow --bbox/--zooms, raise "
+                f"{eri.TILE_CACHE_BUDGET_ENV}, or pass --force."
+            )
+            return 2
+        out("Warning: --force given; part of the area will be evicted again.")
+
+    # Tiles of the area that are already cached become the most recently used,
+    # so if anything must be evicted it is other tiles first.
+    for dataset, tile in targets:
+        if (dataset, tile) not in jobs:
+            disk.touch(dataset, *tile)
 
     rendered = failed = 0
     started = time.monotonic()
@@ -188,25 +215,44 @@ def run(
         }
         for done, future in enumerate(as_completed(futures), start=1):
             dataset, tile = futures[future]
+            where = f"{dataset.id} {tile[0]}/{tile[1]}/{tile[2]}"
             try:
                 future.result()
-                rendered += 1
             except eri.RendererUnavailable:
                 out("Rendering needs rasterio (install the 'server' extra).")
                 pool.shutdown(cancel_futures=True)
                 return 2
             except Exception as exc:  # noqa: BLE001 - keep going; report at the end
                 failed += 1
-                out(f"  failed {dataset.id} {tile[0]}/{tile[1]}/{tile[2]}: {exc}")
+                out(f"  failed {where}: {exc}")
+            else:
+                if disk.contains(dataset, *tile):
+                    rendered += 1
+                else:
+                    failed += 1
+                    out(f"  failed {where}: rendered but not saved to the cache")
             if done % PROGRESS_EVERY == 0 or done == len(jobs):
                 elapsed = time.monotonic() - started
                 out(f"  {done}/{len(jobs)} done, {elapsed:.0f} s elapsed")
 
+    missing = sum(1 for dataset, tile in targets if not disk.contains(dataset, *tile))
     stats = disk.stats()
+    if stats.get("entries") is None:
+        cache_text = f"cache size unknown ({stats.get('error', 'unreadable')})"
+    else:
+        cache_text = (
+            f"cache now {stats['entries']} tiles, {stats['bytes'] / 1e6:.1f} MB"
+        )
     out(
-        f"Rendered {rendered}, failed {failed}, already cached {already}. "
-        f"Cache now {stats['entries']} tiles, {stats['bytes'] / 1e6:.1f} MB."
+        f"Rendered and saved {rendered}, failed {failed}, already cached {already}; "
+        f"{cache_text}."
     )
+    if missing:
+        out(
+            f"{missing} of the area's {len(targets)} tiles are not in the cache now "
+            "(not saved, or evicted); the area is not fully available offline."
+        )
+        return 1
     return 1 if failed else 0
 
 
