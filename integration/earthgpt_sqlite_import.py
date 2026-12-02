@@ -58,7 +58,12 @@ ANOMALY_MIN_RISK = 30.0  # rows at or above this risk also get an anomaly row
 DECISION_THRESHOLD = 50.0  # mirrors earthgpt.config.ANOMALY_THRESHOLD (0.5) on 0–100
 
 SITE_KINDS = {"tile": "earthgpt_tile", "corridor": "earthgpt_corridor"}
-ANOMALY_CATEGORIES = {"tile": "satellite_tile", "corridor": "earthgpt_corridor"}
+
+# Anomaly rows must satisfy the PRIIS API contract that the frontend validates
+# (server/frontend/src/schemas/priis.ts, AnomalySchema): category from its enum,
+# band "lo" | "md" | "hi", score on 0–1, factors as {tag, note}, and JSON arrays
+# (never NULL) for contracts / event_ids / contradictions.
+ANOMALY_CATEGORIES = {"tile": "imagery", "corridor": "spatial"}
 
 # Risk fields, in precedence order. All are on a 0–100 scale.
 _RISK_FIELDS = ("risk_final_v2_0_100", "risk_final_v3_0_100", "max_risk", "mean_risk")
@@ -69,6 +74,7 @@ _STAT_KEYS = (
     "rows_read",
     "sites_upserted",
     "anomalies_upserted",
+    "anomalies_removed",
     "skipped_no_coords",
     "skipped_failed",
     "skipped_min_risk",
@@ -81,14 +87,12 @@ def empty_stats() -> dict[str, int]:
 
 
 def risk_to_band(risk: float) -> str:
-    """Map a 0–100 risk score to a PRIIS anomaly band."""
+    """Map a 0–100 risk score to a PRIIS anomaly band ("lo" | "md" | "hi")."""
     if risk >= 75:
-        return "critical"
+        return "hi"
     if risk >= 50:
-        return "high"
-    if risk >= 30:
-        return "medium"
-    return "low"
+        return "md"
+    return "lo"
 
 
 # ── Row normalisation ─────────────────────────────────────────────────────────
@@ -216,21 +220,43 @@ def _site_name(node: dict) -> str:
 
 
 def _factors(node: dict) -> str:
-    keys = (
-        ("risk_score", "risk_score"),
-        ("entropy", "entropy"),
-        ("edge_density", "edge_density"),
-        ("banding", "banding"),
-        ("axis_coherence", "axis_coherence"),
-        ("zoom", "zoom"),
-        ("node_count", "node_count"),
-        ("rank", "rank"),
-        ("rank_score", "rank_score"),
+    """Anomaly factors as PRIIS AnomalyFactor objects: {tag, note}."""
+    factors = [
+        {"tag": "imagery", "note": f"EarthGPT risk {node['risk_score']:.1f}/100"}
+    ]
+
+    metrics = [
+        (label, node.get(key))
+        for label, key in (
+            ("entropy", "entropy"),
+            ("edge density", "edge_density"),
+            ("banding", "banding"),
+            ("axis coherence", "axis_coherence"),
+        )
+        if node.get(key) is not None
+    ]
+    if node["shape"] == "tile" and node.get("zoom") is not None:
+        metrics.append(("zoom", node["zoom"]))
+    if metrics:
+        note = "; ".join(f"{label} {value:g}" for label, value in metrics)
+        factors.append({"tag": "imagery", "note": note})
+
+    if node["shape"] == "corridor":
+        parts = [f"corridor of {node.get('node_count') or '?'} tiles"]
+        if node.get("rank") is not None:
+            parts.append(f"rank {node['rank']}")
+        if node.get("rank_score") is not None:
+            parts.append(f"rank score {node['rank_score']:g}")
+        factors.append({"tag": "spatial", "note": ", ".join(parts)})
+
+    factors.append(
+        {
+            "tag": "source",
+            "note": f"{SOURCE_TAG} (evidence tier {EVIDENCE_TIER}): "
+            "predicted, not confirmed",
+        }
     )
-    factors = [{"label": label, "value": node.get(key)} for label, key in keys]
-    factors.append({"label": "provenance", "value": SOURCE_TAG})
-    factors.append({"label": "tier", "value": EVIDENCE_TIER})
-    return json.dumps([f for f in factors if f["value"] is not None])
+    return json.dumps(factors)
 
 
 def _summary(node: dict) -> str:
@@ -255,6 +281,11 @@ def upsert_nodes(
 ) -> dict[str, int]:
     """
     Upsert normalised nodes into ``sites`` (+ ``anomalies`` when warranted).
+
+    IDs are deterministic, so rows hold the latest result for a location, not
+    a history. When a location is rescored below the anomaly threshold, the
+    importer-owned anomaly row from an earlier import is removed. Failed tiles
+    and rows under ``min_risk`` are skipped and leave existing rows untouched.
 
     The caller owns the transaction: commit or roll back ``con`` afterwards.
     With ``dry_run`` the counts are what would be written and ``con`` is unused.
@@ -303,8 +334,8 @@ def upsert_nodes(
                     """
                     INSERT INTO anomalies
                         (id, title, category, score, band, site_id, summary,
-                         factors, confidence, contradictions)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         factors, contracts, event_ids, confidence, contradictions)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, '[]', '[]', ?, ?)
                     ON CONFLICT(id) DO UPDATE SET
                         score=excluded.score, band=excluded.band,
                         summary=excluded.summary, factors=excluded.factors
@@ -313,7 +344,7 @@ def upsert_nodes(
                         anomaly_id,
                         f"EarthGPT {node['shape']} anomaly — {_site_name(node)}",
                         ANOMALY_CATEGORIES[node["shape"]],
-                        node["risk_score"],
+                        node["score"],  # 0–1, as the PRIIS UI expects
                         node["band"],
                         site_id,
                         _summary(node),
@@ -323,6 +354,14 @@ def upsert_nodes(
                     ),
                 )
                 stats["anomalies_upserted"] += 1
+            else:
+                # Rescored below the threshold: drop the anomaly an earlier
+                # import wrote for this location, so it does not go stale.
+                removed = con.execute(
+                    "DELETE FROM anomalies WHERE id = ? AND category = ?",
+                    (anomaly_id, ANOMALY_CATEGORIES[node["shape"]]),
+                ).rowcount
+                stats["anomalies_removed"] += max(removed, 0)
         except sqlite3.Error as exc:
             stats["errors"] += 1
             print(f"  WARN upsert failed for {node['node_id']}: {exc}", file=sys.stderr)
@@ -454,6 +493,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         f"\n  rows read: {stats['rows_read']}"
         f"\n  sites {verb}: {stats['sites_upserted']}"
         f"\n  anomalies {verb}: {stats['anomalies_upserted']}"
+        f"\n  stale anomalies removed: {stats['anomalies_removed']}"
         f"\n  skipped (no coordinates): {stats['skipped_no_coords']}"
         f"\n  skipped (failed tiles): {stats['skipped_failed']}"
         f"\n  skipped (below min-risk): {stats['skipped_min_risk']}"

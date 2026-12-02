@@ -1,6 +1,8 @@
 """Tests for integration/earthgpt_sqlite_import.py (EarthGPT → priis.db)."""
 
+import asyncio
 import json
+import re
 import sqlite3
 from pathlib import Path
 
@@ -10,9 +12,9 @@ from earthgpt.corridor_graph import build_corridor_candidates
 from earthgpt.target_ranker import run_target_ranker
 from integration import earthgpt_sqlite_import as imp
 
-SCHEMA = (
-    Path(__file__).resolve().parent.parent / "server" / "database" / "schema_sqlite.sql"
-)
+REPO = Path(__file__).resolve().parent.parent
+SCHEMA = REPO / "server" / "database" / "schema_sqlite.sql"
+PRIIS_TS = REPO / "server" / "frontend" / "src" / "schemas" / "priis.ts"
 
 
 # ── Fixtures built from the real producers' output shapes ─────────────────────
@@ -97,7 +99,7 @@ def test_tile_row_normalises(tiles):
     assert node["shape"] == "tile"
     assert (node["lat"], node["lon"]) == (18.3, -66.7)
     assert node["risk_score"] == 80.0
-    assert node["band"] == "critical"
+    assert node["band"] == "hi"
     assert node["node_id"] == "16_1_1"
 
 
@@ -146,12 +148,12 @@ def test_zero_latitude_is_a_coordinate():
 @pytest.mark.parametrize(
     "risk,band",
     [
-        (0, "low"),
-        (29.99, "low"),
-        (30, "medium"),
-        (50, "high"),
-        (75, "critical"),
-        (100, "critical"),
+        (0, "lo"),
+        (49.99, "lo"),
+        (50, "md"),
+        (74.99, "md"),
+        (75, "hi"),
+        (100, "hi"),
     ],
 )
 def test_risk_to_band(risk, band):
@@ -190,8 +192,8 @@ def test_rows_are_tagged_predicted(db, tiles):
     )
     con.close()
     assert kinds == {imp.SOURCE_TAG}
-    assert cats == {"satellite_tile"}
-    assert {"label": "provenance", "value": imp.SOURCE_TAG} in factors
+    assert cats == {"imagery"}
+    assert any(f["tag"] == "source" and imp.SOURCE_TAG in f["note"] for f in factors)
 
 
 def test_skips_are_counted(db, tiles):
@@ -289,3 +291,131 @@ def test_cli_rows_without_coordinates_exit_3(tmp_path):
         tmp_path / "seam_chains.jsonl", [{"chain_id": "c", "max_seam_score": 1}]
     )
     assert imp.main(["--input", str(src), "--dry-run"]) == 3
+
+
+# ── Re-scoring reconciles earlier anomalies ───────────────────────────────────
+
+
+def _anomaly_rows(db):
+    con = sqlite3.connect(db)
+    try:
+        return con.execute("SELECT id, score, band FROM anomalies").fetchall()
+    finally:
+        con.close()
+
+
+def _import(db, rows, **kwargs):
+    con = sqlite3.connect(db)
+    try:
+        stats = imp.import_rows(rows, con, **kwargs)
+        con.commit()
+        return stats
+    finally:
+        con.close()
+
+
+def test_rescore_below_threshold_removes_stale_anomaly(db):
+    _import(db, [_tile("16_1_1", 18.3, -66.7, 80.0)])
+    assert len(_anomaly_rows(db)) == 1
+
+    stats = _import(db, [_tile("16_1_1", 18.3, -66.7, 10.0)])
+    assert stats["anomalies_removed"] == 1
+    assert _anomaly_rows(db) == []
+    assert _counts(db)[0] == 1  # the site itself stays, with its latest import
+
+
+def test_rescore_above_threshold_updates_in_place(db):
+    _import(db, [_tile("16_1_1", 18.3, -66.7, 80.0)])
+    _import(db, [_tile("16_1_1", 18.3, -66.7, 55.0)])
+    rows = _anomaly_rows(db)
+    assert len(rows) == 1
+    assert rows[0][1:] == (0.55, "md")
+
+
+@pytest.mark.parametrize(
+    "rescore, kwargs",
+    [
+        (_tile("16_1_1", 18.3, -66.7, 0.0, status="no_image", decision="no_data"), {}),
+        (_tile("16_1_1", 18.3, -66.7, 10.0), {"min_risk": 30}),
+    ],
+    ids=["failed-tile", "below-min-risk"],
+)
+def test_skipped_rows_leave_existing_anomaly(db, rescore, kwargs):
+    _import(db, [_tile("16_1_1", 18.3, -66.7, 80.0)])
+    stats = _import(db, [rescore], **kwargs)
+    assert stats["anomalies_removed"] == 0
+    assert len(_anomaly_rows(db)) == 1
+
+
+def test_reconcile_never_touches_other_anomalies(db):
+    con = sqlite3.connect(db)
+    con.execute(
+        "INSERT INTO anomalies (id, title, category, score, band, summary) "
+        "VALUES ('DEMO-AN-1', 'other', 'imagery', 0.9, 'hi', 'not ours')"
+    )
+    con.commit()
+    con.close()
+    _import(db, [_tile("16_1_1", 18.3, -66.7, 10.0)])
+    assert [r[0] for r in _anomaly_rows(db)] == ["DEMO-AN-1"]
+
+
+# ── PRIIS API contract (what the frontend validates) ──────────────────────────
+
+
+def _zod_object(name):
+    text = PRIIS_TS.read_text()
+    match = re.search(rf"export const {name} = z\.object\(\{{(.*?)\n\}}\);", text, re.S)
+    assert match, f"{name} not found in {PRIIS_TS}"
+    return match.group(1)
+
+
+def _zod_enum(schema, field):
+    match = re.search(rf"\b{field}: z\.enum\(\[(.*?)\]\)", _zod_object(schema), re.S)
+    assert match, f"{schema}.{field} enum not found"
+    return set(re.findall(r'"([^"]+)"', match.group(1)))
+
+
+def _confidence_literals():
+    line = re.search(r"ConfidenceSchema = (.*);", PRIIS_TS.read_text()).group(1)
+    return {int(v) for v in re.findall(r"z\.literal\((\d+)\)", line)}
+
+
+def test_imported_rows_satisfy_priis_api_contract(
+    db, tiles, ranked_targets, monkeypatch
+):
+    """Rows served by the real /anomalies and /sites handlers pass the frontend
+    contract in server/frontend/src/schemas/priis.ts."""
+    pytest.importorskip("fastapi")
+    pytest.importorskip("aiosqlite")
+    import server.backend.main as backend
+
+    _import(db, tiles + ranked_targets)
+    monkeypatch.setattr(backend, "DB_PATH", db)
+    anomalies = asyncio.run(backend.list_anomalies())
+    sites = asyncio.run(backend.list_sites())
+
+    categories = _zod_enum("AnomalySchema", "category")
+    bands = _zod_enum("AnomalySchema", "band")
+    tags = _zod_enum("AnomalyFactorSchema", "tag")
+    confidences = _confidence_literals()
+    assert {"imagery", "spatial"} <= categories and bands == {"lo", "md", "hi"}
+
+    assert {a["category"] for a in anomalies} == {"imagery", "spatial"}
+    for a in anomalies:
+        assert isinstance(a["id"], str) and isinstance(a["title"], str)
+        assert isinstance(a["summary"], str) and isinstance(a["siteId"], str)
+        assert a["category"] in categories
+        assert a["band"] in bands
+        assert isinstance(a["score"], float) and 0.0 <= a["score"] <= 1.0
+        assert a["confidence"] in confidences
+        for key in ("contracts", "events", "contradictions"):
+            assert isinstance(a[key], list), key
+        assert a["factors"], "every imported anomaly explains itself"
+        for factor in a["factors"]:
+            assert set(factor) == {"tag", "note"}
+            assert factor["tag"] in tags and isinstance(factor["note"], str)
+
+    assert len(sites) == len(tiles) + len(ranked_targets)
+    for site in sites:
+        assert isinstance(site["lat"], float) and isinstance(site["lng"], float)
+        assert isinstance(site["sensitive"], bool) and isinstance(site["kind"], str)

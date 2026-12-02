@@ -21,6 +21,11 @@ GitHub Release using the matching section below (T6-53).
   coordinates and failed tiles. Site and anomaly IDs are keyed on coordinates, and every
   site is tagged `earthgpt_predicted`. `llm/earthgpt_tool.py` reuses it. Seam chains carry
   no coordinates and are no longer accepted.
+  Anomaly rows follow the PRIIS API contract the frontend validates
+  (`server/frontend/src/schemas/priis.ts`): category `imagery` (tiles) or `spatial`
+  (corridors), band `lo`/`md`/`hi`, score 0–1, factors as `{tag, note}`, and JSON arrays
+  for contracts and events. A location rescored below the anomaly threshold has its earlier
+  importer-written anomaly removed rather than left stale.
 - **Visualization engine review findings.** Publication export now re-verifies the
   artifact and receipt on disk; a non-metre vertical unit is rejected
   (`UNSUPPORTED_VERTICAL_UNIT`); a 3D run without a DEM reports `NO_RASTER` instead of

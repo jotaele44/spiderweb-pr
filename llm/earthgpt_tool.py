@@ -73,7 +73,7 @@ def _error_result(result: dict[str, Any], message: str) -> dict[str, Any]:
             "decision": "error",
             "risk_score": 0.0,
             "score": 0.0,
-            "band": "low",
+            "band": "lo",
         }
     )
     return result
@@ -103,8 +103,9 @@ def analyze_location(
     upserted into priis.db (sites, plus anomalies when risk warrants).
 
     Returns a dict with: node_id, lat, lon, x, y, zoom, decision, risk_score
-    (0–100), score (0–1), band, provider, provider_requested, ts_epoch,
-    site_written, anomaly_written, status ("ok" | "error"), error.
+    (0–100), score (0–1), band ("lo" | "md" | "hi"), provider,
+    provider_requested, ts_epoch, site_written, anomaly_written,
+    status ("ok" | "error"), error.
     """
     result: dict[str, Any] = {
         "lat": round(lat, 6),
