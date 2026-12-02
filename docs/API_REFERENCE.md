@@ -23,13 +23,28 @@ are the ones the Spatial map's "Aerial imagery" controls call:
 | Route | Returns |
 |---|---|
 | `GET /imagery/eri/datasets` | The flights registered in `configs/eri_imagery_sources.yaml` (id, label, event, date, extent, zoom range, link to the flight in the NOAA bucket). `503` if the registry is unavailable. |
-| `GET /imagery/eri/{dataset_id}/footprints.geojson` | One polygon per source image, decoded from the bucket's key listing, with the image name, size and source URL. Listed once, then cached under `cache/eri_imagery/`. `502` if the bucket cannot be listed. |
-| `GET /imagery/eri/{dataset_id}/tiles/{z}/{x}/{y}.png` | A 256 px Web-Mercator RGBA tile composited from the images under it; transparent where the flight has no coverage. `404` outside the flight's zoom range or for an unknown flight, `502` if no image under the tile could be read, `503` without `rasterio`. |
+| `GET /imagery/eri/{dataset_id}/footprints.geojson` | One polygon per source image, decoded from the bucket's key listing, with the image name, size and source URL. Listed once, then cached under the cache root (see below). `502` if the bucket cannot be listed. |
+| `GET /imagery/eri/{dataset_id}/tiles/{z}/{x}/{y}.png` | A 256 px Web-Mercator RGBA tile composited from the images under it; transparent where the flight has no coverage. Served from memory or the disk cache when present, otherwise rendered and stored there. `404` outside the flight's zoom range or for an unknown flight, `422` when the tile covers more than 24 source images, `502` if no image under the tile could be read, `503` without `rasterio`. |
 
 The bucket publishes GeoTIFFs in EPSG:4326 and no tile pyramid, which is why the
 tiles are rendered here. Only flights in the registry can be requested; no
 request parameter names a host or an object key. Rendering needs `rasterio` and
 `PyYAML`, both in the `server` extra.
+
+**Tile cache.** Rendering a tile takes seconds the first time, so rendered tiles
+are kept on disk under the cache root: `$SPIDERWEB_DATA_HOME/cache/eri_imagery/`
+in the desktop app, `cache/eri_imagery/` in a checkout. `ERI_TILE_CACHE_MAX_BYTES`
+sets its budget (default 500 MiB; `0` disables the disk cache; `unlimited` never
+evicts); past it, the tiles viewed least recently are deleted. Cached tiles are
+served without the network. To render an area ahead of time:
+
+```bash
+python3 scripts/prewarm_eri_tiles.py --dataset pre_event_2022_cb2201a --bbox=-66.125,18.455,-66.095,18.47 --zooms 14-17 --dry-run
+```
+
+Drop `--dry-run` to render. Write the bbox with `=`, since its west longitude
+starts with `-`. A run whose estimated size exceeds the budget is refused unless
+`--force` is given.
 
 ## Key public entry points
 

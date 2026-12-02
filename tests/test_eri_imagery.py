@@ -7,6 +7,7 @@ reads are either stubbed or served from a GeoTIFF written to tmp_path.
 from __future__ import annotations
 
 import json
+import os
 import struct
 import zlib
 from pathlib import Path
@@ -312,7 +313,11 @@ def client(tmp_path):
         lister=lambda dataset: eri.list_footprints(dataset, fetch_page=_fake_pages),
     )
     app = FastAPI()
-    app.include_router(eri.create_router(index=index, render=render))
+    app.include_router(
+        eri.create_router(
+            index=index, render=render, disk=eri.DiskTileCache(tmp_path / "c")
+        )
+    )
     test_client = TestClient(app)
     test_client.rendered = rendered  # type: ignore[attr-defined]
     return test_client
@@ -372,7 +377,11 @@ def test_missing_renderer_is_503(tmp_path):
         lister=lambda dataset: eri.list_footprints(dataset, fetch_page=_fake_pages),
     )
     app = FastAPI()
-    app.include_router(eri.create_router(index=index, render=render))
+    app.include_router(
+        eri.create_router(
+            index=index, render=render, disk=eri.DiskTileCache(tmp_path / "c")
+        )
+    )
     response = TestClient(app).get(
         "/imagery/eri/pre_event_2022_cb2201a/tiles/16/20731/29346.png"
     )
@@ -388,7 +397,10 @@ def test_listing_failure_is_502(tmp_path):
 
     app = FastAPI()
     app.include_router(
-        eri.create_router(index=eri.FootprintIndex(cache_dir=tmp_path, lister=lister))
+        eri.create_router(
+            index=eri.FootprintIndex(cache_dir=tmp_path, lister=lister),
+            disk=eri.DiskTileCache(tmp_path / "c"),
+        )
     )
     response = TestClient(app).get(
         "/imagery/eri/pre_event_2022_cb2201a/footprints.geojson"
@@ -409,3 +421,293 @@ def test_backend_app_mounts_the_imagery_routes():
 def test_frozen_bundle_includes_the_registry():
     spec = (REPO / "desktop" / "pyinstaller.spec").read_text(encoding="utf-8")
     assert 'REPO_ROOT / "configs" / "eri_imagery_sources.yaml"' in spec
+
+
+# ─── Disk tile cache ───────────────────────────────────────────────────────────
+
+SAN_JUAN_TILE = (16, 20731, 29346)
+
+
+def _png(fill: int) -> bytes:
+    """A small, distinct, valid PNG per fill value."""
+    return eri.encode_png_rgba(bytes([fill, 0, 0, 255]) * 4, 2, 2)
+
+
+def _offline_index(tmp_path):
+    return eri.FootprintIndex(
+        cache_dir=tmp_path / "fp",
+        lister=lambda dataset: eri.list_footprints(dataset, fetch_page=_fake_pages),
+    )
+
+
+def _router_client(tmp_path, render, budget=eri.DEFAULT_TILE_CACHE_BYTES):
+    from fastapi import FastAPI
+    from starlette.testclient import TestClient
+
+    app = FastAPI()
+    app.include_router(
+        eri.create_router(
+            index=_offline_index(tmp_path),
+            render=render,
+            disk=eri.DiskTileCache(tmp_path / "cache", budget),
+        )
+    )
+    return TestClient(app)
+
+
+def test_cache_root_follows_the_desktop_workspace(tmp_path):
+    assert eri.cache_root({}) == eri.ROOT / "cache" / "eri_imagery"
+    assert eri.cache_root({"SPIDERWEB_DATA_HOME": str(tmp_path)}) == (
+        tmp_path / "cache" / "eri_imagery"
+    )
+    assert (
+        eri.cache_root({"SPIDERWEB_DATA_HOME": "  "})
+        == eri.ROOT / "cache" / "eri_imagery"
+    )
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        (None, 500 * 1024 * 1024),
+        ("0", 0),
+        ("2000000", 2_000_000),
+        ("unlimited", None),
+        ("NONE", None),
+        ("-5", 500 * 1024 * 1024),
+        ("lots", 500 * 1024 * 1024),
+    ],
+)
+def test_tile_cache_budget_parsing(raw, expected):
+    env = {} if raw is None else {"ERI_TILE_CACHE_MAX_BYTES": raw}
+    assert eri.tile_cache_budget(env) == expected
+
+
+def test_tile_survives_a_restart_without_rendering_again(tmp_path):
+    calls = []
+
+    def render(hits, z, x, y):
+        calls.append((z, x, y))
+        return _png(7)
+
+    url = "/imagery/eri/pre_event_2022_cb2201a/tiles/16/20731/29346.png"
+    first = _router_client(tmp_path, render).get(url)
+    assert first.status_code == 200 and calls == [SAN_JUAN_TILE]
+
+    def must_not_render(*_args):
+        raise AssertionError("a restarted server should read the tile from disk")
+
+    second = _router_client(tmp_path, must_not_render).get(url)
+    assert second.status_code == 200
+    assert second.content == first.content
+
+
+def test_cache_path_changes_with_the_registry_entry(tmp_path):
+    disk = eri.DiskTileCache(tmp_path)
+    dataset = _dataset()
+    disk.put(dataset, *SAN_JUAN_TILE, _png(1))
+    assert disk.get(dataset, *SAN_JUAN_TILE) == _png(1)
+    moved = eri.Dataset(**{**dataset.__dict__, "flight": "CB2201b_OB_N_RGB"})
+    assert disk.get(moved, *SAN_JUAN_TILE) is None
+    assert f"r{eri.RENDER_VERSION}" in disk.path(dataset, *SAN_JUAN_TILE).parts
+
+
+def test_stale_render_versions_are_removed(tmp_path):
+    stale = tmp_path / "tiles" / "r0" / "x" / "1" / "1"
+    stale.mkdir(parents=True)
+    (stale / "1.png").write_bytes(_png(1))
+    disk = eri.DiskTileCache(tmp_path)
+    disk.put(_dataset(), *SAN_JUAN_TILE, _png(2))
+    assert not (tmp_path / "tiles" / "r0").exists()
+    assert disk.stats()["entries"] == 1
+
+
+def test_corrupt_file_is_dropped_and_rendered_again(tmp_path):
+    disk = eri.DiskTileCache(tmp_path)
+    dataset = _dataset()
+    path = disk.path(dataset, *SAN_JUAN_TILE)
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"\x89PN")  # truncated
+    assert disk.get(dataset, *SAN_JUAN_TILE) is None
+    assert not path.exists()
+
+    service = eri.TileService(_offline_index(tmp_path), disk, render=lambda *_: _png(3))
+    assert service.tile(dataset, *SAN_JUAN_TILE) == _png(3)
+    assert path.read_bytes() == _png(3)
+
+
+def test_eviction_keeps_the_budget_and_drops_the_least_recently_read(tmp_path):
+    dataset = _dataset()
+    # Exactly the three tiles fit; PNG sizes differ slightly by content.
+    budget = sum(len(_png(i)) for i in range(3))
+    disk = eri.DiskTileCache(tmp_path, budget=budget)
+    tiles = [(16, 20731, 29340 + i) for i in range(3)]
+    for i, tile in enumerate(tiles):
+        disk.put(dataset, *tile, _png(i))
+        os.utime(disk.path(dataset, *tile), (1000 + i, 1000 + i))
+    # Reading the oldest tile makes it the most recent.
+    assert disk.get(dataset, *tiles[0]) is not None
+    disk.put(dataset, 16, 20731, 29399, _png(9))
+    stats = disk.stats()
+    assert stats["bytes"] <= budget
+    assert disk.get(dataset, *tiles[0]) is not None  # recently read: kept
+    assert disk.get(dataset, *tiles[1]) is None  # least recently read: evicted
+
+
+def test_zero_budget_disables_the_disk_cache(tmp_path):
+    disk = eri.DiskTileCache(tmp_path, budget=0)
+    disk.put(_dataset(), *SAN_JUAN_TILE, _png(1))
+    assert disk.get(_dataset(), *SAN_JUAN_TILE) is None
+    assert not (tmp_path / "tiles").exists()
+
+
+def test_unwritable_cache_still_serves_the_tile(tmp_path, caplog):
+    blocker = tmp_path / "blocked"
+    blocker.write_text("a file where the cache directory should be")
+    disk = eri.DiskTileCache(blocker)
+    service = eri.TileService(_offline_index(tmp_path), disk, render=lambda *_: _png(4))
+    with caplog.at_level("WARNING", logger="priis.backend.eri"):
+        assert service.tile(_dataset(), *SAN_JUAN_TILE) == _png(4)
+    assert "could not cache ERI tile" in caplog.text
+
+
+def test_concurrent_requests_for_one_tile_render_once(tmp_path):
+    import threading
+    import time
+
+    calls = []
+    gate = threading.Event()
+
+    def slow_render(hits, z, x, y):
+        calls.append((z, x, y))
+        gate.wait(2)
+        return _png(5)
+
+    service = eri.TileService(
+        _offline_index(tmp_path), eri.DiskTileCache(tmp_path / "c"), render=slow_render
+    )
+    service.footprints(_dataset())  # list once up front, outside the race
+    results = []
+    threads = [
+        threading.Thread(
+            target=lambda: results.append(service.tile(_dataset(), *SAN_JUAN_TILE))
+        )
+        for _ in range(4)
+    ]
+    for thread in threads:
+        thread.start()
+    time.sleep(0.2)
+    gate.set()
+    for thread in threads:
+        thread.join(5)
+    assert calls == [SAN_JUAN_TILE]
+    assert results == [_png(5)] * 4
+
+
+# ─── Pre-warm command ──────────────────────────────────────────────────────────
+
+
+@pytest.fixture()
+def prewarm():
+    from scripts import prewarm_eri_tiles
+
+    return prewarm_eri_tiles
+
+
+def test_prewarm_plans_only_tiles_with_imagery(prewarm):
+    dataset = _dataset()
+    footprints = eri.list_footprints(dataset, fetch_page=_fake_pages)
+    # Old San Juan, inside both fake images; zoom 13 is below the flight's minimum.
+    bbox = (-66.125, 18.455, -66.095, 18.47)
+    tiles, too_dense = prewarm.plan_tiles(dataset, footprints, bbox, range(13, 17))
+    assert too_dense == 0
+    assert {z for z, _, _ in tiles} == {14, 15, 16}
+    assert (16, 20731, 29346) in tiles
+    assert all(eri.footprints_for_tile(footprints, *t) for t in tiles)
+    # A bbox off the flight plans nothing.
+    assert prewarm.plan_tiles(
+        dataset, footprints, (-70, 10, -69, 11), range(14, 17)
+    ) == ([], 0)
+
+
+def test_prewarm_argument_parsing(prewarm):
+    assert prewarm.parse_zooms("15") == range(15, 16)
+    assert prewarm.parse_zooms("14-16") == range(14, 17)
+    assert prewarm.parse_bbox("-66.2,18.3,-66,18.5") == (-66.2, 18.3, -66.0, 18.5)
+    for bad in ("16-14", "x", "30"):
+        with pytest.raises(Exception):
+            prewarm.parse_zooms(bad)
+    for bad in ("1,2,3", "-66,18.5,-66.2,18.3", "-200,0,0,1"):
+        with pytest.raises(Exception):
+            prewarm.parse_bbox(bad)
+
+
+def _prewarm_service(tmp_path, budget=eri.DEFAULT_TILE_CACHE_BYTES, calls=None):
+    def render(hits, z, x, y):
+        if calls is not None:
+            calls.append((z, x, y))
+        return _png(6)
+
+    return eri.TileService(
+        _offline_index(tmp_path),
+        eri.DiskTileCache(tmp_path / "cache", budget),
+        render=render,
+    )
+
+
+def test_prewarm_dry_run_renders_nothing(prewarm, tmp_path):
+    calls, lines = [], []
+    service = _prewarm_service(tmp_path, calls=calls)
+    code = prewarm.run(
+        [_dataset()],
+        service,
+        (-66.125, 18.455, -66.095, 18.47),
+        range(16, 17),
+        dry_run=True,
+        out=lines.append,
+    )
+    assert code == 0 and calls == []
+    assert "to render" in lines[-1] and "MB estimated" in lines[-1]
+
+
+def test_prewarm_fills_the_cache_then_skips_it(prewarm, tmp_path):
+    calls, lines = [], []
+    service = _prewarm_service(tmp_path, calls=calls)
+    bbox = (-66.125, 18.455, -66.095, 18.47)
+    assert (
+        prewarm.run([_dataset()], service, bbox, range(16, 17), out=lines.append) == 0
+    )
+    rendered = len(calls)
+    assert rendered > 0
+    assert service.disk.stats()["entries"] == rendered
+    assert (
+        prewarm.run([_dataset()], service, bbox, range(16, 17), out=lines.append) == 0
+    )
+    assert len(calls) == rendered  # second run: everything already cached
+    assert f"0 to render, {rendered} already cached" in "\n".join(lines)
+
+
+def test_prewarm_refuses_to_exceed_the_budget_unless_forced(prewarm, tmp_path):
+    calls, lines = [], []
+    service = _prewarm_service(tmp_path, budget=10, calls=calls)
+    bbox = (-66.125, 18.455, -66.095, 18.47)
+    assert (
+        prewarm.run([_dataset()], service, bbox, range(16, 17), out=lines.append) == 2
+    )
+    assert calls == [] and "Refusing" in lines[-1]
+    assert (
+        prewarm.run(
+            [_dataset()], service, bbox, range(16, 17), force=True, out=lines.append
+        )
+        == 0
+    )
+    assert calls
+
+
+def test_prewarm_with_the_cache_disabled_does_nothing(prewarm, tmp_path):
+    lines = []
+    service = _prewarm_service(tmp_path, budget=0)
+    assert (
+        prewarm.run([_dataset()], service, None, range(16, 17), out=lines.append) == 2
+    )
+    assert "disabled" in lines[0]

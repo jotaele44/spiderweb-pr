@@ -17,6 +17,14 @@ GitHub Release using the matching section below (T6-53).
   3D views. See `docs/GEOSPATIAL_VISUALIZATION_ENGINE.md`.
 
 ### Added
+- **Persistent cache for NOAA imagery tiles.** Rendered tiles are now kept on
+  disk (the desktop workspace when `SPIDERWEB_DATA_HOME` is set, else
+  `cache/eri_imagery/`), so a tile renders from NOAA once and then loads in
+  milliseconds, across restarts and offline. Budget `ERI_TILE_CACHE_MAX_BYTES`,
+  default 500 MiB, least recently viewed tiles evicted first.
+  `scripts/prewarm_eri_tiles.py` renders an area ahead of time. The image
+  footprint cache moved to the same workspace directory, so read-only desktop
+  installs now keep it too.
 - The 2016 Commonwealth lidar (USGS project PR_PuertoRico_2015, NOAA dataset 8630)
   is recorded from its own metadata (`scripts/check_3dep_vertical_realization.py
   --collection 2016`, receipt under
