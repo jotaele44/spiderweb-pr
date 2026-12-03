@@ -37,9 +37,9 @@ fails when a registration is unaccounted for or a catalog reference goes stale.
 
 | Measure | Count |
 |---|---|
-| Registrations | 71 in 22 files |
-| Aliases of products | 52 |
-| Distinct products | 30 |
+| Registrations | 72 in 22 files |
+| Aliases of products | 53 |
+| Distinct products | 31 |
 | Non-product registrations | 19 |
 | Accounted for | 100.0% |
 
@@ -71,7 +71,7 @@ a source; otherwise the entry would be `unverified`, which fails closed.
 | `nasa_nasadem_hgt_v001` | NASADEM Merged DEM Global 1 arc-second v001 | OV-105 | SRTM (Radar Interferometry) | radar scattering surface | EGM96 | T1 |
 | `nasa_srtmgl1_v003` | NASA SRTM Global 1 arc-second v003 (SRTMGL1) | STS-99 | SRTM (Radar Interferometry) | radar scattering surface | EGM96 | T1 |
 
-### Airborne (aircraft lidar): 9
+### Airborne (aircraft lidar): 10
 
 | Source | Name | Platform | Instrument (technique) | Surface | Vertical datum | Basis |
 |---|---|---|---|---|---|---|
@@ -83,6 +83,7 @@ a source; otherwise the entry would be `unverified`, which fails closed.
 | `usace_ncmp_topobathy_dem_2016_5154` | 2016 USACE NCMP Topobathy Lidar DEM: Puerto Rico | not named | LIDAR (Topobathymetric Lidar) | topobathymetric | PRVD02 | T2 |
 | `usgs_3dep_1m_pr_prvi_2018` | USGS 3DEP 1 m DEM, 2018 (TNM projects PR_PRVI_A_2018 to PR_PRVI_H_2018) | not named | LIDAR (Lidar-Topo) | bare earth | PRVD02 (GEOID12B) | T1 |
 | `usgs_3dep_1m_pr_puertoricousvi_d24` | USGS 3DEP 1 m DEM, PR_PuertoRicoUSVI_D24 | not named | LIDAR (Lidar-Topo) | bare earth | PRVD02 (GEOID18) | T1 |
+| `usgs_3dep_opr_pr_puertorico_2015` | USGS 3DEP Original Product Resolution DEM, PR_PuertoRico_2015 (2016 Commonwealth lidar) | not named | LIDAR (Lidar-Topo) | bare earth | PRVD02 (GEOID12B) | T1 |
 | `usgs_lidar_2018_hurricane_maria` | 2018 Hurricane Maria PR and USVI Lidar | not named | LIDAR (Lidar-Topo) | point cloud | PRVD02 (GEOID12B) | T2 |
 
 ### Shipborne (multibeam sonar): 4
@@ -174,8 +175,12 @@ checks that each observation still holds; when one is fixed, mark the conflict
     different surfaces. Overlapping windows join one epoch, and a bare year spans the
     whole year. A product with no window is its own `undated` layer, which cannot be
     placed in time. The 2016 Commonwealth and 2018 Maria point clouds are this case
-    (2016-01-26..2017-03-16 and 2018-04-17..2019-04-19). The 2018 and D24 DEMs differ in
-    epoch as well as geoid. `epochs` lists the layers' windows.
+    (2016-01-26..2017-03-16 and 2018-04-17..2019-04-19), and so are their bare-earth DEMs
+    (`usgs_3dep_opr_pr_puertorico_2015` and `usgs_3dep_1m_pr_prvi_2018`). On flat open
+    ground those two DEMs differ by +0.06 to -0.28 m from site to site, and by up to
+    0.33 m between 1.5 km tiles of one site, so no single correction joins them
+    ([comparison](dem_lidar_comparison.md#2016-against-2018-on-open-ground)). The 2018 and D24
+    DEMs differ in epoch as well as geoid. `epochs` lists the layers' windows.
 - **Events between epochs.** The catalog's `events` register holds disturbances that
   changed the surface, each with a cited basis (all three below are T1). A note names
   any event dated strictly between two windows.
@@ -186,8 +191,9 @@ checks that each observation still holds; when one is fixed, mark the conflict
   | M6.4 southwestern Puerto Rico earthquake | 2020-01-07 | USGS ComCat event pr2020007007: "M 6.4 - 4 km SSE of Indios", 08:24:27 UTC, Mw | 2018 and D24 lidar |
   | Hurricane Fiona | 2022-09-18 | NHC Tropical Cyclone Report AL072022, p. 3: landfall over extreme southwestern Puerto Rico around 1920 UTC | 2018 and D24 lidar |
 
-  For the 2016 and 2018 point clouds the note reads "Hurricane Maria (2017-09-20)
-  falls between them". For the 2018 and D24 DEMs it names the earthquake and Fiona.
+  For the 2016 and 2018 point clouds, and for their DEMs, the note reads "Hurricane
+  Maria (2017-09-20) falls between them". For the 2018 and D24 DEMs it names the
+  earthquake and Fiona.
   Others are added the same way.
 
 `layer_groups()` returns each grouping (platform class, surface, datum) with its layers
@@ -361,6 +367,10 @@ Landsat and SRTM dependent measurements.
   re-referenced to PRVD02 through GEOID18, so a layer built from it is a different
   realization from the USGS deliverables. Receipt:
   `evidence/dem_sources/3dep_vertical_realization_2026-11-30/geoid_statements_2016.json`.
+  Its bare-earth DEM is catalogued as `usgs_3dep_opr_pr_puertorico_2015`. That DEM exists
+  only as Original Product Resolution tiles: 1.5 km tiles at 1 m in EPSG:6566, with no
+  tile in TNM's "1 meter" DEM dataset. It shares the point cloud's measurement root, so
+  the two never corroborate each other.
 - An event has a date but no area. The note names it for any selection whose windows
   bracket it, even where the products lie outside the area it affected (the 2020
   earthquakes struck the southwest).
