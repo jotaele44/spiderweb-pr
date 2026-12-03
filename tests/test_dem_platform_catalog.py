@@ -228,3 +228,17 @@ def test_events_are_cited_and_maria_falls_between_the_lidar_collections(catalog:
     products = products_by_id(catalog)
     assert products["pr_commonwealth_lidar_2016"]["acquisition_window"]["end"] < maria["date"]
     assert maria["date"] < products["usgs_lidar_2018_hurricane_maria"]["acquisition_window"]["start"]
+
+
+@pytest.mark.parametrize("event_id, date, kind, cited", [
+    ("puerto_rico_earthquake_2020", "2020-01-07", "earthquake", ("pr2020007007", "M 6.4 - 4 km SSE of Indios")),
+    ("hurricane_fiona_2022", "2022-09-18", "hurricane", ("AL072022", "extreme southwestern Puerto Rico")),
+])
+def test_events_between_the_2018_and_d24_collections_are_cited(catalog: dict, event_id, date, kind, cited) -> None:
+    event = {e["event_id"]: e for e in catalog["events"]}[event_id]
+    assert (event["date"], event["kind"], event["basis"]["evidence_tier"]) == (date, kind, "T1")
+    source = event["basis"]["sources"][0]
+    assert cited[0] in source["source"] and cited[1] in source["statement"]
+    products = products_by_id(catalog)
+    assert products["usgs_3dep_1m_pr_prvi_2018"]["acquisition_window"]["end"] < date
+    assert date < products["usgs_3dep_1m_pr_puertoricousvi_d24"]["acquisition_window"]["start"]

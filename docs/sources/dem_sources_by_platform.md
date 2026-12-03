@@ -177,11 +177,18 @@ checks that each observation still holds; when one is fixed, mark the conflict
     (2016-01-26..2017-03-16 and 2018-04-17..2019-04-19). The 2018 and D24 DEMs differ in
     epoch as well as geoid. `epochs` lists the layers' windows.
 - **Events between epochs.** The catalog's `events` register holds disturbances that
-  changed the surface, each with a cited basis. A note names any event dated strictly
-  between two windows; for the 2016 and 2018 point clouds it reads "Hurricane Maria
-  (2017-09-20) falls between them". The first entry is Hurricane Maria, whose center
-  crossed the southeast coast near Yabucoa around 1015 UTC on 20 September 2017 (NHC
-  Tropical Cyclone Report AL152017, p. 2; T1). Others are added the same way.
+  changed the surface, each with a cited basis (all three below are T1). A note names
+  any event dated strictly between two windows.
+
+  | Event | Date | Source | Between |
+  |---|---|---|---|
+  | Hurricane Maria | 2017-09-20 | NHC Tropical Cyclone Report AL152017, p. 2: center crossed the southeast coast near Yabucoa around 1015 UTC | 2016 and 2018 lidar |
+  | M6.4 southwestern Puerto Rico earthquake | 2020-01-07 | USGS ComCat event pr2020007007: "M 6.4 - 4 km SSE of Indios", 08:24:27 UTC, Mw | 2018 and D24 lidar |
+  | Hurricane Fiona | 2022-09-18 | NHC Tropical Cyclone Report AL072022, p. 3: landfall over extreme southwestern Puerto Rico around 1920 UTC | 2018 and D24 lidar |
+
+  For the 2016 and 2018 point clouds the note reads "Hurricane Maria (2017-09-20)
+  falls between them". For the 2018 and D24 DEMs it names the earthquake and Fiona.
+  Others are added the same way.
 
 `layer_groups()` returns each grouping (platform class, surface, datum) with its layers
 keyed by geoid and epoch. `check --sources` prints both and passes the catalog's events.
@@ -351,10 +358,9 @@ Landsat and SRTM dependent measurements.
   re-referenced to PRVD02 through GEOID18, so a layer built from it is a different
   realization from the USGS deliverables. Receipt:
   `evidence/dem_sources/3dep_vertical_realization_2026-11-30/geoid_statements_2016.json`.
-- The event register holds one event, Hurricane Maria. Disturbances between the 2018
-  and D24 collections, such as the January 2020 earthquakes in southwestern Puerto Rico
-  and Hurricane Fiona (September 2022), are not registered yet. So the note for 2018
-  against D24 separates the epochs but names no event.
+- An event has a date but no area. The note names it for any selection whose windows
+  bracket it, even where the products lie outside the area it affected (the 2020
+  earthquakes struck the southwest).
 - No EGM2008 to EGM96 conversion is applied in the catalog's merge policy, so COP30
   stays a separate layer from SRTM, NASADEM and AW3D30.
 - AW3D30's datum is cited from its distributor, not yet from JAXA's own document.

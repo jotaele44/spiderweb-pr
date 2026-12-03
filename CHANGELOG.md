@@ -130,7 +130,10 @@ GitHub Release using the matching section below (T6-53).
   A new `events` register in `data_sources/elevation/dem_platform_catalog.yml` lets
   the note name disturbances between two windows. Its first entry is Hurricane Maria
   (2017-09-20, NHC Tropical Cyclone Report AL152017, T1), which falls between the
-  2016 and 2018 lidar point clouds. `layer_groups()` keys layers by geoid and epoch,
+  2016 and 2018 lidar point clouds. Two more fall between the 2018 and D24 surveys:
+  the M6.4 southwestern Puerto Rico earthquake (2020-01-07, USGS ComCat
+  pr2020007007, T1) and Hurricane Fiona (2022-09-18, NHC report AL072022, T1).
+  `layer_groups()` keys layers by geoid and epoch,
   and `cli check` prints them as `{geoid_model, epoch, source_ids}`.
 - `tools/pr_dem_one_tile_pilot.py` refuses a tile whose native pixel is coarser
   than `--target-resolution-m`, unless `--allow-coarse-source` is given; the

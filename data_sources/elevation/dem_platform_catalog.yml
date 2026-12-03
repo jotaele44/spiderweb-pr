@@ -26,7 +26,7 @@
     },
     "vertical_datum": "Normalised labels: EGM96, EGM2008, PRVD02, NAVD88, MHW, MLLW, MSL (assumed), undeclared. vertical_datum_as_stated keeps the source's own words; vertical_datum_basis, where present, cites them. geoid_model, where present, names the hybrid geoid through which a survey reached a leveled datum (GEOID12B, GEOID18); two products on one datum through different geoids are kept as separate layers of one group.",
     "acquisition_window": "Collection window {start, end}: full dates, or a bare year or year-month that spans the whole period; null when not stated. Products whose windows do not overlap are separate collection epochs and are kept as separate layers of one group.",
-    "event": "A registered disturbance that changed the surface (hurricane, earthquake, landslide, dredging). When the merge policy keeps collection epochs apart, it names any event dated strictly between them. Add others the same way, each with a cited basis."
+    "event": "A registered disturbance that changed the surface (hurricane, earthquake, landslide, dredging). When the merge policy keeps collection epochs apart, it names any event dated strictly between them. An event carries a date but no area, so it is named for any selection whose windows bracket it, wherever the products lie. Add others the same way, each with a cited basis."
   },
   "products": [
     {
@@ -2173,6 +2173,40 @@
           }
         ],
         "checked": "2026-12-02"
+      }
+    },
+    {
+      "event_id": "puerto_rico_earthquake_2020",
+      "name": "M6.4 southwestern Puerto Rico earthquake",
+      "date": "2020-01-07",
+      "kind": "earthquake",
+      "basis": {
+        "evidence_tier": "T1",
+        "sources": [
+          {
+            "source": "USGS ANSS Comprehensive Earthquake Catalog (ComCat), event pr2020007007, review status reviewed, https://earthquake.usgs.gov/earthquakes/eventpage/pr2020007007",
+            "statement": "M 6.4 - 4 km SSE of Indios, Puerto Rico; origin time 2020-01-07 08:24:27 UTC; magnitude type Mw; epicentre 17.958 N, 66.811 W, depth 6 km",
+            "location": "event summary (FDSN event query, format=geojson, eventid=pr2020007007)"
+          }
+        ],
+        "checked": "2026-12-03"
+      }
+    },
+    {
+      "event_id": "hurricane_fiona_2022",
+      "name": "Hurricane Fiona",
+      "date": "2022-09-18",
+      "kind": "hurricane",
+      "basis": {
+        "evidence_tier": "T1",
+        "sources": [
+          {
+            "source": "NOAA National Hurricane Center, Tropical Cyclone Report: Hurricane Fiona (AL072022), R. J. Pasch, B. J. Reinhart and L. Alaka, 23 March 2023, https://www.nhc.noaa.gov/data/tcr/AL072022_Fiona.pdf (ETag \"5a4520-5f923a2bfedd8\")",
+            "statement": "The system became a hurricane around 1200 UTC 18 September, and made landfall later that day over extreme southwestern Puerto Rico around 1920 UTC",
+            "location": "Synoptic History, p. 3"
+          }
+        ],
+        "checked": "2026-12-03"
       }
     }
   ]

@@ -70,6 +70,8 @@ def test_2018_and_d24_separate_by_geoid_and_epoch(products: dict, events: list) 
     assert result.epochs == ("2018-04-17..2019-04-19", "2023-12-27..2025-03-20")
     assert result.reasons == ()
     assert len(result.notes) == 2 and all("difference them before any merge" in n for n in result.notes)
+    assert ("M6.4 southwestern Puerto Rico earthquake (2020-01-07) and Hurricane Fiona (2022-09-18) "
+            "fall between them") in result.notes[1]
     assert "Maria" not in " ".join(result.notes)  # Maria came before both
 
 
