@@ -314,6 +314,9 @@ slopes) at all eight sites, and D24 meets USGS's 91 PRVD02 checkpoints (median
 `3dep_vertical_datum_label` keeps the NAVD88 wording on record. D24 reads 0.14 m below
 2018 as published and 0.15 m below on one geoid; the geoid change sets the pattern
 between sites, and about 3 cm of the rest is a 2018 bias at the checkpoints.
+At 39 NGS leveled bench marks at six of the sites, which neither survey supplied, D24
+reads -0.001 m and 2018 +0.069 m on a GEOID18 basis (medians): there the 2018 offset is
+about 7 cm.
 The two surveys are kept as separate layers of one PRVD02 group.
 
 ## Landsat terrain correction: a geolocation dependency

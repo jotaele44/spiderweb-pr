@@ -98,6 +98,14 @@ GitHub Release using the matching section below (T6-53).
   one datum but different geoids in one group as separate layers
   (`same_group_separate_layers`, with `layer_groups()`), so their difference
   stays measurable.
+- Both 3DEP surveys tested against NGS leveled PRVD02 bench marks, heights neither
+  survey produced (`scripts/check_3dep_ngs_benchmarks.py`, receipt
+  `evidence/dem_sources/ngs_benchmarks_2026-12-03/benchmarks.json`). The NGS Data
+  Explorer returns 72 usable adjusted marks at six of the eight comparison sites. At
+  the 39 ground-level marks, D24 reads -0.001 m and 2018 +0.069 m on a GEOID18 basis
+  (medians), against +0.029 m for 2018 at the D24 checkpoints. The bench marks are
+  added to both DEMs' vertical-datum basis. `docs/sources/dem_lidar_comparison.md`
+  gains a section and logs the island-wide 2018 offset as an open lead.
 - DEM sources broken down by acquisition platform
   (`docs/sources/dem_sources_by_platform.md`). The catalog
   `data_sources/elevation/dem_platform_catalog.yml` holds 30 products in four

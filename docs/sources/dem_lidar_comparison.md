@@ -17,6 +17,9 @@ the D24 lidar (flown 2023-2025) is compared against it as well.
   - `evidence/dem_sources/3dep_vertical_realization_2026-11-26/`: `geoid_statements.json`
     (each survey's datum and geoid in its own metadata) and `checkpoints.json` (both
     surveys at USGS's D24 checkpoints).
+  - `evidence/dem_sources/ngs_benchmarks_2026-12-03/benchmarks.json`: both surveys at
+    NGS leveled PRVD02 bench marks (`scripts/check_3dep_ngs_benchmarks.py`, see
+    [NGS benchmarks](#ngs-benchmarks)).
 - Lidar streamed: 4.40 GB in 18 tiles, each downloaded to a temporary file, hashed,
   used and deleted. No raster is committed.
 - Run on 2026-11-26. It replaces the 2026-11-24 run, which moved the 2018 lidar off
@@ -140,7 +143,8 @@ as registry conflict `3dep_vertical_datum_label`.
 D24 held every CORS at its published NAD83(2011) epoch 2010.0 coordinates and closes
 at NGS station COCO to -0.016 m in orthometric height. The 2018 VRS survey checked
 23 NGS monuments, most within ±0.03 m. Control does not explain a uniform offset
-between the surveys.
+between the surveys. That is the surveys' GNSS control; the DEMs themselves are tested
+against leveled bench marks under [NGS benchmarks](#ngs-benchmarks).
 
 ## D24 lidar against the 2018 lidar
 
@@ -178,10 +182,14 @@ Over all eight sites at 1 arc-second, D24 minus 2018 is -0.14 m as published and
   - 2018 minus checkpoint: median +0.029 m (+0.008 m as published);
   - D24 minus 2018 at the checkpoints: median -0.034 m.
 
-  So about 3 cm of the offset is a 2018 bias in open terrain. The
+  So about 3 cm of the offset is a 2018 bias in open terrain at the checkpoints. The
   checkpoints are D24's own QA points, so they test 2018 independently but D24 only
   against its own control. The 2018 spread there (std 0.36 m) includes ground that
   changed between 2018 and 2024.
+- **Benchmark test.** NGS leveled bench marks test both surveys with heights neither
+  produced (see [NGS benchmarks](#ngs-benchmarks)). At 39 ground-level marks D24 reads
+  -0.001 m and 2018 +0.069 m on a GEOID18 basis (medians), so at these sites the whole
+  flat-ground level of D24 - 2018 is a 2018 offset, not the 3 cm the checkpoints give.
 - **The rest grows with slope and canopy.** It is largest in the forested interior and
   smallest in the karst. A horizontal shift would raise some slopes and lower others by
   aspect, so it cannot give one sign on every slope. Better ground detection under
@@ -202,6 +210,7 @@ Confidence:
 | 2018 used GEOID12B and D24 used GEOID18 | Both surveys' own metadata, every sub-project (T1) | High |
 | The geoid change sets the site-to-site pattern of D24 - 2018 | r = 0.76 over 8 sites; spread 0.045 to 0.031 m | Moderate (8 sites) |
 | About 3 cm of the level is a 2018 bias in open terrain | 91 D24 checkpoints (T1 survey heights) | Moderate (checkpoints are D24's own) |
+| At the comparison sites the flat-ground level is a 2018 offset of about 7 cm; D24 sits on the leveling | 39 NGS leveled bench marks (T1), independent of both surveys | Moderate (39 marks at six sites, mostly San Juan and Mayagüez; contradicts the checkpoint split, see below) |
 | The slope-dependent rest is ground classification | Pattern, plus the 2018 project's own report of degraded ground detection under regrowth (T2) | Low-moderate (not measured at these sites) |
 
 ## NCEI regional DEMs at the sites they cover
@@ -240,7 +249,105 @@ All eight medians are within 0.062 m of zero.
 This test is not independent. CUDEM's metadata names no source surveys (its lineage
 points only to NCEI's DEM development reports), and its centimetre agreement suggests
 it includes the 2018 lidar. If it does, the result shows that NOAA treats these
-heights as PRVD02. The D24 checkpoints above are the independent tie for 2018.
+heights as PRVD02. The D24 checkpoints above and the NGS benchmarks below are the
+independent ties for 2018.
+
+## NGS benchmarks
+
+NGS publishes a leveled PRVD02 height for each bench mark. Neither lidar survey
+produced those heights, so they test both surveys independently of the surveys'
+own control and of USGS's D24 checkpoints.
+
+`scripts/check_3dep_ngs_benchmarks.py` asks the NGS Data Explorer API
+(`geodesy.noaa.gov/api/nde/bounds`) for every mark in the eight site boxes: 205
+marks, 83 with a PRVD02 height. It keeps a mark when:
+
+- its height comes from the leveling adjustment (`vertSource` ADJUSTED), not from GNSS
+  through a geoid;
+- its last condition is not MARK NOT FOUND, POOR or DESTROYED.
+
+That leaves 72 marks at six sites; Cerro de Punta and El Yunque have none. Each mark is
+classed by its NGS setting code:
+
+- ground level (41): top of a concrete monument, pavement, slab, rod, rock outcrop;
+- raised (27): bridge, wall, structure;
+- unclassified (4).
+
+Both 1 m DEMs are sampled bilinearly at each mark, and the 2018 DEM is also put on a
+GEOID18 basis, as at the checkpoints. The receipt
+(`evidence/dem_sources/ngs_benchmarks_2026-12-03/benchmarks.json`) holds each query's
+URL and sha256, and every mark with its NGS fields, DEM values and differences. The
+requests carried Python's default User-Agent: with a project-named one the API
+returned an HTML page instead of JSON (2026-12-03), and the receipt records that.
+
+Medians in metres, NMAD in brackets:
+
+| Sample | Marks | D24 - benchmark | 2018 - benchmark, as published | 2018 - benchmark, GEOID18 basis | D24 - 2018, GEOID18 basis |
+|---|---|---|---|---|---|
+| Ground level | 39 | -0.001 (0.142) | +0.067 (0.175) | +0.069 (0.182) | -0.069 (0.047) |
+| Ground level, slope under 5 deg | 21 | -0.030 (0.096) | +0.063 (0.125) | +0.064 (0.113) | -0.081 (0.052) |
+| Every usable mark, raised included | 69 | -0.087 (0.258) | +0.005 (0.259) | +0.008 (0.248) | -0.081 (0.061) |
+
+Ground-level marks by site (medians, metres):
+
+| Site | Marks | D24 - benchmark | 2018 - benchmark, GEOID18 basis | D24 - 2018 | Flat-ground D24 - 2018, one geoid (table above) |
+|---|---|---|---|---|---|
+| Urban San Juan | 16 | -0.054 | +0.037 | -0.055 | -0.064 |
+| West coast (Mayagüez) | 11 | -0.031 | +0.064 | -0.096 | -0.108 |
+| North karst belt (Hatillo / Camuy) | 4 | +0.162 | +0.152 | -0.072 | -0.009 |
+| East-central (Cayey) | 4 | +0.198 | +0.278 | -0.081 | -0.088 |
+| North-east (Carolina) | 3 | +0.073 | +0.143 | -0.054 | -0.065 |
+| Dry south coast (Guánica) | 1 | -0.039 | +0.069 | -0.108 | -0.107 |
+
+Two marks in Cayey and one raised mark in Carolina have no 2018 value and are left
+out of the paired rows.
+
+- **D24 sits on the leveling.** Its median is -0.001 m at 39 ground-level marks and
+  -0.030 m on flat ground. That agrees with its own checkpoints (-0.006 m) using
+  heights it did not produce.
+- **2018 sits about 7 cm above it:** +0.067 m as published, +0.069 m on a GEOID18 basis.
+  The geoid change does not account for this. GEOID12B - GEOID18 at these marks has a
+  median of 0.001 m (largest 0.089 m).
+- **At the marks the surveys differ by what flat ground shows.** D24 - 2018 is
+  -0.069 m (NMAD 0.047 m). The flat-ground site medians in the D24 section give
+  -0.075 m, and the two sites with most marks agree site by site (San Juan -0.055 and
+  -0.064 m, Mayagüez -0.096 and -0.108 m).
+- **This contradicts the checkpoint split.** At the checkpoints 2018 read +0.029 m and
+  D24 - 2018 was -0.034 m; at the bench marks the figures are +0.069 m and -0.069 m. The
+  0.035 m gap in D24 - 2018 is about 2.7 times the combined sampling error of the two
+  medians (about ±0.013 m, from NMADs of 0.067 m over 91 checkpoints and 0.047 m over
+  39 marks), so it is unlikely to be noise. It more likely reflects where each sample
+  lies. Only 5 of the 91 checkpoints are inside a site box; they are spread
+  across the island. The bench marks sit at six sites, two thirds of them in San Juan
+  and Mayagüez, where the area comparison also gives the larger differences. Read
+  together: the 2018 offset against PRVD02 varies across the island, about 3 cm on
+  average at the checkpoints and about 7 cm at these sites.
+- **Raised marks are reported but not used.** A bare-earth DEM does not model a disk on
+  a bridge pier or a wall. With them included, D24 reads -0.087 m and the spread almost
+  doubles.
+- **Geoid models: seven marks, no test.** Seven usable marks also have an
+  NAD 83(2011) epoch 2010.00 ellipsoidal height, so the observed geoid height h - H can
+  be compared with the models. It exceeds GEOID12B by a median of 0.122 m and GEOID18
+  by 0.135 m, but three marks agree within 0.05 m and four differ by 0.12 to 0.38 m.
+  Seven marks at two sites, with GNSS and leveling observed years apart, cannot tell a
+  model error from mark motion.
+
+Limits:
+
+- The published heights come from the PRVD02 leveling adjustment. 38 of the 39
+  ground-level marks were last recovered before Hurricane Maria, and a recovery reports
+  the mark's condition, not a new height. Motion since the leveling shifts both
+  surveys' difference from the mark; only motion between 2018 and 2024 shifts
+  D24 - 2018.
+- Guánica has one ground-level mark (DO1309, last recovered 2008). It reads -0.039 m
+  in D24 and +0.069 m in 2018, within the spread elsewhere. One mark cannot test the
+  2020 earthquakes there.
+- A disk on a curb or on a monument top is sampled from a 1 m grid. A curb is a
+  0.1-0.2 m step, and a monument may stand above the ground around it. This widens the
+  spread (NMAD 0.14-0.18 m). It does not change D24 - 2018, because both surveys are
+  sampled the same way.
+- Mark positions are mostly NAD 83(1986), used as NAD 83(2011); the difference is under
+  a metre.
 
 ## Cerro de Punta summit
 
@@ -272,11 +379,15 @@ narrow peaks; the summit is the cell where that shows most.
   8,900 km2 of land. They were chosen for terrain variety, not at random, so the
   island-wide numbers weight each terrain by its tile, not by its area.
 - The CUDEM datum test is not independent of CUDEM's own inputs, and the D24
-  checkpoints test D24 only against its own QA survey.
+  checkpoints test D24 only against its own QA survey. The NGS bench marks test both
+  surveys independently, but at 39 ground-level marks on six sites, with heights from
+  the PRVD02 leveling that most marks have not been re-leveled since.
 
 ## Open leads
 
-- NGS PRVD02 benchmarks against both lidar surveys: a tie independent of either survey.
+- The 2018 offset against PRVD02: about 3 cm at the checkpoints, about 7 cm at the
+  bench marks. Map it over the island, using checkpoints and bench marks outside the
+  eight site boxes.
 - The 2016 collection (PRVD02 through GEOID12B, the same geoid as 2018) against the
   2018 lidar on flat, open ground: a test of whether the 2018 ground surface sits high
   only where vegetation regrew.

@@ -436,6 +436,11 @@
             "source": "D24 NVA checkpoints (USGS, PRVD02 through GEOID18) sampled in both DEMs",
             "location": "checkpoints.json summary",
             "statement": "91 NVA checkpoints: D24 minus checkpoint median -0.006 m (RMSE 0.049 m); 2018 minus checkpoint on a GEOID18 basis median +0.029 m."
+          },
+          {
+            "source": "NGS Data Explorer leveled PRVD02 bench mark heights (vertSource ADJUSTED) in the eight comparison site boxes, sampled in both DEMs (evidence/dem_sources/ngs_benchmarks_2026-12-03/benchmarks.json, read 2026-12-03)",
+            "location": "benchmarks.json summary.ground",
+            "statement": "39 ground-level marks at six sites: D24 minus benchmark median -0.001 m (NMAD 0.142 m); 2018 minus benchmark median +0.067 m as published, +0.069 m on a GEOID18 basis (NMAD 0.18 m)."
           }
         ],
         "receipt": "evidence/dem_sources/lidar_comparison_2026-11-26/comparison.json",
@@ -525,6 +530,11 @@
             "source": "D24 NVA checkpoints (USGS, PRVD02 through GEOID18) sampled in both DEMs",
             "location": "checkpoints.json summary",
             "statement": "91 NVA checkpoints: D24 minus checkpoint median -0.006 m (RMSE 0.049 m); 2018 minus checkpoint on a GEOID18 basis median +0.029 m."
+          },
+          {
+            "source": "NGS Data Explorer leveled PRVD02 bench mark heights (vertSource ADJUSTED) in the eight comparison site boxes, sampled in both DEMs (evidence/dem_sources/ngs_benchmarks_2026-12-03/benchmarks.json, read 2026-12-03)",
+            "location": "benchmarks.json summary.ground",
+            "statement": "39 ground-level marks at six sites: D24 minus benchmark median -0.001 m (NMAD 0.142 m); 2018 minus benchmark median +0.067 m as published, +0.069 m on a GEOID18 basis (NMAD 0.18 m)."
           }
         ],
         "receipt": "evidence/dem_sources/3dep_vertical_realization_2026-11-26/checkpoints.json",
