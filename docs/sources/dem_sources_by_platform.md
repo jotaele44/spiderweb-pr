@@ -162,14 +162,36 @@ checks that each observation still holds; when one is fixed, mark the conflict
 - **Undeclared datum.** `undeclared` always needs review (for example the 2004 USACE lidar,
   whose datum is "User Specified"). COP30 (EGM2008) and AW3D30 (EGM96) now have cited
   datums; see [Vertical datums of COP30 and AW3D30](#vertical-datums-of-cop30-and-aw3d30).
-- **One datum, different geoid realizations.** A leveled datum such as PRVD02 is reached
-  from GNSS heights through a hybrid geoid, recorded in the optional `geoid_model`. When
-  sources otherwise pass but use different geoids (or one does not state it), the result
-  is `same_datum_separate_geoid_layers` with `pass` and a note: they stay in one group,
-  one layer per geoid, so the difference between them can be measured before any merge.
-  The 2018 and D24 3DEP DEMs are this case (GEOID12B and GEOID18).
-  `layer_groups()` returns the grouping (platform class, surface, datum) and its layers
-  by geoid; `check --sources` prints both.
+- **Same group, separate layers.** Sources that otherwise pass are still kept apart,
+  as separate layers of one group, when they differ in either of two ways. The result
+  is `same_group_separate_layers` with `pass`. `separated_by` names the reasons and each
+  one gets a note, so the difference between the layers can be measured before any merge.
+  - *Geoid realization.* A leveled datum such as PRVD02 is reached from GNSS heights
+    through a hybrid geoid, recorded in the optional `geoid_model`. Different geoids, or
+    one not stated, are separate layers. The 2018 and D24 3DEP DEMs are this case
+    (GEOID12B and GEOID18).
+  - *Collection epoch.* Products whose `acquisition_window`s do not overlap measured
+    different surfaces. Overlapping windows join one epoch, and a bare year spans the
+    whole year. A product with no window is its own `undated` layer, which cannot be
+    placed in time. The 2016 Commonwealth and 2018 Maria point clouds are this case
+    (2016-01-26..2017-03-16 and 2018-04-17..2019-04-19). The 2018 and D24 DEMs differ in
+    epoch as well as geoid. `epochs` lists the layers' windows.
+- **Events between epochs.** The catalog's `events` register holds disturbances that
+  changed the surface, each with a cited basis (all three below are T1). A note names
+  any event dated strictly between two windows.
+
+  | Event | Date | Source | Between |
+  |---|---|---|---|
+  | Hurricane Maria | 2017-09-20 | NHC Tropical Cyclone Report AL152017, p. 2: center crossed the southeast coast near Yabucoa around 1015 UTC | 2016 and 2018 lidar |
+  | M6.4 southwestern Puerto Rico earthquake | 2020-01-07 | USGS ComCat event pr2020007007: "M 6.4 - 4 km SSE of Indios", 08:24:27 UTC, Mw | 2018 and D24 lidar |
+  | Hurricane Fiona | 2022-09-18 | NHC Tropical Cyclone Report AL072022, p. 3: landfall over extreme southwestern Puerto Rico around 1920 UTC | 2018 and D24 lidar |
+
+  For the 2016 and 2018 point clouds the note reads "Hurricane Maria (2017-09-20)
+  falls between them". For the 2018 and D24 DEMs it names the earthquake and Fiona.
+  Others are added the same way.
+
+`layer_groups()` returns each grouping (platform class, surface, datum) with its layers
+keyed by geoid and epoch. `check --sources` prints both and passes the catalog's events.
 
 `shared_acquisition_roots()` decides whether two sources can corroborate each
 other. Roots are canonical ids, not platform names: NASA's CMR records name the
@@ -336,8 +358,9 @@ Landsat and SRTM dependent measurements.
   re-referenced to PRVD02 through GEOID18, so a layer built from it is a different
   realization from the USGS deliverables. Receipt:
   `evidence/dem_sources/3dep_vertical_realization_2026-11-30/geoid_statements_2016.json`.
-- The merge policy has no epoch rule. The 2016 and 2018 point clouds share platform,
-  surface, datum and geoid, so they pass, although Hurricane Maria fell between them.
+- An event has a date but no area. The note names it for any selection whose windows
+  bracket it, even where the products lie outside the area it affected (the 2020
+  earthquakes struck the southwest).
 - No EGM2008 to EGM96 conversion is applied in the catalog's merge policy, so COP30
   stays a separate layer from SRTM, NASADEM and AW3D30.
 - AW3D30's datum is cited from its distributor, not yet from JAXA's own document.
