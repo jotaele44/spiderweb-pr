@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/jotaele44/federation/schemas/pr_route.schema.json",
+  "title": "PR Route",
+  "description": "One Puerto Rico route number in registry/roads/pr_routes.json: its numbering parts and where the source shows it running (municipios and bounding boxes). Built from Census TIGER/Line by spiderweb_pr_road_name_gazetteer_ingest/pipeline/build_route_registry.py. Coverage is limited to segments the source labels with a route number.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "route_number",
+    "route_ref",
+    "base_number",
+    "suffix",
+    "is_ramal",
+    "route_number_band",
+    "segment_count",
+    "bbox",
+    "municipios",
+    "name_variants"
+  ],
+  "definitions": {
+    "bbox": {
+      "description": "[min_lon, min_lat, max_lon, max_lat], WGS84 degrees, or null when no segment had geometry.",
+      "type": ["array", "null"],
+      "items": {"type": "number"},
+      "minItems": 4,
+      "maxItems": 4
+    }
+  },
+  "properties": {
+    "route_number": {"type": "string", "pattern": "^[0-9]{1,5}[A-Z]?$"},
+    "route_ref": {"type": "string", "pattern": "^PR-[0-9]{1,5}[A-Z]?$"},
+    "base_number": {"type": "string", "pattern": "^[0-9]{1,5}$"},
+    "suffix": {"type": "string", "pattern": "^[A-Z]?$"},
+    "is_ramal": {"type": "boolean"},
+    "route_number_band": {"enum": ["primary_band", "secondary_band", "tertiary_band", "unknown"]},
+    "segment_count": {"type": "integer", "minimum": 1},
+    "bbox": {"$ref": "#/definitions/bbox"},
+    "municipios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["municipio_geoid", "municipio_name", "segment_count", "bbox"],
+        "properties": {
+          "municipio_geoid": {"type": "string", "pattern": "^72[0-9]{3}$"},
+          "municipio_name": {"type": "string"},
+          "segment_count": {"type": "integer", "minimum": 1},
+          "bbox": {"$ref": "#/definitions/bbox"}
+        }
+      }
+    },
+    "name_variants": {
+      "type": "array",
+      "items": {"type": "string"},
+      "maxItems": 5
+    }
+  }
+}
