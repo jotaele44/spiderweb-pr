@@ -308,12 +308,11 @@ button.source-row { width: 100%; border: 0; background: transparent; color: inhe
       "center";
   }
 
-  .rail,
   .inspector,
   .timeline,
   .brand,
   .tab-meta,
-  .tabstrip > .chrome-toggle {
+  .tabstrip > .chrome-toggle:last-of-type {
     display: none;
   }
 
