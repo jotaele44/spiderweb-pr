@@ -9,6 +9,13 @@ GitHub Release using the matching section below (T6-53).
 
 ## [Unreleased]
 
+### Added
+- **Route registry:** `registry/roads/pr_routes.json` lists 1,222 Puerto Rico route numbers built from
+  Census TIGER/Line 2025. Each record gives the route's number band and ramal flag, the municipios it
+  runs through with bounding boxes, and its name variants. A manifest holds the source and registry
+  SHA-256 for consumers to pin. Schema `schemas/pr_route.schema.json`, builder
+  `spiderweb_pr_road_name_gazetteer_ingest/pipeline/build_route_registry.py`.
+
 ### Fixed
 - **EarthGPT imagery bridge and priis.db import.** Before this, three things failed.
   The GIBS provider never loaded (wrong class name) and fell back to OSM without a word.
