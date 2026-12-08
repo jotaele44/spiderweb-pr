@@ -78,4 +78,19 @@ describe("LeftRail glass sidebar", () => {
     fireEvent.click(screen.getByRole("button", { name: /Finance/ }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it("closes on a leftward swipe but not when the drag starts on the opacity slider", () => {
+    const onClose = vi.fn();
+    const { container } = renderRail({ open: true, mobile: true, onClose, setOpacity: vi.fn(), opacity: 0.72 });
+    const rail = container.querySelector("aside.rail")!;
+    fireEvent.touchStart(rail, { touches: [{ clientX: 200 }] });
+    fireEvent.touchEnd(rail, { changedTouches: [{ clientX: 100 }] });
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Sidebar settings" }));
+    const slider = screen.getByRole("slider");
+    fireEvent.touchStart(slider, { touches: [{ clientX: 200 }] });
+    fireEvent.touchEnd(rail, { changedTouches: [{ clientX: 100 }] });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

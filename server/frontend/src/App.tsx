@@ -262,10 +262,14 @@ export default function App() {
     }
   }
 
+  // Behind the full-screen mobile overlay nothing may take focus.
+  const covered = mobile && mobileOpen;
+
   return (
     <>
       <div className="classif">UNCLASSIFIED · DEMO · NOT FOR DISTRIBUTION · PR INTEGRATED INTELLIGENCE SYSTEM V1</div>
       <div className="workbench" data-left-collapsed={!railOpen} data-right-collapsed={rightCollapsed} data-instant={instant}>
+        <div style={{ display: "contents" }} inert={covered || undefined}>
         <CommandBar
           query={query}
           setQuery={setQuery}
@@ -284,6 +288,7 @@ export default function App() {
           theme={theme}
           onToggleTheme={() => setTheme((value) => (value === "dark" ? "light" : "dark"))}
         />
+        </div>
         <LeftRail
           data={data}
           moduleId={moduleId}
@@ -297,7 +302,7 @@ export default function App() {
           setOpacity={setOpacity}
           onClose={closeMobileRail}
         />
-        <main className="center">
+        <main className="center" inert={covered || undefined}>
           <div className="tabstrip">
             <button
               className="tab chrome-toggle"

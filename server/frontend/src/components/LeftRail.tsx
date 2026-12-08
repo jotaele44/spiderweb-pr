@@ -61,7 +61,11 @@ export function LeftRail({
       style={{ "--fd-sidebar-opacity": opacity } as CSSProperties}
       aria-hidden={hidden || undefined}
       inert={hidden || undefined}
-      onTouchStart={(event) => { touchX.current = event.touches[0]?.clientX ?? null; }}
+      onTouchStart={(event) => {
+        // A drag that starts on the opacity slider (or another field) adjusts it; it never dismisses.
+        const field = (event.target as Element).closest?.('input, select, textarea, [role="slider"]');
+        touchX.current = field ? null : event.touches[0]?.clientX ?? null;
+      }}
       onTouchEnd={(event) => {
         const start = touchX.current;
         touchX.current = null;
