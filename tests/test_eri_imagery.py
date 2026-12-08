@@ -667,7 +667,7 @@ def test_prewarm_dry_run_renders_nothing(prewarm, tmp_path):
         out=lines.append,
     )
     assert code == 0 and calls == []
-    assert "to render" in lines[-1] and "MB estimated" in lines[-1]
+    assert "to render" in lines[-1] and "MB to render" in lines[-1]
 
 
 def test_prewarm_fills_the_cache_then_skips_it(prewarm, tmp_path):
@@ -695,13 +695,16 @@ def test_prewarm_refuses_to_exceed_the_budget_unless_forced(prewarm, tmp_path):
         prewarm.run([_dataset()], service, bbox, range(16, 17), out=lines.append) == 2
     )
     assert calls == [] and "Refusing" in lines[-1]
+    # Forced into a budget too small for the area: tiles are rendered, but the
+    # area does not stay on disk, so the run must say so and fail.
     assert (
         prewarm.run(
             [_dataset()], service, bbox, range(16, 17), force=True, out=lines.append
         )
-        == 0
+        == 1
     )
     assert calls
+    assert "not fully available offline" in lines[-1]
 
 
 def test_prewarm_with_the_cache_disabled_does_nothing(prewarm, tmp_path):
@@ -711,3 +714,137 @@ def test_prewarm_with_the_cache_disabled_does_nothing(prewarm, tmp_path):
         prewarm.run([_dataset()], service, None, range(16, 17), out=lines.append) == 2
     )
     assert "disabled" in lines[0]
+
+
+# ─── Hardening: path guard, unlistable cache, unsaved tiles, whole-area budget ─
+
+
+def test_cache_path_cannot_leave_the_cache_directory(tmp_path):
+    disk = eri.DiskTileCache(tmp_path / "cache")
+    escaping = eri.Dataset(**{**_dataset().__dict__, "id": "../../escape"})
+    with pytest.raises(ValueError):
+        disk.path(escaping, *SAN_JUAN_TILE)
+    assert disk.get(escaping, *SAN_JUAN_TILE) is None
+    assert disk.contains(escaping, *SAN_JUAN_TILE) is False
+    assert disk.put(escaping, *SAN_JUAN_TILE, _png(1)) is False
+    assert not any(tmp_path.rglob("*.png"))
+    # A normal tile still lands inside the cache.
+    assert disk.put(_dataset(), *SAN_JUAN_TILE, _png(1)) is True
+    assert disk.path(_dataset(), *SAN_JUAN_TILE).is_relative_to(disk.directory)
+
+
+def test_unlistable_cache_still_serves_the_tile(tmp_path, monkeypatch, caplog):
+    disk = eri.DiskTileCache(tmp_path / "cache")
+    (tmp_path / "cache" / "tiles").mkdir(parents=True)
+    real_iterdir = type(tmp_path).iterdir
+
+    def deny(self):
+        if self == tmp_path / "cache" / "tiles":
+            raise PermissionError(13, "Permission denied", str(self))
+        return real_iterdir(self)
+
+    monkeypatch.setattr(type(tmp_path), "iterdir", deny)
+    service = eri.TileService(_offline_index(tmp_path), disk, render=lambda *_: _png(8))
+    with caplog.at_level("WARNING", logger="priis.backend.eri"):
+        assert service.tile(_dataset(), *SAN_JUAN_TILE) == _png(8)
+    assert "could not cache ERI tile" in caplog.text
+    stats = disk.stats()  # must not raise either
+    assert stats["entries"] is None and "Permission denied" in stats["error"]
+
+
+@pytest.mark.skipif(
+    hasattr(os, "geteuid") and os.geteuid() == 0,
+    reason="root can list a directory without read permission",
+)
+def test_unlistable_cache_directory_on_disk(tmp_path):
+    tiles = tmp_path / "cache" / "tiles"
+    tiles.mkdir(parents=True)
+    tiles.chmod(0o311)  # enter and write, but not list
+    try:
+        service = eri.TileService(
+            _offline_index(tmp_path),
+            eri.DiskTileCache(tmp_path / "cache"),
+            render=lambda *_: _png(8),
+        )
+        assert service.tile(_dataset(), *SAN_JUAN_TILE) == _png(8)
+    finally:
+        tiles.chmod(0o755)
+
+
+def test_prewarm_fails_when_tiles_are_not_saved(prewarm, tmp_path):
+    blocker = tmp_path / "blocked"
+    blocker.write_text("a file where the cache directory should be")
+    calls, lines = [], []
+
+    def render(hits, z, x, y):
+        calls.append((z, x, y))
+        return _png(6)
+
+    service = eri.TileService(
+        _offline_index(tmp_path), eri.DiskTileCache(blocker), render=render
+    )
+    bbox = (-66.125, 18.455, -66.095, 18.47)
+    assert (
+        prewarm.run([_dataset()], service, bbox, range(16, 17), out=lines.append) == 1
+    )
+    text = "\n".join(lines)
+    assert calls  # tiles were rendered...
+    assert "rendered but not saved to the cache" in text  # ...but not counted as done
+    assert f"Rendered and saved 0, failed {len(calls)}" in text
+
+
+def test_prewarm_budget_counts_tiles_already_cached(prewarm, tmp_path):
+    dataset = _dataset()
+    bbox = (-66.125, 18.455, -66.095, 18.47)
+    footprints = eri.list_footprints(dataset, fetch_page=_fake_pages)
+    tiles, _ = prewarm.plan_tiles(dataset, footprints, bbox, range(16, 17))
+    assert len(tiles) > 2
+    big = b"\x89PNG\r\n\x1a\n" + bytes(200_000)
+    # Budget fits the cached tiles alone, and the missing tiles alone, but not both.
+    cached = tiles[: len(tiles) // 2]
+    missing = len(tiles) - len(cached)
+    budget = int(
+        (len(cached) * len(big) + missing * prewarm.ESTIMATED_TILE_BYTES - 1)
+        / eri.EVICT_TO_FRACTION
+    )
+    assert missing * prewarm.ESTIMATED_TILE_BYTES < budget
+    calls, lines = [], []
+    service = _prewarm_service(tmp_path, budget=budget, calls=calls)
+    for tile in cached:
+        assert service.disk.put(dataset, *tile, big)
+    assert prewarm.run([dataset], service, bbox, range(16, 17), out=lines.append) == 2
+    assert calls == [] and "Refusing" in lines[-1]
+
+
+def test_prewarm_keeps_the_whole_area_when_it_fits(prewarm, tmp_path):
+    dataset = _dataset()
+    bbox = (-66.125, 18.455, -66.095, 18.47)
+    footprints = eri.list_footprints(dataset, fetch_page=_fake_pages)
+    tiles, _ = prewarm.plan_tiles(dataset, footprints, bbox, range(16, 17))
+    service = _prewarm_service(tmp_path, budget=10_000_000)
+    # Other, older tiles fill part of the cache; they are what eviction may take.
+    for i in range(5):
+        other = (16, 20000, 29000 + i)
+        service.disk.put(dataset, *other, _png(i))
+        os.utime(service.disk.path(dataset, *other), (1000 + i, 1000 + i))
+    assert prewarm.run([dataset], service, bbox, range(16, 17), out=[].append) == 0
+    assert all(service.disk.contains(dataset, *t) for t in tiles)
+
+
+def test_prewarm_marks_only_the_cached_area_tiles_recent(
+    prewarm, tmp_path, monkeypatch
+):
+    dataset = _dataset()
+    bbox = (-66.125, 18.455, -66.095, 18.47)
+    footprints = eri.list_footprints(dataset, fetch_page=_fake_pages)
+    tiles, _ = prewarm.plan_tiles(dataset, footprints, bbox, range(16, 17))
+    service = _prewarm_service(tmp_path)
+    cached = tiles[::2]
+    for tile in cached:
+        service.disk.put(dataset, *tile, _png(1))
+    touched = []
+    monkeypatch.setattr(
+        eri.DiskTileCache, "touch", lambda self, ds, *tile: touched.append(tuple(tile))
+    )
+    assert prewarm.run([dataset], service, bbox, range(16, 17), out=[].append) == 0
+    assert sorted(touched) == sorted(cached)

@@ -556,16 +556,47 @@ class DiskTileCache:
         return self.budget != 0
 
     def path(self, dataset: Dataset, z: int, x: int, y: int) -> Path:
+        """The tile's file, guaranteed to lie inside the cache directory.
+
+        The tile route has already validated z/x/y as in-range integers and the
+        dataset comes from the registry, so this never fires today; it keeps a
+        future caller from ever reading or writing outside the cache.
+        """
+        base = os.path.normpath(str(self.directory))
         folder = f"{dataset.id}-{dataset_fingerprint(dataset)}"
-        return self.directory / folder / str(z) / str(x) / f"{y}.png"
+        candidate = os.path.normpath(
+            os.path.join(base, folder, str(z), str(x), f"{y}.png")
+        )
+        if not candidate.startswith(base + os.sep):
+            raise ValueError("tile path would leave the cache directory")
+        return Path(candidate)
 
     def contains(self, dataset: Dataset, z: int, x: int, y: int) -> bool:
-        return self.enabled and self.path(dataset, z, x, y).is_file()
+        return self.cached_size(dataset, z, x, y) is not None
+
+    def cached_size(self, dataset: Dataset, z: int, x: int, y: int) -> int | None:
+        """Size in bytes of the cached tile, or None when it is not cached."""
+        if not self.enabled:
+            return None
+        try:
+            return self.path(dataset, z, x, y).stat().st_size
+        except (ValueError, OSError):
+            return None
+
+    def touch(self, dataset: Dataset, z: int, x: int, y: int) -> None:
+        """Mark a cached tile as recently used, so eviction takes others first."""
+        try:
+            os.utime(self.path(dataset, z, x, y))
+        except (ValueError, OSError):
+            pass  # best effort: a tile that cannot be touched is simply older
 
     def get(self, dataset: Dataset, z: int, x: int, y: int) -> bytes | None:
         if not self.enabled:
             return None
-        path = self.path(dataset, z, x, y)
+        try:
+            path = self.path(dataset, z, x, y)
+        except ValueError:
+            return None
         try:
             data = path.read_bytes()
         except FileNotFoundError:
@@ -583,14 +614,21 @@ class DiskTileCache:
             pass  # recency is best effort; the tile itself is fine
         return data
 
-    def put(self, dataset: Dataset, z: int, x: int, y: int, data: bytes) -> None:
+    def put(self, dataset: Dataset, z: int, x: int, y: int, data: bytes) -> bool:
+        """Store a tile; True only if it was written. Failures are logged only."""
         if not self.enabled:
-            return
-        path = self.path(dataset, z, x, y)
-        tmp = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
-        with self._lock:
-            self._ensure_total_locked()
+            return False
         try:
+            path = self.path(dataset, z, x, y)
+        except ValueError:
+            log.warning("not caching an ERI tile for %s: unsafe path", dataset.id)
+            return False
+        tmp = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+        try:
+            # The first write scans the cache; an unlistable directory must
+            # only cost the caching, never the tile itself.
+            with self._lock:
+                self._ensure_total_locked()
             path.parent.mkdir(parents=True, exist_ok=True)
             try:
                 previous = path.stat().st_size
@@ -603,24 +641,32 @@ class DiskTileCache:
             try:
                 tmp.unlink(missing_ok=True)
             except OSError:
-                pass
-            return
-        with self._lock:
-            self._total = (self._total or 0) + len(data) - previous
-            if self.budget is not None and self._total > self.budget:
-                self._evict_locked()
+                pass  # the temp file may never have been created; nothing to undo
+            return False
+        try:
+            with self._lock:
+                self._total = (self._total or 0) + len(data) - previous
+                if self.budget is not None and self._total > self.budget:
+                    self._evict_locked()
+        except OSError as exc:  # the tile is stored; only trimming failed
+            log.warning("could not trim the ERI tile cache (%s)", exc)
+        return True
 
     def stats(self) -> dict[str, Any]:
-        with self._lock:
-            total = self._ensure_total_locked()
-            entries = sum(1 for _ in self._files()) if self.enabled else 0
-        return {
+        result: dict[str, Any] = {
             "directory": str(self.directory),
-            "entries": entries,
-            "bytes": total,
             "budget_bytes": self.budget,
             "enabled": self.enabled,
         }
+        try:
+            with self._lock:
+                total = self._ensure_total_locked()
+                entries = sum(1 for _ in self._files()) if self.enabled else 0
+        except OSError as exc:
+            result.update(entries=None, bytes=None, error=str(exc))
+            return result
+        result.update(entries=entries, bytes=total)
+        return result
 
     # Internals; the *_locked methods expect self._lock to be held.
 

@@ -58,9 +58,31 @@ Counts from one full ingest run, kept here so a later run can be compared with t
 
 Most common route spellings: `Pr- N` (4,443), `Carr N` (148), `Pr- NR` (58), `Pr N` (44). Besides `R`, a few routes carry the suffixes `P`, `N` or `E`; those are kept in `route_suffix` but not interpreted.
 
+## Route registry
+
+`registry/roads/pr_routes.json` (at the repo root) is the committed, pinnable output of this logic. It has one record per route number:
+- the numbering parts (`route_ref`, `base_number`, `suffix`, `is_ramal`, `route_number_band`)
+- every municipio the route runs through, each with a bounding box
+- a bounding box for the whole route
+- up to five TIGER name spellings
+
+Schema: `schemas/pr_route.schema.json`. Provenance is in `registry/roads/pr_routes_manifest.json`, which holds the SHA-256 of each of the 78 TIGER input files and the registry's own `registry_sha256`.
+
+**Coverage.** The registry only covers segments the source labels with a route number. TIGER 2025 gives 1,222 routes. It is not the complete DTOP network, so a route missing from the registry is unknown, not proof that the route does not exist.
+
+**Rebuild.** Run the ingest (above), then:
+
+```bash
+python3 pipeline/build_route_registry.py \
+  --input data/reference/roads/processed/road_canonical_features.csv \
+  --tiger-dir data/reference/roads/raw/tiger2025
+```
+
+The build is deterministic, so the same input gives a byte-identical file. Municipio names come from `manifests/census_partnership_pr/municipio_universe.csv`, which lost its accents. The builder restores them against the GNIS municipality names in `registry/natural_features/`.
+
 ## Use by other federation repos
 
-skywatcher-pr (OCR label classification) and ovnis-pr (free-text case locations) should use the exported `road_canonical_features.csv` / `road_feature_names.csv` columns, or call `parse_route_ref`, instead of copying these rules.
+skywatcher-pr (OCR label classification) and ovnis-pr (free-text case locations) should use the exported `road_canonical_features.csv` / `road_feature_names.csv` columns, or call `parse_route_ref`, instead of copying these rules. To find where a route runs, pin `registry/roads/pr_routes.json` by its `registry_sha256` from the manifest.
 
 ## Sources
 
