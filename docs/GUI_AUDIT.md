@@ -162,7 +162,7 @@ totals below.
 | "Opacity" | Range input, 0–100 step 5 | `Opacity · N%` | `raster-opacity` on the imagery layer (and on the compare map) | Live 2026-11-14 | Shown only with a flight selected |
 | "Image footprints" | Button, `aria-pressed` | Image footprints + status | Adds one outline per source image from `GET /imagery/eri/{id}/footprints.geojson`; clicking an outline identifies that image (name, flight, date, size, link to the source GeoTIFF) and highlights it | Live 2026-11-14 | Identify is suppressed while a Spatial tool (measure/buffer/nearest) owns map clicks |
 | "Swipe compare with" | `<select>` + draggable divider (`role="slider"`, arrow keys) | Second flight; `Off` | Stacks a non-interactive mirror map showing the second flight, clipped to the right of the divider (`spatial/imagery/CompareOverlay.tsx`) | Live 2026-11-14 | Site markers and vector overlays are covered on the right-hand side while comparing |
-| "Copy link to this view" | Button | Copy link to this view / `copied` | Copies `location.href`; the fragment already carries camera, flight, opacity, compare, footprints and base-map state | Fragment round-trip live 2026-11-14; clipboard write static-only | Clipboard API needs a secure context |
+| "Copy link to this view" | Button | Copy link to this view / `copied` | Copies `location.href`; the fragment already carries the module (`mod=spatial`, so the link opens the Spatial tab), camera, flight, opacity, compare, footprints and base-map state | Fragment round-trip live 2026-11-14; clipboard write static-only | Clipboard API needs a secure context |
 
 ## 7. Anomaly Workbench (`modules/AnomalyWorkbench.tsx`)
 

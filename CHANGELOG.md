@@ -10,6 +10,10 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Added
+- **Links open a module.** The open module is kept in the URL fragment
+  (`#mod=spatial`), so a shared link lands on that module instead of Command; a
+  Spatial map link (`#map=…&eri=…`) without `mod` also opens the map. Tabs switch
+  with `replaceState`, so the back button still does not move between modules.
 - **Route registry:** `registry/roads/pr_routes.json` lists 1,222 Puerto Rico route numbers built from
   Census TIGER/Line 2025. Each record gives the route's number band and ramal flag, the municipios it
   runs through with bounding boxes, and its name variants. A manifest holds the source and registry
