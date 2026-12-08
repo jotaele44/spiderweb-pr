@@ -24,7 +24,9 @@
       "control": "Data used to adjust or calibrate heights.",
       "geolocation": "Data used only to place pixels (terrain correction)."
     },
-    "vertical_datum": "Normalised labels: EGM96, EGM2008, PRVD02, NAVD88, MHW, MLLW, MSL (assumed), undeclared. vertical_datum_as_stated keeps the source's own words; vertical_datum_basis, where present, cites them. geoid_model, where present, names the hybrid geoid through which a survey reached a leveled datum (GEOID12B, GEOID18); two products on one datum through different geoids are kept as separate layers of one group."
+    "vertical_datum": "Normalised labels: EGM96, EGM2008, PRVD02, NAVD88, MHW, MLLW, MSL (assumed), undeclared. vertical_datum_as_stated keeps the source's own words; vertical_datum_basis, where present, cites them. geoid_model, where present, names the hybrid geoid through which a survey reached a leveled datum (GEOID12B, GEOID18); two products on one datum through different geoids are kept as separate layers of one group.",
+    "acquisition_window": "Collection window {start, end}: full dates, or a bare year or year-month that spans the whole period; null when not stated. Products whose windows do not overlap are separate collection epochs and are kept as separate layers of one group.",
+    "event": "A registered disturbance that changed the surface (hurricane, earthquake, landslide, dredging). When the merge policy keeps collection epochs apart, it names any event dated strictly between them. An event carries a date but no area, so it is named for any selection whose windows bracket it, wherever the products lie. Add others the same way, each with a cited basis."
   },
   "products": [
     {
@@ -434,6 +436,11 @@
             "source": "D24 NVA checkpoints (USGS, PRVD02 through GEOID18) sampled in both DEMs",
             "location": "checkpoints.json summary",
             "statement": "91 NVA checkpoints: D24 minus checkpoint median -0.006 m (RMSE 0.049 m); 2018 minus checkpoint on a GEOID18 basis median +0.029 m."
+          },
+          {
+            "source": "NGS Data Explorer leveled PRVD02 bench mark heights (vertSource ADJUSTED) in the eight comparison site boxes, sampled in both DEMs (evidence/dem_sources/ngs_benchmarks_2026-12-03/benchmarks.json, read 2026-12-03)",
+            "location": "benchmarks.json summary.ground",
+            "statement": "39 ground-level marks at six sites: D24 minus benchmark median -0.001 m (NMAD 0.142 m); 2018 minus benchmark median +0.067 m as published, +0.069 m on a GEOID18 basis (NMAD 0.18 m)."
           }
         ],
         "receipt": "evidence/dem_sources/lidar_comparison_2026-11-26/comparison.json",
@@ -523,10 +530,79 @@
             "source": "D24 NVA checkpoints (USGS, PRVD02 through GEOID18) sampled in both DEMs",
             "location": "checkpoints.json summary",
             "statement": "91 NVA checkpoints: D24 minus checkpoint median -0.006 m (RMSE 0.049 m); 2018 minus checkpoint on a GEOID18 basis median +0.029 m."
+          },
+          {
+            "source": "NGS Data Explorer leveled PRVD02 bench mark heights (vertSource ADJUSTED) in the eight comparison site boxes, sampled in both DEMs (evidence/dem_sources/ngs_benchmarks_2026-12-03/benchmarks.json, read 2026-12-03)",
+            "location": "benchmarks.json summary.ground",
+            "statement": "39 ground-level marks at six sites: D24 minus benchmark median -0.001 m (NMAD 0.142 m); 2018 minus benchmark median +0.067 m as published, +0.069 m on a GEOID18 basis (NMAD 0.18 m)."
           }
         ],
         "receipt": "evidence/dem_sources/3dep_vertical_realization_2026-11-26/checkpoints.json",
         "checked": "2026-11-26"
+      }
+    },
+    {
+      "platforms": [],
+      "instruments": [
+        {
+          "short_name": "LIDAR",
+          "technique": "Lidar-Topo"
+        }
+      ],
+      "sensor_type": null,
+      "consumed_by": [],
+      "distribution_hosts": [
+        "USGS The National Map (prd-tnm S3, Original Product Resolution)"
+      ],
+      "platform_status": "verified",
+      "notes": "The bare-earth DEM of the 2016 Commonwealth lidar (pr_commonwealth_lidar_2016), published by USGS as Original Product Resolution tiles of TNM project PR_PuertoRico_2015: 1,500 m USNG tiles at 1 m in EPSG:6566 (NAD83(2011) / Puerto Rico and Virgin Is.), nodata -999999, published 2018-10-25. TNM's '1 meter' DEM dataset holds no tile of this project. The DEM metadata reports NVA RMSEz 9.4 cm at 127 checkpoints and voids in the south-east where cloud cover prevented collection. Same measurement root as the point cloud, so the two do not corroborate each other.",
+      "source_id": "usgs_3dep_opr_pr_puertorico_2015",
+      "name": "USGS 3DEP Original Product Resolution DEM, PR_PuertoRico_2015 (2016 Commonwealth lidar)",
+      "platform_class": "airborne",
+      "surface_model": "bare_earth",
+      "acquisition_window": {
+        "start": "2016-01-26",
+        "end": "2017-03-16"
+      },
+      "vertical_datum": "PRVD02",
+      "vertical_datum_as_stated": "Puerto Rico Vertical Datum of 2002 (Geoid12B) in the project DEM metadata; the tiles' ScienceBase items state no vertical datum",
+      "geoid_model": "GEOID12B",
+      "horizontal_datum": "NAD83(2011) (Puerto Rico State Plane, EPSG:6566)",
+      "native_resolution": "1 m",
+      "acquisition_roots": [
+        {
+          "root_id": "usiei:5D816592-6817-452A-B5D6-EFF421B3434C",
+          "kind": "measurement"
+        }
+      ],
+      "aliases": [
+        {
+          "path": "data_sources/elevation/lidar_comparison_tiles.json",
+          "id": "PR_PuertoRico_2015",
+          "authority": false
+        }
+      ],
+      "platform_basis": {
+        "evidence_tier": "T1",
+        "source": "Project DEM metadata (https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml, ETag f824f1d7be2493d7a4fa18a5992a8d32): Leading Edge Geomatics collected the lidar with Riegl 680i and Riegl 780 systems in two campaigns (2016-01-26 to 2016-05-15, 2016-12-08 to 2017-03-16); Dewberry produced 1 m hydro-flattened bare-earth DEMs from the ground-classified points; the aircraft is not named",
+        "checked": "2026-12-03"
+      },
+      "vertical_datum_basis": {
+        "evidence_tier": "T1",
+        "sources": [
+          {
+            "source": "Project DEM metadata (https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml)",
+            "location": "spref/vertdef/altsys/altdatum; spref/horizsys/geodetic/horizdn",
+            "statement": "Puerto Rico Vertical Datum of 2002 (Geoid12B); North American Datum of 1983(2011)"
+          },
+          {
+            "source": "Project DEM metadata (https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml)",
+            "location": "dataqual/lineage/procstep/procdesc",
+            "statement": "The data was delivered in the Puerto Rico State Plane coordinate system, meters, horizontal datum NAD83 (2011), vertical datum PRVD02, Geoid 12B."
+          }
+        ],
+        "receipt": "evidence/dem_sources/3dep_vertical_realization_2026-11-30/geoid_statements_2016.json",
+        "checked": "2026-12-03"
       }
     },
     {
@@ -2153,6 +2229,59 @@
           "check": "abs_at_most"
         }
       ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "hurricane_maria_2017",
+      "name": "Hurricane Maria",
+      "date": "2017-09-20",
+      "kind": "hurricane",
+      "basis": {
+        "evidence_tier": "T1",
+        "sources": [
+          {
+            "source": "NOAA National Hurricane Center, Tropical Cyclone Report: Hurricane Maria (AL152017), R. J. Pasch, A. B. Penny and R. Berg, revised 4 January 2023, https://www.nhc.noaa.gov/data/tcr/AL152017_Maria.pdf (ETag \"6fa558-5f173f176c89f\")",
+            "statement": "Maria’s center crossed the southeast coast of Puerto Rico near Yabucoa around 1015 UTC 20 September",
+            "location": "Synoptic History, p. 2"
+          }
+        ],
+        "checked": "2026-12-02"
+      }
+    },
+    {
+      "event_id": "puerto_rico_earthquake_2020",
+      "name": "M6.4 southwestern Puerto Rico earthquake",
+      "date": "2020-01-07",
+      "kind": "earthquake",
+      "basis": {
+        "evidence_tier": "T1",
+        "sources": [
+          {
+            "source": "USGS ANSS Comprehensive Earthquake Catalog (ComCat), event pr2020007007, review status reviewed, https://earthquake.usgs.gov/earthquakes/eventpage/pr2020007007",
+            "statement": "M 6.4 - 4 km SSE of Indios, Puerto Rico; origin time 2020-01-07 08:24:27 UTC; magnitude type Mw; epicentre 17.958 N, 66.811 W, depth 6 km",
+            "location": "event summary (FDSN event query, format=geojson, eventid=pr2020007007)"
+          }
+        ],
+        "checked": "2026-12-03"
+      }
+    },
+    {
+      "event_id": "hurricane_fiona_2022",
+      "name": "Hurricane Fiona",
+      "date": "2022-09-18",
+      "kind": "hurricane",
+      "basis": {
+        "evidence_tier": "T1",
+        "sources": [
+          {
+            "source": "NOAA National Hurricane Center, Tropical Cyclone Report: Hurricane Fiona (AL072022), R. J. Pasch, B. J. Reinhart and L. Alaka, 23 March 2023, https://www.nhc.noaa.gov/data/tcr/AL072022_Fiona.pdf (ETag \"5a4520-5f923a2bfedd8\")",
+            "statement": "The system became a hurricane around 1200 UTC 18 September, and made landfall later that day over extreme southwestern Puerto Rico around 1920 UTC",
+            "location": "Synoptic History, p. 3"
+          }
+        ],
+        "checked": "2026-12-03"
+      }
     }
   ]
 }

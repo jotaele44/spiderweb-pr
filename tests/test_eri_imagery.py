@@ -829,3 +829,22 @@ def test_prewarm_keeps_the_whole_area_when_it_fits(prewarm, tmp_path):
         os.utime(service.disk.path(dataset, *other), (1000 + i, 1000 + i))
     assert prewarm.run([dataset], service, bbox, range(16, 17), out=[].append) == 0
     assert all(service.disk.contains(dataset, *t) for t in tiles)
+
+
+def test_prewarm_marks_only_the_cached_area_tiles_recent(
+    prewarm, tmp_path, monkeypatch
+):
+    dataset = _dataset()
+    bbox = (-66.125, 18.455, -66.095, 18.47)
+    footprints = eri.list_footprints(dataset, fetch_page=_fake_pages)
+    tiles, _ = prewarm.plan_tiles(dataset, footprints, bbox, range(16, 17))
+    service = _prewarm_service(tmp_path)
+    cached = tiles[::2]
+    for tile in cached:
+        service.disk.put(dataset, *tile, _png(1))
+    touched = []
+    monkeypatch.setattr(
+        eri.DiskTileCache, "touch", lambda self, ds, *tile: touched.append(tuple(tile))
+    )
+    assert prewarm.run([dataset], service, bbox, range(16, 17), out=[].append) == 0
+    assert sorted(touched) == sorted(cached)
