@@ -1,0 +1,101 @@
+/* Glass sidebar for the left rail — federation spec
+   (thehub-pr docs/FEDERATION_GUI_STANDARD.md, "Glass sidebar spec").
+   React owns open/closed (data-open); CSS only maps it to the panel. */
+.rail {
+  --fd-sidebar-opacity: 0.72;
+  --rail-panel-w: 18rem;
+  --rail-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  position: fixed;
+  top: calc(18px + var(--cmd-h) + 0.75rem);
+  bottom: calc(var(--time-h) + 0.75rem);
+  left: 0.75rem;
+  width: var(--rail-panel-w);
+  z-index: 850;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--surface) calc(var(--fd-sidebar-opacity) * 100%), transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+  transform: translateX(0);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    transform 320ms var(--rail-ease),
+    opacity 320ms var(--rail-ease),
+    visibility 0s linear 0s;
+}
+
+.rail[data-open="false"] {
+  transform: translateX(calc(-100% - 1rem));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 320ms var(--rail-ease),
+    opacity 320ms var(--rail-ease),
+    visibility 0s linear 320ms;
+}
+
+/* The page is pushed over while the panel is open on a wide screen. */
+.workbench { --rail-w: 0px; }
+@media (min-width: 768px) {
+  .workbench[data-left-collapsed="false"] { --rail-w: calc(18rem + 1.5rem); }
+  .workbench[data-left-collapsed="false"] .brand { width: var(--fd-rail-w); }
+}
+
+.workbench[data-instant="true"] .rail,
+.workbench[data-instant="true"] { transition: none !important; }
+
+.rail-scroll { flex: 1; min-height: 0; overflow: auto; padding-bottom: 4.5rem; }
+.rail .rail-section { border-bottom: 0; padding: 0.5rem 0.75rem; }
+.rail .rail-title { font-weight: 600; }
+.rail .navbtn { min-height: 44px; align-items: center; border-radius: 0.6rem; }
+.rail .navbtn-primary { font-size: 1.25rem; font-weight: 600; min-height: 52px; }
+.rail .navbtn-primary .mono { font-size: 0.7rem; font-weight: 400; }
+.rail .source-row { min-height: 44px; align-items: center; }
+
+/* Rows rise in with a 20 ms stagger. Movement only: fading text reads as
+   half-transparent to contrast checks. */
+.rail[data-open="true"] .navbtn { animation: rail-row 320ms var(--rail-ease) both; animation-delay: calc(var(--i, 0) * 20ms); }
+@keyframes rail-row { from { transform: translateY(6px); } to { transform: none; } }
+
+.rail-close {
+  position: absolute; top: 0.5rem; right: 0.5rem; z-index: 2;
+  width: 44px; height: 44px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+  font-size: 1.5rem; line-height: 1;
+}
+
+.rail-dock { position: absolute; left: 0.75rem; bottom: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+.rail-pill {
+  width: 44px; height: 44px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 1.1rem;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.25);
+}
+.rail-settings {
+  display: grid; gap: 0.5rem; padding: 0.75rem; width: calc(var(--rail-panel-w) - 1.5rem);
+  border: 1px solid var(--line); border-radius: 0.75rem; background: var(--surface); color: var(--ink);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
+}
+
+/* Below 768px the rail is a full-screen overlay that starts closed. */
+@media (max-width: 767.98px) {
+  .rail { inset: 0; width: auto; border-radius: 0; border: 0; z-index: 1100; }
+  .rail[data-open="false"] { transform: translateX(-100%); }
+  .rail-scroll { padding-top: 3.5rem; }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .rail { background: color-mix(in srgb, var(--surface) 96%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail, .rail[data-open="false"], .workbench { transition: none; }
+  .rail[data-open="true"] .navbtn { animation: none; }
+}
+@media (forced-colors: active) {
+  .rail { background: Canvas; backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px solid CanvasText; }
+}

@@ -86,7 +86,7 @@ active.
 
 | Element | Type | Label | Handler / Behavior | Verified | Notes |
 |---|---|---|---|---|---|
-| Left-rail collapse toggle | Button | `«` / `»` | Toggles `leftCollapsed` (persisted `priis_left_collapsed`); also bound to the `[` key (ignored while typing) | Live | Button and keyboard shortcut both confirmed |
+| Left-rail collapse toggle | Button | `«` / `»` | Toggles the glass left rail. From 768px it flips `leftCollapsed` (persisted `priis_left_collapsed`); below 768px it opens a full-screen overlay that always starts closed. Also bound to the `[` key (ignored while typing) and `Ctrl/Cmd+\`; `Esc` closes the overlay | Live | Rail opacity (35–100%) is set from the settings pill and persisted as JSON under `fd-sidebar:spiderweb-pr` |
 | Module tabs (×6, `role="tab"`) | Button list (tab strip, duplicates left-rail nav) | Same 6 module names | `setModule(tab.id)` | Live | |
 | Inspector collapse toggle | Button | `«` / `»` | Toggles `rightCollapsed` (persisted `priis_right_collapsed`); bound to `]` | Live | |
 
