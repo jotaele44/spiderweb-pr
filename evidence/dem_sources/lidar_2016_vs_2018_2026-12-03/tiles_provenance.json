@@ -1,0 +1,1054 @@
+{
+  "north_karst_hatillo": [
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA52006750.tif",
+      "bytes": 8549401,
+      "sha256": "85259dae4a791baa55c13d9e42f7853dc0e9dd94ea8c9054554c4edd6bfd224c",
+      "etag": "d421ce06b905df305fdde6eaa27f5b87",
+      "seconds": 1.2,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA52006900.tif",
+      "bytes": 8573601,
+      "sha256": "2895b12ed19e4eac458edacc155f98d3d5088c07614e08bbf191f46bd424f47d",
+      "etag": "ff739997f6a83337fb31f3b8a538fbc5",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA52007050.tif",
+      "bytes": 8929281,
+      "sha256": "f6900ac3e34d3764a2e451be2927d1cea19558d7e2878ac4f5eb7928f2c97d3b",
+      "etag": "e0b894d5bcdcad0bcabf062dddf2354f",
+      "seconds": 1.1,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA52007200.tif",
+      "bytes": 3853429,
+      "sha256": "57c64aafc254685e771e5de41c8111426a399281fccbf0aa3055b14238c36d51",
+      "etag": "b95d95ed33c995dab5ecb6aacbc1b439",
+      "seconds": 0.7,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA53506750.tif",
+      "bytes": 8516195,
+      "sha256": "4127abaae2d6827eb4ce9faa4095b31b2ddc803bacc4fca32487325930d7e527",
+      "etag": "1ccb896bc1f5b42aeaf2cb0325e981cf",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA53506900.tif",
+      "bytes": 8547185,
+      "sha256": "0f2417776aea02cae21356c3a570c6f2aef91c6b547860eb409aef9e46e79b3c",
+      "etag": "a3372dea964bab67c9c52767c512f16b",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA53507050.tif",
+      "bytes": 8890000,
+      "sha256": "84d568624cac627e929bf52c201749279ba86bea9adacf3f51448e9410df7851",
+      "etag": "dfe4f33ec0364311c696ffdb7738ca44",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA53507200.tif",
+      "bytes": 5468893,
+      "sha256": "f4a32f2573f9c4b55c9cce707569fab429335ef8c124229efb766e9c577dc667",
+      "etag": "513ec28e7b5a1242acabaa71f22ee792",
+      "seconds": 0.7,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA55006750.tif",
+      "bytes": 8567964,
+      "sha256": "6f9a1944b2c2a7a00a285d147c301c3b6caf5d9cf6f41ea2debd73b32c31aad2",
+      "etag": "a3f5b2491f66893aa4d13a96ce09b153",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA55006900.tif",
+      "bytes": 8569175,
+      "sha256": "c8695c8073ea58befc397b85f10e30220da7013d9aa35a603e129fb9140aa8e5",
+      "etag": "cd9c7ff664c2dc02d77c6b3162b56be3",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA55007050.tif",
+      "bytes": 8922904,
+      "sha256": "86a149a53e30274393fa58b30fee52e3628d66e7e1da3892d380ce508e7a3ff5",
+      "etag": "081ba33d35b34c5be66f24d368cebf5a",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA55007200.tif",
+      "bytes": 5426967,
+      "sha256": "14225a49326333183bdee6d17a6a2cd12620e58c033c44904ef860e92f678140",
+      "etag": "6f6babfb4209fb03177f68b01b4ed967",
+      "seconds": 0.7,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2018",
+      "project": "PR_PRVI_F_2018",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_F_2018/TIFF/USGS_1m_x72y205_PR_PRVI_F_2018.tif",
+      "etag": "fa08474a90618a3a2066389456367a59-43",
+      "last_modified": "Sat, 14 Feb 2026 05:31:33 GMT",
+      "content_length": 224366860,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "d24",
+      "project": "PR_PuertoRicoUSVI_D24",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PuertoRicoUSVI_D24/TIFF/USGS_1M_19_x72y205_PR_PuertoRicoUSVI_D24.tif",
+      "etag": "0b362cbe7ba6051bd0d4dd833297cc7e-43",
+      "last_modified": "Thu, 06 Aug 2026 20:00:26 GMT",
+      "content_length": 222031032,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "worldcover_2021_v200",
+      "read": "core window over HTTP, nearest",
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N18W069_Map.tif",
+      "etag": "73ac84f11c0ea96e468bdced66c85c15-2",
+      "last_modified": "Wed, 26 Oct 2022 12:36:28 GMT",
+      "content_length": 12444944
+    }
+  ],
+  "central_cordillera_cerro_de_punta": [
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA80503600.tif",
+      "bytes": 8249904,
+      "sha256": "d569868e25f2e44d7009e7b52d5c9ed1bde2be7aa5de9d387de02d996b202fe1",
+      "etag": "91e68993db72cc99f4b82929313cbef9",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA80503750.tif",
+      "bytes": 8429808,
+      "sha256": "d63b83718779b3cf0d6d77ff85aaadd7b5302bd1174e65ccc726f71c31889b8f",
+      "etag": "b34b92d65ca82c6423f96dd74c3e2a9e",
+      "seconds": 1.2,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA80503900.tif",
+      "bytes": 8491343,
+      "sha256": "532ae8fca18ae389538fbc8aba17219c0d41ab6cf58ad1acb87d9919df8bca6e",
+      "etag": "a9ba6ebb8db51a32af8bb1f20af0d18d",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA82003600.tif",
+      "bytes": 8070656,
+      "sha256": "171396a973b98d44b2c4178a6c11da583b9ac75a26c35c2f353bd7759114c635",
+      "etag": "dd801a02dfb7e9332e5a60fefb22c128",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA82003750.tif",
+      "bytes": 8228266,
+      "sha256": "e1ccb22a78377ecf099738bdf1180e1777df3aabce50a484392f034457f26df4",
+      "etag": "0930546b2c425e5c19101b25b39335b7",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA82003900.tif",
+      "bytes": 8308396,
+      "sha256": "75056ad4079a80bd539e51ff8e5530a8823f5dfa4314c637ccdab87b7bf8727b",
+      "etag": "ecc4d01c7758b465e054b5926aada879",
+      "seconds": 1.1,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA83503600.tif",
+      "bytes": 7773942,
+      "sha256": "797102ff3c9bb448d849fdec57ebb5e616a9ead906644ff5c25005266a51bd20",
+      "etag": "680b6cc15820721d4d70152e11c3406d",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA83503750.tif",
+      "bytes": 8106269,
+      "sha256": "e38511bb2b9d7c871f567b8628d563569c776eab3853b170a93ea4c2f8690472",
+      "etag": "bea9c7eaa0f49ef3bcda8c2fdacfcc1f",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA83503900.tif",
+      "bytes": 8373618,
+      "sha256": "2c8516bbea844f4e3ad879ad459ec9c623a3b6b11b1916a652eb698f164fcbef",
+      "etag": "9a6d58e4bb4ebba7c4c19a9f10391bcd",
+      "seconds": 1.1,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2018",
+      "project": "PR_PRVI_D_2018",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_D_2018/TIFF/USGS_1m_x75y202_PR_PRVI_D_2018.tif",
+      "etag": "4c582bcc1dd8ae28e991ee6c050e9ac5-72",
+      "last_modified": "Sat, 14 Feb 2026 05:30:52 GMT",
+      "content_length": 375135020,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "d24",
+      "project": "PR_PuertoRicoUSVI_D24",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PuertoRicoUSVI_D24/TIFF/USGS_1M_19_x75y202_PR_PuertoRicoUSVI_D24.tif",
+      "etag": "a37df6da75027009c224716eab7bf4cf-71",
+      "last_modified": "Thu, 06 Aug 2026 19:53:02 GMT",
+      "content_length": 371485446,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "worldcover_2021_v200",
+      "read": "core window over HTTP, nearest",
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N18W069_Map.tif",
+      "etag": "73ac84f11c0ea96e468bdced66c85c15-2",
+      "last_modified": "Wed, 26 Oct 2022 12:36:28 GMT",
+      "content_length": 12444944
+    }
+  ],
+  "el_yunque": [
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF67504950.tif",
+      "bytes": 8193606,
+      "sha256": "ea1e03c974aa488f5d303991c6a179f52667a7dc22517885d20d40a3af3e9593",
+      "etag": "b71fdab5d73e5e04238b743933a4c4d5",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF67505100.tif",
+      "bytes": 8133778,
+      "sha256": "3da0319e9a5fcd495c694e48ce749c34a23f5f50bc76c93ac9e65cd18e0a9a3e",
+      "etag": "fd048bec4018e9995b2824fb74af2758",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF67505250.tif",
+      "bytes": 8225662,
+      "sha256": "c3e9e8c844f473c28697865f2ab04a0a67de93c847b5471f7782c922f7b4e795",
+      "etag": "7d0da22d609194f9537ad143f4ee955a",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF69004950.tif",
+      "bytes": 8211814,
+      "sha256": "4522a8013615a4cf9179c1abbafb640785f92f925ae5cefe6b5e8ef63c358b0c",
+      "etag": "fc406a90285450b38bdb8918dd3e8ef5",
+      "seconds": 1.1,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF69005100.tif",
+      "bytes": 8419994,
+      "sha256": "49e245e2b033beffb7543109ae01ab26be4aee7c1916f4b9fa0e9cda6d43f0db",
+      "etag": "1c557eb23e8ddb9b300a29255da0e9f3",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF69005250.tif",
+      "bytes": 8486135,
+      "sha256": "f7ef56447950272a4e0056be59ab5edde9c95fc2c5ab95406abc76064abebd3c",
+      "etag": "30eb9d465751a61fd63a47bc29ca924b",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF70504950.tif",
+      "bytes": 8432055,
+      "sha256": "f8edc553742316a33a6f880180721b8448ebd7c87508638bff002a4b7e6f8557",
+      "etag": "4ea034430f3503b1f09ccee84b2199ee",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF70505100.tif",
+      "bytes": 8590749,
+      "sha256": "df616c90dedccb10ff21f5fb3493855a16c9a49b33329f26b6129a97261843f6",
+      "etag": "4287d1bf8442a65cfac91dad1d7bdfb4",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF70505250.tif",
+      "bytes": 8488797,
+      "sha256": "50e3ee5aaeb07dd454e6666818576c15caf55222aa22402e2a44db961bc820cf",
+      "etag": "b3fe3fad6ce0105d8055911ae35ba62c",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2018",
+      "project": "PR_PRVI_H_2018",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_H_2018/TIFF/USGS_1m_x84y203_PR_PRVI_H_2018.tif",
+      "etag": "7471f0d27f8332f1f9e796ea212beb81",
+      "last_modified": "Sat, 14 Feb 2026 05:34:26 GMT",
+      "content_length": 204297781,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "d24",
+      "project": "PR_PuertoRicoUSVI_D24",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PuertoRicoUSVI_D24/TIFF/USGS_1M_19_x84y203_PR_PuertoRicoUSVI_D24.tif",
+      "etag": "c4a9a664d52ffc5bc37c3dbf2cb5a37b-76",
+      "last_modified": "Thu, 06 Aug 2026 19:55:38 GMT",
+      "content_length": 394874905,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "worldcover_2021_v200",
+      "read": "core window over HTTP, nearest",
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N18W066_Map.tif",
+      "etag": "117619e2873b2199fcc00d40a8425a8a",
+      "last_modified": "Wed, 26 Oct 2022 12:36:06 GMT",
+      "content_length": 4604997
+    }
+  ],
+  "dry_south_guanica": [
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV49001350.tif",
+      "bytes": 6630792,
+      "sha256": "846eed2efa2eba8c1ec762c3be98eab2e8b1d9aa62ce8aaeb6a3d200cfd90b2b",
+      "etag": "936274bef808ae4878f73f848d13ed13",
+      "seconds": 0.8,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV49001500.tif",
+      "bytes": 10498733,
+      "sha256": "3aaf2fcf88b654c882006803ff2cf07635b94403d3273540eb7853afdbbf4d5a",
+      "etag": "9373e40f75f4644a5fb0329f691b05e9",
+      "seconds": 1.1,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV49001650.tif",
+      "bytes": 10200503,
+      "sha256": "7457da896069b35c4655c1c26c0c1b48c6232bbb5be69e080ae4e87927ab4381",
+      "etag": "6bc2c26f7dec129a8d6304fb163ea04d",
+      "seconds": 1.1,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV50501350.tif",
+      "bytes": 9081154,
+      "sha256": "088ea3f5ef77e42d1932fbd075295c0d555087499714e58854a7b6a835e7d910",
+      "etag": "dbfbdc5a91bdc96bfcfa7fb92f3c8b69",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV50501500.tif",
+      "bytes": 9194756,
+      "sha256": "5def2b72dc58359ae9b0f51e2319bbf02d69490ab811954fd73da4339ec9f76c",
+      "etag": "629a93cfc63e14e328e4a8df56cc1754",
+      "seconds": 1.1,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV50501650.tif",
+      "bytes": 9501143,
+      "sha256": "4f2a83dbef6e4b16b977ef01ff1686f1023d53a474064ec4143703b2952048e0",
+      "etag": "c9b86e715ae2953a33478da51719755b",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV52001350.tif",
+      "bytes": 9193103,
+      "sha256": "8fdc7384128d78453300c6c6df5f714ce63a80daec8db557cb3bdf29400fab55",
+      "etag": "991d4c3a6f30527fbf5b19857847003e",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV52001500.tif",
+      "bytes": 8677526,
+      "sha256": "061cc7ad0f55ee2bc042419b7aed75fd47c1baa0e8ec71e5acbc8378270a2081",
+      "etag": "248ed8fc212fcae5cd502f6f780c02f5",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV52001650.tif",
+      "bytes": 9084269,
+      "sha256": "ad4630d85c9850420b7d58cfd9db2eb490d8d3d365da90c41a5c5538498fe805",
+      "etag": "5ae05660aacf00b51026c7358a53ca75",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2018",
+      "project": "PR_PRVI_A_2018",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_A_2018/TIFF/USGS_1m_x72y199_PR_PRVI_A_2018.tif",
+      "etag": "8f982353649d48199a2ca574128240ca",
+      "last_modified": "Sat, 14 Feb 2026 05:25:13 GMT",
+      "content_length": 167981404,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "d24",
+      "project": "PR_PuertoRicoUSVI_D24",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PuertoRicoUSVI_D24/TIFF/USGS_1M_19_x72y199_PR_PuertoRicoUSVI_D24.tif",
+      "etag": "95454ca17c9ad8afcc1bf95654d99589",
+      "last_modified": "Thu, 06 Aug 2026 20:00:19 GMT",
+      "content_length": 166057557,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "worldcover_2021_v200",
+      "read": "core window over HTTP, nearest",
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N15W069_Map.tif",
+      "etag": "3adbab0660f7bccb4c7cfce2345fab48",
+      "last_modified": "Wed, 26 Oct 2022 12:35:42 GMT",
+      "content_length": 2895554
+    }
+  ],
+  "urban_san_juan": [
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA36006450.tif",
+      "bytes": 9906121,
+      "sha256": "21ed0e883f2279e91c88a87e88a471828407270abe8cfcb2b127286808288bf5",
+      "etag": "b571868ade6ec1db363052ac41cea106",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA36006600.tif",
+      "bytes": 8191094,
+      "sha256": "36325bca67fbefba56bf90e69087aec4b906cd292617becc26f3c05dde55190a",
+      "etag": "c8443370cd240e37d4247eb1978116bb",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA36006750.tif",
+      "bytes": 7612202,
+      "sha256": "5e86ab73de751fc6bc2ed45ff439a9f1013a0d3706d01dce3b0a13e8e177c81b",
+      "etag": "c4773e26c7a1f8dec92e9c10f41fb933",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA37506450.tif",
+      "bytes": 9386336,
+      "sha256": "daf9ace8fa97aaec3e249f45343a43bf1479cea8ee92ea639332ba485618a072",
+      "etag": "fa968dee4f45a6c6724e11411b979112",
+      "seconds": 1.1,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA37506600.tif",
+      "bytes": 10173760,
+      "sha256": "c6494e89a4cecfde945d38f62202ec8aa135c60e1736dcac6a7f8f80bced46a6",
+      "etag": "5c46aa7dc9a427ac84737136e3fae6d9",
+      "seconds": 1.1,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA37506750.tif",
+      "bytes": 9723769,
+      "sha256": "51fed95a2cf5eb473769c0cb586970de865e189dfe990c9f38e0870e7ff595be",
+      "etag": "25c0c28a5b260262f7299b96477afb2d",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA39006450.tif",
+      "bytes": 9625383,
+      "sha256": "87fad8ae10f25bbcb85d06726c9249f85892068cf860ed1b08335ff46809ac06",
+      "etag": "13c6641f160e1e34243969f542684e6f",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA39006600.tif",
+      "bytes": 9982866,
+      "sha256": "2fc63ae90a45a3f5d82f82a4572c952dca21f8c9a33d5395eb7f1390489a1d47",
+      "etag": "823922a83c4d568caa8f0883d9bef550",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA39006750.tif",
+      "bytes": 9152221,
+      "sha256": "68a783f93245c3e3da399bff8ae3cb4d1b3a5b099eb09bbfb4fc5a950263c180",
+      "etag": "f06abe771be26b722f25428ac4dfd634",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2018",
+      "project": "PR_PRVI_E_2018",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_E_2018/TIFF/USGS_1m_x17y205_PR_PRVI_E_2018.tif",
+      "etag": "c6a7f7abff011d96fc6be46492c466c5",
+      "last_modified": "Sat, 14 Feb 2026 05:30:22 GMT",
+      "content_length": 132581326,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "d24",
+      "project": "PR_PuertoRicoUSVI_D24",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PuertoRicoUSVI_D24/TIFF/USGS_1M_20_x17y205_PR_PuertoRicoUSVI_D24.tif",
+      "etag": "6c28ac7ea3f5f8da340956c051dfd96d",
+      "last_modified": "Thu, 06 Aug 2026 20:01:06 GMT",
+      "content_length": 132459817,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "worldcover_2021_v200",
+      "read": "core window over HTTP, nearest",
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N18W069_Map.tif",
+      "etag": "73ac84f11c0ea96e468bdced66c85c15-2",
+      "last_modified": "Wed, 26 Oct 2022 12:36:28 GMT",
+      "content_length": 12444944
+    }
+  ],
+  "west_mayaguez": [
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA23503900.tif",
+      "bytes": 10384305,
+      "sha256": "3fb485b9c9232bc858e68cdf663125ef0b9e4aca5112794626ad4a52debe1485",
+      "etag": "c8fce356040ac25c5e799dc45e83150a",
+      "seconds": 1.4,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA23504050.tif",
+      "bytes": 8699288,
+      "sha256": "6882d30bf0e59fb5d23d1bd236b8f8fcb844930ad648dacdd1afbcc064051f07",
+      "etag": "597800ec8559fef0caee1efa91d6cf1d",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA23504200.tif",
+      "bytes": 10067430,
+      "sha256": "cb9de88d67d6308297a7e1f83a621189772b79d125aea6139bc4e885ae3be20c",
+      "etag": "67a85e89e6054f9b36033b338f7ad9a9",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA25003900.tif",
+      "bytes": 9559414,
+      "sha256": "19e7f7eca4492d6d91eb0d8a9d856b19e687a98c7151044b8c3553a14712c328",
+      "etag": "7b3ef154b224adf50481239c519873b2",
+      "seconds": 1.1,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA25004050.tif",
+      "bytes": 9540131,
+      "sha256": "fb8c95a498260ce54eb4fc5780d877b498a354f1ad8995ad5642bbf3bf862a99",
+      "etag": "9c6f7e8e90a5f4f8ce1c1a2a7f46f454",
+      "seconds": 1.1,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA25004200.tif",
+      "bytes": 9577609,
+      "sha256": "e5b24d8cfc467e402c0dc857c8d3b0f8d9cf0a861027cfa874367d994392af08",
+      "etag": "4a8a02c67ea4b27a8661898b741f7ded",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA26503900.tif",
+      "bytes": 9120423,
+      "sha256": "0d00166b340a9a495dfd0ecc2e95bc191302a30ddb94809c4857f2029a6460fc",
+      "etag": "604c8ff55d63bb6bd2d34b7dee6bc34e",
+      "seconds": 1.1,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA26504050.tif",
+      "bytes": 9602016,
+      "sha256": "b67a0361e5b5c18921cb6f325e407fe745103f8a65d7913bf338c3b9cfc54a2c",
+      "etag": "7dd6df5da21f9a03b6ffdcea40cc6463",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA26504200.tif",
+      "bytes": 9402214,
+      "sha256": "3f73186cdac41092df281458c9674f29c0b2353b5752c5e5101f7084ba96a256",
+      "etag": "033eab4961dd9b4bc1daf3c6e72fa119",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2018",
+      "project": "PR_PRVI_A_2018",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_A_2018/TIFF/USGS_1m_x69y202_PR_PRVI_A_2018.tif",
+      "etag": "c3979e0f3f4b1811a99c8db411c8b52d",
+      "last_modified": "Sat, 14 Feb 2026 05:24:51 GMT",
+      "content_length": 121109682,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2018",
+      "project": "PR_PRVI_E_2018",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_E_2018/TIFF/USGS_1m_x69y202_PR_PRVI_E_2018.tif",
+      "etag": "abb5e4eb6aa3637e2773cb3effefc1a2",
+      "last_modified": "Sat, 14 Feb 2026 05:30:38 GMT",
+      "content_length": 166560582,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "d24",
+      "project": "PR_PuertoRicoUSVI_D24",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PuertoRicoUSVI_D24/TIFF/USGS_1M_19_x69y202_PR_PuertoRicoUSVI_D24.tif",
+      "etag": "de5ee61834fe7a6f6685f02b482b5141-54",
+      "last_modified": "Thu, 06 Aug 2026 19:51:09 GMT",
+      "content_length": 281149116,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "worldcover_2021_v200",
+      "read": "core window over HTTP, nearest",
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N18W069_Map.tif",
+      "etag": "73ac84f11c0ea96e468bdced66c85c15-2",
+      "last_modified": "Wed, 26 Oct 2022 12:36:28 GMT",
+      "content_length": 12444944
+    }
+  ],
+  "east_central_cayey": [
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA27002850.tif",
+      "bytes": 8241731,
+      "sha256": "8da297845ef49cffaa6411e5ed9e9380450f74fcb1e12ad6236f770db8e3b0d3",
+      "etag": "297052c82dafed4f93f27b9511bfabe6",
+      "seconds": 1.1,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA27003000.tif",
+      "bytes": 7628520,
+      "sha256": "62c0aa04c341d3d6556006fbd69bb31b30315b092a044702186920fd09eca931",
+      "etag": "9a2c83194f634e7088db7cb1a66d8beb",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA28503000.tif",
+      "bytes": 7540609,
+      "sha256": "beeba9addff9d487c25b0ffef9446cceb3ed47761a1974007d9905c2921525b8",
+      "etag": "8bed4f286f13b6d84d361b268e9f0493",
+      "seconds": 1.1,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA30003000.tif",
+      "bytes": 7927379,
+      "sha256": "508338aa5c6fb5063f3ef56cdb0ee49f24c55b2b068c57eb23e4c5404d4242d6",
+      "etag": "a5304d61156e3fcd7cf50d9fadc97d63",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA31502850.tif",
+      "bytes": 8208747,
+      "sha256": "cd3f57c474df3abffaeb3a500fa152197d8d01dfb1cc02904fea26d3fee974ab",
+      "etag": "d645625da50ea2e381c1f496531cddd8",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA31503000.tif",
+      "bytes": 8405866,
+      "sha256": "e751c679eaa9b078eacf058640cc87780437238f0b2f32aaccfbb4a5f9a96306",
+      "etag": "2460c1b888790df06abcd36ea19fb84e",
+      "seconds": 1.1,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2018",
+      "project": "PR_PRVI_H_2018",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_H_2018/TIFF/USGS_1m_x80y201_PR_PRVI_H_2018.tif",
+      "etag": "205b8efa2dc124077d2b8b5af081e322-54",
+      "last_modified": "Sat, 14 Feb 2026 05:33:33 GMT",
+      "content_length": 278314732,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "d24",
+      "project": "PR_PuertoRicoUSVI_D24",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PuertoRicoUSVI_D24/TIFF/USGS_1M_19_x80y201_PR_PuertoRicoUSVI_D24.tif",
+      "etag": "66f02043d4134a8f3e4f13dc45110f29-69",
+      "last_modified": "Thu, 06 Aug 2026 19:54:21 GMT",
+      "content_length": 361150542,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "worldcover_2021_v200",
+      "read": "core window over HTTP, nearest",
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N18W069_Map.tif",
+      "etag": "73ac84f11c0ea96e468bdced66c85c15-2",
+      "last_modified": "Wed, 26 Oct 2022 12:36:28 GMT",
+      "content_length": 12444944
+    }
+  ],
+  "northeast_carolina": [
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA40505250.tif",
+      "bytes": 9035718,
+      "sha256": "2412365c121978306d8427620e03e2c93f9b45568a2596318a13e05e874fcc08",
+      "etag": "538345b97f74b89360f2f6c3947e1fac",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA40505400.tif",
+      "bytes": 8939039,
+      "sha256": "ca8b006f026de286df1824f85b1276ff479f52380a4e875a636dea0ffd7714e2",
+      "etag": "c41f5f1eb5bb7129ed9cef5a40cf53e8",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA40505550.tif",
+      "bytes": 8400142,
+      "sha256": "96c1a2b5e7b976eb7578f47889a2efb73694b402b1482a2517b709905ff44970",
+      "etag": "d7e42fd5fde262b1813750f28dfe8279",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA42005250.tif",
+      "bytes": 8715038,
+      "sha256": "3988045eb8261eff93f0d8a6fdc933ddf3f0348f8af9c755742476ceb7effcaf",
+      "etag": "84063ff2b0ee8b314f8917cbdba7ad2a",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA42005400.tif",
+      "bytes": 8760035,
+      "sha256": "3913cfc79c9d7f186eb4cbb6ff48b7c72bdb8e6133105f1a4d0cd8809fc2f983",
+      "etag": "0ae61790cff608c58d805117a187f243",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA42005550.tif",
+      "bytes": 8967413,
+      "sha256": "9acb2e17ada866b2164f14702dc788c583e09e18df6ff6892a8cb46bc30a2d10",
+      "etag": "c79487e39ef3ccb65ce02205215916cc",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA43505250.tif",
+      "bytes": 6564325,
+      "sha256": "58fe48d0389d25c385601083ec3fe795bbfd2e2073f43089b9845b26733d4230",
+      "etag": "99d8cbd02b44dde1fdd85d5587739fa2",
+      "seconds": 1.0,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA43505400.tif",
+      "bytes": 8292671,
+      "sha256": "dd84355ced531e488624b6a99f2960327bb461571f4d954fd1d8e98d01100919",
+      "etag": "6963801f440f3d0af3e1449983a4d278",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2016",
+      "project": "PR_PuertoRico_2015",
+      "read": "downloaded",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA43505550.tif",
+      "bytes": 9343612,
+      "sha256": "42969095d0c0a1f58dc0f1f7d536f3e3705a408bb3e79cac92f909fc28de8bc6",
+      "etag": "3265837b18c8e4489463c342614bd0e8",
+      "seconds": 0.9,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2018",
+      "project": "PR_PRVI_D_2018",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_D_2018/TIFF/USGS_1m_x81y203_PR_PRVI_D_2018.tif",
+      "etag": "c6a7623b4f434a9ecd07e190495c1ff5-60",
+      "last_modified": "Sat, 14 Feb 2026 05:31:27 GMT",
+      "content_length": 309924822,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "2018",
+      "project": "PR_PRVI_H_2018",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_H_2018/TIFF/USGS_1m_x81y203_PR_PRVI_H_2018.tif",
+      "etag": "00a9840936b6bcb4a64c043996bd721f",
+      "last_modified": "Sat, 14 Feb 2026 05:33:51 GMT",
+      "content_length": 92208503,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "d24",
+      "project": "PR_PuertoRicoUSVI_D24",
+      "read": "core window over HTTP",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PuertoRicoUSVI_D24/TIFF/USGS_1M_19_x81y203_PR_PuertoRicoUSVI_D24.tif",
+      "etag": "3fdfb7b1acc2a4beb242d10f537bca90-76",
+      "last_modified": "Thu, 06 Aug 2026 19:54:57 GMT",
+      "content_length": 395515006,
+      "etag_matches_config": true
+    },
+    {
+      "survey": "worldcover_2021_v200",
+      "read": "core window over HTTP, nearest",
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N18W069_Map.tif",
+      "etag": "73ac84f11c0ea96e468bdced66c85c15-2",
+      "last_modified": "Wed, 26 Oct 2022 12:36:28 GMT",
+      "content_length": 12444944
+    }
+  ]
+}

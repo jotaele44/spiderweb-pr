@@ -3,8 +3,9 @@
 ``summary`` prints the breakdown by acquisition platform and the registration
 accounting; it exits 1 if any registration is unaccounted for or any catalog
 reference is stale. ``check --sources a,b`` prints the merge policy, the layer
-groups (one layer per geoid realization within a platform/surface/datum group)
-and the pairwise independence of the selected products as JSON.
+groups (one layer per geoid realization and collection epoch within a
+platform/surface/datum group) and the pairwise independence of the selected
+products as JSON.
 """
 
 from __future__ import annotations
@@ -40,16 +41,19 @@ def summary(_: argparse.Namespace) -> int:
 
 
 def check(args: argparse.Namespace) -> int:
-    products = products_by_id(load_catalog())
+    catalog = load_catalog()
+    products = products_by_id(catalog)
     ids = [s.strip() for s in args.sources.split(",") if s.strip()]
     unknown = [i for i in ids if i not in products]
     if unknown:
         print(f"unknown source_id: {', '.join(unknown)}", file=sys.stderr)
         return 2
     selected = [products[i] for i in ids]
-    groups = [{"platform_class": k[0], "surface_model": k[1], "vertical_datum": k[2], "layers_by_geoid": {g: list(ids) for g, ids in v.items()}}
+    groups = [{"platform_class": k[0], "surface_model": k[1], "vertical_datum": k[2],
+               "layers": [{"geoid_model": g, "epoch": e, "source_ids": list(ids)} for (g, e), ids in v.items()]}
               for k, v in layer_groups(selected).items()]
-    print(json.dumps({"policy": evaluate_platform_mix(selected).as_dict(), "layer_groups": groups,
+    policy = evaluate_platform_mix(selected, events=catalog.get("events", []))
+    print(json.dumps({"policy": policy.as_dict(), "layer_groups": groups,
                       "independence": pairwise_independence(selected)}, indent=2))
     return 0
 
