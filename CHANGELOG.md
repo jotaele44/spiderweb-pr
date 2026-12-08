@@ -9,6 +9,13 @@ GitHub Release using the matching section below (T6-53).
 
 ## [Unreleased]
 
+### Added
+- **Route registry:** `registry/roads/pr_routes.json` lists 1,222 Puerto Rico route numbers built from
+  Census TIGER/Line 2025. Each record gives the route's number band and ramal flag, the municipios it
+  runs through with bounding boxes, and its name variants. A manifest holds the source and registry
+  SHA-256 for consumers to pin. Schema `schemas/pr_route.schema.json`, builder
+  `spiderweb_pr_road_name_gazetteer_ingest/pipeline/build_route_registry.py`.
+
 ### Fixed
 - **EarthGPT imagery bridge and priis.db import.** Before this, three things failed.
   The GIBS provider never loaded (wrong class name) and fell back to OSM without a word.
@@ -89,8 +96,34 @@ GitHub Release using the matching section below (T6-53).
   `3dep_vertical_datum_label` open. At USGS's 91 D24 checkpoints, D24 is -0.006 m
   (median) and 2018 on a GEOID18 basis +0.029 m. The merge policy keeps products on
   one datum but different geoids in one group as separate layers
-  (`same_datum_separate_geoid_layers`, with `layer_groups()`), so their difference
+  (`same_group_separate_layers`, with `layer_groups()`), so their difference
   stays measurable.
+- Both 3DEP surveys tested against NGS leveled PRVD02 bench marks, heights neither
+  survey produced (`scripts/check_3dep_ngs_benchmarks.py`, receipt
+  `evidence/dem_sources/ngs_benchmarks_2026-12-03/benchmarks.json`). The NGS Data
+  Explorer returns 72 usable adjusted marks at six of the eight comparison sites. At
+  the 39 ground-level marks, D24 reads -0.001 m and 2018 +0.069 m on a GEOID18 basis
+  (medians), against +0.029 m for 2018 at the D24 checkpoints. The bench marks are
+  added to both DEMs' vertical-datum basis. `docs/sources/dem_lidar_comparison.md`
+  gains a section and logs the island-wide 2018 offset as an open lead.
+- The 2016 Commonwealth lidar DEM compared with the 2018 lidar on flat ground
+  (`scripts/compare_lidar_2016_2018.py`, receipt
+  `evidence/dem_sources/lidar_2016_vs_2018_2026-12-03/`). The DEM is registered as a
+  31st catalog product, `usgs_3dep_opr_pr_puertorico_2015` (PRVD02 through GEOID12B,
+  published only as Original Product Resolution tiles). The tile config records its 72
+  tiles over a 3 x 3 km core at each site. The catalog now accounts for 72 elevation
+  registrations in 22 files.
+  - The comparison masks open flat ground by slope and ESA WorldCover 2021, with tree
+    cover and built-up land as contrast. D24 is the control on a GEOID18 basis, and the
+    91 D24 checkpoints are sampled as well.
+  - 2016 - 2018 is a level difference between the surveys, the same on open,
+    tree-covered and built-up ground. It runs from +0.060 m (Cayey) to -0.282 m
+    (Guánica) between sites and changes between 1.5 km tiles of one site.
+  - D24 - 2018 hardly moves on the same pixels (tile-median standard deviation 0.039 m,
+    against 0.108 m for 2016 - 2018), so the variation is 2016's.
+  - Only Carolina's flat tree cover shows 2018 ground sitting high after Maria (0.88 m
+    above D24).
+  - The policy keeps the two DEMs as separate epoch layers.
 - DEM sources broken down by acquisition platform
   (`docs/sources/dem_sources_by_platform.md`). The catalog
   `data_sources/elevation/dem_platform_catalog.yml` holds 30 products in four
@@ -122,6 +155,19 @@ GitHub Release using the matching section below (T6-53).
   +1.09 m; receipt `evidence/dem_sources/vertical_datums_2026-11-24/`.
 
 ### Changed
+- The DEM merge policy also keeps collection epochs apart. Products that otherwise
+  merge but whose acquisition windows do not overlap become separate layers of one
+  group, as products on different geoids already were. Both cases now return
+  `same_group_separate_layers`, which replaces the unreleased
+  `same_datum_separate_geoid_layers`, with new `separated_by` and `epochs` fields.
+  A new `events` register in `data_sources/elevation/dem_platform_catalog.yml` lets
+  the note name disturbances between two windows. Its first entry is Hurricane Maria
+  (2017-09-20, NHC Tropical Cyclone Report AL152017, T1), which falls between the
+  2016 and 2018 lidar point clouds. Two more fall between the 2018 and D24 surveys:
+  the M6.4 southwestern Puerto Rico earthquake (2020-01-07, USGS ComCat
+  pr2020007007, T1) and Hurricane Fiona (2022-09-18, NHC report AL072022, T1).
+  `layer_groups()` keys layers by geoid and epoch,
+  and `cli check` prints them as `{geoid_model, epoch, source_ids}`.
 - `tools/pr_dem_one_tile_pilot.py` refuses a tile whose native pixel is coarser
   than `--target-resolution-m`, unless `--allow-coarse-source` is given; the
   manifest records `native_resolution_m` and `coarse_source_override`.
