@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doc>
+  <specified_bounds>
+    <west>-65.95</west>
+    <east>-65.86</east>
+    <south>17.78</south>
+    <north>17.83</north>
+  </specified_bounds>
+  <grid_bounds>
+    <west>-65.950378</west>
+    <east>-65.859741</east>
+    <south>17.779551</south>
+    <north>17.830283</north>
+  </grid_bounds>
+  <zoom_level>1024</zoom_level>
+  <meters_per_node>61.15</meters_per_node>
+  <width>165</width>
+  <height>97</height>
+  <nodes>16005</nodes>
+  <lessThanMaxNodes>1</lessThanMaxNodes>
+  <format>
+    <keyword>json</keyword>
+    <name></name>
+    <url></url>
+  </format>
+  <layer>metadata</layer>
+  <file_size_netcdf>64748</file_size_netcdf>
+  <gmrt_version>4.5.1</gmrt_version>
+  <gmrt_release_date>December 2026</gmrt_release_date>
+</doc>
