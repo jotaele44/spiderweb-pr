@@ -152,6 +152,7 @@ def run(
 
     targets: list[tuple[eri.Dataset, Tile]] = []
     jobs: list[tuple[eri.Dataset, Tile]] = []
+    cached_targets: list[tuple[eri.Dataset, Tile]] = []
     cached_bytes = 0
     for dataset in datasets:
         try:
@@ -169,6 +170,7 @@ def run(
                 todo += 1
             else:
                 cached_bytes += size
+                cached_targets.append((dataset, tile))
         line = f"{dataset.id}: {len(tiles)} tiles with imagery, {todo} to render"
         if too_dense:
             cap = eri.MAX_IMAGES_PER_TILE
@@ -202,9 +204,8 @@ def run(
 
     # Tiles of the area that are already cached become the most recently used,
     # so if anything must be evicted it is other tiles first.
-    for dataset, tile in targets:
-        if (dataset, tile) not in jobs:
-            disk.touch(dataset, *tile)
+    for dataset, tile in cached_targets:
+        disk.touch(dataset, *tile)
 
     rendered = failed = 0
     started = time.monotonic()
