@@ -135,6 +135,16 @@ GitHub Release using the matching section below (T6-53).
   `tools/pr_dem_batch_runner.py` forwards the flag.
 
 ### Notes
+- Open leads for an independent second survey of the W00247 depressions,
+  2026-12-06:
+  - the NCCOS inquiry now sits unsent in the owner's mailbox;
+  - bathymetric LiDAR is ruled out by depth (floors at 72 to 101 m);
+  - GMRT is a new open lead. Two metadata requests to www.gmrt.org were made;
+    one response was kept (61.15 m per node, no contributing cruises named), so
+    no grid was downloaded.
+
+  Recorded in `docs/ACCESS_POINT_REGISTRIES.md`. No code or registry record
+  changed.
 - The NCCOS lead is closed. On 2026-11-23, under a grant of four metadata
   requests, NCEI's geoportal service returned the ISO records for accessions
   0131855 and 0128255; the landing-page route still returned HTTP 503. Neither

@@ -698,8 +698,30 @@ stay open:
 - whether any NCCOS processed bathymetry from another cruise covers the shelf
   south of Vieques.
 
-A written inquiry has been drafted for the owner to send; nothing was sent from
-here. Replication stays BLOCKED.
+On 2026-12-06 the inquiry was placed, unsent, as a draft in the owner's mailbox,
+addressed to NCEI user services. Nothing was sent from here; it is pending with
+the owner.
+
+**Bathymetric LiDAR is ruled out.** The depressions' floors are at 72 to 101 m,
+beyond what airborne bathymetric LiDAR reaches.
+
+**GMRT is a new lead, open.** The Global Multi-Resolution Topography synthesis
+(Lamont-Doherty) publishes its own processed grids built from many cruises'
+multibeam. Under the owner's grant of 2026-12-06, two metadata requests were made
+to www.gmrt.org for the box −65.95 to −65.86 E, 17.78 to 17.83 N, which holds the
+depressions and the 15 m object:
+
+| Request | Result | Class |
+|---|---|---|
+| `GridServer/sizeinfo` | No response was kept; the error text was lost to an output filter, so why it failed is not known | FACT |
+| `GridServer/metadata` | HTTP 200, 770 bytes, frozen with its manifest in `evidence/access_points/real_survey/2026-12-06-gmrt/`. It gives grid size, not the cruises behind it: GMRT 4.5.1 (December 2026), 61.15 m per node, 165 × 97 nodes | FACT |
+| GMRT's node spacing here against W00247's 64 m base grid | About the same | COMPUTED |
+
+The response names no contributing cruise, so whether GMRT's cells here come from
+an independent cruise or from W00247's own soundings cannot be said. Under the
+grant, a grid would have been fetched only if an independent cruise were
+credited; nothing was downloaded. The lead resumes only with a grant naming a
+GMRT service that lists contributing data. Replication stays BLOCKED.
 
 ## Reference maps and the comparison with them
 
