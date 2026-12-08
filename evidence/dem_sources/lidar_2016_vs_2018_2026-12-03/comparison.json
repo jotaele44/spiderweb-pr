@@ -1,0 +1,4024 @@
+{
+  "generated": "2026-12-03",
+  "surveys": {
+    "2016": "PR_PuertoRico_2015 (2016 Commonwealth of Puerto Rico Project Lidar, collected 2016-01-26 to 2017-03-16): Original Product Resolution DEM tiles over each site's 3 x 3 km core",
+    "2016_datum": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml (ETag f824f1d7be2493d7a4fa18a5992a8d32), altdatum 'Puerto Rico Vertical Datum of 2002 (Geoid12B)', read 2026-11-30 (evidence/dem_sources/3dep_vertical_realization_2026-11-30/geoid_statements_2016.json); the tiles' ScienceBase items state no vertical datum",
+    "2018": "2018 (TNM projects PR_PRVI_A_2018 to PR_PRVI_H_2018, one collection: 2018 Hurricane Maria PR and USVI Lidar)",
+    "d24": "PR_PuertoRicoUSVI_D24 (2023-12-27 to 2025-03-20)"
+  },
+  "method": {
+    "core": "3000 x 3000 pixels of the 2018 tile's 1 m grid at each site centre (tile config core_2016_vs_2018)",
+    "resampling": "2018 and D24 read on their own 1 m grid (the core is a window of it); 2016 OPR (EPSG:6566) warped bilinearly onto it in NAD83(2011) UTM (EPSG:6348, or ESRI:102045 in zone 20); WorldCover 2021 nearest",
+    "open_flat": "Horn slope < 2 deg in 2016 and 2018; WorldCover 2021 v200 class in [30, 40, 60] (grassland, cropland, bare / sparse vegetation) over the whole 21 x 21 m square around the pixel; 2016, 2018 and D24 valid",
+    "contrast": "same slope and erosion rules for WorldCover 10 (tree cover) and 50 (built-up); every class also gets the D24 - 2018 control and 2016 - D24",
+    "by_2016_tile": "open and built-up flat ground (no water; tree cover left out because ground classification under canopy differs between the surveys) split by the 2016 OPR tile each pixel's 2016 value came from; ranges and the pooled spread count tiles with at least 10000 px. Each tile also has open and built-up medians of 2016 - 2018 and, where both have 2000 px, the gap built-up - open",
+    "checkpoints_nearby": "the checkpoints with a 2016 value within 15 km of each site centre (equirectangular distance), with medians",
+    "datums": "2016 and 2018 are both PRVD02 through GEOID12B and are differenced directly. D24 (GEOID18) is compared with 2018 on a GEOID18 basis, D24 - (2018 + GEOID12B - GEOID18), and 2016 with D24 the same way, (2016 + GEOID12B - GEOID18) - D24; the geoid grids sampled every 100 m and interpolated.",
+    "geoid_grids": {
+      "GEOID12B": "https://cdn.proj.org/us_noaa_g2012bp0.tif",
+      "GEOID18": "https://cdn.proj.org/us_noaa_g2018p0.tif"
+    }
+  },
+  "merge_policy": {
+    "source_ids": [
+      "usgs_3dep_opr_pr_puertorico_2015",
+      "usgs_3dep_1m_pr_prvi_2018"
+    ],
+    "platform_classes": [
+      "airborne"
+    ],
+    "surface_models": [
+      "bare_earth"
+    ],
+    "vertical_datums": [
+      "PRVD02"
+    ],
+    "merge_policy": "same_group_separate_layers",
+    "review_status": "pass",
+    "reasons": [],
+    "geoid_models": [
+      "GEOID12B"
+    ],
+    "notes": [
+      "collection windows 2016-01-26..2017-03-16 and 2018-04-17..2019-04-19 do not overlap; Hurricane Maria (2017-09-20) falls between them: keep one layer per collection epoch and difference them before any merge"
+    ],
+    "separated_by": [
+      "acquisition_window"
+    ],
+    "epochs": [
+      "2016-01-26..2017-03-16",
+      "2018-04-17..2019-04-19"
+    ]
+  },
+  "pooled": {
+    "open_flat": {
+      "pixels": 1214218,
+      "dem_2016_minus_2018": {
+        "samples": 1214218,
+        "mean_m": -0.177,
+        "median_m": -0.177,
+        "std_m": 0.139,
+        "nmad_m": 0.147,
+        "rmse_m": 0.225,
+        "p95_abs_m": 0.39,
+        "within_1m_percent": 99.97,
+        "within_5m_percent": 100.0,
+        "beyond_0.5m_percent": 0.68
+      },
+      "dem_2016_minus_2018_site_medians": [
+        -0.088,
+        -0.034,
+        -0.282,
+        -0.14,
+        -0.053,
+        0.06,
+        -0.132
+      ],
+      "d24_minus_2018_on_geoid18": {
+        "samples": 1214218,
+        "mean_m": -0.031,
+        "median_m": -0.044,
+        "std_m": 0.154,
+        "nmad_m": 0.076,
+        "rmse_m": 0.157,
+        "p95_abs_m": 0.268,
+        "within_1m_percent": 99.74,
+        "within_5m_percent": 100.0,
+        "beyond_0.5m_percent": 1.33
+      },
+      "d24_minus_2018_on_geoid18_site_medians": [
+        -0.016,
+        -0.027,
+        -0.062,
+        -0.102,
+        -0.093,
+        -0.084,
+        -0.057
+      ],
+      "dem_2016_minus_d24_on_geoid18": {
+        "samples": 1214218,
+        "mean_m": -0.146,
+        "median_m": -0.135,
+        "std_m": 0.185,
+        "nmad_m": 0.137,
+        "rmse_m": 0.236,
+        "p95_abs_m": 0.405,
+        "within_1m_percent": 99.65,
+        "within_5m_percent": 100.0,
+        "beyond_0.5m_percent": 2.87
+      },
+      "dem_2016_minus_d24_on_geoid18_site_medians": [
+        -0.072,
+        -0.01,
+        -0.229,
+        -0.033,
+        0.038,
+        0.15,
+        -0.076
+      ]
+    },
+    "tree_cover_flat": {
+      "pixels": 549294,
+      "dem_2016_minus_2018": {
+        "samples": 549294,
+        "mean_m": -0.207,
+        "median_m": -0.18,
+        "std_m": 0.214,
+        "nmad_m": 0.15,
+        "rmse_m": 0.298,
+        "p95_abs_m": 0.55,
+        "within_1m_percent": 99.76,
+        "within_5m_percent": 100.0,
+        "beyond_0.5m_percent": 6.08
+      },
+      "dem_2016_minus_2018_site_medians": [
+        -0.085,
+        -0.007,
+        -0.032,
+        -0.259,
+        -0.136,
+        -0.066,
+        -0.025,
+        -0.4
+      ],
+      "d24_minus_2018_on_geoid18": {
+        "samples": 549294,
+        "mean_m": -0.194,
+        "median_m": -0.089,
+        "std_m": 0.418,
+        "nmad_m": 0.107,
+        "rmse_m": 0.461,
+        "p95_abs_m": 0.891,
+        "within_1m_percent": 96.73,
+        "within_5m_percent": 99.98,
+        "beyond_0.5m_percent": 18.05
+      },
+      "d24_minus_2018_on_geoid18_site_medians": [
+        -0.015,
+        -0.036,
+        -0.085,
+        -0.061,
+        -0.085,
+        -0.098,
+        -0.116,
+        -0.878
+      ],
+      "dem_2016_minus_d24_on_geoid18": {
+        "samples": 549294,
+        "mean_m": -0.013,
+        "median_m": -0.058,
+        "std_m": 0.38,
+        "nmad_m": 0.175,
+        "rmse_m": 0.38,
+        "p95_abs_m": 0.572,
+        "within_1m_percent": 97.4,
+        "within_5m_percent": 99.99,
+        "beyond_0.5m_percent": 5.96
+      },
+      "dem_2016_minus_d24_on_geoid18_site_medians": [
+        -0.062,
+        0.038,
+        0.045,
+        -0.2,
+        -0.05,
+        0.037,
+        0.088,
+        0.328
+      ]
+    },
+    "built_up_flat": {
+      "pixels": 3156488,
+      "dem_2016_minus_2018": {
+        "samples": 3156488,
+        "mean_m": -0.152,
+        "median_m": -0.137,
+        "std_m": 0.177,
+        "nmad_m": 0.123,
+        "rmse_m": 0.233,
+        "p95_abs_m": 0.394,
+        "within_1m_percent": 99.89,
+        "within_5m_percent": 99.97,
+        "beyond_0.5m_percent": 0.91
+      },
+      "dem_2016_minus_2018_site_medians": [
+        -0.02,
+        2.455,
+        -0.268,
+        -0.165,
+        -0.076,
+        0.06,
+        -0.125
+      ],
+      "d24_minus_2018_on_geoid18": {
+        "samples": 3156488,
+        "mean_m": -0.072,
+        "median_m": -0.076,
+        "std_m": 0.24,
+        "nmad_m": 0.049,
+        "rmse_m": 0.25,
+        "p95_abs_m": 0.197,
+        "within_1m_percent": 99.55,
+        "within_5m_percent": 99.96,
+        "beyond_0.5m_percent": 1.25
+      },
+      "d24_minus_2018_on_geoid18_site_medians": [
+        -0.013,
+        2.421,
+        -0.081,
+        -0.064,
+        -0.102,
+        -0.102,
+        -0.075
+      ],
+      "dem_2016_minus_d24_on_geoid18": {
+        "samples": 3156488,
+        "mean_m": -0.08,
+        "median_m": -0.073,
+        "std_m": 0.279,
+        "nmad_m": 0.121,
+        "rmse_m": 0.29,
+        "p95_abs_m": 0.334,
+        "within_1m_percent": 99.37,
+        "within_5m_percent": 99.95,
+        "beyond_0.5m_percent": 1.69
+      },
+      "dem_2016_minus_d24_on_geoid18_site_medians": [
+        -0.012,
+        0.035,
+        -0.188,
+        -0.1,
+        0.029,
+        0.159,
+        -0.051
+      ]
+    },
+    "by_2016_tile": {
+      "tiles": 29,
+      "dem_2016_minus_2018_tile_medians": {
+        "samples": 29,
+        "mean_m": -0.126,
+        "median_m": -0.1,
+        "std_m": 0.108,
+        "nmad_m": 0.076,
+        "rmse_m": 0.166,
+        "p95_abs_m": 0.316,
+        "within_1m_percent": 100.0,
+        "within_5m_percent": 100.0,
+        "beyond_0.5m_percent": 0.0
+      },
+      "d24_minus_2018_on_geoid18_tile_medians": {
+        "samples": 29,
+        "mean_m": -0.068,
+        "median_m": -0.077,
+        "std_m": 0.039,
+        "nmad_m": 0.042,
+        "rmse_m": 0.078,
+        "p95_abs_m": 0.111,
+        "within_1m_percent": 100.0,
+        "within_5m_percent": 100.0,
+        "beyond_0.5m_percent": 0.0
+      },
+      "dem_2016_minus_d24_on_geoid18_tile_medians": {
+        "samples": 29,
+        "mean_m": -0.06,
+        "median_m": -0.05,
+        "std_m": 0.112,
+        "nmad_m": 0.123,
+        "rmse_m": 0.127,
+        "p95_abs_m": 0.269,
+        "within_1m_percent": 100.0,
+        "within_5m_percent": 100.0,
+        "beyond_0.5m_percent": 0.0
+      }
+    }
+  },
+  "sites": [
+    {
+      "site_id": "north_karst_hatillo",
+      "name": "North karst belt (Hatillo / Camuy)",
+      "core_bounds": [
+        723424.0,
+        2042011.0,
+        726424.0,
+        2045011.0
+      ],
+      "core_box_nad83": [
+        -66.884365,
+        18.456294,
+        -66.855636,
+        18.483709
+      ],
+      "pixels_with_2016_and_2018": 9000000,
+      "worldcover_share_percent": {
+        "10": 30.53,
+        "20": 0.38,
+        "30": 47.02,
+        "40": 0.0,
+        "50": 21.9,
+        "60": 0.17
+      },
+      "flat_share_percent": 13.62,
+      "centre_utm": [
+        724924.2,
+        2043510.7
+      ],
+      "results": {
+        "open_flat": {
+          "pixels": 539324,
+          "dem_2016_minus_2018": {
+            "samples": 539324,
+            "mean_m": -0.089,
+            "median_m": -0.088,
+            "std_m": 0.1,
+            "nmad_m": 0.076,
+            "rmse_m": 0.134,
+            "p95_abs_m": 0.241,
+            "within_1m_percent": 99.99,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.48
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 539324,
+            "mean_m": -0.003,
+            "median_m": -0.016,
+            "std_m": 0.12,
+            "nmad_m": 0.072,
+            "rmse_m": 0.12,
+            "p95_abs_m": 0.211,
+            "within_1m_percent": 99.93,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.91
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 539324,
+            "mean_m": -0.085,
+            "median_m": -0.072,
+            "std_m": 0.127,
+            "nmad_m": 0.079,
+            "rmse_m": 0.153,
+            "p95_abs_m": 0.287,
+            "within_1m_percent": 99.9,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 1.28
+          },
+          "geoid12b_minus_geoid18": {
+            "samples": 539324,
+            "mean_m": 0.007,
+            "median_m": 0.007,
+            "std_m": 0.006,
+            "nmad_m": 0.001,
+            "rmse_m": 0.009,
+            "p95_abs_m": 0.019,
+            "within_1m_percent": 100.0,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.0
+          }
+        },
+        "tree_cover_flat": {
+          "pixels": 44990,
+          "dem_2016_minus_2018": {
+            "samples": 44990,
+            "mean_m": -0.093,
+            "median_m": -0.085,
+            "std_m": 0.113,
+            "nmad_m": 0.088,
+            "rmse_m": 0.147,
+            "p95_abs_m": 0.278,
+            "within_1m_percent": 99.96,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.78
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 44990,
+            "mean_m": 0.005,
+            "median_m": -0.015,
+            "std_m": 0.177,
+            "nmad_m": 0.101,
+            "rmse_m": 0.177,
+            "p95_abs_m": 0.37,
+            "within_1m_percent": 99.81,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 2.53
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 44990,
+            "mean_m": -0.098,
+            "median_m": -0.062,
+            "std_m": 0.166,
+            "nmad_m": 0.082,
+            "rmse_m": 0.193,
+            "p95_abs_m": 0.425,
+            "within_1m_percent": 99.77,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 3.56
+          }
+        },
+        "built_up_flat": {
+          "pixels": 273021,
+          "dem_2016_minus_2018": {
+            "samples": 273021,
+            "mean_m": -0.023,
+            "median_m": -0.02,
+            "std_m": 0.058,
+            "nmad_m": 0.041,
+            "rmse_m": 0.062,
+            "p95_abs_m": 0.12,
+            "within_1m_percent": 100.0,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.05
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 273021,
+            "mean_m": -0.005,
+            "median_m": -0.013,
+            "std_m": 0.086,
+            "nmad_m": 0.029,
+            "rmse_m": 0.086,
+            "p95_abs_m": 0.125,
+            "within_1m_percent": 99.93,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.19
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 273021,
+            "mean_m": -0.018,
+            "median_m": -0.012,
+            "std_m": 0.087,
+            "nmad_m": 0.036,
+            "rmse_m": 0.089,
+            "p95_abs_m": 0.136,
+            "within_1m_percent": 99.93,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.22
+          }
+        }
+      },
+      "by_2016_tile": {
+        "min_px": 10000,
+        "tiles_counted": 6,
+        "dem_2016_minus_2018_range_m": [
+          -0.112,
+          -0.006
+        ],
+        "d24_minus_2018_on_geoid18_range_m": [
+          -0.034,
+          0.013
+        ],
+        "dem_2016_minus_d24_on_geoid18_range_m": [
+          -0.092,
+          -0.008
+        ],
+        "class_gap": {
+          "classes": [
+            "open_flat",
+            "built_up_flat"
+          ],
+          "of": "dem_2016_minus_2018",
+          "class_min_px": 2000,
+          "tiles": 6,
+          "median_m": 0.018
+        },
+        "tiles": [
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA52006750.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA52006900.tif",
+            "pixels": 172695,
+            "dem_2016_minus_2018_median_m": -0.086,
+            "d24_minus_2018_on_geoid18_median_m": -0.034,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.057,
+            "open_flat_px": 143301,
+            "open_flat_median_m": -0.092,
+            "built_up_flat_px": 29394,
+            "built_up_flat_median_m": -0.062,
+            "class_gap_m": 0.03
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA52007050.tif",
+            "pixels": 151487,
+            "dem_2016_minus_2018_median_m": -0.019,
+            "d24_minus_2018_on_geoid18_median_m": -0.0,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.02,
+            "open_flat_px": 60194,
+            "open_flat_median_m": -0.016,
+            "built_up_flat_px": 91293,
+            "built_up_flat_median_m": -0.02,
+            "class_gap_m": -0.004
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA52007200.tif",
+            "pixels": 3695,
+            "dem_2016_minus_2018_median_m": -0.003,
+            "d24_minus_2018_on_geoid18_median_m": 0.043,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.045,
+            "open_flat_px": 1814,
+            "open_flat_median_m": -0.023,
+            "built_up_flat_px": 1881,
+            "built_up_flat_median_m": 0.009,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA53506750.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA53506900.tif",
+            "pixels": 239460,
+            "dem_2016_minus_2018_median_m": -0.112,
+            "d24_minus_2018_on_geoid18_median_m": -0.024,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.092,
+            "open_flat_px": 219768,
+            "open_flat_median_m": -0.115,
+            "built_up_flat_px": 19692,
+            "built_up_flat_median_m": -0.097,
+            "class_gap_m": 0.018
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA53507050.tif",
+            "pixels": 170146,
+            "dem_2016_minus_2018_median_m": -0.006,
+            "d24_minus_2018_on_geoid18_median_m": -0.005,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.008,
+            "open_flat_px": 59051,
+            "open_flat_median_m": -0.019,
+            "built_up_flat_px": 111095,
+            "built_up_flat_median_m": -0.001,
+            "class_gap_m": 0.018
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA53507200.tif",
+            "pixels": 792,
+            "dem_2016_minus_2018_median_m": -0.02,
+            "d24_minus_2018_on_geoid18_median_m": 0.077,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.094,
+            "open_flat_px": 792,
+            "open_flat_median_m": -0.02,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA55006750.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA55006900.tif",
+            "pixels": 55085,
+            "dem_2016_minus_2018_median_m": -0.08,
+            "d24_minus_2018_on_geoid18_median_m": -0.033,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.05,
+            "open_flat_px": 51760,
+            "open_flat_median_m": -0.084,
+            "built_up_flat_px": 3325,
+            "built_up_flat_median_m": -0.049,
+            "class_gap_m": 0.035
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA55007050.tif",
+            "pixels": 18985,
+            "dem_2016_minus_2018_median_m": -0.028,
+            "d24_minus_2018_on_geoid18_median_m": 0.013,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.051,
+            "open_flat_px": 2644,
+            "open_flat_median_m": -0.041,
+            "built_up_flat_px": 16341,
+            "built_up_flat_median_m": -0.027,
+            "class_gap_m": 0.014
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA55007200.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          }
+        ]
+      },
+      "checkpoints_nearby": {
+        "radius_km": 15.0,
+        "points": 3,
+        "ids": [
+          "NVA19",
+          "NVA39",
+          "NVA41"
+        ],
+        "dem_2016_minus_2018_median_m": -0.023,
+        "dem_2016_minus_checkpoint_on_geoid18_median_m": -0.086,
+        "dem_2018_minus_checkpoint_on_geoid18_median_m": -0.063
+      }
+    },
+    {
+      "site_id": "central_cordillera_cerro_de_punta",
+      "name": "Central cordillera (Cerro de Punta)",
+      "core_bounds": [
+        753260.999999997,
+        2009994.0,
+        756260.999999997,
+        2012994.0
+      ],
+      "core_box_nad83": [
+        -66.605985,
+        18.16377,
+        -66.577271,
+        18.191217
+      ],
+      "pixels_with_2016_and_2018": 9000000,
+      "worldcover_share_percent": {
+        "10": 97.14,
+        "30": 2.71,
+        "50": 0.14
+      },
+      "flat_share_percent": 0.14,
+      "centre_utm": [
+        754761.0,
+        2010918.8
+      ],
+      "results": {
+        "open_flat": {
+          "pixels": 458,
+          "dem_2016_minus_2018": {
+            "samples": 458,
+            "mean_m": -0.053,
+            "median_m": -0.034,
+            "std_m": 0.117,
+            "nmad_m": 0.064,
+            "rmse_m": 0.128,
+            "p95_abs_m": 0.352,
+            "within_1m_percent": 100.0,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.44
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 458,
+            "mean_m": -0.011,
+            "median_m": -0.027,
+            "std_m": 0.136,
+            "nmad_m": 0.081,
+            "rmse_m": 0.137,
+            "p95_abs_m": 0.293,
+            "within_1m_percent": 100.0,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.44
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 458,
+            "mean_m": -0.043,
+            "median_m": -0.01,
+            "std_m": 0.164,
+            "nmad_m": 0.1,
+            "rmse_m": 0.17,
+            "p95_abs_m": 0.364,
+            "within_1m_percent": 100.0,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.44
+          },
+          "geoid12b_minus_geoid18": {
+            "samples": 458,
+            "mean_m": 0.029,
+            "median_m": 0.028,
+            "std_m": 0.002,
+            "nmad_m": 0.0,
+            "rmse_m": 0.029,
+            "p95_abs_m": 0.032,
+            "within_1m_percent": 100.0,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.0
+          }
+        },
+        "tree_cover_flat": {
+          "pixels": 7379,
+          "dem_2016_minus_2018": {
+            "samples": 7379,
+            "mean_m": -0.013,
+            "median_m": -0.007,
+            "std_m": 0.096,
+            "nmad_m": 0.055,
+            "rmse_m": 0.097,
+            "p95_abs_m": 0.199,
+            "within_1m_percent": 99.96,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.3
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 7379,
+            "mean_m": -0.039,
+            "median_m": -0.036,
+            "std_m": 0.158,
+            "nmad_m": 0.063,
+            "rmse_m": 0.162,
+            "p95_abs_m": 0.292,
+            "within_1m_percent": 99.77,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 1.84
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 7379,
+            "mean_m": 0.026,
+            "median_m": 0.038,
+            "std_m": 0.152,
+            "nmad_m": 0.062,
+            "rmse_m": 0.154,
+            "p95_abs_m": 0.273,
+            "within_1m_percent": 99.74,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 1.56
+          }
+        },
+        "built_up_flat": {
+          "pixels": 64,
+          "dem_2016_minus_2018": {
+            "samples": 64,
+            "mean_m": 1.341,
+            "median_m": 2.455,
+            "std_m": 1.265,
+            "nmad_m": 0.193,
+            "rmse_m": 1.843,
+            "p95_abs_m": 2.574,
+            "within_1m_percent": 46.88,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 53.12
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 64,
+            "mean_m": 1.296,
+            "median_m": 2.421,
+            "std_m": 1.274,
+            "nmad_m": 0.198,
+            "rmse_m": 1.818,
+            "p95_abs_m": 2.548,
+            "within_1m_percent": 46.88,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 53.12
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 64,
+            "mean_m": 0.045,
+            "median_m": 0.035,
+            "std_m": 0.035,
+            "nmad_m": 0.02,
+            "rmse_m": 0.057,
+            "p95_abs_m": 0.125,
+            "within_1m_percent": 100.0,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.0
+          }
+        }
+      },
+      "by_2016_tile": {
+        "min_px": 10000,
+        "tiles_counted": 0,
+        "dem_2016_minus_2018_range_m": null,
+        "d24_minus_2018_on_geoid18_range_m": null,
+        "dem_2016_minus_d24_on_geoid18_range_m": null,
+        "class_gap": {
+          "classes": [
+            "open_flat",
+            "built_up_flat"
+          ],
+          "of": "dem_2016_minus_2018",
+          "class_min_px": 2000,
+          "tiles": 0,
+          "median_m": null
+        },
+        "tiles": [
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA80503600.tif",
+            "pixels": 17,
+            "dem_2016_minus_2018_median_m": 0.056,
+            "d24_minus_2018_on_geoid18_median_m": 0.019,
+            "dem_2016_minus_d24_on_geoid18_median_m": 0.036,
+            "open_flat_px": 17,
+            "open_flat_median_m": 0.056,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA80503750.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA80503900.tif",
+            "pixels": 2,
+            "dem_2016_minus_2018_median_m": -0.035,
+            "d24_minus_2018_on_geoid18_median_m": -0.246,
+            "dem_2016_minus_d24_on_geoid18_median_m": 0.212,
+            "open_flat_px": 2,
+            "open_flat_median_m": -0.035,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA82003600.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA82003750.tif",
+            "pixels": 101,
+            "dem_2016_minus_2018_median_m": -0.005,
+            "d24_minus_2018_on_geoid18_median_m": -0.06,
+            "dem_2016_minus_d24_on_geoid18_median_m": 0.054,
+            "open_flat_px": 101,
+            "open_flat_median_m": -0.005,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA82003900.tif",
+            "pixels": 27,
+            "dem_2016_minus_2018_median_m": -0.018,
+            "d24_minus_2018_on_geoid18_median_m": 0.006,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.019,
+            "open_flat_px": 27,
+            "open_flat_median_m": -0.018,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA83503600.tif",
+            "pixels": 4,
+            "dem_2016_minus_2018_median_m": 0.122,
+            "d24_minus_2018_on_geoid18_median_m": -0.184,
+            "dem_2016_minus_d24_on_geoid18_median_m": 0.274,
+            "open_flat_px": 4,
+            "open_flat_median_m": 0.122,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA83503750.tif",
+            "pixels": 54,
+            "dem_2016_minus_2018_median_m": 0.028,
+            "d24_minus_2018_on_geoid18_median_m": -0.025,
+            "dem_2016_minus_d24_on_geoid18_median_m": 0.03,
+            "open_flat_px": 54,
+            "open_flat_median_m": 0.028,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA83503900.tif",
+            "pixels": 317,
+            "dem_2016_minus_2018_median_m": -0.052,
+            "d24_minus_2018_on_geoid18_median_m": -0.012,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.042,
+            "open_flat_px": 253,
+            "open_flat_median_m": -0.072,
+            "built_up_flat_px": 64,
+            "built_up_flat_median_m": 2.455,
+            "class_gap_m": null
+          }
+        ]
+      },
+      "checkpoints_nearby": {
+        "radius_km": 15.0,
+        "points": 6,
+        "ids": [
+          "NVA16",
+          "NVA54",
+          "NVA56",
+          "NVA62",
+          "NVA65",
+          "NVA70"
+        ],
+        "dem_2016_minus_2018_median_m": -0.046,
+        "dem_2016_minus_checkpoint_on_geoid18_median_m": -0.037,
+        "dem_2018_minus_checkpoint_on_geoid18_median_m": 0.068
+      }
+    },
+    {
+      "site_id": "el_yunque",
+      "name": "El Yunque (Sierra de Luquillo)",
+      "core_bounds": [
+        839993.999999997,
+        2024320.0,
+        842993.999999997,
+        2027320.0
+      ],
+      "core_box_nad83": [
+        -65.784571,
+        18.280976,
+        -65.755728,
+        18.308528
+      ],
+      "pixels_with_2016_and_2018": 1366638,
+      "worldcover_share_percent": {
+        "10": 100.0
+      },
+      "flat_share_percent": 0.06,
+      "centre_utm": [
+        839922.1,
+        2025819.7
+      ],
+      "results": {
+        "open_flat": {
+          "pixels": 0,
+          "dem_2016_minus_2018": {
+            "samples": 0
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 0
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 0
+          },
+          "geoid12b_minus_geoid18": {
+            "samples": 0
+          }
+        },
+        "tree_cover_flat": {
+          "pixels": 821,
+          "dem_2016_minus_2018": {
+            "samples": 821,
+            "mean_m": -0.086,
+            "median_m": -0.032,
+            "std_m": 0.263,
+            "nmad_m": 0.124,
+            "rmse_m": 0.277,
+            "p95_abs_m": 0.447,
+            "within_1m_percent": 98.9,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 3.9
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 821,
+            "mean_m": -0.117,
+            "median_m": -0.085,
+            "std_m": 0.249,
+            "nmad_m": 0.115,
+            "rmse_m": 0.275,
+            "p95_abs_m": 0.428,
+            "within_1m_percent": 99.03,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 3.53
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 821,
+            "mean_m": 0.031,
+            "median_m": 0.045,
+            "std_m": 0.127,
+            "nmad_m": 0.079,
+            "rmse_m": 0.131,
+            "p95_abs_m": 0.261,
+            "within_1m_percent": 100.0,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.97
+          }
+        },
+        "built_up_flat": {
+          "pixels": 0,
+          "dem_2016_minus_2018": {
+            "samples": 0
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 0
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 0
+          }
+        }
+      },
+      "by_2016_tile": {
+        "min_px": 10000,
+        "tiles_counted": 0,
+        "dem_2016_minus_2018_range_m": null,
+        "d24_minus_2018_on_geoid18_range_m": null,
+        "dem_2016_minus_d24_on_geoid18_range_m": null,
+        "class_gap": {
+          "classes": [
+            "open_flat",
+            "built_up_flat"
+          ],
+          "of": "dem_2016_minus_2018",
+          "class_min_px": 2000,
+          "tiles": 0,
+          "median_m": null
+        },
+        "tiles": [
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_20QKF67504950.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_20QKF67505100.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_20QKF67505250.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_20QKF69004950.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_20QKF69005100.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_20QKF69005250.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_20QKF70504950.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_20QKF70505100.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_20QKF70505250.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          }
+        ]
+      },
+      "checkpoints_nearby": {
+        "radius_km": 15.0,
+        "points": 8,
+        "ids": [
+          "NVA22",
+          "NVA46",
+          "NVA57",
+          "NVA64",
+          "NVA75",
+          "NVA79",
+          "NVA82",
+          "NVA96"
+        ],
+        "dem_2016_minus_2018_median_m": 0.002,
+        "dem_2016_minus_checkpoint_on_geoid18_median_m": -0.02,
+        "dem_2018_minus_checkpoint_on_geoid18_median_m": 0.032
+      }
+    },
+    {
+      "site_id": "dry_south_guanica",
+      "name": "Dry south coast (Guánica)",
+      "core_bounds": [
+        720890.0,
+        1986624.0,
+        723890.0,
+        1989624.0
+      ],
+      "core_box_nad83": [
+        -66.914313,
+        17.956295,
+        -66.885678,
+        17.9837
+      ],
+      "pixels_with_2016_and_2018": 8504922,
+      "worldcover_share_percent": {
+        "10": 49.03,
+        "20": 9.37,
+        "30": 11.29,
+        "40": 6.39,
+        "50": 19.69,
+        "60": 0.92,
+        "80": 3.0,
+        "90": 0.22,
+        "95": 0.08
+      },
+      "flat_share_percent": 21.38,
+      "centre_utm": [
+        722389.7,
+        1988124.2
+      ],
+      "results": {
+        "open_flat": {
+          "pixels": 530159,
+          "dem_2016_minus_2018": {
+            "samples": 530159,
+            "mean_m": -0.29,
+            "median_m": -0.282,
+            "std_m": 0.081,
+            "nmad_m": 0.075,
+            "rmse_m": 0.301,
+            "p95_abs_m": 0.421,
+            "within_1m_percent": 99.97,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.92
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 530159,
+            "mean_m": -0.043,
+            "median_m": -0.062,
+            "std_m": 0.152,
+            "nmad_m": 0.067,
+            "rmse_m": 0.158,
+            "p95_abs_m": 0.265,
+            "within_1m_percent": 99.62,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 1.56
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 530159,
+            "mean_m": -0.247,
+            "median_m": -0.229,
+            "std_m": 0.158,
+            "nmad_m": 0.097,
+            "rmse_m": 0.293,
+            "p95_abs_m": 0.49,
+            "within_1m_percent": 99.44,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 4.74
+          },
+          "geoid12b_minus_geoid18": {
+            "samples": 530159,
+            "mean_m": 0.007,
+            "median_m": 0.01,
+            "std_m": 0.004,
+            "nmad_m": 0.0,
+            "rmse_m": 0.008,
+            "p95_abs_m": 0.01,
+            "within_1m_percent": 100.0,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.0
+          }
+        },
+        "tree_cover_flat": {
+          "pixels": 158464,
+          "dem_2016_minus_2018": {
+            "samples": 158464,
+            "mean_m": -0.279,
+            "median_m": -0.259,
+            "std_m": 0.134,
+            "nmad_m": 0.068,
+            "rmse_m": 0.309,
+            "p95_abs_m": 0.454,
+            "within_1m_percent": 99.67,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 3.9
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 158464,
+            "mean_m": -0.056,
+            "median_m": -0.061,
+            "std_m": 0.146,
+            "nmad_m": 0.085,
+            "rmse_m": 0.156,
+            "p95_abs_m": 0.297,
+            "within_1m_percent": 99.82,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 1.37
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 158464,
+            "mean_m": -0.223,
+            "median_m": -0.2,
+            "std_m": 0.15,
+            "nmad_m": 0.107,
+            "rmse_m": 0.268,
+            "p95_abs_m": 0.473,
+            "within_1m_percent": 99.63,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 4.42
+          }
+        },
+        "built_up_flat": {
+          "pixels": 475889,
+          "dem_2016_minus_2018": {
+            "samples": 475889,
+            "mean_m": -0.264,
+            "median_m": -0.268,
+            "std_m": 0.067,
+            "nmad_m": 0.051,
+            "rmse_m": 0.273,
+            "p95_abs_m": 0.353,
+            "within_1m_percent": 99.99,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.35
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 475889,
+            "mean_m": -0.069,
+            "median_m": -0.081,
+            "std_m": 0.127,
+            "nmad_m": 0.04,
+            "rmse_m": 0.145,
+            "p95_abs_m": 0.204,
+            "within_1m_percent": 99.88,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 1.58
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 475889,
+            "mean_m": -0.196,
+            "median_m": -0.188,
+            "std_m": 0.131,
+            "nmad_m": 0.056,
+            "rmse_m": 0.235,
+            "p95_abs_m": 0.318,
+            "within_1m_percent": 99.5,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 2.16
+          }
+        }
+      },
+      "by_2016_tile": {
+        "min_px": 10000,
+        "tiles_counted": 5,
+        "dem_2016_minus_2018_range_m": [
+          -0.336,
+          -0.255
+        ],
+        "d24_minus_2018_on_geoid18_range_m": [
+          -0.089,
+          -0.03
+        ],
+        "dem_2016_minus_d24_on_geoid18_range_m": [
+          -0.296,
+          -0.189
+        ],
+        "class_gap": {
+          "classes": [
+            "open_flat",
+            "built_up_flat"
+          ],
+          "of": "dem_2016_minus_2018",
+          "class_min_px": 2000,
+          "tiles": 3,
+          "median_m": 0.008
+        },
+        "tiles": [
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGV49001350.tif",
+            "pixels": 119876,
+            "dem_2016_minus_2018_median_m": -0.287,
+            "d24_minus_2018_on_geoid18_median_m": -0.089,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.189,
+            "open_flat_px": 39960,
+            "open_flat_median_m": -0.24,
+            "built_up_flat_px": 79916,
+            "built_up_flat_median_m": -0.301,
+            "class_gap_m": -0.061
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGV49001500.tif",
+            "pixels": 630662,
+            "dem_2016_minus_2018_median_m": -0.272,
+            "d24_minus_2018_on_geoid18_median_m": -0.077,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.202,
+            "open_flat_px": 331447,
+            "open_flat_median_m": -0.277,
+            "built_up_flat_px": 299215,
+            "built_up_flat_median_m": -0.269,
+            "class_gap_m": 0.008
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGV49001650.tif",
+            "pixels": 62154,
+            "dem_2016_minus_2018_median_m": -0.336,
+            "d24_minus_2018_on_geoid18_median_m": -0.043,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.296,
+            "open_flat_px": 61467,
+            "open_flat_median_m": -0.337,
+            "built_up_flat_px": 687,
+            "built_up_flat_median_m": -0.232,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGV50501350.tif",
+            "pixels": 521,
+            "dem_2016_minus_2018_median_m": -0.24,
+            "d24_minus_2018_on_geoid18_median_m": -0.064,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.171,
+            "open_flat_px": 69,
+            "open_flat_median_m": -0.082,
+            "built_up_flat_px": 452,
+            "built_up_flat_median_m": -0.245,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGV50501500.tif",
+            "pixels": 172357,
+            "dem_2016_minus_2018_median_m": -0.257,
+            "d24_minus_2018_on_geoid18_median_m": -0.062,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.194,
+            "open_flat_px": 77854,
+            "open_flat_median_m": -0.283,
+            "built_up_flat_px": 94503,
+            "built_up_flat_median_m": -0.24,
+            "class_gap_m": 0.043
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGV50501650.tif",
+            "pixels": 19652,
+            "dem_2016_minus_2018_median_m": -0.255,
+            "d24_minus_2018_on_geoid18_median_m": -0.03,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.229,
+            "open_flat_px": 19362,
+            "open_flat_median_m": -0.256,
+            "built_up_flat_px": 290,
+            "built_up_flat_median_m": -0.235,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGV52001350.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGV52001500.tif",
+            "pixels": 826,
+            "dem_2016_minus_2018_median_m": -0.256,
+            "d24_minus_2018_on_geoid18_median_m": -0.087,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.173,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 826,
+            "built_up_flat_median_m": -0.256,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGV52001650.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          }
+        ]
+      },
+      "checkpoints_nearby": {
+        "radius_km": 15.0,
+        "points": 5,
+        "ids": [
+          "NVA05",
+          "NVA26",
+          "NVA30",
+          "NVA31",
+          "NVA87"
+        ],
+        "dem_2016_minus_2018_median_m": -0.119,
+        "dem_2016_minus_checkpoint_on_geoid18_median_m": 0.02,
+        "dem_2018_minus_checkpoint_on_geoid18_median_m": 0.139
+      }
+    },
+    {
+      "site_id": "urban_san_juan",
+      "name": "Urban San Juan",
+      "core_bounds": [
+        174174.0,
+        2039994.0001,
+        177174.0,
+        2042994.0001
+      ],
+      "core_box_nad83": [
+        -66.08458,
+        18.425122,
+        -66.05573,
+        18.452657
+      ],
+      "pixels_with_2016_and_2018": 8991022,
+      "worldcover_share_percent": {
+        "10": 16.7,
+        "30": 7.75,
+        "40": 0.0,
+        "50": 61.53,
+        "60": 0.46,
+        "80": 6.04,
+        "90": 0.05,
+        "95": 7.45
+      },
+      "flat_share_percent": 36.62,
+      "centre_utm": [
+        175673.5,
+        2040509.0
+      ],
+      "results": {
+        "open_flat": {
+          "pixels": 83472,
+          "dem_2016_minus_2018": {
+            "samples": 83472,
+            "mean_m": -0.135,
+            "median_m": -0.14,
+            "std_m": 0.097,
+            "nmad_m": 0.08,
+            "rmse_m": 0.166,
+            "p95_abs_m": 0.257,
+            "within_1m_percent": 100.0,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.39
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 83472,
+            "mean_m": -0.105,
+            "median_m": -0.102,
+            "std_m": 0.19,
+            "nmad_m": 0.1,
+            "rmse_m": 0.217,
+            "p95_abs_m": 0.338,
+            "within_1m_percent": 99.5,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 1.9
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 83472,
+            "mean_m": -0.03,
+            "median_m": -0.033,
+            "std_m": 0.189,
+            "nmad_m": 0.128,
+            "rmse_m": 0.192,
+            "p95_abs_m": 0.293,
+            "within_1m_percent": 99.41,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 1.93
+          },
+          "geoid12b_minus_geoid18": {
+            "samples": 83472,
+            "mean_m": -0.002,
+            "median_m": -0.001,
+            "std_m": 0.003,
+            "nmad_m": 0.0,
+            "rmse_m": 0.004,
+            "p95_abs_m": 0.007,
+            "within_1m_percent": 100.0,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.0
+          }
+        },
+        "tree_cover_flat": {
+          "pixels": 102246,
+          "dem_2016_minus_2018": {
+            "samples": 102246,
+            "mean_m": -0.11,
+            "median_m": -0.136,
+            "std_m": 0.189,
+            "nmad_m": 0.076,
+            "rmse_m": 0.218,
+            "p95_abs_m": 0.39,
+            "within_1m_percent": 99.84,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 3.32
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 102246,
+            "mean_m": -0.106,
+            "median_m": -0.085,
+            "std_m": 0.399,
+            "nmad_m": 0.105,
+            "rmse_m": 0.413,
+            "p95_abs_m": 0.849,
+            "within_1m_percent": 96.14,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 10.12
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 102246,
+            "mean_m": -0.004,
+            "median_m": -0.05,
+            "std_m": 0.412,
+            "nmad_m": 0.104,
+            "rmse_m": 0.412,
+            "p95_abs_m": 0.804,
+            "within_1m_percent": 96.34,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 9.36
+          }
+        },
+        "built_up_flat": {
+          "pixels": 1659793,
+          "dem_2016_minus_2018": {
+            "samples": 1659793,
+            "mean_m": -0.18,
+            "median_m": -0.165,
+            "std_m": 0.206,
+            "nmad_m": 0.107,
+            "rmse_m": 0.274,
+            "p95_abs_m": 0.439,
+            "within_1m_percent": 99.81,
+            "within_5m_percent": 99.95,
+            "beyond_0.5m_percent": 1.49
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 1659793,
+            "mean_m": -0.071,
+            "median_m": -0.064,
+            "std_m": 0.313,
+            "nmad_m": 0.049,
+            "rmse_m": 0.321,
+            "p95_abs_m": 0.203,
+            "within_1m_percent": 99.27,
+            "within_5m_percent": 99.93,
+            "beyond_0.5m_percent": 1.63
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 1659793,
+            "mean_m": -0.109,
+            "median_m": -0.1,
+            "std_m": 0.352,
+            "nmad_m": 0.089,
+            "rmse_m": 0.369,
+            "p95_abs_m": 0.37,
+            "within_1m_percent": 99.04,
+            "within_5m_percent": 99.9,
+            "beyond_0.5m_percent": 2.31
+          }
+        }
+      },
+      "by_2016_tile": {
+        "min_px": 10000,
+        "tiles_counted": 8,
+        "dem_2016_minus_2018_range_m": [
+          -0.403,
+          -0.071
+        ],
+        "d24_minus_2018_on_geoid18_range_m": [
+          -0.139,
+          -0.023
+        ],
+        "dem_2016_minus_d24_on_geoid18_range_m": [
+          -0.302,
+          0.033
+        ],
+        "class_gap": {
+          "classes": [
+            "open_flat",
+            "built_up_flat"
+          ],
+          "of": "dem_2016_minus_2018",
+          "class_min_px": 2000,
+          "tiles": 5,
+          "median_m": 0.004
+        },
+        "tiles": [
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA36006450.tif",
+            "pixels": 6549,
+            "dem_2016_minus_2018_median_m": -0.063,
+            "d24_minus_2018_on_geoid18_median_m": -0.074,
+            "dem_2016_minus_d24_on_geoid18_median_m": 0.001,
+            "open_flat_px": 5563,
+            "open_flat_median_m": -0.075,
+            "built_up_flat_px": 986,
+            "built_up_flat_median_m": -0.042,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA36006600.tif",
+            "pixels": 57469,
+            "dem_2016_minus_2018_median_m": -0.112,
+            "d24_minus_2018_on_geoid18_median_m": -0.139,
+            "dem_2016_minus_d24_on_geoid18_median_m": 0.033,
+            "open_flat_px": 38944,
+            "open_flat_median_m": -0.128,
+            "built_up_flat_px": 18525,
+            "built_up_flat_median_m": -0.1,
+            "class_gap_m": 0.028
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA36006750.tif",
+            "pixels": 165120,
+            "dem_2016_minus_2018_median_m": -0.17,
+            "d24_minus_2018_on_geoid18_median_m": -0.091,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.08,
+            "open_flat_px": 4892,
+            "open_flat_median_m": -0.144,
+            "built_up_flat_px": 160228,
+            "built_up_flat_median_m": -0.171,
+            "class_gap_m": -0.027
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA37506450.tif",
+            "pixels": 247505,
+            "dem_2016_minus_2018_median_m": -0.078,
+            "d24_minus_2018_on_geoid18_median_m": -0.027,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.051,
+            "open_flat_px": 5942,
+            "open_flat_median_m": -0.082,
+            "built_up_flat_px": 241563,
+            "built_up_flat_median_m": -0.078,
+            "class_gap_m": 0.004
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA37506600.tif",
+            "pixels": 231351,
+            "dem_2016_minus_2018_median_m": -0.151,
+            "d24_minus_2018_on_geoid18_median_m": -0.056,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.099,
+            "open_flat_px": 18207,
+            "open_flat_median_m": -0.196,
+            "built_up_flat_px": 213144,
+            "built_up_flat_median_m": -0.145,
+            "class_gap_m": 0.051
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA37506750.tif",
+            "pixels": 390066,
+            "dem_2016_minus_2018_median_m": -0.219,
+            "d24_minus_2018_on_geoid18_median_m": -0.089,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.14,
+            "open_flat_px": 185,
+            "open_flat_median_m": -0.262,
+            "built_up_flat_px": 389881,
+            "built_up_flat_median_m": -0.219,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA39006450.tif",
+            "pixels": 143811,
+            "dem_2016_minus_2018_median_m": -0.071,
+            "d24_minus_2018_on_geoid18_median_m": -0.023,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.046,
+            "open_flat_px": 1752,
+            "open_flat_median_m": -0.067,
+            "built_up_flat_px": 142059,
+            "built_up_flat_median_m": -0.072,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA39006600.tif",
+            "pixels": 297707,
+            "dem_2016_minus_2018_median_m": -0.157,
+            "d24_minus_2018_on_geoid18_median_m": -0.053,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.102,
+            "open_flat_px": 7987,
+            "open_flat_median_m": -0.096,
+            "built_up_flat_px": 289720,
+            "built_up_flat_median_m": -0.158,
+            "class_gap_m": -0.062
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA39006750.tif",
+            "pixels": 203687,
+            "dem_2016_minus_2018_median_m": -0.403,
+            "d24_minus_2018_on_geoid18_median_m": -0.101,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.302,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 203687,
+            "built_up_flat_median_m": -0.403,
+            "class_gap_m": null
+          }
+        ]
+      },
+      "checkpoints_nearby": {
+        "radius_km": 15.0,
+        "points": 5,
+        "ids": [
+          "NVA03",
+          "NVA13",
+          "NVA29",
+          "NVA43",
+          "NVA85"
+        ],
+        "dem_2016_minus_2018_median_m": -0.062,
+        "dem_2016_minus_checkpoint_on_geoid18_median_m": -0.048,
+        "dem_2018_minus_checkpoint_on_geoid18_median_m": 0.014
+      }
+    },
+    {
+      "site_id": "west_mayaguez",
+      "name": "West coast (Mayagüez)",
+      "core_bounds": [
+        696266.999999997,
+        2011821.0,
+        699266.999999997,
+        2014821.0
+      ],
+      "core_box_nad83": [
+        -67.144323,
+        18.186309,
+        -67.115678,
+        18.213686
+      ],
+      "pixels_with_2016_and_2018": 9000000,
+      "worldcover_share_percent": {
+        "10": 60.3,
+        "20": 0.03,
+        "30": 4.8,
+        "40": 0.01,
+        "50": 34.8,
+        "60": 0.04,
+        "80": 0.01,
+        "90": 0.01
+      },
+      "flat_share_percent": 11.18,
+      "centre_utm": [
+        697767.2,
+        2013321.3
+      ],
+      "results": {
+        "open_flat": {
+          "pixels": 43529,
+          "dem_2016_minus_2018": {
+            "samples": 43529,
+            "mean_m": -0.058,
+            "median_m": -0.053,
+            "std_m": 0.086,
+            "nmad_m": 0.033,
+            "rmse_m": 0.103,
+            "p95_abs_m": 0.154,
+            "within_1m_percent": 99.96,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.53
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 43529,
+            "mean_m": -0.077,
+            "median_m": -0.093,
+            "std_m": 0.109,
+            "nmad_m": 0.018,
+            "rmse_m": 0.133,
+            "p95_abs_m": 0.188,
+            "within_1m_percent": 99.97,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.85
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 43529,
+            "mean_m": 0.019,
+            "median_m": 0.038,
+            "std_m": 0.125,
+            "nmad_m": 0.044,
+            "rmse_m": 0.126,
+            "p95_abs_m": 0.172,
+            "within_1m_percent": 99.91,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 1.54
+          },
+          "geoid12b_minus_geoid18": {
+            "samples": 43529,
+            "mean_m": -0.017,
+            "median_m": -0.019,
+            "std_m": 0.006,
+            "nmad_m": 0.0,
+            "rmse_m": 0.018,
+            "p95_abs_m": 0.026,
+            "within_1m_percent": 100.0,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.0
+          }
+        },
+        "tree_cover_flat": {
+          "pixels": 83589,
+          "dem_2016_minus_2018": {
+            "samples": 83589,
+            "mean_m": -0.09,
+            "median_m": -0.066,
+            "std_m": 0.173,
+            "nmad_m": 0.056,
+            "rmse_m": 0.195,
+            "p95_abs_m": 0.286,
+            "within_1m_percent": 99.73,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 1.72
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 83589,
+            "mean_m": -0.103,
+            "median_m": -0.098,
+            "std_m": 0.212,
+            "nmad_m": 0.04,
+            "rmse_m": 0.236,
+            "p95_abs_m": 0.369,
+            "within_1m_percent": 99.13,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 2.79
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 83589,
+            "mean_m": 0.013,
+            "median_m": 0.037,
+            "std_m": 0.23,
+            "nmad_m": 0.063,
+            "rmse_m": 0.231,
+            "p95_abs_m": 0.303,
+            "within_1m_percent": 99.32,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 2.03
+          }
+        },
+        "built_up_flat": {
+          "pixels": 550019,
+          "dem_2016_minus_2018": {
+            "samples": 550019,
+            "mean_m": -0.081,
+            "median_m": -0.076,
+            "std_m": 0.075,
+            "nmad_m": 0.046,
+            "rmse_m": 0.11,
+            "p95_abs_m": 0.181,
+            "within_1m_percent": 99.95,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.28
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 550019,
+            "mean_m": -0.109,
+            "median_m": -0.102,
+            "std_m": 0.094,
+            "nmad_m": 0.028,
+            "rmse_m": 0.144,
+            "p95_abs_m": 0.214,
+            "within_1m_percent": 99.87,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.5
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 550019,
+            "mean_m": 0.028,
+            "median_m": 0.029,
+            "std_m": 0.098,
+            "nmad_m": 0.045,
+            "rmse_m": 0.102,
+            "p95_abs_m": 0.155,
+            "within_1m_percent": 99.87,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.49
+          }
+        }
+      },
+      "by_2016_tile": {
+        "min_px": 10000,
+        "tiles_counted": 7,
+        "dem_2016_minus_2018_range_m": [
+          -0.108,
+          -0.054
+        ],
+        "d24_minus_2018_on_geoid18_range_m": [
+          -0.11,
+          -0.091
+        ],
+        "dem_2016_minus_d24_on_geoid18_range_m": [
+          -0.004,
+          0.055
+        ],
+        "class_gap": {
+          "classes": [
+            "open_flat",
+            "built_up_flat"
+          ],
+          "of": "dem_2016_minus_2018",
+          "class_min_px": 2000,
+          "tiles": 5,
+          "median_m": -0.003
+        },
+        "tiles": [
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QFA23503900.tif",
+            "pixels": 49233,
+            "dem_2016_minus_2018_median_m": -0.1,
+            "d24_minus_2018_on_geoid18_median_m": -0.101,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.004,
+            "open_flat_px": 6546,
+            "open_flat_median_m": -0.09,
+            "built_up_flat_px": 42687,
+            "built_up_flat_median_m": -0.102,
+            "class_gap_m": -0.012
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QFA23504050.tif",
+            "pixels": 72448,
+            "dem_2016_minus_2018_median_m": -0.067,
+            "d24_minus_2018_on_geoid18_median_m": -0.106,
+            "dem_2016_minus_d24_on_geoid18_median_m": 0.039,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 72448,
+            "built_up_flat_median_m": -0.067,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QFA23504200.tif",
+            "pixels": 12655,
+            "dem_2016_minus_2018_median_m": -0.063,
+            "d24_minus_2018_on_geoid18_median_m": -0.11,
+            "dem_2016_minus_d24_on_geoid18_median_m": 0.055,
+            "open_flat_px": 912,
+            "open_flat_median_m": -0.1,
+            "built_up_flat_px": 11743,
+            "built_up_flat_median_m": -0.06,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QFA25003900.tif",
+            "pixels": 100214,
+            "dem_2016_minus_2018_median_m": -0.108,
+            "d24_minus_2018_on_geoid18_median_m": -0.105,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.004,
+            "open_flat_px": 3409,
+            "open_flat_median_m": -0.114,
+            "built_up_flat_px": 96805,
+            "built_up_flat_median_m": -0.108,
+            "class_gap_m": 0.006
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QFA25004050.tif",
+            "pixels": 289445,
+            "dem_2016_minus_2018_median_m": -0.06,
+            "d24_minus_2018_on_geoid18_median_m": -0.1,
+            "dem_2016_minus_d24_on_geoid18_median_m": 0.04,
+            "open_flat_px": 25096,
+            "open_flat_median_m": -0.042,
+            "built_up_flat_px": 264349,
+            "built_up_flat_median_m": -0.062,
+            "class_gap_m": -0.02
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QFA25004200.tif",
+            "pixels": 11845,
+            "dem_2016_minus_2018_median_m": -0.061,
+            "d24_minus_2018_on_geoid18_median_m": -0.102,
+            "dem_2016_minus_d24_on_geoid18_median_m": 0.045,
+            "open_flat_px": 3126,
+            "open_flat_median_m": -0.059,
+            "built_up_flat_px": 8719,
+            "built_up_flat_median_m": -0.062,
+            "class_gap_m": -0.003
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QFA26503900.tif",
+            "pixels": 8245,
+            "dem_2016_minus_2018_median_m": -0.082,
+            "d24_minus_2018_on_geoid18_median_m": -0.086,
+            "dem_2016_minus_d24_on_geoid18_median_m": 0.002,
+            "open_flat_px": 82,
+            "open_flat_median_m": -0.105,
+            "built_up_flat_px": 8163,
+            "built_up_flat_median_m": -0.082,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QFA26504050.tif",
+            "pixels": 47679,
+            "dem_2016_minus_2018_median_m": -0.054,
+            "d24_minus_2018_on_geoid18_median_m": -0.091,
+            "dem_2016_minus_d24_on_geoid18_median_m": 0.037,
+            "open_flat_px": 4353,
+            "open_flat_median_m": -0.06,
+            "built_up_flat_px": 43326,
+            "built_up_flat_median_m": -0.052,
+            "class_gap_m": 0.008
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QFA26504200.tif",
+            "pixels": 1784,
+            "dem_2016_minus_2018_median_m": -0.131,
+            "d24_minus_2018_on_geoid18_median_m": -0.102,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.025,
+            "open_flat_px": 5,
+            "open_flat_median_m": 0.165,
+            "built_up_flat_px": 1779,
+            "built_up_flat_median_m": -0.132,
+            "class_gap_m": null
+          }
+        ]
+      },
+      "checkpoints_nearby": {
+        "radius_km": 15.0,
+        "points": 5,
+        "ids": [
+          "NVA28",
+          "NVA59",
+          "NVA67",
+          "NVA68",
+          "NVA80"
+        ],
+        "dem_2016_minus_2018_median_m": -0.087,
+        "dem_2016_minus_checkpoint_on_geoid18_median_m": -0.041,
+        "dem_2018_minus_checkpoint_on_geoid18_median_m": 0.07
+      }
+    },
+    {
+      "site_id": "east_central_cayey",
+      "name": "East-central (Cayey)",
+      "core_bounds": [
+        800139.0,
+        2002081.0001,
+        803139.0,
+        2005081.0001
+      ],
+      "core_box_nad83": [
+        -66.164378,
+        18.086247,
+        -66.13562,
+        18.113747
+      ],
+      "pixels_with_2016_and_2018": 3099858,
+      "worldcover_share_percent": {
+        "10": 58.3,
+        "30": 9.52,
+        "50": 31.95,
+        "60": 0.23
+      },
+      "flat_share_percent": 8.36,
+      "centre_utm": [
+        801639.0,
+        2003581.3
+      ],
+      "results": {
+        "open_flat": {
+          "pixels": 13685,
+          "dem_2016_minus_2018": {
+            "samples": 13685,
+            "mean_m": 0.076,
+            "median_m": 0.06,
+            "std_m": 0.209,
+            "nmad_m": 0.097,
+            "rmse_m": 0.222,
+            "p95_abs_m": 0.173,
+            "within_1m_percent": 99.42,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.69
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 13685,
+            "mean_m": -0.071,
+            "median_m": -0.084,
+            "std_m": 0.082,
+            "nmad_m": 0.024,
+            "rmse_m": 0.108,
+            "p95_abs_m": 0.148,
+            "within_1m_percent": 99.96,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.4
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 13685,
+            "mean_m": 0.147,
+            "median_m": 0.15,
+            "std_m": 0.219,
+            "nmad_m": 0.086,
+            "rmse_m": 0.263,
+            "p95_abs_m": 0.258,
+            "within_1m_percent": 99.4,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 1.12
+          },
+          "geoid12b_minus_geoid18": {
+            "samples": 13685,
+            "mean_m": 0.02,
+            "median_m": 0.021,
+            "std_m": 0.003,
+            "nmad_m": 0.0,
+            "rmse_m": 0.02,
+            "p95_abs_m": 0.021,
+            "within_1m_percent": 100.0,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.0
+          }
+        },
+        "tree_cover_flat": {
+          "pixels": 7280,
+          "dem_2016_minus_2018": {
+            "samples": 7280,
+            "mean_m": -0.012,
+            "median_m": -0.025,
+            "std_m": 0.101,
+            "nmad_m": 0.081,
+            "rmse_m": 0.102,
+            "p95_abs_m": 0.188,
+            "within_1m_percent": 99.96,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.18
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 7280,
+            "mean_m": -0.093,
+            "median_m": -0.116,
+            "std_m": 0.126,
+            "nmad_m": 0.031,
+            "rmse_m": 0.157,
+            "p95_abs_m": 0.228,
+            "within_1m_percent": 99.82,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 1.17
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 7280,
+            "mean_m": 0.081,
+            "median_m": 0.088,
+            "std_m": 0.156,
+            "nmad_m": 0.088,
+            "rmse_m": 0.176,
+            "p95_abs_m": 0.311,
+            "within_1m_percent": 99.73,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 1.46
+          }
+        },
+        "built_up_flat": {
+          "pixels": 117220,
+          "dem_2016_minus_2018": {
+            "samples": 117220,
+            "mean_m": 0.047,
+            "median_m": 0.06,
+            "std_m": 0.094,
+            "nmad_m": 0.078,
+            "rmse_m": 0.105,
+            "p95_abs_m": 0.165,
+            "within_1m_percent": 99.98,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.19
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 117220,
+            "mean_m": -0.096,
+            "median_m": -0.102,
+            "std_m": 0.083,
+            "nmad_m": 0.024,
+            "rmse_m": 0.127,
+            "p95_abs_m": 0.177,
+            "within_1m_percent": 99.96,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.61
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 117220,
+            "mean_m": 0.142,
+            "median_m": 0.159,
+            "std_m": 0.103,
+            "nmad_m": 0.078,
+            "rmse_m": 0.176,
+            "p95_abs_m": 0.255,
+            "within_1m_percent": 99.95,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.3
+          }
+        }
+      },
+      "by_2016_tile": {
+        "min_px": 10000,
+        "tiles_counted": 2,
+        "dem_2016_minus_2018_range_m": [
+          0.002,
+          0.071
+        ],
+        "d24_minus_2018_on_geoid18_range_m": [
+          -0.111,
+          -0.1
+        ],
+        "dem_2016_minus_d24_on_geoid18_range_m": [
+          0.107,
+          0.168
+        ],
+        "class_gap": {
+          "classes": [
+            "open_flat",
+            "built_up_flat"
+          ],
+          "of": "dem_2016_minus_2018",
+          "class_min_px": 2000,
+          "tiles": 2,
+          "median_m": -0.032
+        },
+        "tiles": [
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA27002850.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QGA27003000.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA28503000.tif",
+            "pixels": 116904,
+            "dem_2016_minus_2018_median_m": 0.071,
+            "d24_minus_2018_on_geoid18_median_m": -0.1,
+            "dem_2016_minus_d24_on_geoid18_median_m": 0.168,
+            "open_flat_px": 8694,
+            "open_flat_median_m": 0.122,
+            "built_up_flat_px": 108210,
+            "built_up_flat_median_m": 0.067,
+            "class_gap_m": -0.055
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA30003000.tif",
+            "pixels": 14001,
+            "dem_2016_minus_2018_median_m": 0.002,
+            "d24_minus_2018_on_geoid18_median_m": -0.111,
+            "dem_2016_minus_d24_on_geoid18_median_m": 0.107,
+            "open_flat_px": 4991,
+            "open_flat_median_m": 0.007,
+            "built_up_flat_px": 9010,
+            "built_up_flat_median_m": -0.002,
+            "class_gap_m": -0.009
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA31502850.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA31503000.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          }
+        ]
+      },
+      "checkpoints_nearby": {
+        "radius_km": 15.0,
+        "points": 4,
+        "ids": [
+          "NVA25",
+          "NVA60",
+          "NVA86",
+          "NVA91"
+        ],
+        "dem_2016_minus_2018_median_m": -0.013,
+        "dem_2016_minus_checkpoint_on_geoid18_median_m": 0.111,
+        "dem_2018_minus_checkpoint_on_geoid18_median_m": 0.105
+      }
+    },
+    {
+      "site_id": "northeast_carolina",
+      "name": "North-east (Carolina), registered D24 tile",
+      "core_bounds": [
+        812436.0,
+        2027006.0,
+        815436.0,
+        2030006.0
+      ],
+      "core_box_nad83": [
+        -66.044518,
+        18.309465,
+        -66.015703,
+        18.336985
+      ],
+      "pixels_with_2016_and_2018": 9000000,
+      "worldcover_share_percent": {
+        "10": 80.32,
+        "20": 0.01,
+        "30": 2.09,
+        "50": 10.94,
+        "60": 0.82,
+        "80": 0.94,
+        "90": 4.88
+      },
+      "flat_share_percent": 10.29,
+      "centre_utm": [
+        813935.5,
+        2029256.6
+      ],
+      "results": {
+        "open_flat": {
+          "pixels": 3591,
+          "dem_2016_minus_2018": {
+            "samples": 3591,
+            "mean_m": -0.152,
+            "median_m": -0.132,
+            "std_m": 0.325,
+            "nmad_m": 0.075,
+            "rmse_m": 0.359,
+            "p95_abs_m": 0.5,
+            "within_1m_percent": 99.81,
+            "within_5m_percent": 99.97,
+            "beyond_0.5m_percent": 3.59
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 3591,
+            "mean_m": -0.134,
+            "median_m": -0.057,
+            "std_m": 1.072,
+            "nmad_m": 0.119,
+            "rmse_m": 1.08,
+            "p95_abs_m": 1.228,
+            "within_1m_percent": 92.68,
+            "within_5m_percent": 99.28,
+            "beyond_0.5m_percent": 27.57
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 3591,
+            "mean_m": -0.018,
+            "median_m": -0.076,
+            "std_m": 1.105,
+            "nmad_m": 0.146,
+            "rmse_m": 1.106,
+            "p95_abs_m": 1.166,
+            "within_1m_percent": 94.21,
+            "within_5m_percent": 99.25,
+            "beyond_0.5m_percent": 12.34
+          },
+          "geoid12b_minus_geoid18": {
+            "samples": 3591,
+            "mean_m": 0.023,
+            "median_m": 0.025,
+            "std_m": 0.006,
+            "nmad_m": 0.01,
+            "rmse_m": 0.024,
+            "p95_abs_m": 0.038,
+            "within_1m_percent": 100.0,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.0
+          }
+        },
+        "tree_cover_flat": {
+          "pixels": 144525,
+          "dem_2016_minus_2018": {
+            "samples": 144525,
+            "mean_m": -0.322,
+            "median_m": -0.4,
+            "std_m": 0.254,
+            "nmad_m": 0.291,
+            "rmse_m": 0.41,
+            "p95_abs_m": 0.775,
+            "within_1m_percent": 99.75,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 15.2
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 144525,
+            "mean_m": -0.536,
+            "median_m": -0.878,
+            "std_m": 0.573,
+            "nmad_m": 0.506,
+            "rmse_m": 0.785,
+            "p95_abs_m": 1.238,
+            "within_1m_percent": 91.08,
+            "within_5m_percent": 99.94,
+            "beyond_0.5m_percent": 57.36
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 144525,
+            "mean_m": 0.213,
+            "median_m": 0.328,
+            "std_m": 0.51,
+            "nmad_m": 0.341,
+            "rmse_m": 0.553,
+            "p95_abs_m": 1.076,
+            "within_1m_percent": 93.62,
+            "within_5m_percent": 99.94,
+            "beyond_0.5m_percent": 8.74
+          }
+        },
+        "built_up_flat": {
+          "pixels": 80482,
+          "dem_2016_minus_2018": {
+            "samples": 80482,
+            "mean_m": -0.121,
+            "median_m": -0.125,
+            "std_m": 0.115,
+            "nmad_m": 0.036,
+            "rmse_m": 0.167,
+            "p95_abs_m": 0.204,
+            "within_1m_percent": 99.84,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.2
+          },
+          "d24_minus_2018_on_geoid18": {
+            "samples": 80482,
+            "mean_m": -0.058,
+            "median_m": -0.075,
+            "std_m": 0.133,
+            "nmad_m": 0.029,
+            "rmse_m": 0.146,
+            "p95_abs_m": 0.151,
+            "within_1m_percent": 99.33,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 0.95
+          },
+          "dem_2016_minus_d24_on_geoid18": {
+            "samples": 80482,
+            "mean_m": -0.062,
+            "median_m": -0.051,
+            "std_m": 0.171,
+            "nmad_m": 0.039,
+            "rmse_m": 0.182,
+            "p95_abs_m": 0.167,
+            "within_1m_percent": 99.08,
+            "within_5m_percent": 100.0,
+            "beyond_0.5m_percent": 1.14
+          }
+        }
+      },
+      "by_2016_tile": {
+        "min_px": 10000,
+        "tiles_counted": 1,
+        "dem_2016_minus_2018_range_m": [
+          -0.124,
+          -0.124
+        ],
+        "d24_minus_2018_on_geoid18_range_m": [
+          -0.075,
+          -0.075
+        ],
+        "dem_2016_minus_d24_on_geoid18_range_m": [
+          -0.05,
+          -0.05
+        ],
+        "class_gap": {
+          "classes": [
+            "open_flat",
+            "built_up_flat"
+          ],
+          "of": "dem_2016_minus_2018",
+          "class_min_px": 2000,
+          "tiles": 0,
+          "median_m": null
+        },
+        "tiles": [
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA40505250.tif",
+            "pixels": 455,
+            "dem_2016_minus_2018_median_m": -0.15,
+            "d24_minus_2018_on_geoid18_median_m": -0.023,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.131,
+            "open_flat_px": 11,
+            "open_flat_median_m": -0.123,
+            "built_up_flat_px": 444,
+            "built_up_flat_median_m": -0.151,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA40505400.tif",
+            "pixels": 700,
+            "dem_2016_minus_2018_median_m": -0.108,
+            "d24_minus_2018_on_geoid18_median_m": -0.079,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.032,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 700,
+            "built_up_flat_median_m": -0.108,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA40505550.tif",
+            "pixels": 0,
+            "dem_2016_minus_2018_median_m": null,
+            "d24_minus_2018_on_geoid18_median_m": null,
+            "dem_2016_minus_d24_on_geoid18_median_m": null,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 0,
+            "built_up_flat_median_m": null,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA42005250.tif",
+            "pixels": 4186,
+            "dem_2016_minus_2018_median_m": -0.139,
+            "d24_minus_2018_on_geoid18_median_m": -0.038,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.098,
+            "open_flat_px": 608,
+            "open_flat_median_m": -0.4,
+            "built_up_flat_px": 3578,
+            "built_up_flat_median_m": -0.135,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA42005400.tif",
+            "pixels": 68956,
+            "dem_2016_minus_2018_median_m": -0.124,
+            "d24_minus_2018_on_geoid18_median_m": -0.075,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.05,
+            "open_flat_px": 1192,
+            "open_flat_median_m": -0.14,
+            "built_up_flat_px": 67764,
+            "built_up_flat_median_m": -0.123,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA42005550.tif",
+            "pixels": 6831,
+            "dem_2016_minus_2018_median_m": -0.141,
+            "d24_minus_2018_on_geoid18_median_m": -0.092,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.051,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 6831,
+            "built_up_flat_median_m": -0.141,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA43505250.tif",
+            "pixels": 213,
+            "dem_2016_minus_2018_median_m": -0.4,
+            "d24_minus_2018_on_geoid18_median_m": -0.891,
+            "dem_2016_minus_d24_on_geoid18_median_m": 0.491,
+            "open_flat_px": 149,
+            "open_flat_median_m": -0.4,
+            "built_up_flat_px": 64,
+            "built_up_flat_median_m": -0.051,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA43505400.tif",
+            "pixels": 1790,
+            "dem_2016_minus_2018_median_m": -0.082,
+            "d24_minus_2018_on_geoid18_median_m": -0.027,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.094,
+            "open_flat_px": 1631,
+            "open_flat_median_m": -0.074,
+            "built_up_flat_px": 159,
+            "built_up_flat_median_m": -0.149,
+            "class_gap_m": null
+          },
+          {
+            "tile": "USGS_OPR_PR_PuertoRico_2015_19QHA43505550.tif",
+            "pixels": 942,
+            "dem_2016_minus_2018_median_m": -0.101,
+            "d24_minus_2018_on_geoid18_median_m": -0.073,
+            "dem_2016_minus_d24_on_geoid18_median_m": -0.029,
+            "open_flat_px": 0,
+            "open_flat_median_m": null,
+            "built_up_flat_px": 942,
+            "built_up_flat_median_m": -0.101,
+            "class_gap_m": null
+          }
+        ]
+      },
+      "checkpoints_nearby": {
+        "radius_km": 15.0,
+        "points": 7,
+        "ids": [
+          "NVA13",
+          "NVA29",
+          "NVA40",
+          "NVA52",
+          "NVA79",
+          "NVA81",
+          "NVA85"
+        ],
+        "dem_2016_minus_2018_median_m": -0.005,
+        "dem_2016_minus_checkpoint_on_geoid18_median_m": -0.037,
+        "dem_2018_minus_checkpoint_on_geoid18_median_m": 0.015
+      }
+    }
+  ],
+  "checkpoints": {
+    "source": "evidence/dem_sources/3dep_vertical_realization_2026-11-26/checkpoints.json",
+    "summary": {
+      "points": 91,
+      "points_with_2016_and_2018": 90,
+      "dem_2016_minus_2018": {
+        "samples": 90,
+        "mean_m": -0.024,
+        "median_m": -0.067,
+        "std_m": 0.361,
+        "nmad_m": 0.092,
+        "rmse_m": 0.362,
+        "p95_abs_m": 0.229,
+        "within_1m_percent": 98.89,
+        "within_5m_percent": 100.0,
+        "beyond_0.5m_percent": 2.22
+      },
+      "dem_2016_minus_checkpoint_on_geoid18": {
+        "samples": 90,
+        "mean_m": -0.031,
+        "median_m": -0.041,
+        "std_m": 0.128,
+        "nmad_m": 0.09,
+        "rmse_m": 0.131,
+        "p95_abs_m": 0.243,
+        "within_1m_percent": 100.0,
+        "within_5m_percent": 100.0,
+        "beyond_0.5m_percent": 1.11
+      },
+      "dem_2018_minus_checkpoint_on_geoid18": {
+        "samples": 90,
+        "mean_m": -0.007,
+        "median_m": 0.026,
+        "std_m": 0.36,
+        "nmad_m": 0.095,
+        "rmse_m": 0.36,
+        "p95_abs_m": 0.169,
+        "within_1m_percent": 98.89,
+        "within_5m_percent": 100.0,
+        "beyond_0.5m_percent": 1.11
+      }
+    },
+    "points": [
+      {
+        "id": "NVA01",
+        "collected": "2024-02-01",
+        "lon": -66.720449,
+        "lat": 18.045697,
+        "checkpoint_prvd02_m": 34.502,
+        "dem_2018_m": 34.525,
+        "geoid12b_minus_geoid18_m": 0.0179,
+        "tiles_2016": 1,
+        "dem_2016_m": 34.465,
+        "dem_2016_minus_2018_m": -0.06,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.019,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.041
+      },
+      {
+        "id": "NVA02",
+        "collected": "2024-02-02",
+        "lon": -66.733774,
+        "lat": 18.1755,
+        "checkpoint_prvd02_m": 458.523,
+        "dem_2018_m": 458.507,
+        "geoid12b_minus_geoid18_m": 0.0223,
+        "tiles_2016": 1,
+        "dem_2016_m": 458.475,
+        "dem_2016_minus_2018_m": -0.032,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.026,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.006
+      },
+      {
+        "id": "NVA03",
+        "collected": "2024-01-29",
+        "lon": -66.186059,
+        "lat": 18.415932,
+        "checkpoint_prvd02_m": 32.893,
+        "dem_2018_m": 32.856,
+        "geoid12b_minus_geoid18_m": 0.0477,
+        "tiles_2016": 1,
+        "dem_2016_m": 32.797,
+        "dem_2016_minus_2018_m": -0.059,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.048,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.011
+      },
+      {
+        "id": "NVA04",
+        "collected": "2024-02-01",
+        "lon": -65.53166,
+        "lat": 18.122483,
+        "checkpoint_prvd02_m": 8.377,
+        "dem_2018_m": 8.417,
+        "geoid12b_minus_geoid18_m": -0.0284,
+        "tiles_2016": 1,
+        "dem_2016_m": 8.341,
+        "dem_2016_minus_2018_m": -0.076,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.064,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.012
+      },
+      {
+        "id": "NVA05",
+        "collected": "2024-02-01",
+        "lon": -66.982561,
+        "lat": 18.0283,
+        "checkpoint_prvd02_m": 12.161,
+        "dem_2018_m": 12.28,
+        "geoid12b_minus_geoid18_m": 0.0199,
+        "tiles_2016": 1,
+        "dem_2016_m": 12.161,
+        "dem_2016_minus_2018_m": -0.119,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.02,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.139
+      },
+      {
+        "id": "NVA07",
+        "collected": "2024-02-05",
+        "lon": -66.137421,
+        "lat": 18.068811,
+        "checkpoint_prvd02_m": 807.857,
+        "dem_2018_m": 808.031,
+        "geoid12b_minus_geoid18_m": 0.0106,
+        "tiles_2016": 0,
+        "dem_2016_m": null,
+        "dem_2016_minus_2018_m": null,
+        "dem_2016_minus_checkpoint_on_geoid18_m": null,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.185
+      },
+      {
+        "id": "NVA08",
+        "collected": "2024-01-31",
+        "lon": -66.813971,
+        "lat": 18.275244,
+        "checkpoint_prvd02_m": 488.342,
+        "dem_2018_m": 488.472,
+        "geoid12b_minus_geoid18_m": -0.0167,
+        "tiles_2016": 1,
+        "dem_2016_m": 488.267,
+        "dem_2016_minus_2018_m": -0.205,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.092,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.113
+      },
+      {
+        "id": "NVA09",
+        "collected": "2024-02-05",
+        "lon": -65.98828,
+        "lat": 18.137697,
+        "checkpoint_prvd02_m": 185.504,
+        "dem_2018_m": 185.567,
+        "geoid12b_minus_geoid18_m": 0.1081,
+        "tiles_2016": 1,
+        "dem_2016_m": 185.508,
+        "dem_2016_minus_2018_m": -0.059,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.112,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.171
+      },
+      {
+        "id": "NVA10",
+        "collected": "2024-01-29",
+        "lon": -66.592169,
+        "lat": 18.45374,
+        "checkpoint_prvd02_m": 43.505,
+        "dem_2018_m": 43.377,
+        "geoid12b_minus_geoid18_m": 0.0009,
+        "tiles_2016": 1,
+        "dem_2016_m": 43.444,
+        "dem_2016_minus_2018_m": 0.067,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.06,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.127
+      },
+      {
+        "id": "NVA11",
+        "collected": "2024-02-01",
+        "lon": -67.154515,
+        "lat": 17.978372,
+        "checkpoint_prvd02_m": 37.005,
+        "dem_2018_m": 36.805,
+        "geoid12b_minus_geoid18_m": 0.0264,
+        "tiles_2016": 1,
+        "dem_2016_m": 36.727,
+        "dem_2016_minus_2018_m": -0.078,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.252,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.174
+      },
+      {
+        "id": "NVA12",
+        "collected": "2024-01-29",
+        "lon": -66.22748,
+        "lat": 18.433569,
+        "checkpoint_prvd02_m": 3.614,
+        "dem_2018_m": 3.492,
+        "geoid12b_minus_geoid18_m": 0.0619,
+        "tiles_2016": 1,
+        "dem_2016_m": 3.424,
+        "dem_2016_minus_2018_m": -0.068,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.128,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.06
+      },
+      {
+        "id": "NVA13",
+        "collected": "2024-02-02",
+        "lon": -65.997477,
+        "lat": 18.417598,
+        "checkpoint_prvd02_m": 1.71,
+        "dem_2018_m": 1.731,
+        "geoid12b_minus_geoid18_m": -0.0058,
+        "tiles_2016": 1,
+        "dem_2016_m": 1.726,
+        "dem_2016_minus_2018_m": -0.005,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.01,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.015
+      },
+      {
+        "id": "NVA14",
+        "collected": "2024-01-29",
+        "lon": -66.46963,
+        "lat": 18.315247,
+        "checkpoint_prvd02_m": 290.544,
+        "dem_2018_m": 290.476,
+        "geoid12b_minus_geoid18_m": 0.0279,
+        "tiles_2016": 1,
+        "dem_2016_m": 290.283,
+        "dem_2016_minus_2018_m": -0.193,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.233,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.04
+      },
+      {
+        "id": "NVA16",
+        "collected": "2024-02-02",
+        "lon": -66.510484,
+        "lat": 18.091158,
+        "checkpoint_prvd02_m": 134.523,
+        "dem_2018_m": 134.524,
+        "geoid12b_minus_geoid18_m": 0.0628,
+        "tiles_2016": 1,
+        "dem_2016_m": 134.621,
+        "dem_2016_minus_2018_m": 0.097,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.161,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.064
+      },
+      {
+        "id": "NVA17",
+        "collected": "2024-02-06",
+        "lon": -66.365384,
+        "lat": 18.306532,
+        "checkpoint_prvd02_m": 378.778,
+        "dem_2018_m": 378.791,
+        "geoid12b_minus_geoid18_m": 0.0486,
+        "tiles_2016": 1,
+        "dem_2016_m": 378.943,
+        "dem_2016_minus_2018_m": 0.152,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.214,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.062
+      },
+      {
+        "id": "NVA18",
+        "collected": "2024-02-03",
+        "lon": -66.366261,
+        "lat": 17.967886,
+        "checkpoint_prvd02_m": 3.252,
+        "dem_2018_m": 3.318,
+        "geoid12b_minus_geoid18_m": 0.091,
+        "tiles_2016": 1,
+        "dem_2016_m": 3.244,
+        "dem_2016_minus_2018_m": -0.074,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.083,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.157
+      },
+      {
+        "id": "NVA19",
+        "collected": "2024-01-30",
+        "lon": -66.970917,
+        "lat": 18.39125,
+        "checkpoint_prvd02_m": 248.903,
+        "dem_2018_m": 248.847,
+        "geoid12b_minus_geoid18_m": 0.029,
+        "tiles_2016": 1,
+        "dem_2016_m": 248.756,
+        "dem_2016_minus_2018_m": -0.091,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.118,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.027
+      },
+      {
+        "id": "NVA20",
+        "collected": "2024-02-06",
+        "lon": -66.246676,
+        "lat": 18.299631,
+        "checkpoint_prvd02_m": 145.027,
+        "dem_2018_m": 144.935,
+        "geoid12b_minus_geoid18_m": 0.0434,
+        "tiles_2016": 1,
+        "dem_2016_m": 145.047,
+        "dem_2016_minus_2018_m": 0.112,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.063,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.049
+      },
+      {
+        "id": "NVA21",
+        "collected": "2024-01-30",
+        "lon": -67.179018,
+        "lat": 18.373545,
+        "checkpoint_prvd02_m": 25.145,
+        "dem_2018_m": 25.216,
+        "geoid12b_minus_geoid18_m": -0.0413,
+        "tiles_2016": 1,
+        "dem_2016_m": 25.031,
+        "dem_2016_minus_2018_m": -0.185,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.155,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.03
+      },
+      {
+        "id": "NVA22",
+        "collected": "2024-02-02",
+        "lon": -65.819007,
+        "lat": 18.176275,
+        "checkpoint_prvd02_m": 62.708,
+        "dem_2018_m": 62.763,
+        "geoid12b_minus_geoid18_m": 0.0471,
+        "tiles_2016": 1,
+        "dem_2016_m": 62.645,
+        "dem_2016_minus_2018_m": -0.118,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.016,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.102
+      },
+      {
+        "id": "NVA23",
+        "collected": "2024-02-01",
+        "lon": -67.086369,
+        "lat": 18.013999,
+        "checkpoint_prvd02_m": 12.367,
+        "dem_2018_m": 12.173,
+        "geoid12b_minus_geoid18_m": 0.0277,
+        "tiles_2016": 1,
+        "dem_2016_m": 12.038,
+        "dem_2016_minus_2018_m": -0.135,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.301,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.166
+      },
+      {
+        "id": "NVA24",
+        "collected": "2024-01-29",
+        "lon": -66.331961,
+        "lat": 18.381606,
+        "checkpoint_prvd02_m": 144.356,
+        "dem_2018_m": 144.243,
+        "geoid12b_minus_geoid18_m": 0.0142,
+        "tiles_2016": 1,
+        "dem_2016_m": 144.255,
+        "dem_2016_minus_2018_m": 0.012,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.087,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.099
+      },
+      {
+        "id": "NVA25",
+        "collected": "2024-02-05",
+        "lon": -66.246815,
+        "lat": 18.136189,
+        "checkpoint_prvd02_m": 650.287,
+        "dem_2018_m": 650.36,
+        "geoid12b_minus_geoid18_m": 0.019,
+        "tiles_2016": 1,
+        "dem_2016_m": 650.37,
+        "dem_2016_minus_2018_m": 0.01,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.102,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.092
+      },
+      {
+        "id": "NVA26",
+        "collected": "2024-02-01",
+        "lon": -66.865107,
+        "lat": 18.023329,
+        "checkpoint_prvd02_m": 52.634,
+        "dem_2018_m": 52.611,
+        "geoid12b_minus_geoid18_m": 0.0264,
+        "tiles_2016": 1,
+        "dem_2016_m": 52.515,
+        "dem_2016_minus_2018_m": -0.096,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.093,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.003
+      },
+      {
+        "id": "NVA27",
+        "collected": "2024-03-07",
+        "lon": -67.92996,
+        "lat": 18.075167,
+        "checkpoint_prvd02_m": 3.253,
+        "dem_2018_m": 3.261,
+        "geoid12b_minus_geoid18_m": -0.0801,
+        "tiles_2016": 1,
+        "dem_2016_m": 3.221,
+        "dem_2016_minus_2018_m": -0.04,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.112,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.072
+      },
+      {
+        "id": "NVA28",
+        "collected": "2024-02-01",
+        "lon": -67.123393,
+        "lat": 18.253396,
+        "checkpoint_prvd02_m": 57.335,
+        "dem_2018_m": 57.407,
+        "geoid12b_minus_geoid18_m": -0.0023,
+        "tiles_2016": 1,
+        "dem_2016_m": 57.334,
+        "dem_2016_minus_2018_m": -0.073,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.003,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.07
+      },
+      {
+        "id": "NVA29",
+        "collected": "2024-02-02",
+        "lon": -65.989448,
+        "lat": 18.372832,
+        "checkpoint_prvd02_m": 38.049,
+        "dem_2018_m": 38.07,
+        "geoid12b_minus_geoid18_m": -0.0069,
+        "tiles_2016": 1,
+        "dem_2016_m": 38.008,
+        "dem_2016_minus_2018_m": -0.062,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.048,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.014
+      },
+      {
+        "id": "NVA30",
+        "collected": "2024-02-01",
+        "lon": -66.956631,
+        "lat": 17.940696,
+        "checkpoint_prvd02_m": 7.848,
+        "dem_2018_m": 8.016,
+        "geoid12b_minus_geoid18_m": -0.0128,
+        "tiles_2016": 1,
+        "dem_2016_m": 7.951,
+        "dem_2016_minus_2018_m": -0.065,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.09,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.155
+      },
+      {
+        "id": "NVA31",
+        "collected": "2024-02-01",
+        "lon": -66.851082,
+        "lat": 17.954107,
+        "checkpoint_prvd02_m": 2.229,
+        "dem_2018_m": 2.499,
+        "geoid12b_minus_geoid18_m": 0.0026,
+        "tiles_2016": 1,
+        "dem_2016_m": 2.26,
+        "dem_2016_minus_2018_m": -0.239,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.034,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.273
+      },
+      {
+        "id": "NVA32",
+        "collected": "2024-01-31",
+        "lon": -66.89247,
+        "lat": 18.180369,
+        "checkpoint_prvd02_m": 714.304,
+        "dem_2018_m": 714.33,
+        "geoid12b_minus_geoid18_m": 0.007,
+        "tiles_2016": 1,
+        "dem_2016_m": 714.232,
+        "dem_2016_minus_2018_m": -0.098,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.065,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.033
+      },
+      {
+        "id": "NVA33",
+        "collected": "2024-02-01",
+        "lon": -65.424339,
+        "lat": 18.14358,
+        "checkpoint_prvd02_m": 40.387,
+        "dem_2018_m": 40.311,
+        "geoid12b_minus_geoid18_m": 0.0059,
+        "tiles_2016": 1,
+        "dem_2016_m": 40.278,
+        "dem_2016_minus_2018_m": -0.033,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.103,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.07
+      },
+      {
+        "id": "NVA34",
+        "collected": "2024-01-31",
+        "lon": -66.97429,
+        "lat": 18.140259,
+        "checkpoint_prvd02_m": 834.2,
+        "dem_2018_m": 834.305,
+        "geoid12b_minus_geoid18_m": 0.024,
+        "tiles_2016": 1,
+        "dem_2016_m": 834.089,
+        "dem_2016_minus_2018_m": -0.216,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.087,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.129
+      },
+      {
+        "id": "NVA35",
+        "collected": "2024-02-03",
+        "lon": -66.488857,
+        "lat": 18.026152,
+        "checkpoint_prvd02_m": 34.806,
+        "dem_2018_m": 34.831,
+        "geoid12b_minus_geoid18_m": 0.0647,
+        "tiles_2016": 1,
+        "dem_2016_m": 34.712,
+        "dem_2016_minus_2018_m": -0.119,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.029,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.09
+      },
+      {
+        "id": "NVA37",
+        "collected": "2024-01-30",
+        "lon": -66.694766,
+        "lat": 18.452381,
+        "checkpoint_prvd02_m": 6.361,
+        "dem_2018_m": 6.207,
+        "geoid12b_minus_geoid18_m": 0.0139,
+        "tiles_2016": 1,
+        "dem_2016_m": 6.266,
+        "dem_2016_minus_2018_m": 0.059,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.081,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.14
+      },
+      {
+        "id": "NVA38",
+        "collected": "2024-02-06",
+        "lon": -66.299714,
+        "lat": 18.181821,
+        "checkpoint_prvd02_m": 593.064,
+        "dem_2018_m": 593.02,
+        "geoid12b_minus_geoid18_m": 0.0252,
+        "tiles_2016": 1,
+        "dem_2016_m": 593.028,
+        "dem_2016_minus_2018_m": 0.008,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.011,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.019
+      },
+      {
+        "id": "NVA39",
+        "collected": "2024-01-30",
+        "lon": -66.756642,
+        "lat": 18.413845,
+        "checkpoint_prvd02_m": 160.414,
+        "dem_2018_m": 160.355,
+        "geoid12b_minus_geoid18_m": -0.0036,
+        "tiles_2016": 1,
+        "dem_2016_m": 160.332,
+        "dem_2016_minus_2018_m": -0.023,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.086,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.063
+      },
+      {
+        "id": "NVA40",
+        "collected": "2024-02-02",
+        "lon": -65.939955,
+        "lat": 18.343411,
+        "checkpoint_prvd02_m": 131.833,
+        "dem_2018_m": 131.873,
+        "geoid12b_minus_geoid18_m": -0.0234,
+        "tiles_2016": 1,
+        "dem_2016_m": 131.757,
+        "dem_2016_minus_2018_m": -0.116,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.099,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.017
+      },
+      {
+        "id": "NVA41",
+        "collected": "2024-01-30",
+        "lon": -66.882985,
+        "lat": 18.421854,
+        "checkpoint_prvd02_m": 206.903,
+        "dem_2018_m": 206.824,
+        "geoid12b_minus_geoid18_m": 0.0036,
+        "tiles_2016": 1,
+        "dem_2016_m": 206.837,
+        "dem_2016_minus_2018_m": 0.013,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.062,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.075
+      },
+      {
+        "id": "NVA42",
+        "collected": "2024-02-03",
+        "lon": -65.883715,
+        "lat": 18.430266,
+        "checkpoint_prvd02_m": 1.948,
+        "dem_2018_m": 1.972,
+        "geoid12b_minus_geoid18_m": -0.0045,
+        "tiles_2016": 1,
+        "dem_2016_m": 2.636,
+        "dem_2016_minus_2018_m": 0.664,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.683,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.02
+      },
+      {
+        "id": "NVA43",
+        "collected": "2024-01-29",
+        "lon": -66.14128,
+        "lat": 18.429153,
+        "checkpoint_prvd02_m": 3.41,
+        "dem_2018_m": 3.411,
+        "geoid12b_minus_geoid18_m": 0.0014,
+        "tiles_2016": 1,
+        "dem_2016_m": 3.336,
+        "dem_2016_minus_2018_m": -0.075,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.073,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.002
+      },
+      {
+        "id": "NVA44",
+        "collected": "2024-02-02",
+        "lon": -65.649237,
+        "lat": 18.340896,
+        "checkpoint_prvd02_m": 41.645,
+        "dem_2018_m": 41.758,
+        "geoid12b_minus_geoid18_m": -0.0576,
+        "tiles_2016": 1,
+        "dem_2016_m": 41.709,
+        "dem_2016_minus_2018_m": -0.049,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.006,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.055
+      },
+      {
+        "id": "NVA45",
+        "collected": "2024-01-29",
+        "lon": -66.587374,
+        "lat": 18.377128,
+        "checkpoint_prvd02_m": 194.215,
+        "dem_2018_m": 194.086,
+        "geoid12b_minus_geoid18_m": 0.0236,
+        "tiles_2016": 1,
+        "dem_2016_m": 194.013,
+        "dem_2016_minus_2018_m": -0.073,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.178,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.105
+      },
+      {
+        "id": "NVA46",
+        "collected": "2024-02-03",
+        "lon": -65.806868,
+        "lat": 18.393155,
+        "checkpoint_prvd02_m": 3.591,
+        "dem_2018_m": 0.311,
+        "geoid12b_minus_geoid18_m": -0.0252,
+        "tiles_2016": 1,
+        "dem_2016_m": 3.514,
+        "dem_2016_minus_2018_m": 3.203,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.102,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -3.305
+      },
+      {
+        "id": "NVA47",
+        "collected": "2024-01-31",
+        "lon": -66.993127,
+        "lat": 18.262143,
+        "checkpoint_prvd02_m": 269.537,
+        "dem_2018_m": 269.563,
+        "geoid12b_minus_geoid18_m": -0.0321,
+        "tiles_2016": 1,
+        "dem_2016_m": 269.473,
+        "dem_2016_minus_2018_m": -0.09,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.096,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.006
+      },
+      {
+        "id": "NVA48",
+        "collected": "2024-01-30",
+        "lon": -66.866127,
+        "lat": 18.330719,
+        "checkpoint_prvd02_m": 325.83,
+        "dem_2018_m": 325.763,
+        "geoid12b_minus_geoid18_m": -0.0007,
+        "tiles_2016": 1,
+        "dem_2016_m": 325.66,
+        "dem_2016_minus_2018_m": -0.103,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.171,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.068
+      },
+      {
+        "id": "NVA49",
+        "collected": "2024-02-05",
+        "lon": -65.838597,
+        "lat": 18.083226,
+        "checkpoint_prvd02_m": 35.479,
+        "dem_2018_m": 35.614,
+        "geoid12b_minus_geoid18_m": -0.0334,
+        "tiles_2016": 1,
+        "dem_2016_m": 35.548,
+        "dem_2016_minus_2018_m": -0.066,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.036,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.102
+      },
+      {
+        "id": "NVA50",
+        "collected": "2024-02-06",
+        "lon": -66.384282,
+        "lat": 18.080627,
+        "checkpoint_prvd02_m": 162.005,
+        "dem_2018_m": 161.982,
+        "geoid12b_minus_geoid18_m": 0.0712,
+        "tiles_2016": 1,
+        "dem_2016_m": 162.01,
+        "dem_2016_minus_2018_m": 0.028,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.076,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.048
+      },
+      {
+        "id": "NVA51",
+        "collected": "2024-01-30",
+        "lon": -67.139842,
+        "lat": 18.480141,
+        "checkpoint_prvd02_m": 71.313,
+        "dem_2018_m": 71.249,
+        "geoid12b_minus_geoid18_m": -0.0123,
+        "tiles_2016": 1,
+        "dem_2016_m": 71.177,
+        "dem_2016_minus_2018_m": -0.072,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.148,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.076
+      },
+      {
+        "id": "NVA52",
+        "collected": "2024-02-02",
+        "lon": -65.96198,
+        "lat": 18.265933,
+        "checkpoint_prvd02_m": 62.007,
+        "dem_2018_m": 61.917,
+        "geoid12b_minus_geoid18_m": 0.0638,
+        "tiles_2016": 1,
+        "dem_2016_m": 61.956,
+        "dem_2016_minus_2018_m": 0.039,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.013,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.026
+      },
+      {
+        "id": "NVA53",
+        "collected": "2024-02-02",
+        "lon": -66.707484,
+        "lat": 18.276548,
+        "checkpoint_prvd02_m": 129.899,
+        "dem_2018_m": 129.97,
+        "geoid12b_minus_geoid18_m": -0.0006,
+        "tiles_2016": 1,
+        "dem_2016_m": 129.977,
+        "dem_2016_minus_2018_m": 0.007,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.077,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.07
+      },
+      {
+        "id": "NVA54",
+        "collected": "2024-02-02",
+        "lon": -66.684466,
+        "lat": 18.121658,
+        "checkpoint_prvd02_m": 809.621,
+        "dem_2018_m": 809.692,
+        "geoid12b_minus_geoid18_m": 0.0139,
+        "tiles_2016": 1,
+        "dem_2016_m": 809.735,
+        "dem_2016_minus_2018_m": 0.043,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.128,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.085
+      },
+      {
+        "id": "NVA55",
+        "collected": "2024-01-29",
+        "lon": -66.418974,
+        "lat": 18.450181,
+        "checkpoint_prvd02_m": 9.102,
+        "dem_2018_m": 9.17,
+        "geoid12b_minus_geoid18_m": -0.0034,
+        "tiles_2016": 1,
+        "dem_2016_m": 9.145,
+        "dem_2016_minus_2018_m": -0.025,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.04,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.065
+      },
+      {
+        "id": "NVA56",
+        "collected": "2024-02-03",
+        "lon": -66.611606,
+        "lat": 18.04342,
+        "checkpoint_prvd02_m": 66.647,
+        "dem_2018_m": 66.684,
+        "geoid12b_minus_geoid18_m": 0.0351,
+        "tiles_2016": 1,
+        "dem_2016_m": 66.552,
+        "dem_2016_minus_2018_m": -0.132,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.06,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.072
+      },
+      {
+        "id": "NVA57",
+        "collected": "2024-02-02",
+        "lon": -65.780677,
+        "lat": 18.23588,
+        "checkpoint_prvd02_m": 31.837,
+        "dem_2018_m": 31.708,
+        "geoid12b_minus_geoid18_m": 0.0923,
+        "tiles_2016": 1,
+        "dem_2016_m": 31.761,
+        "dem_2016_minus_2018_m": 0.053,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.016,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.037
+      },
+      {
+        "id": "NVA58",
+        "collected": "2024-01-29",
+        "lon": -66.392077,
+        "lat": 18.392737,
+        "checkpoint_prvd02_m": 107.917,
+        "dem_2018_m": 107.891,
+        "geoid12b_minus_geoid18_m": 0.0122,
+        "tiles_2016": 1,
+        "dem_2016_m": 107.86,
+        "dem_2016_minus_2018_m": -0.031,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.045,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.014
+      },
+      {
+        "id": "NVA59",
+        "collected": "2024-02-01",
+        "lon": -67.191893,
+        "lat": 18.29873,
+        "checkpoint_prvd02_m": 12.159,
+        "dem_2018_m": 12.256,
+        "geoid12b_minus_geoid18_m": -0.024,
+        "tiles_2016": 1,
+        "dem_2016_m": 12.142,
+        "dem_2016_minus_2018_m": -0.114,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.041,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.073
+      },
+      {
+        "id": "NVA60",
+        "collected": "2024-02-03",
+        "lon": -66.039835,
+        "lat": 18.044504,
+        "checkpoint_prvd02_m": 115.465,
+        "dem_2018_m": 115.592,
+        "geoid12b_minus_geoid18_m": -0.0084,
+        "tiles_2016": 1,
+        "dem_2016_m": 115.472,
+        "dem_2016_minus_2018_m": -0.12,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.001,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.119
+      },
+      {
+        "id": "NVA61",
+        "collected": "2024-02-03",
+        "lon": -66.053267,
+        "lat": 17.965888,
+        "checkpoint_prvd02_m": 4.786,
+        "dem_2018_m": 4.675,
+        "geoid12b_minus_geoid18_m": 0.0326,
+        "tiles_2016": 1,
+        "dem_2016_m": 4.743,
+        "dem_2016_minus_2018_m": 0.068,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.01,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.078
+      },
+      {
+        "id": "NVA62",
+        "collected": "2024-02-02",
+        "lon": -66.623453,
+        "lat": 18.149985,
+        "checkpoint_prvd02_m": 739.859,
+        "dem_2018_m": 739.817,
+        "geoid12b_minus_geoid18_m": 0.0244,
+        "tiles_2016": 1,
+        "dem_2016_m": 739.776,
+        "dem_2016_minus_2018_m": -0.041,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.059,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.018
+      },
+      {
+        "id": "NVA64",
+        "collected": "2024-02-02",
+        "lon": -65.704379,
+        "lat": 18.203511,
+        "checkpoint_prvd02_m": 16.578,
+        "dem_2018_m": 16.535,
+        "geoid12b_minus_geoid18_m": 0.0605,
+        "tiles_2016": 1,
+        "dem_2016_m": 16.539,
+        "dem_2016_minus_2018_m": 0.004,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.022,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.018
+      },
+      {
+        "id": "NVA65",
+        "collected": "2024-02-06",
+        "lon": -66.477124,
+        "lat": 18.156101,
+        "checkpoint_prvd02_m": 658.953,
+        "dem_2018_m": 658.94,
+        "geoid12b_minus_geoid18_m": 0.0415,
+        "tiles_2016": 1,
+        "dem_2016_m": 658.889,
+        "dem_2016_minus_2018_m": -0.051,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.022,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.029
+      },
+      {
+        "id": "NVA66",
+        "collected": "2024-02-05",
+        "lon": -65.909405,
+        "lat": 18.015329,
+        "checkpoint_prvd02_m": 19.082,
+        "dem_2018_m": 19.16,
+        "geoid12b_minus_geoid18_m": -0.0782,
+        "tiles_2016": 1,
+        "dem_2016_m": 19.163,
+        "dem_2016_minus_2018_m": 0.003,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.003,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.0
+      },
+      {
+        "id": "NVA67",
+        "collected": "2024-01-31",
+        "lon": -67.072516,
+        "lat": 18.139161,
+        "checkpoint_prvd02_m": 58.412,
+        "dem_2018_m": 58.325,
+        "geoid12b_minus_geoid18_m": 0.0288,
+        "tiles_2016": 1,
+        "dem_2016_m": 58.238,
+        "dem_2016_minus_2018_m": -0.087,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.145,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.058
+      },
+      {
+        "id": "NVA68",
+        "collected": "2024-02-01",
+        "lon": -67.150258,
+        "lat": 18.20089,
+        "checkpoint_prvd02_m": 1.716,
+        "dem_2018_m": 1.832,
+        "geoid12b_minus_geoid18_m": -0.019,
+        "tiles_2016": 1,
+        "dem_2016_m": 1.762,
+        "dem_2016_minus_2018_m": -0.07,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.027,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.097
+      },
+      {
+        "id": "NVA69",
+        "collected": "2024-01-31",
+        "lon": -67.075093,
+        "lat": 18.343795,
+        "checkpoint_prvd02_m": 81.262,
+        "dem_2018_m": 81.407,
+        "geoid12b_minus_geoid18_m": -0.0079,
+        "tiles_2016": 1,
+        "dem_2016_m": 81.234,
+        "dem_2016_minus_2018_m": -0.173,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.036,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.137
+      },
+      {
+        "id": "NVA70",
+        "collected": "2024-02-02",
+        "lon": -66.589803,
+        "lat": 18.223959,
+        "checkpoint_prvd02_m": 506.789,
+        "dem_2018_m": 506.92,
+        "geoid12b_minus_geoid18_m": 0.0274,
+        "tiles_2016": 1,
+        "dem_2016_m": 506.709,
+        "dem_2016_minus_2018_m": -0.211,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.053,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.158
+      },
+      {
+        "id": "NVA71",
+        "collected": "2024-02-03",
+        "lon": -66.610586,
+        "lat": 17.99108,
+        "checkpoint_prvd02_m": 8.302,
+        "dem_2018_m": 8.31,
+        "geoid12b_minus_geoid18_m": 0.0862,
+        "tiles_2016": 1,
+        "dem_2016_m": 8.305,
+        "dem_2016_minus_2018_m": -0.005,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.089,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.094
+      },
+      {
+        "id": "NVA72",
+        "collected": "2024-02-03",
+        "lon": -66.180891,
+        "lat": 17.952552,
+        "checkpoint_prvd02_m": 1.86,
+        "dem_2018_m": 1.827,
+        "geoid12b_minus_geoid18_m": 0.1043,
+        "tiles_2016": 1,
+        "dem_2016_m": 1.835,
+        "dem_2016_minus_2018_m": 0.008,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.079,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.071
+      },
+      {
+        "id": "NVA73",
+        "collected": "2024-02-02",
+        "lon": -65.92613,
+        "lat": 18.189688,
+        "checkpoint_prvd02_m": 165.766,
+        "dem_2018_m": 165.677,
+        "geoid12b_minus_geoid18_m": 0.1315,
+        "tiles_2016": 1,
+        "dem_2016_m": 165.714,
+        "dem_2016_minus_2018_m": 0.037,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.079,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.042
+      },
+      {
+        "id": "NVA74",
+        "collected": "2024-01-30",
+        "lon": -66.984829,
+        "lat": 18.351034,
+        "checkpoint_prvd02_m": 253.228,
+        "dem_2018_m": 253.276,
+        "geoid12b_minus_geoid18_m": 0.0228,
+        "tiles_2016": 1,
+        "dem_2016_m": 253.15,
+        "dem_2016_minus_2018_m": -0.126,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.055,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.071
+      },
+      {
+        "id": "NVA75",
+        "collected": "2024-02-03",
+        "lon": -65.760092,
+        "lat": 18.339369,
+        "checkpoint_prvd02_m": 175.593,
+        "dem_2018_m": 175.648,
+        "geoid12b_minus_geoid18_m": -0.0098,
+        "tiles_2016": 1,
+        "dem_2016_m": 175.558,
+        "dem_2016_minus_2018_m": -0.09,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.045,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.045
+      },
+      {
+        "id": "NVA76",
+        "collected": "2024-02-03",
+        "lon": -66.407797,
+        "lat": 17.979498,
+        "checkpoint_prvd02_m": 15.145,
+        "dem_2018_m": 15.194,
+        "geoid12b_minus_geoid18_m": 0.0892,
+        "tiles_2016": 1,
+        "dem_2016_m": 15.115,
+        "dem_2016_minus_2018_m": -0.079,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.059,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.138
+      },
+      {
+        "id": "NVA77",
+        "collected": "2024-01-31",
+        "lon": -66.950524,
+        "lat": 18.290915,
+        "checkpoint_prvd02_m": 260.595,
+        "dem_2018_m": 260.746,
+        "geoid12b_minus_geoid18_m": -0.0206,
+        "tiles_2016": 1,
+        "dem_2016_m": 260.575,
+        "dem_2016_minus_2018_m": -0.171,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.041,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.13
+      },
+      {
+        "id": "NVA79",
+        "collected": "2024-02-02",
+        "lon": -65.915136,
+        "lat": 18.269149,
+        "checkpoint_prvd02_m": 266.925,
+        "dem_2018_m": 266.802,
+        "geoid12b_minus_geoid18_m": 0.0859,
+        "tiles_2016": 1,
+        "dem_2016_m": 266.802,
+        "dem_2016_minus_2018_m": 0.0,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.037,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.037
+      },
+      {
+        "id": "NVA80",
+        "collected": "2024-02-01",
+        "lon": -67.158186,
+        "lat": 18.100605,
+        "checkpoint_prvd02_m": 21.058,
+        "dem_2018_m": 20.986,
+        "geoid12b_minus_geoid18_m": 0.0507,
+        "tiles_2016": 1,
+        "dem_2016_m": 20.861,
+        "dem_2016_minus_2018_m": -0.125,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.146,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.021
+      },
+      {
+        "id": "NVA81",
+        "collected": "2024-02-07",
+        "lon": -66.037413,
+        "lat": 18.211653,
+        "checkpoint_prvd02_m": 79.641,
+        "dem_2018_m": 79.621,
+        "geoid12b_minus_geoid18_m": 0.1085,
+        "tiles_2016": 1,
+        "dem_2016_m": 79.668,
+        "dem_2016_minus_2018_m": 0.047,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.136,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.088
+      },
+      {
+        "id": "NVA82",
+        "collected": "2024-02-02",
+        "lon": -65.661112,
+        "lat": 18.273961,
+        "checkpoint_prvd02_m": 54.296,
+        "dem_2018_m": 54.384,
+        "geoid12b_minus_geoid18_m": 0.0412,
+        "tiles_2016": 1,
+        "dem_2016_m": 54.398,
+        "dem_2016_minus_2018_m": 0.014,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.143,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.129
+      },
+      {
+        "id": "NVA83",
+        "collected": "2024-01-30",
+        "lon": -67.027507,
+        "lat": 18.463595,
+        "checkpoint_prvd02_m": 131.793,
+        "dem_2018_m": 131.758,
+        "geoid12b_minus_geoid18_m": 0.0021,
+        "tiles_2016": 1,
+        "dem_2016_m": 131.765,
+        "dem_2016_minus_2018_m": 0.007,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.026,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.033
+      },
+      {
+        "id": "NVA84",
+        "collected": "2024-01-30",
+        "lon": -66.683117,
+        "lat": 18.369089,
+        "checkpoint_prvd02_m": 29.895,
+        "dem_2018_m": 29.895,
+        "geoid12b_minus_geoid18_m": 0.0099,
+        "tiles_2016": 1,
+        "dem_2016_m": 29.789,
+        "dem_2016_minus_2018_m": -0.106,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.096,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.01
+      },
+      {
+        "id": "NVA85",
+        "collected": "2024-02-03",
+        "lon": -66.09036,
+        "lat": 18.300153,
+        "checkpoint_prvd02_m": 125.819,
+        "dem_2018_m": 125.771,
+        "geoid12b_minus_geoid18_m": 0.0713,
+        "tiles_2016": 1,
+        "dem_2016_m": 125.473,
+        "dem_2016_minus_2018_m": -0.298,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.275,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.023
+      },
+      {
+        "id": "NVA86",
+        "collected": "2024-02-05",
+        "lon": -66.095783,
+        "lat": 18.165539,
+        "checkpoint_prvd02_m": 454.204,
+        "dem_2018_m": 454.322,
+        "geoid12b_minus_geoid18_m": 0.0562,
+        "tiles_2016": 1,
+        "dem_2016_m": 454.287,
+        "dem_2016_minus_2018_m": -0.035,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.139,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.174
+      },
+      {
+        "id": "NVA87",
+        "collected": "2024-02-01",
+        "lon": -66.934595,
+        "lat": 18.047155,
+        "checkpoint_prvd02_m": 90.077,
+        "dem_2018_m": 90.16,
+        "geoid12b_minus_geoid18_m": 0.0472,
+        "tiles_2016": 1,
+        "dem_2016_m": 89.961,
+        "dem_2016_minus_2018_m": -0.199,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.069,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.13
+      },
+      {
+        "id": "NVA88",
+        "collected": "2024-02-06",
+        "lon": -66.365266,
+        "lat": 18.219213,
+        "checkpoint_prvd02_m": 658.568,
+        "dem_2018_m": 658.627,
+        "geoid12b_minus_geoid18_m": 0.0444,
+        "tiles_2016": 1,
+        "dem_2016_m": 658.336,
+        "dem_2016_minus_2018_m": -0.291,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.188,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.103
+      },
+      {
+        "id": "NVA89",
+        "collected": "2024-02-07",
+        "lon": -66.17798,
+        "lat": 18.243814,
+        "checkpoint_prvd02_m": 592.026,
+        "dem_2018_m": 592.034,
+        "geoid12b_minus_geoid18_m": 0.0455,
+        "tiles_2016": 1,
+        "dem_2016_m": 591.859,
+        "dem_2016_minus_2018_m": -0.175,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.121,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.053
+      },
+      {
+        "id": "NVA91",
+        "collected": "2024-02-05",
+        "lon": -66.231251,
+        "lat": 18.032042,
+        "checkpoint_prvd02_m": 88.959,
+        "dem_2018_m": 88.976,
+        "geoid12b_minus_geoid18_m": 0.0734,
+        "tiles_2016": 1,
+        "dem_2016_m": 89.006,
+        "dem_2016_minus_2018_m": 0.03,
+        "dem_2016_minus_checkpoint_on_geoid18_m": 0.12,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.09
+      },
+      {
+        "id": "NVA92",
+        "collected": "2024-02-05",
+        "lon": -65.903219,
+        "lat": 18.098992,
+        "checkpoint_prvd02_m": 231.511,
+        "dem_2018_m": 231.65,
+        "geoid12b_minus_geoid18_m": 0.0068,
+        "tiles_2016": 1,
+        "dem_2016_m": 231.463,
+        "dem_2016_minus_2018_m": -0.187,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.041,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.146
+      },
+      {
+        "id": "NVA93",
+        "collected": "2024-01-31",
+        "lon": -65.255068,
+        "lat": 18.316976,
+        "checkpoint_prvd02_m": 29.067,
+        "dem_2018_m": 28.985,
+        "geoid12b_minus_geoid18_m": 0.0767,
+        "tiles_2016": 1,
+        "dem_2016_m": 28.865,
+        "dem_2016_minus_2018_m": -0.12,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.125,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.005
+      },
+      {
+        "id": "NVA94",
+        "collected": "2024-03-07",
+        "lon": -67.940012,
+        "lat": 18.087445,
+        "checkpoint_prvd02_m": 2.138,
+        "dem_2018_m": 2.139,
+        "geoid12b_minus_geoid18_m": -0.0801,
+        "tiles_2016": 1,
+        "dem_2016_m": 2.081,
+        "dem_2016_minus_2018_m": -0.058,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.137,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.079
+      },
+      {
+        "id": "NVA95",
+        "collected": "2024-01-31",
+        "lon": -65.30582,
+        "lat": 18.306796,
+        "checkpoint_prvd02_m": 23.404,
+        "dem_2018_m": 23.258,
+        "geoid12b_minus_geoid18_m": 0.065,
+        "tiles_2016": 1,
+        "dem_2016_m": 23.043,
+        "dem_2016_minus_2018_m": -0.215,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.296,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.081
+      },
+      {
+        "id": "NVA96",
+        "collected": "2024-02-03",
+        "lon": -65.868229,
+        "lat": 18.357122,
+        "checkpoint_prvd02_m": 81.817,
+        "dem_2018_m": 81.979,
+        "geoid12b_minus_geoid18_m": -0.0148,
+        "tiles_2016": 1,
+        "dem_2016_m": 81.808,
+        "dem_2016_minus_2018_m": -0.171,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.024,
+        "dem_2018_minus_checkpoint_on_geoid18_m": 0.147
+      },
+      {
+        "id": "NVA97",
+        "collected": "2024-01-29",
+        "lon": -66.565605,
+        "lat": 18.311336,
+        "checkpoint_prvd02_m": 320.812,
+        "dem_2018_m": 320.731,
+        "geoid12b_minus_geoid18_m": 0.0131,
+        "tiles_2016": 1,
+        "dem_2016_m": 320.596,
+        "dem_2016_minus_2018_m": -0.135,
+        "dem_2016_minus_checkpoint_on_geoid18_m": -0.203,
+        "dem_2018_minus_checkpoint_on_geoid18_m": -0.068
+      }
+    ]
+  }
+}
