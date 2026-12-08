@@ -71,7 +71,8 @@ EXTRACTORS: dict[str, Callable[[str], set[str]]] = {
     "data_sources/nasa/srtmgl1.yml": lambda t: _json_records(t, "datasets", "dataset_key"),
     "data_sources/opentopography/globaldem.yml": lambda t: _json_records(t, "demtypes", "demtype"),
     "data_sources/elevation/lidar_comparison_tiles.json": lambda t: {
-        part["project"] for site in json.loads(t)["sites"] for part in site["lidar_2018"] + [site["lidar_d24"]]
+        part["project"] for site in json.loads(t)["sites"]
+        for part in site.get("lidar_2016", []) + site["lidar_2018"] + [site["lidar_d24"]]
     },
     "pipeline/pr_marine_datasets.py": _regex(r'dataset_id="(\w+)"'),
     "registry/spatial/source_manifestations.json": lambda t: _json_records(
@@ -218,7 +219,7 @@ def records(path: str, root: Path = REPO_ROOT) -> dict[str, dict]:
     if "sites" in data:
         found: dict[str, dict] = {}
         for site in data["sites"]:
-            for part in site["lidar_2018"] + [site["lidar_d24"]]:
+            for part in site.get("lidar_2016", []) + site["lidar_2018"] + [site["lidar_d24"]]:
                 found.setdefault(part["project"], part)
         return found
     raise ValueError(f"{path}: no records this checker knows how to read")

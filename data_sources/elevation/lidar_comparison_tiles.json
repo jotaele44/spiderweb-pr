@@ -56,7 +56,270 @@
         "stated_geoid": "GEOID18",
         "project_datum_text": "PRVD02 height - Geoid18 (Meters)",
         "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRicoUSVI_D24/"
-      }
+      },
+      "core_2016_vs_2018": {
+        "crs": "EPSG:6348",
+        "utm_zone": 19,
+        "grid_of": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_F_2018/TIFF/USGS_1m_x72y205_PR_PRVI_F_2018.tif",
+        "grid_crs_label": "EPSG:26919",
+        "col_off": 3430,
+        "row_off": 4995,
+        "size_px": 3000,
+        "moved_px": [
+          0,
+          0
+        ],
+        "transform": [
+          1.0,
+          0.0,
+          723424.0,
+          0.0,
+          -1.0,
+          2045011.0
+        ],
+        "bounds": [
+          723424.0,
+          2042011.0,
+          726424.0,
+          2045011.0
+        ],
+        "box_nad83": [
+          -66.884365,
+          18.456294,
+          -66.855636,
+          18.483709
+        ]
+      },
+      "lidar_2016": [
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA52006750",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA52006750.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503beed34e21f8276c35c0",
+          "size_bytes": 8549401,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "d421ce06b905df305fdde6eaa27f5b87",
+            "last_modified": "Sun, 10 Apr 2022 15:41:25 GMT",
+            "content_length": 8549401
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA52006900",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA52006900.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625038bad34e21f8276c2aae",
+          "size_bytes": 8573601,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "ff739997f6a83337fb31f3b8a538fbc5",
+            "last_modified": "Sun, 10 Apr 2022 15:41:25 GMT",
+            "content_length": 8573601
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA52007050",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA52007050.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625038bdd34e21f8276c2ab8",
+          "size_bytes": 8929281,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "e0b894d5bcdcad0bcabf062dddf2354f",
+            "last_modified": "Sun, 10 Apr 2022 15:41:25 GMT",
+            "content_length": 8929281
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA52007200",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA52007200.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/6250359bd34e21f8276c20f5",
+          "size_bytes": 3853429,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "b95d95ed33c995dab5ecb6aacbc1b439",
+            "last_modified": "Sun, 10 Apr 2022 15:41:24 GMT",
+            "content_length": 3853429
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA53506750",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA53506750.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625038c5d34e21f8276c2ad3",
+          "size_bytes": 8516195,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "1ccb896bc1f5b42aeaf2cb0325e981cf",
+            "last_modified": "Sun, 10 Apr 2022 15:41:29 GMT",
+            "content_length": 8516195
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA53506900",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA53506900.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625038b7d34e21f8276c2aa3",
+          "size_bytes": 8547185,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "a3372dea964bab67c9c52767c512f16b",
+            "last_modified": "Sun, 10 Apr 2022 15:41:29 GMT",
+            "content_length": 8547185
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA53507050",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA53507050.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625038b1d34e21f8276c2a8e",
+          "size_bytes": 8890000,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "dfe4f33ec0364311c696ffdb7738ca44",
+            "last_modified": "Sun, 10 Apr 2022 15:41:30 GMT",
+            "content_length": 8890000
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA53507200",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA53507200.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503be4d34e21f8276c3597",
+          "size_bytes": 5468893,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "513ec28e7b5a1242acabaa71f22ee792",
+            "last_modified": "Sun, 10 Apr 2022 15:41:29 GMT",
+            "content_length": 5468893
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA55006750",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA55006750.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503becd34e21f8276c35ba",
+          "size_bytes": 8567964,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "a3f5b2491f66893aa4d13a96ce09b153",
+            "last_modified": "Sun, 10 Apr 2022 15:41:34 GMT",
+            "content_length": 8567964
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA55006900",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA55006900.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503bf2d34e21f8276c35d0",
+          "size_bytes": 8569175,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "cd9c7ff664c2dc02d77c6b3162b56be3",
+            "last_modified": "Sun, 10 Apr 2022 15:41:34 GMT",
+            "content_length": 8569175
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA55007050",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA55007050.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625038cfd34e21f8276c2afa",
+          "size_bytes": 8922904,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "081ba33d35b34c5be66f24d368cebf5a",
+            "last_modified": "Sun, 10 Apr 2022 15:41:34 GMT",
+            "content_length": 8922904
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA55007200",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA55007200.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625033d0d34e21f8276c1ac7",
+          "size_bytes": 5426967,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "6f6babfb4209fb03177f68b01b4ed967",
+            "last_modified": "Sun, 10 Apr 2022 15:41:33 GMT",
+            "content_length": 5426967
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        }
+      ]
     },
     {
       "site_id": "central_cordillera_cerro_de_punta",
@@ -107,7 +370,213 @@
         "stated_geoid": "GEOID18",
         "project_datum_text": "PRVD02 height - Geoid18 (Meters)",
         "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRicoUSVI_D24/"
-      }
+      },
+      "core_2016_vs_2018": {
+        "crs": "EPSG:6348",
+        "utm_zone": 19,
+        "grid_of": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_D_2018/TIFF/USGS_1m_x75y202_PR_PRVI_D_2018.tif",
+        "grid_crs_label": "EPSG:26919",
+        "col_off": 3267,
+        "row_off": 7012,
+        "size_px": 3000,
+        "moved_px": [
+          0,
+          -575
+        ],
+        "transform": [
+          1.0,
+          0.0,
+          753260.999999997,
+          0.0,
+          -1.0,
+          2012994.0
+        ],
+        "bounds": [
+          753260.999999997,
+          2009994.0,
+          756260.999999997,
+          2012994.0
+        ],
+        "box_nad83": [
+          -66.605985,
+          18.16377,
+          -66.577271,
+          18.191217
+        ]
+      },
+      "lidar_2016": [
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA80503600",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA80503600.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625035a4d34e21f8276c2117",
+          "size_bytes": 8249904,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "91e68993db72cc99f4b82929313cbef9",
+            "last_modified": "Sun, 10 Apr 2022 15:42:49 GMT",
+            "content_length": 8249904
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA80503750",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA80503750.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503304d34e21f8276c1860",
+          "size_bytes": 8429808,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "b34b92d65ca82c6423f96dd74c3e2a9e",
+            "last_modified": "Sun, 10 Apr 2022 15:42:49 GMT",
+            "content_length": 8429808
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA80503900",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA80503900.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503bf9d34e21f8276c35e6",
+          "size_bytes": 8491343,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "a9ba6ebb8db51a32af8bb1f20af0d18d",
+            "last_modified": "Sun, 10 Apr 2022 15:42:49 GMT",
+            "content_length": 8491343
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA82003600",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA82003600.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625038fad34e21f8276c2b82",
+          "size_bytes": 8070656,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "dd801a02dfb7e9332e5a60fefb22c128",
+            "last_modified": "Sun, 08 Sep 2024 10:33:33 GMT",
+            "content_length": 8070656
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA82003750",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA82003750.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503b67d34e21f8276c340d",
+          "size_bytes": 8228266,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "0930546b2c425e5c19101b25b39335b7",
+            "last_modified": "Sun, 10 Apr 2022 15:42:53 GMT",
+            "content_length": 8228266
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA82003900",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA82003900.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503bfbd34e21f8276c35f0",
+          "size_bytes": 8308396,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "ecc4d01c7758b465e054b5926aada879",
+            "last_modified": "Sun, 10 Apr 2022 15:42:54 GMT",
+            "content_length": 8308396
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA83503600",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA83503600.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625035aad34e21f8276c212b",
+          "size_bytes": 7773942,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "680b6cc15820721d4d70152e11c3406d",
+            "last_modified": "Sun, 10 Apr 2022 15:42:57 GMT",
+            "content_length": 7773942
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA83503750",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA83503750.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503c03d34e21f8276c360c",
+          "size_bytes": 8106269,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "bea9c7eaa0f49ef3bcda8c2fdacfcc1f",
+            "last_modified": "Sun, 10 Apr 2022 15:42:58 GMT",
+            "content_length": 8106269
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA83503900",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA83503900.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625037a2d34e21f8276c27ca",
+          "size_bytes": 8373618,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "9a6d58e4bb4ebba7c4c19a9f10391bcd",
+            "last_modified": "Sun, 10 Apr 2022 15:42:58 GMT",
+            "content_length": 8373618
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        }
+      ]
     },
     {
       "site_id": "el_yunque",
@@ -158,7 +627,213 @@
         "stated_geoid": "GEOID18",
         "project_datum_text": "PRVD02 height - Geoid18 (Meters)",
         "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRicoUSVI_D24/"
-      }
+      },
+      "core_2016_vs_2018": {
+        "crs": "EPSG:6348",
+        "utm_zone": 19,
+        "grid_of": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_H_2018/TIFF/USGS_1m_x84y203_PR_PRVI_H_2018.tif",
+        "grid_crs_label": "EPSG:26919",
+        "col_off": 0,
+        "row_off": 2686,
+        "size_px": 3000,
+        "moved_px": [
+          1572,
+          0
+        ],
+        "transform": [
+          1.0,
+          0.0,
+          839993.999999997,
+          0.0,
+          -1.0,
+          2027320.0
+        ],
+        "bounds": [
+          839993.999999997,
+          2024320.0,
+          842993.999999997,
+          2027320.0
+        ],
+        "box_nad83": [
+          -65.784571,
+          18.280976,
+          -65.755728,
+          18.308528
+        ]
+      },
+      "lidar_2016": [
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 20QKF67504950",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF67504950.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503962d34e21f8276c2ce1",
+          "size_bytes": 8193606,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "b71fdab5d73e5e04238b743933a4c4d5",
+            "last_modified": "Sun, 10 Apr 2022 16:19:23 GMT",
+            "content_length": 8193606
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 20QKF67505100",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF67505100.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625037edd34e21f8276c280b",
+          "size_bytes": 8133778,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "fd048bec4018e9995b2824fb74af2758",
+            "last_modified": "Sun, 10 Apr 2022 16:19:25 GMT",
+            "content_length": 8133778
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 20QKF67505250",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF67505250.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503b93d34e21f8276c349d",
+          "size_bytes": 8225662,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "7d0da22d609194f9537ad143f4ee955a",
+            "last_modified": "Sun, 10 Apr 2022 16:19:27 GMT",
+            "content_length": 8225662
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 20QKF69004950",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF69004950.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/6250367bd34e21f8276c23d9",
+          "size_bytes": 8211814,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "fc406a90285450b38bdb8918dd3e8ef5",
+            "last_modified": "Sun, 10 Apr 2022 16:20:06 GMT",
+            "content_length": 8211814
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 20QKF69005100",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF69005100.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503b86d34e21f8276c3475",
+          "size_bytes": 8419994,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "1c557eb23e8ddb9b300a29255da0e9f3",
+            "last_modified": "Sun, 10 Apr 2022 16:20:08 GMT",
+            "content_length": 8419994
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 20QKF69005250",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF69005250.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503389d34e21f8276c19e6",
+          "size_bytes": 8486135,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "30eb9d465751a61fd63a47bc29ca924b",
+            "last_modified": "Sun, 10 Apr 2022 16:20:09 GMT",
+            "content_length": 8486135
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 20QKF70504950",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF70504950.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503805d34e21f8276c285b",
+          "size_bytes": 8432055,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "4ea034430f3503b1f09ccee84b2199ee",
+            "last_modified": "Sun, 10 Apr 2022 16:20:45 GMT",
+            "content_length": 8432055
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 20QKF70505100",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF70505100.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503a9cd34e21f8276c313b",
+          "size_bytes": 8590749,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "4287d1bf8442a65cfac91dad1d7bdfb4",
+            "last_modified": "Sun, 10 Apr 2022 16:20:47 GMT",
+            "content_length": 8590749
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 20QKF70505250",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_20QKF70505250.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503667d34e21f8276c238f",
+          "size_bytes": 8488797,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "b3fe3fad6ce0105d8055911ae35ba62c",
+            "last_modified": "Sun, 10 Apr 2022 16:20:49 GMT",
+            "content_length": 8488797
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        }
+      ]
     },
     {
       "site_id": "dry_south_guanica",
@@ -209,7 +884,213 @@
         "stated_geoid": "GEOID18",
         "project_datum_text": "PRVD02 height - Geoid18 (Meters)",
         "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRicoUSVI_D24/"
-      }
+      },
+      "core_2016_vs_2018": {
+        "crs": "EPSG:6348",
+        "utm_zone": 19,
+        "grid_of": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_A_2018/TIFF/USGS_1m_x72y199_PR_PRVI_A_2018.tif",
+        "grid_crs_label": "EPSG:26919",
+        "col_off": 896,
+        "row_off": 382,
+        "size_px": 3000,
+        "moved_px": [
+          0,
+          0
+        ],
+        "transform": [
+          1.0,
+          0.0,
+          720890.0,
+          0.0,
+          -1.0,
+          1989624.0
+        ],
+        "bounds": [
+          720890.0,
+          1986624.0,
+          723890.0,
+          1989624.0
+        ],
+        "box_nad83": [
+          -66.914313,
+          17.956295,
+          -66.885678,
+          17.9837
+        ]
+      },
+      "lidar_2016": [
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGV49001350",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV49001350.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503aa9d34e21f8276c3167",
+          "size_bytes": 6630792,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "936274bef808ae4878f73f848d13ed13",
+            "last_modified": "Sun, 10 Apr 2022 15:46:13 GMT",
+            "content_length": 6630792
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGV49001500",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV49001500.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503954d34e21f8276c2cb1",
+          "size_bytes": 10498733,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "9373e40f75f4644a5fb0329f691b05e9",
+            "last_modified": "Sun, 10 Apr 2022 15:46:14 GMT",
+            "content_length": 10498733
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGV49001650",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV49001650.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503a0fd34e21f8276c2f41",
+          "size_bytes": 10200503,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "6bc2c26f7dec129a8d6304fb163ea04d",
+            "last_modified": "Sun, 10 Apr 2022 15:46:15 GMT",
+            "content_length": 10200503
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGV50501350",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV50501350.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503a12d34e21f8276c2f4b",
+          "size_bytes": 9081154,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "dbfbdc5a91bdc96bfcfa7fb92f3c8b69",
+            "last_modified": "Sun, 10 Apr 2022 15:46:19 GMT",
+            "content_length": 9081154
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGV50501500",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV50501500.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503942d34e21f8276c2c73",
+          "size_bytes": 9194756,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "629a93cfc63e14e328e4a8df56cc1754",
+            "last_modified": "Sun, 10 Apr 2022 15:46:19 GMT",
+            "content_length": 9194756
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGV50501650",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV50501650.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503539d34e21f8276c1fa9",
+          "size_bytes": 9501143,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "c9b86e715ae2953a33478da51719755b",
+            "last_modified": "Sun, 10 Apr 2022 15:46:20 GMT",
+            "content_length": 9501143
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGV52001350",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV52001350.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503b73d34e21f8276c3435",
+          "size_bytes": 9193103,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "991d4c3a6f30527fbf5b19857847003e",
+            "last_modified": "Sun, 10 Apr 2022 15:46:25 GMT",
+            "content_length": 9193103
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGV52001500",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV52001500.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503770d34e21f8276c271f",
+          "size_bytes": 8677526,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "248ed8fc212fcae5cd502f6f780c02f5",
+            "last_modified": "Sun, 10 Apr 2022 15:46:25 GMT",
+            "content_length": 8677526
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGV52001650",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGV52001650.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503779d34e21f8276c273d",
+          "size_bytes": 9084269,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "5ae05660aacf00b51026c7358a53ca75",
+            "last_modified": "Sun, 10 Apr 2022 15:46:25 GMT",
+            "content_length": 9084269
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        }
+      ]
     },
     {
       "site_id": "urban_san_juan",
@@ -260,7 +1141,213 @@
         "stated_geoid": "GEOID18",
         "project_datum_text": "PRVD02 height - Geoid18 (Meters)",
         "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRicoUSVI_D24/"
-      }
+      },
+      "core_2016_vs_2018": {
+        "crs": "ESRI:102045",
+        "utm_zone": 20,
+        "grid_of": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_E_2018/TIFF/USGS_1m_x17y205_PR_PRVI_E_2018.tif",
+        "grid_crs_label": "EPSG:26920",
+        "col_off": 4180,
+        "row_off": 7012,
+        "size_px": 3000,
+        "moved_px": [
+          0,
+          -985
+        ],
+        "transform": [
+          1.0,
+          0.0,
+          174174.0,
+          0.0,
+          -1.0,
+          2042994.0001
+        ],
+        "bounds": [
+          174174.0,
+          2039994.0001,
+          177174.0,
+          2042994.0001
+        ],
+        "box_nad83": [
+          -66.08458,
+          18.425122,
+          -66.05573,
+          18.452657
+        ]
+      },
+      "lidar_2016": [
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA36006450",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA36006450.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503326d34e21f8276c18c0",
+          "size_bytes": 9906121,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "b571868ade6ec1db363052ac41cea106",
+            "last_modified": "Sun, 10 Apr 2022 15:54:47 GMT",
+            "content_length": 9906121
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA36006600",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA36006600.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503457d34e21f8276c1c9a",
+          "size_bytes": 8191094,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "c8443370cd240e37d4247eb1978116bb",
+            "last_modified": "Sun, 10 Apr 2022 15:54:49 GMT",
+            "content_length": 8191094
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA36006750",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA36006750.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503665d34e21f8276c2387",
+          "size_bytes": 7612202,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "c4773e26c7a1f8dec92e9c10f41fb933",
+            "last_modified": "Sun, 10 Apr 2022 15:54:52 GMT",
+            "content_length": 7612202
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA37506450",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA37506450.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503aeed34e21f8276c3259",
+          "size_bytes": 9386336,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "fa968dee4f45a6c6724e11411b979112",
+            "last_modified": "Sun, 10 Apr 2022 15:55:54 GMT",
+            "content_length": 9386336
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA37506600",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA37506600.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503978d34e21f8276c2d2f",
+          "size_bytes": 10173760,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "5c46aa7dc9a427ac84737136e3fae6d9",
+            "last_modified": "Sun, 10 Apr 2022 15:55:56 GMT",
+            "content_length": 10173760
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA37506750",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA37506750.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503649d34e21f8276c2329",
+          "size_bytes": 9723769,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "25c0c28a5b260262f7299b96477afb2d",
+            "last_modified": "Sun, 10 Apr 2022 15:55:58 GMT",
+            "content_length": 9723769
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA39006450",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA39006450.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503447d34e21f8276c1c62",
+          "size_bytes": 9625383,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "13c6641f160e1e34243969f542684e6f",
+            "last_modified": "Sun, 10 Apr 2022 15:56:47 GMT",
+            "content_length": 9625383
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA39006600",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA39006600.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625035c7d34e21f8276c2191",
+          "size_bytes": 9982866,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "823922a83c4d568caa8f0883d9bef550",
+            "last_modified": "Sun, 10 Apr 2022 15:56:49 GMT",
+            "content_length": 9982866
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA39006750",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA39006750.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503644d34e21f8276c2319",
+          "size_bytes": 9152221,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "f06abe771be26b722f25428ac4dfd634",
+            "last_modified": "Sun, 10 Apr 2022 15:56:51 GMT",
+            "content_length": 9152221
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        }
+      ]
     },
     {
       "site_id": "west_mayaguez",
@@ -330,7 +1417,213 @@
         "stated_geoid": "GEOID18",
         "project_datum_text": "PRVD02 height - Geoid18 (Meters)",
         "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRicoUSVI_D24/"
-      }
+      },
+      "core_2016_vs_2018": {
+        "crs": "EPSG:6348",
+        "utm_zone": 19,
+        "grid_of": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_A_2018/TIFF/USGS_1m_x69y202_PR_PRVI_A_2018.tif",
+        "grid_crs_label": "EPSG:26919",
+        "col_off": 6273,
+        "row_off": 5185,
+        "size_px": 3000,
+        "moved_px": [
+          0,
+          0
+        ],
+        "transform": [
+          1.0,
+          0.0,
+          696266.999999997,
+          0.0,
+          -1.0,
+          2014821.0
+        ],
+        "bounds": [
+          696266.999999997,
+          2011821.0,
+          699266.999999997,
+          2014821.0
+        ],
+        "box_nad83": [
+          -67.144323,
+          18.186309,
+          -67.115678,
+          18.213686
+        ]
+      },
+      "lidar_2016": [
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QFA23503900",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA23503900.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503b1dd34e21f8276c3305",
+          "size_bytes": 10384305,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "c8fce356040ac25c5e799dc45e83150a",
+            "last_modified": "Sun, 10 Apr 2022 15:38:03 GMT",
+            "content_length": 10384305
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QFA23504050",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA23504050.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503382d34e21f8276c19ce",
+          "size_bytes": 8699288,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "597800ec8559fef0caee1efa91d6cf1d",
+            "last_modified": "Sun, 10 Apr 2022 15:38:03 GMT",
+            "content_length": 8699288
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QFA23504200",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA23504200.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503b96d34e21f8276c34a5",
+          "size_bytes": 10067430,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "67a85e89e6054f9b36033b338f7ad9a9",
+            "last_modified": "Sun, 10 Apr 2022 15:38:03 GMT",
+            "content_length": 10067430
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QFA25003900",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA25003900.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503ccbd34e21f8276c38ac",
+          "size_bytes": 9559414,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "7b3ef154b224adf50481239c519873b2",
+            "last_modified": "Sun, 10 Apr 2022 15:38:08 GMT",
+            "content_length": 9559414
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QFA25004050",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA25004050.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625036a1d34e21f8276c2453",
+          "size_bytes": 9540131,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "9c6f7e8e90a5f4f8ce1c1a2a7f46f454",
+            "last_modified": "Sun, 10 Apr 2022 15:38:08 GMT",
+            "content_length": 9540131
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QFA25004200",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA25004200.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625033e3d34e21f8276c1b09",
+          "size_bytes": 9577609,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "4a8a02c67ea4b27a8661898b741f7ded",
+            "last_modified": "Sun, 10 Apr 2022 15:38:08 GMT",
+            "content_length": 9577609
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QFA26503900",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA26503900.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625033c8d34e21f8276c1aa7",
+          "size_bytes": 9120423,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "604c8ff55d63bb6bd2d34b7dee6bc34e",
+            "last_modified": "Sun, 10 Apr 2022 15:38:13 GMT",
+            "content_length": 9120423
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QFA26504050",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA26504050.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503b1ed34e21f8276c3307",
+          "size_bytes": 9602016,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "7dd6df5da21f9a03b6ffdcea40cc6463",
+            "last_modified": "Sun, 10 Apr 2022 15:38:13 GMT",
+            "content_length": 9602016
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QFA26504200",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QFA26504200.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625036cbd34e21f8276c24df",
+          "size_bytes": 9402214,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "033eab4961dd9b4bc1daf3c6e72fa119",
+            "last_modified": "Sun, 10 Apr 2022 15:38:13 GMT",
+            "content_length": 9402214
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        }
+      ]
     },
     {
       "site_id": "east_central_cayey",
@@ -381,7 +1674,156 @@
         "stated_geoid": "GEOID18",
         "project_datum_text": "PRVD02 height - Geoid18 (Meters)",
         "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRicoUSVI_D24/"
-      }
+      },
+      "core_2016_vs_2018": {
+        "crs": "EPSG:6348",
+        "utm_zone": 19,
+        "grid_of": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_H_2018/TIFF/USGS_1m_x80y201_PR_PRVI_H_2018.tif",
+        "grid_crs_label": "EPSG:26919",
+        "col_off": 145,
+        "row_off": 4925,
+        "size_px": 3000,
+        "moved_px": [
+          0,
+          0
+        ],
+        "transform": [
+          1.0,
+          0.0,
+          800139.0,
+          0.0,
+          -1.0,
+          2005081.0001
+        ],
+        "bounds": [
+          800139.0,
+          2002081.0001,
+          803139.0,
+          2005081.0001
+        ],
+        "box_nad83": [
+          -66.164378,
+          18.086247,
+          -66.13562,
+          18.113747
+        ]
+      },
+      "lidar_2016": [
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA27002850",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA27002850.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503a81d34e21f8276c30d7",
+          "size_bytes": 8241731,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "297052c82dafed4f93f27b9511bfabe6",
+            "last_modified": "Sun, 10 Apr 2022 15:40:03 GMT",
+            "content_length": 8241731
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QGA27003000",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QGA27003000.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625037f9d34e21f8276c2831",
+          "size_bytes": 7628520,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "9a2c83194f634e7088db7cb1a66d8beb",
+            "last_modified": "Sun, 10 Apr 2022 15:40:03 GMT",
+            "content_length": 7628520
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA28503000",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA28503000.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625039a4d34e21f8276c2dc7",
+          "size_bytes": 7540609,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "8bed4f286f13b6d84d361b268e9f0493",
+            "last_modified": "Sun, 10 Apr 2022 15:49:02 GMT",
+            "content_length": 7540609
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA30003000",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA30003000.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625039cdd34e21f8276c2e5b",
+          "size_bytes": 7927379,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "a5304d61156e3fcd7cf50d9fadc97d63",
+            "last_modified": "Sun, 10 Apr 2022 15:49:31 GMT",
+            "content_length": 7927379
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA31502850",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA31502850.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625039f0d34e21f8276c2ed1",
+          "size_bytes": 8208747,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "d645625da50ea2e381c1f496531cddd8",
+            "last_modified": "Sun, 10 Apr 2022 15:50:42 GMT",
+            "content_length": 8208747
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA31503000",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA31503000.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503560d34e21f8276c2033",
+          "size_bytes": 8405866,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "2460c1b888790df06abcd36ea19fb84e",
+            "last_modified": "Sun, 10 Apr 2022 15:50:43 GMT",
+            "content_length": 8405866
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        }
+      ]
     },
     {
       "site_id": "northeast_carolina",
@@ -451,9 +1893,219 @@
         "stated_geoid": "GEOID18",
         "project_datum_text": "PRVD02 height - Geoid18 (Meters)",
         "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRicoUSVI_D24/"
-      }
+      },
+      "core_2016_vs_2018": {
+        "crs": "EPSG:6348",
+        "utm_zone": 19,
+        "grid_of": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_D_2018/TIFF/USGS_1m_x81y203_PR_PRVI_D_2018.tif",
+        "grid_crs_label": "EPSG:26919",
+        "col_off": 2442,
+        "row_off": 0,
+        "size_px": 3000,
+        "moved_px": [
+          0,
+          751
+        ],
+        "transform": [
+          1.0,
+          0.0,
+          812436.0,
+          0.0,
+          -1.0,
+          2030006.0
+        ],
+        "bounds": [
+          812436.0,
+          2027006.0,
+          815436.0,
+          2030006.0
+        ],
+        "box_nad83": [
+          -66.044518,
+          18.309465,
+          -66.015703,
+          18.336985
+        ]
+      },
+      "lidar_2016": [
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA40505250",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA40505250.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/625035ccd34e21f8276c21a1",
+          "size_bytes": 9035718,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "538345b97f74b89360f2f6c3947e1fac",
+            "last_modified": "Sun, 10 Apr 2022 15:57:23 GMT",
+            "content_length": 9035718
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA40505400",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA40505400.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503556d34e21f8276c2013",
+          "size_bytes": 8939039,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "c41f5f1eb5bb7129ed9cef5a40cf53e8",
+            "last_modified": "Sun, 10 Apr 2022 15:57:24 GMT",
+            "content_length": 8939039
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA40505550",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA40505550.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/6250352ed34e21f8276c1f81",
+          "size_bytes": 8400142,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "d7e42fd5fde262b1813750f28dfe8279",
+            "last_modified": "Sun, 10 Apr 2022 15:57:25 GMT",
+            "content_length": 8400142
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA42005250",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA42005250.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503afcd34e21f8276c328d",
+          "size_bytes": 8715038,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "84063ff2b0ee8b314f8917cbdba7ad2a",
+            "last_modified": "Sun, 10 Apr 2022 15:57:53 GMT",
+            "content_length": 8715038
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA42005400",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA42005400.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/6250346ad34e21f8276c1cd7",
+          "size_bytes": 8760035,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "0ae61790cff608c58d805117a187f243",
+            "last_modified": "Sun, 10 Apr 2022 15:57:54 GMT",
+            "content_length": 8760035
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA42005550",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA42005550.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503aa5d34e21f8276c315b",
+          "size_bytes": 8967413,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "c79487e39ef3ccb65ce02205215916cc",
+            "last_modified": "Sun, 10 Apr 2022 15:57:56 GMT",
+            "content_length": 8967413
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA43505250",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA43505250.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503a4fd34e21f8276c3019",
+          "size_bytes": 6564325,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "99d8cbd02b44dde1fdd85d5587739fa2",
+            "last_modified": "Sun, 10 Apr 2022 15:58:23 GMT",
+            "content_length": 6564325
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA43505400",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA43505400.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/6250396cd34e21f8276c2d05",
+          "size_bytes": 8292671,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "6963801f440f3d0af3e1449983a4d278",
+            "last_modified": "Sun, 10 Apr 2022 15:58:25 GMT",
+            "content_length": 8292671
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        },
+        {
+          "project": "PR_PuertoRico_2015",
+          "title": "USGS Original Project Resolution PR_PuertoRico_2015 19QHA43505550",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/TIFF/USGS_OPR_PR_PuertoRico_2015_19QHA43505550.tif",
+          "metadata_url": "https://www.sciencebase.gov/catalog/item/62503ae5d34e21f8276c3237",
+          "size_bytes": 9343612,
+          "publication_date": "2018-10-25",
+          "head": {
+            "etag": "3265837b18c8e4489463c342614bd0e8",
+            "last_modified": "Sun, 10 Apr 2022 15:58:26 GMT",
+            "content_length": 9343612
+          },
+          "stated_vertical_datum": "PRVD02",
+          "stated_vertical_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_vertical_datum": "PRVD02",
+          "stated_geoid": "GEOID12B",
+          "project_datum_text": "Puerto Rico Vertical Datum of 2002 (Geoid12B)",
+          "project_metadata_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml"
+        }
+      ]
     }
   ],
   "stated_vertical_datum_source": "ScienceBase item JSON (metadata_url + '?format=json'), body text, read 2026-11-24",
-  "project_datum_source": "Project-level records on prd-tnm, read 2026-11-26: 2018 vendor FGDC XML per block; D24 VERT_CS of each part's final LPC report (scripts/check_3dep_vertical_realization.py)"
+  "project_datum_source": "Project-level records on prd-tnm, read 2026-11-26: 2018 vendor FGDC XML per block; D24 VERT_CS of each part's final LPC report (scripts/check_3dep_vertical_realization.py)",
+  "lidar_2016_survey": "PR_PuertoRico_2015 (2016 Commonwealth of Puerto Rico Project Lidar, collected 2016-01-26 to 2017-03-16): Original Product Resolution DEM tiles over each site's 3 x 3 km core",
+  "lidar_2016_selection_query": "https://tnmaccess.nationalmap.gov/api/v1/products?datasets=Original Product Resolution (OPR) Digital Elevation Model (DEM)&prodFormats=GeoTIFF&bbox=<core_2016_vs_2018.box_nad83>, kept where downloadURL is under /PR_PuertoRico_2015/",
+  "lidar_2016_selected": "2026-12-03",
+  "lidar_2016_datum_source": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/best_use_xml/USGS_Puerto_Rico_DEM.xml (ETag f824f1d7be2493d7a4fa18a5992a8d32), altdatum 'Puerto Rico Vertical Datum of 2002 (Geoid12B)', read 2026-11-30 (evidence/dem_sources/3dep_vertical_realization_2026-11-30/geoid_statements_2016.json); the tiles' ScienceBase items state no vertical datum"
 }

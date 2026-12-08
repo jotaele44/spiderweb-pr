@@ -49,9 +49,10 @@ def test_every_registration_is_accounted_for(catalog: dict) -> None:
 def test_universe_counts_are_pinned(catalog: dict) -> None:
     # Pinned so a new registration shows up as a reviewed change, not silently.
     universe = registration_universe()
-    assert len(universe) == 71
+    assert len(universe) == 72
     assert len({r.path for r in universe}) == 22
-    assert sum(len(p["aliases"]) for p in catalog["products"]) == 52
+    assert len(catalog["products"]) == 31
+    assert sum(len(p["aliases"]) for p in catalog["products"]) == 53
     assert len(catalog["non_product_registrations"]) == 19
 
 
@@ -208,6 +209,10 @@ def test_tile_config_geoids_match_the_catalog(catalog: dict) -> None:
             assert part["stated_geoid"] == products["usgs_3dep_1m_pr_prvi_2018"]["geoid_model"], part["project"]
             assert part["project_vertical_datum"] == "PRVD02"
         assert site["lidar_d24"]["stated_geoid"] == products["usgs_3dep_1m_pr_puertoricousvi_d24"]["geoid_model"]
+        assert site["lidar_2016"], site["site_id"]
+        for part in site["lidar_2016"]:
+            assert part["stated_geoid"] == products["usgs_3dep_opr_pr_puertorico_2015"]["geoid_model"], part["url"]
+            assert part["project_vertical_datum"] == "PRVD02"
 
 
 def test_geoid_statements_receipt_names_one_geoid_per_survey() -> None:
