@@ -49,9 +49,10 @@ def test_every_registration_is_accounted_for(catalog: dict) -> None:
 def test_universe_counts_are_pinned(catalog: dict) -> None:
     # Pinned so a new registration shows up as a reviewed change, not silently.
     universe = registration_universe()
-    assert len(universe) == 71
+    assert len(universe) == 72
     assert len({r.path for r in universe}) == 22
-    assert sum(len(p["aliases"]) for p in catalog["products"]) == 52
+    assert len(catalog["products"]) == 31
+    assert sum(len(p["aliases"]) for p in catalog["products"]) == 53
     assert len(catalog["non_product_registrations"]) == 19
 
 
@@ -208,6 +209,10 @@ def test_tile_config_geoids_match_the_catalog(catalog: dict) -> None:
             assert part["stated_geoid"] == products["usgs_3dep_1m_pr_prvi_2018"]["geoid_model"], part["project"]
             assert part["project_vertical_datum"] == "PRVD02"
         assert site["lidar_d24"]["stated_geoid"] == products["usgs_3dep_1m_pr_puertoricousvi_d24"]["geoid_model"]
+        assert site["lidar_2016"], site["site_id"]
+        for part in site["lidar_2016"]:
+            assert part["stated_geoid"] == products["usgs_3dep_opr_pr_puertorico_2015"]["geoid_model"], part["url"]
+            assert part["project_vertical_datum"] == "PRVD02"
 
 
 def test_geoid_statements_receipt_names_one_geoid_per_survey() -> None:
@@ -217,3 +222,28 @@ def test_geoid_statements_receipt_names_one_geoid_per_survey() -> None:
     assert stated["surveys"]["d24"]["geoid_models"] == ["GEOID18"]
     assert len(stated["surveys"]["d24"]["parts"]) == 6
     assert {b["project"] for b in stated["surveys"]["2018"]["blocks"]} == {f"PR_PRVI_{x}_2018" for x in "ADEFH"}
+
+
+def test_events_are_cited_and_maria_falls_between_the_lidar_collections(catalog: dict) -> None:
+    events = {e["event_id"]: e for e in catalog["events"]}
+    maria = events["hurricane_maria_2017"]
+    assert (maria["date"], maria["kind"], maria["basis"]["evidence_tier"]) == ("2017-09-20", "hurricane", "T1")
+    source = maria["basis"]["sources"][0]
+    assert "AL152017" in source["source"] and "Yabucoa" in source["statement"] and "20 September" in source["statement"]
+    products = products_by_id(catalog)
+    assert products["pr_commonwealth_lidar_2016"]["acquisition_window"]["end"] < maria["date"]
+    assert maria["date"] < products["usgs_lidar_2018_hurricane_maria"]["acquisition_window"]["start"]
+
+
+@pytest.mark.parametrize("event_id, date, kind, cited", [
+    ("puerto_rico_earthquake_2020", "2020-01-07", "earthquake", ("pr2020007007", "M 6.4 - 4 km SSE of Indios")),
+    ("hurricane_fiona_2022", "2022-09-18", "hurricane", ("AL072022", "extreme southwestern Puerto Rico")),
+])
+def test_events_between_the_2018_and_d24_collections_are_cited(catalog: dict, event_id, date, kind, cited) -> None:
+    event = {e["event_id"]: e for e in catalog["events"]}[event_id]
+    assert (event["date"], event["kind"], event["basis"]["evidence_tier"]) == (date, kind, "T1")
+    source = event["basis"]["sources"][0]
+    assert cited[0] in source["source"] and cited[1] in source["statement"]
+    products = products_by_id(catalog)
+    assert products["usgs_3dep_1m_pr_prvi_2018"]["acquisition_window"]["end"] < date
+    assert date < products["usgs_3dep_1m_pr_puertoricousvi_d24"]["acquisition_window"]["start"]

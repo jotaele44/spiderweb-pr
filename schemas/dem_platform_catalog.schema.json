@@ -48,6 +48,12 @@
       "items": {
         "$ref": "#/$defs/conflict"
       }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      }
     }
   },
   "$defs": {
@@ -518,6 +524,45 @@
               }
             }
           }
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "name",
+        "date",
+        "kind",
+        "basis"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "kind": {
+          "enum": [
+            "hurricane",
+            "earthquake",
+            "landslide",
+            "flood",
+            "dredging",
+            "construction",
+            "other"
+          ]
+        },
+        "basis": {
+          "$ref": "#/$defs/product/properties/vertical_datum_basis"
         }
       }
     }
