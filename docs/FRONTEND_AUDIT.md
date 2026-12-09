@@ -316,13 +316,14 @@ is a defect today — each is documented as intentional in
   annotate, or status change. The app has no write path for domain data at all:
   the only non-`GET` routes it calls are `POST /pipeline/run`, `POST /rag/query`
   and `DELETE /pipeline/{job_id}`, all of which are job control.
-- **No router.** Module selection is `useState`, so there are no deep links to a
-  module and no back button — a significant gap for collaborative work and a
-  small change to close (`react-router` or a hash-based scheme). The one
-  exception is the Spatial map: its camera and imagery state are kept in the URL
-  fragment (`spatial/imagery/viewHash.ts`, e.g.
-  `#map=16.00/18.46550/-66.11670&eri=pre_event_2022_cb2201a`) and restored on
-  load, but the fragment does not select the Spatial module itself.
+- **No router, but deep links.** Module selection is still `useState`, but the
+  open module is kept in the URL fragment (`moduleHash.ts`, `#mod=spatial`), so a
+  link opens that module; the Spatial map adds its camera and imagery state
+  (`spatial/imagery/viewHash.ts`, e.g.
+  `#mod=spatial&map=16.00/18.46550/-66.11670&eri=pre_event_2022_cb2201a`). A map
+  link without `mod` also opens Spatial. The fragment is rewritten with
+  `replaceState`, so there is still no back button between modules; that needs
+  `pushState` plus a `popstate` handler.
 - **No responsive layout.** `styles/app.css` contains **zero** `@media` queries.
   The shell is a fixed `100vw`/`100vh` three-column grid with hardcoded inline
   column widths (`"1fr 300px"`, `"320px 1fr"`, `"1fr 280px"`). Below roughly
