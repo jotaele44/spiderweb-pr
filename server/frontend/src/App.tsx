@@ -7,9 +7,11 @@ import { THEME_STORAGE_KEY, resolveInitialTheme, type Theme } from "./theme";
 import { CommandBar } from "./components/CommandBar";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { LeftRail } from "./components/LeftRail";
+import { useIsMobile, useRailOpacity } from "./lib/glassRail";
 import { Inspector } from "./components/Inspector";
 import { Timeline } from "./components/Timeline";
 import { saveLocalDataset } from './api/localDataset';
+import { formatModuleHash, parseModuleHash } from "./moduleHash";
 
 // Route-split the modules so heavy dependencies (MapLibre for Spatial, TanStack
 // Table for Finance) load only when their tab is first opened.
@@ -52,7 +54,23 @@ export default function App() {
   const [saveStatus, setSaveStatus] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const [moduleId, setModule] = useState<ModuleId>("command");
+  // A link can open a module: #mod=spatial (see moduleHash.ts). A map link
+  // without `mod` still opens the map.
+  const [moduleId, setModule] = useState<ModuleId>(
+    () => parseModuleHash(window.location.hash) ?? "command",
+  );
+  // Keep the address bar naming the open module, so it is always a shareable
+  // link. replaceState: switching tabs must not flood the back history.
+  useEffect(() => {
+    const hash = formatModuleHash(moduleId, window.location.hash);
+    if (hash !== window.location.hash) {
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${window.location.pathname}${window.location.search}${hash}`,
+      );
+    }
+  }, [moduleId]);
   // Seeded defaults used to be fixture ids (anomaly A-014, INV-007, cursor
   // 2024-08-14). Against live data none of them resolve, so the app opened on
   // "Missing record", blanked the Anomaly detail pane, and parked the temporal
@@ -79,6 +97,31 @@ export default function App() {
   const [leftCollapsed, setLeftCollapsed] = useState(
     () => localStorage.getItem("priis_left_collapsed") === "true",
   );
+  // Glass sidebar: from 768px the persisted desktop choice applies; below it the
+  // rail is a full-screen overlay that always starts closed.
+  const mobile = useIsMobile();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const { opacity, setOpacity } = useRailOpacity();
+  const railOpen = mobile ? mobileOpen : !leftCollapsed;
+  const toggleRail = () => (mobile ? setMobileOpen((value) => !value) : setLeftCollapsed((value) => !value));
+  const railToggleRef = useRef<HTMLButtonElement>(null);
+  // Crossing the breakpoint must not animate, or the panel is caught half-faded.
+  const [instant, setInstant] = useState(false);
+  const [lastMobile, setLastMobile] = useState(mobile);
+  if (lastMobile !== mobile) {
+    setLastMobile(mobile);
+    setMobileOpen(false);
+    setInstant(true);
+  }
+  useEffect(() => {
+    if (!instant) return;
+    const timer = window.setTimeout(() => setInstant(false), 450);
+    return () => window.clearTimeout(timer);
+  }, [instant]);
+  const closeMobileRail = () => {
+    setMobileOpen(false);
+    railToggleRef.current?.focus();
+  };
   const [rightCollapsed, setRightCollapsed] = useState(
     () => localStorage.getItem("priis_right_collapsed") === "true",
   );
@@ -144,13 +187,22 @@ export default function App() {
   // Keyboard chrome toggles: "[" left rail, "]" inspector. Ignore while typing.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key === "\\") {
+        event.preventDefault();
+        toggleRail();
+        return;
+      }
+      if (event.key === "Escape" && mobile && mobileOpen) {
+        closeMobileRail();
+        return;
+      }
       const target = event.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
         return;
       }
       if (event.key === "[") {
         event.preventDefault();
-        setLeftCollapsed((value) => !value);
+        toggleRail();
       } else if (event.key === "]") {
         event.preventDefault();
         setRightCollapsed((value) => !value);
@@ -158,7 +210,8 @@ export default function App() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- toggleRail/closeMobileRail close over the same state listed here
+  }, [mobile, mobileOpen]);
 
   async function handlePipelineRun() {
     if (runState === "running" && jobId) {
@@ -218,7 +271,7 @@ export default function App() {
       case "geo-sar": return <GeographicResearchWorkbench />;
       case "command":  return <CommandCenter data={data} setSelection={setSelection} setModule={setModule} />;
       case "finance":  return <FinanceIntelligence data={data} selection={selection} setSelection={setSelection} />;
-      case "spatial":  return <SpatialIntelligence data={data} selection={selection} setSelection={setSelection} leftCollapsed={leftCollapsed} rightCollapsed={rightCollapsed} />;
+      case "spatial":  return <SpatialIntelligence data={data} selection={selection} setSelection={setSelection} leftCollapsed={!railOpen} rightCollapsed={rightCollapsed} />;
       case "anomaly":  return <AnomalyWorkbench data={data} selection={selection} setSelection={setSelection} />;
       case "graph":    return <InvestigationGraph data={data} setSelection={setSelection} />;
       case "query":    return <QueryLayer data={data} setSelection={setSelection} pipelineLog={pipelineLog} incomingQuery={query} runSignal={querySubmitCount} />;
@@ -226,10 +279,14 @@ export default function App() {
     }
   }
 
+  // Behind the full-screen mobile overlay nothing may take focus.
+  const covered = mobile && mobileOpen;
+
   return (
     <>
       <div className="classif">UNCLASSIFIED · DEMO · NOT FOR DISTRIBUTION · PR INTEGRATED INTELLIGENCE SYSTEM V1</div>
-      <div className="workbench" data-left-collapsed={leftCollapsed} data-right-collapsed={rightCollapsed}>
+      <div className="workbench" data-left-collapsed={!railOpen} data-right-collapsed={rightCollapsed} data-instant={instant}>
+        <div style={{ display: "contents" }} inert={covered || undefined}>
         <CommandBar
           query={query}
           setQuery={setQuery}
@@ -248,6 +305,7 @@ export default function App() {
           theme={theme}
           onToggleTheme={() => setTheme((value) => (value === "dark" ? "light" : "dark"))}
         />
+        </div>
         <LeftRail
           data={data}
           moduleId={moduleId}
@@ -255,18 +313,26 @@ export default function App() {
           activeInvestigation={activeInvestigation}
           setActiveInvestigation={setActiveInvestigation}
           setSelection={setSelection}
+          open={railOpen}
+          mobile={mobile}
+          opacity={opacity}
+          setOpacity={setOpacity}
+          onClose={closeMobileRail}
         />
-        <main className="center">
+        <main className="center" inert={covered || undefined}>
           <div className="tabstrip">
             <button
               className="tab chrome-toggle"
-              data-active={leftCollapsed}
-              onClick={() => setLeftCollapsed((value) => !value)}
-              title="Toggle left rail ([)"
+              ref={railToggleRef}
+              data-active={!railOpen}
+              onClick={toggleRail}
+              title="Toggle left rail ([ or Ctrl+\)"
               aria-label="Toggle left rail"
-              aria-pressed={leftCollapsed}
+              aria-pressed={!railOpen}
+              aria-controls="app-rail"
+              aria-keyshortcuts="Control+Backslash Meta+Backslash"
             >
-              {leftCollapsed ? "»" : "«"}
+              {railOpen ? "«" : "»"}
             </button>
             <div className="tabs" role="tablist" aria-label="Workbench modules">
               {tabs.map((tab) => (

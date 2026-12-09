@@ -223,6 +223,15 @@
         "CHANGELOG.md",
         "evidence/access_points/real_survey/2026-11-23-nccos-metadata/"
       ]
+    },
+    {
+      "date": "2026-12-06",
+      "summary": "Recorded the open leads in the search for an independent second seabed survey of the W00247 depressions. The NCCOS inquiry was placed unsent as a draft in the owner's mailbox. Bathymetric LiDAR is ruled out because the depressions' floors are at 72 to 101 m. GMRT is a new, open lead: under the owner's grant of two metadata requests to www.gmrt.org, the sizeinfo request kept no response and the metadata request returned grid size only (GMRT 4.5.1, 61.15 m per node) with no contributing cruises, frozen with its manifest. No grid was downloaded. No code, registry record or hub export changed.",
+      "files": [
+        "docs/ACCESS_POINT_REGISTRIES.md",
+        "CHANGELOG.md",
+        "evidence/access_points/real_survey/2026-12-06-gmrt/"
+      ]
     }
   ]
 }

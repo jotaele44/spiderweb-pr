@@ -19,6 +19,7 @@ import "./styles/federation.css";
 import "./styles/app.css";
 import "./styles/audit-hardening.css";
 import "./styles/mobile-workbench.css";
+import "./styles/glass-rail.css";
 import App from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { THEME_STORAGE_KEY, resolveInitialTheme } from "./theme";
@@ -30,11 +31,11 @@ document.documentElement.dataset.theme = resolveInitialTheme(
 );
 
 // A fixed three-column desktop state is not a valid initial state on a phone:
-// the side rails cover the tab strip before React can offer their toggles. Seed
-// the existing React-owned collapse state before the first render. This is only
+// the inspector covers the tab strip before React can offer its toggle. Seed
+// the existing React-owned collapse state before the first render (the left
+// rail keeps a separate mobile state that always starts closed). This is only
 // a viewport default; the operator can reopen either drawer immediately.
 if (window.matchMedia("(max-width: 767px)").matches) {
-  localStorage.setItem("priis_left_collapsed", "true");
   localStorage.setItem("priis_right_collapsed", "true");
 }
 

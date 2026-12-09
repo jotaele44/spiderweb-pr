@@ -10,6 +10,10 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Added
+- **Links open a module.** The open module is kept in the URL fragment
+  (`#mod=spatial`), so a shared link lands on that module instead of Command; a
+  Spatial map link (`#map=…&eri=…`) without `mod` also opens the map. Tabs switch
+  with `replaceState`, so the back button still does not move between modules.
 - **Route registry:** `registry/roads/pr_routes.json` lists 1,222 Puerto Rico route numbers built from
   Census TIGER/Line 2025. Each record gives the route's number band and ramal flag, the municipios it
   runs through with bounding boxes, and its name variants. A manifest holds the source and registry
@@ -174,6 +178,16 @@ GitHub Release using the matching section below (T6-53).
   `tools/pr_dem_batch_runner.py` forwards the flag.
 
 ### Notes
+- Open leads for an independent second survey of the W00247 depressions,
+  2026-12-06:
+  - the NCCOS inquiry now sits unsent in the owner's mailbox;
+  - bathymetric LiDAR is ruled out by depth (floors at 72 to 101 m);
+  - GMRT is a new open lead. Two metadata requests to www.gmrt.org were made;
+    one response was kept (61.15 m per node, no contributing cruises named), so
+    no grid was downloaded.
+
+  Recorded in `docs/ACCESS_POINT_REGISTRIES.md`. No code or registry record
+  changed.
 - The NCCOS lead is closed. On 2026-11-23, under a grant of four metadata
   requests, NCEI's geoportal service returned the ISO records for accessions
   0131855 and 0128255; the landing-page route still returned HTTP 503. Neither

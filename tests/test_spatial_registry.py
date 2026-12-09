@@ -192,7 +192,7 @@ def client():
 @pytest.mark.smoke
 def test_spatial_capabilities_reports_both_runtimes(client):
     """Both runtimes ship as of Phase 2 (lazily-loaded CesiumRegionalRuntime
-    behind the SpatialRuntime seam in workbench/priis-v1/app)."""
+    behind the SpatialRuntime seam in server/frontend)."""
     resp = client.get("/spatial/capabilities")
     assert resp.status_code == 200
     body = resp.json()
