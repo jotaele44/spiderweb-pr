@@ -1,0 +1,54 @@
+"""One-off comparison of the GMRT 4.5.1 grid with the W00247 seabed run."""
+import sys, json, dataclasses, hashlib
+from pathlib import Path
+import numpy as np
+REPO = Path(sys.argv[1]); PRODUCT = Path(sys.argv[2]); OUT = Path(sys.argv[3])
+sys.path.insert(0, str(REPO))
+import rasterio
+from rasterio.warp import calculate_default_transform, reproject, Resampling
+from gebco.marine_evidence import VerticalReference
+from spiderweb.access_points import survey
+from spiderweb.access_points.detection import DetectionParameters
+
+DST = "EPSG:26920"; CELL = 61.15
+with rasterio.open(PRODUCT) as src:
+    transform, w, h = calculate_default_transform(src.crs, DST, src.width, src.height, *src.bounds, resolution=CELL)
+    out = np.full((h, w), np.nan, dtype=np.float64)
+    reproject(source=src.read(1).astype(np.float64), destination=out, src_transform=src.transform,
+              src_crs=src.crs, src_nodata=np.nan, dst_transform=transform, dst_crs=DST,
+              dst_nodata=np.nan, resampling=Resampling.nearest)
+window = survey.RasterWindow(values=out, crs=DST, origin=(transform.c, transform.f), cell_size=(CELL, CELL),
+                             row_off=0, col_off=0, source_shape=(h, w), source_nodata=None)
+grid = survey.DepthGrid(window=window, uncertainty=np.full(out.shape, np.nan), facts={})
+sha = hashlib.sha256(PRODUCT.read_bytes()).hexdigest()
+source = survey.gridded_source(provider="GMRT", native_identifier="GMRT:4.5.1:topo-mask:box(-65.95,-65.86,17.78,17.83)",
+    title="GMRT 4.5.1 topo-mask grid (credited cruises RB0604, EX1502L3)",
+    source_uri="https://www.gmrt.org/services/GridServer", sha256=sha, retrieved_utc="2026-12-09",
+    published_date="2026-12", survey_date="2006 (RB0604); 2015 (EX1502L3)", lineage_root_id="GMRT:RB0604+EX1502L3")
+source = dataclasses.replace(source, license_note="CC-BY-4.0 (GMRT, Lamont-Doherty Earth Observatory)")
+base = json.loads((REPO/"evidence/access_points/real_survey/2026-11-18-offshore/seabed_report.json").read_text())
+bp = base["products"][0]["result"]["parameters"]
+params = DetectionParameters(min_depth_m=bp["min_depth_m"], min_area_m2=bp["min_area_m2"], nested=bp["nested"],
+                             nested_level_step_m=bp["nested_level_step_m"])
+vref = VerticalReference(DST, None, "MSL", None, "up")  # ASSUMED, relative relief only
+res = survey.process_seabed(grid, source, vertical_reference=vref, parameters=params)
+rows = json.loads(json.dumps(res.report["detections"]))
+earlier = base["products"][0]["result"]["detections"]
+pers = survey.persistence(earlier, rows, distance_m=64.0)
+valid = int(np.isfinite(out).sum())
+report = {
+  "schema": "gmrt_seabed_comparison/1.0",
+  "product": {"sha256": sha, "size_bytes": PRODUCT.stat().st_size, "native_identifier": source.native_identifier},
+  "method": {"reprojection": f"rasterio.warp nearest-neighbour EPSG:4326 -> {DST} at {CELL} m (GMRT's stated metres per node)",
+             "vertical_reference": "MSL ASSUMED: the file states no datum; closed-depression depths are height differences within one grid, invariant to any constant datum",
+             "uncertainty": "not published by GMRT; no per-cell floor beyond min_depth_m",
+             "parameters": dict(bp), "persistence_distance_m": 64.0,
+             "detection_code": "spiderweb.access_points.survey.process_seabed + detection.detect_offshore at this commit"},
+  "grid": {"shape": list(out.shape), "valid_cells": valid, "elevation_min_m": float(np.nanmin(out)), "elevation_max_m": float(np.nanmax(out))},
+  "detections": [{k: d[k] for k in ("deepest_xy","centroid_lonlat","max_depth_m","area_m2","floor_elevation_m","flags","proposed_class","hierarchy_level")} for d in rows],
+  "comparison_with_w00247_base_run": pers,
+}
+OUT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+print(json.dumps({"valid": valid, "shape": out.shape, "n_det": len(rows)}, default=str))
+for d in report["detections"]: print("GMRT", d["deepest_xy"], d["max_depth_m"], d["area_m2"], d["flags"])
+print(json.dumps(pers, indent=1)[:3000])

@@ -1,0 +1,178 @@
+{
+  "comparison_with_w00247_base_run": {
+    "by_status": {
+      "NOT_FOUND": 3
+    },
+    "distance_m": 64.0,
+    "earlier": [
+      {
+        "earlier": "closed-basin-delineation@189298.240000,1970856.070000",
+        "earlier_max_depth_m": 6.499,
+        "later": [],
+        "status": "NOT_FOUND"
+      },
+      {
+        "earlier": "closed-basin-delineation@189938.240000,1971752.070000",
+        "earlier_max_depth_m": 4.782,
+        "later": [],
+        "status": "NOT_FOUND"
+      },
+      {
+        "earlier": "closed-basin-delineation@189170.240000,1972200.070000",
+        "earlier_max_depth_m": 2.78,
+        "later": [],
+        "status": "NOT_FOUND"
+      }
+    ],
+    "later_not_linked_deepest_m": 44.425,
+    "later_not_linked_to_any_earlier": 4,
+    "limit": "GMRT's credited cruises (RB0604, 2006; EX1502L3, 2015) are not W00247 or NF-13-02, so these are independent soundings. GMRT is a synthesis gridded at about 61 m with no published per-cell uncertainty, and which cells come from soundings rather than interpolation is not stated: the result is SUPPORTING evidence at most, not a measurement of absence",
+    "rule": "SPLIT if two or more later outer depressions have their deepest point inside the earlier bounding box; else PERSISTED if a later deepest point lies within 64 m and the depths agree within the combined depth uncertainty; else SAME_PLACE_DEPTH_DIFFERS if one lies that close; else NOT_FOUND"
+  },
+  "contradiction_tests": {
+    "gmrt_coverage_inside_w00247_basin_boxes": "every cell valid in all three boxes (352, 496 and 28 cells)",
+    "gmrt_detections_location": "all four lie on the slope at 717 to 1166 m, none on the shelf around W00247's depressions",
+    "per_w00247_depression": [
+      {
+        "gmrt_at_w00247_deepest_point_m": -73.27,
+        "gmrt_box_edge_median_m": -71.51,
+        "gmrt_min_in_box_m": -73.55,
+        "gmrt_relief_edge_median_minus_min_m": 2.04,
+        "w00247_area_m2": 663552.0,
+        "w00247_floor_m": -78.295,
+        "w00247_max_depth_m": 6.499,
+        "w00247_spill_m": -71.795
+      },
+      {
+        "gmrt_at_w00247_deepest_point_m": -73.29,
+        "gmrt_box_edge_median_m": -72.2,
+        "gmrt_min_in_box_m": -132.6,
+        "note": "the box reaches the shelf edge, so its minimum is the slope, not a basin",
+        "w00247_area_m2": 667648.0,
+        "w00247_floor_m": -78.512,
+        "w00247_max_depth_m": 4.782,
+        "w00247_spill_m": -73.731
+      },
+      {
+        "gmrt_at_w00247_deepest_point_m": -73.09,
+        "gmrt_box_edge_median_m": -73.32,
+        "gmrt_min_in_box_m": -73.55,
+        "gmrt_relief_edge_median_minus_min_m": 0.23,
+        "w00247_area_m2": 49152.0,
+        "w00247_floor_m": -78.439,
+        "w00247_max_depth_m": 2.78,
+        "w00247_spill_m": -75.659
+      }
+    ],
+    "vertical_note": "W00247 is MLLW; GMRT states no datum. A datum offset is constant over the box and would not create or remove a closed basin; it cannot explain a 5 m difference confined to the basin floors while the rims agree within 0.3 to 2.4 m",
+    "w00247_floor_pattern": "the three W00247 floors lie within 0.22 m of one another (-78.30, -78.51, -78.44 m) and are 75 to 93 percent flat"
+  },
+  "detections": [
+    {
+      "area_m2": 18696.6,
+      "centroid_lonlat": [
+        -65.8678646,
+        17.7948123
+      ],
+      "deepest_xy": [
+        195910.501,
+        1969774.83
+      ],
+      "flags": [
+        "UNCERTAINTY_UNKNOWN"
+      ],
+      "floor_elevation_m": -752.094,
+      "hierarchy_level": 0,
+      "max_depth_m": 44.425,
+      "proposed_class": "SEAFLOOR_DEPRESSION"
+    },
+    {
+      "area_m2": 18696.6,
+      "centroid_lonlat": [
+        -65.881136,
+        17.8172554
+      ],
+      "deepest_xy": [
+        194565.201,
+        1972281.98
+      ],
+      "flags": [
+        "UNCERTAINTY_UNKNOWN"
+      ],
+      "floor_elevation_m": -1165.992,
+      "hierarchy_level": 0,
+      "max_depth_m": 20.941,
+      "proposed_class": "SEAFLOOR_DEPRESSION"
+    },
+    {
+      "area_m2": 18696.6,
+      "centroid_lonlat": [
+        -65.9106947,
+        17.8200196
+      ],
+      "deepest_xy": [
+        191446.551,
+        1972648.88
+      ],
+      "flags": [
+        "UNCERTAINTY_UNKNOWN"
+      ],
+      "floor_elevation_m": -981.632,
+      "hierarchy_level": 0,
+      "max_depth_m": 18.601,
+      "proposed_class": "SEAFLOOR_DEPRESSION"
+    },
+    {
+      "area_m2": 18696.6,
+      "centroid_lonlat": [
+        -65.9268275,
+        17.8195576
+      ],
+      "deepest_xy": [
+        189734.351,
+        1972648.88
+      ],
+      "flags": [
+        "UNCERTAINTY_UNKNOWN"
+      ],
+      "floor_elevation_m": -717.345,
+      "hierarchy_level": 0,
+      "max_depth_m": 12.755,
+      "proposed_class": "SEAFLOOR_DEPRESSION"
+    }
+  ],
+  "grid": {
+    "elevation_max_m": -42.31565856933594,
+    "elevation_min_m": -1674.57373046875,
+    "shape": [
+      97,
+      162
+    ],
+    "valid_cells": 14785
+  },
+  "method": {
+    "detection_code": "spiderweb.access_points.survey.process_seabed + detection.detect_offshore at this commit",
+    "parameters": {
+      "min_area_m2": 16384.0,
+      "min_depth_m": 2.0,
+      "nested": true,
+      "nested_level_step_m": 0.5,
+      "significance_floor": 3.0
+    },
+    "persistence_distance_m": 64.0,
+    "reprojection": "rasterio.warp nearest-neighbour EPSG:4326 -> EPSG:26920 at 61.15 m (GMRT's stated metres per node)",
+    "uncertainty": "not published by GMRT; no per-cell floor beyond min_depth_m",
+    "vertical_reference": "MSL ASSUMED: the file states no datum; closed-depression depths are height differences within one grid, invariant to any constant datum"
+  },
+  "product": {
+    "native_identifier": "GMRT:4.5.1:topo-mask:box(-65.95,-65.86,17.78,17.83)",
+    "sha256": "5bcf210d13caae1748975b3a4e021e1357deec87d60a4c6b0ee9255f683ad9aa",
+    "size_bytes": 66174
+  },
+  "result": {
+    "class": "SUPPORTING (independent, but a synthesis without per-cell uncertainty or a measured/interpolated mask)",
+    "replication_status": "NOT_REPLICATED",
+    "statement": "An independent processed synthesis (GMRT 4.5.1, crediting RB0604 and EX1502L3) covers all three W00247 depressions and shows none of them: no closed basin of 2 m or more within 64 m of any, and its seabed at their deepest points is about 5 m shallower than W00247's floors while the rims roughly agree"
+  },
+  "schema": "gmrt_seabed_comparison/1.0"
+}

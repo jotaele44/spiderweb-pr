@@ -12,7 +12,11 @@ fetches a data product, and it is deliberately narrow:
 * **the size is known before a byte is read** -- a response with no declared
   length, a length over the remaining ceiling, or a length that disagrees with
   what the catalogue stated is refused; a body that runs past its declared
-  length is aborted and the partial file removed;
+  length is aborted and the partial file removed.  The one exception is opt-in:
+  a session made with ``allow_undeclared_length=True`` accepts a response with
+  no declared length, streams it and aborts, removing the partial file, the
+  moment it passes the remaining ceiling (or the catalogue's stated size); its
+  manifest records that the length was not declared;
 * **exact bytes** -- the file is hashed as it is written and a manifest with
   the address, size, hash and retrieval time is written beside it;
 * **no redirect, https only, hosts on an allow-list**.
@@ -115,9 +119,10 @@ class ProductReceipt:
     retrieved_utc: str
     headers: Mapping[str, str]
     reused: bool
+    length_declared: bool = True
 
     def manifest(self) -> dict[str, Any]:
-        return {
+        manifest = {
             "schema": MANIFEST_SCHEMA,
             "products_version": PRODUCTS_VERSION,
             "request": self.request.to_dict(),
@@ -127,6 +132,9 @@ class ProductReceipt:
             "retrieved_utc": self.retrieved_utc,
             "headers": dict(sorted(self.headers.items())),
         }
+        if not self.length_declared:
+            manifest["length_declared_by_server"] = False
+        return manifest
 
 
 def _manifest_path(path: Path) -> Path:
@@ -179,6 +187,7 @@ def held_product(
         retrieved_utc=str(manifest["retrieved_utc"]),
         headers=dict(manifest.get("headers") or {}),
         reused=True,
+        length_declared=manifest.get("length_declared_by_server", True) is not False,
     )
 
 
@@ -194,6 +203,7 @@ class DownloadSession:
         user_agent: str = GENERIC_USER_AGENT,
         timeout: float = 120.0,
         clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
+        allow_undeclared_length: bool = False,
     ) -> None:
         if not allowed_hosts:
             raise ValueError("at least one allowed host is required")
@@ -203,6 +213,9 @@ class DownloadSession:
         self._user_agent = user_agent
         self._timeout = timeout
         self._clock = clock
+        # Off by default: a server that declares no length is refused.  When a
+        # grant's owner allows it, the body is streamed against the ceiling.
+        self._allow_undeclared_length = allow_undeclared_length
         self.files_fetched = 0
         self.bytes_fetched = 0
 
@@ -249,18 +262,29 @@ class DownloadSession:
                         f"{request.filename}: HTTP status {response.status}"
                     )
                 declared = response.headers.get("Content-Length")
+                length: int | None
                 if declared is None or not str(declared).isdigit():
-                    raise ProductRefused(
-                        f"{request.filename}: the server declared no length, so the "
-                        "ceiling cannot be checked before reading"
-                    )
-                length = int(declared)
-                if request.size_bytes is not None and length != request.size_bytes:
+                    if not self._allow_undeclared_length:
+                        raise ProductRefused(
+                            f"{request.filename}: the server declared no length, so "
+                            "the ceiling cannot be checked before reading"
+                        )
+                    length = None
+                else:
+                    length = int(declared)
+                limit = self.bytes_remaining
+                if length is None and request.size_bytes is not None:
+                    limit = min(limit, request.size_bytes)
+                if (
+                    length is not None
+                    and request.size_bytes is not None
+                    and length != request.size_bytes
+                ):
                     raise ProductRefused(
                         f"{request.filename}: the server declares {length} bytes but "
                         f"the catalogue stated {request.size_bytes}"
                     )
-                if length > self.bytes_remaining:
+                if length is not None and length > self.bytes_remaining:
                     raise ByteCeilingExceeded(
                         f"{request.filename} is {length} bytes; {self.bytes_remaining} "
                         "remain under the ceiling.  The body was not read"
@@ -276,17 +300,34 @@ class DownloadSession:
                         if not chunk:
                             break
                         written += len(chunk)
-                        if written > length:
+                        if length is not None and written > length:
                             raise ProductRefused(
                                 f"{request.filename}: the body ran past its declared "
                                 "length; the transfer was aborted"
                             )
+                        if length is None and written > limit:
+                            raise ByteCeilingExceeded(
+                                f"{request.filename}: the server declared no length "
+                                f"and the body passed {limit} bytes; the transfer "
+                                "was aborted"
+                            )
                         digest.update(chunk)
                         handle.write(chunk)
-            if written != length:
+            if length is not None and written != length:
                 raise ProductRefused(
                     f"{request.filename}: {written} bytes arrived of {length} declared"
                 )
+            if (
+                length is None
+                and request.size_bytes is not None
+                and written != request.size_bytes
+            ):
+                raise ProductRefused(
+                    f"{request.filename}: {written} bytes arrived; the catalogue "
+                    f"stated {request.size_bytes}"
+                )
+            if written == 0:
+                raise ProductRefused(f"{request.filename}: the body was empty")
         except BaseException:
             partial.unlink(missing_ok=True)
             raise
@@ -301,6 +342,7 @@ class DownloadSession:
             retrieved_utc=self._clock().isoformat(timespec="seconds"),
             headers=headers,
             reused=False,
+            length_declared=length is not None,
         )
         _manifest_path(target).write_text(
             json.dumps(receipt.manifest(), indent=2, sort_keys=True) + "\n",

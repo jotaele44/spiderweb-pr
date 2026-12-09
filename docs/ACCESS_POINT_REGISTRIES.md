@@ -383,7 +383,12 @@ address, under its own grant
 (`SPIDERWEB_ACCESS_POINT_ACQUISITION=product:<files>:<bytes>:<who granted it>`)
 that bounds both the number of files and the total bytes. The size is checked
 before any byte is read: a response with no declared length, a length over the
-remaining ceiling, or a length that disagrees with the catalogue is refused. The
+remaining ceiling, or a length that disagrees with the catalogue is refused. One
+exception is opt-in, for servers that generate a file on request and declare no
+length: a session made with `allow_undeclared_length=True` streams the body and
+aborts, deleting the partial file, the moment it passes the remaining ceiling or
+the catalogue's stated size, and its manifest records
+`length_declared_by_server: false`. The
 file is hashed as it is written. A metadata grant cannot be spent on a product,
 nor a product grant on a catalogue query. There is no bulk path.
 
@@ -699,8 +704,8 @@ stay open:
   south of Vieques.
 
 On 2026-12-06 the inquiry was placed, unsent, as a draft in the owner's mailbox,
-addressed to NCEI user services. Nothing was sent from here; it is pending with
-the owner.
+addressed to NCEI user services. On 2026-12-09, at the owner's instruction, it was
+sent from the owner's mailbox under the owner's name. No answer is recorded yet.
 
 **Bathymetric LiDAR is ruled out.** The depressions' floors are at 72 to 101 m,
 beyond what airborne bathymetric LiDAR reaches.
@@ -717,11 +722,43 @@ depressions and the 15 m object:
 | `GridServer/metadata` | HTTP 200, 770 bytes, frozen with its manifest in `evidence/access_points/real_survey/2026-12-06-gmrt/`. It gives grid size, not the cruises behind it: GMRT 4.5.1 (December 2026), 61.15 m per node, 165 × 97 nodes | FACT |
 | GMRT's node spacing here against W00247's 64 m base grid | About the same | COMPUTED |
 
-The response names no contributing cruise, so whether GMRT's cells here come from
-an independent cruise or from W00247's own soundings cannot be said. Under the
-grant, a grid would have been fetched only if an independent cruise were
-credited; nothing was downloaded. The lead resumes only with a grant naming a
-GMRT service that lists contributing data. Replication stays BLOCKED.
+The response names no contributing cruise, so on 2026-12-06 whether GMRT's cells
+here came from an independent cruise could not be said, and nothing was
+downloaded.
+
+**GMRT, 2026-12-09: an independent synthesis does not show the depressions.**
+Under the owner's grants of 2026-12-09 (three metadata requests, then one grid of
+at most 5 MB), everything is frozen in
+`evidence/access_points/real_survey/2026-12-09-gmrt/`:
+
+| Step | Result | Class |
+|---|---|---|
+| GMRT's service documentation, then the GridServer WADL | They name `GridServer/attribution/cruises`, the service that lists the data behind a box | FACT |
+| `attribution/cruises` for the same box | Two data sets: **RB0604** (R/V Ronald H. Brown, May 2006) and **EX1502L3** (Okeanos Explorer, 2015), both processed (`is_raw=false`). W00247 and NF-13-02 are not credited | FACT |
+| Are they independent of W00247? | Yes: other ships, other years | INFERENCE (the independence rule) |
+| The grid (`layer=topo-mask`, maximum resolution) | GMRT declares no length, so `DownloadSession` refused the first try before reading the body; with the opt-in above, one GeoTIFF of 66,174 bytes, SHA-256 `5bcf210d…f683ad9aa`, held outside the repository with its manifest | FACT |
+| GMRT coverage inside the three W00247 basins' bounding boxes | Every cell valid | COMPUTED |
+| The existing detection, W00247's parameters (2 m, 16,384 m², nested), after nearest-neighbour reprojection to EPSG:26920 at 61.15 m | Four closed depressions, all on the slope at 717 to 1,166 m; **none of W00247's three is found** within 64 m (NOT_FOUND ×3) | COMPUTED |
+| GMRT's seabed at W00247's deepest points | −73.1 to −73.3 m, against W00247's floors of −78.3 to −78.5 m: about 5 m shallower. The rims roughly agree (within 0.3 to 2.4 m), and GMRT's relief in the 6.5 m basin's box is about 2 m | COMPUTED |
+| W00247's three floors | Within 0.22 m of one another and 75 to 93 percent flat | COMPUTED |
+
+What this does and does not settle:
+
+- **The depressions are not replicated.** An independent processed synthesis
+  covers them and shows none. [SUPPORTING]
+- GMRT is gridded at about 61 m, states no per-cell uncertainty, does not say
+  which cells are soundings and which are interpolation, and states no vertical
+  datum. A constant datum offset cannot make or remove a closed basin, nor
+  explain a 5 m difference confined to the floors while the rims agree. Absence
+  in GMRT is therefore evidence against the depressions, not proof of absence.
+- The identical, flat floors of three separate W00247 basins fit an artefact of
+  that survey's gridding at least as well as three real basins. [INFERENCE]
+- The method script is kept beside the evidence as
+  `gmrt_analysis.py.txt`; its result is `gmrt_comparison.json`.
+
+No registry record, status or detection changed. Replication is no longer merely
+BLOCKED: the one independent processed source found does not show the
+depressions.
 
 ## Reference maps and the comparison with them
 

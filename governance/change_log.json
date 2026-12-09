@@ -232,6 +232,17 @@
         "CHANGELOG.md",
         "evidence/access_points/real_survey/2026-12-06-gmrt/"
       ]
+    },
+    {
+      "date": "2026-12-09",
+      "summary": "Tested the W00247 seabed depressions against an independent processed source. Under the repository owner's grants (three GMRT metadata requests, one grid of at most 5 MB), GMRT 4.5.1 credits RB0604 (2006) and EX1502L3 (2015), not W00247. Its grid (66,174 bytes, held outside the repository with its manifest) covers all three depressions and the existing detection with W00247's parameters finds none of them within 64 m; GMRT's seabed at their deepest points is about 5 m shallower than W00247's floors while the rims roughly agree. Recorded as SUPPORTING evidence against the depressions, not proof of absence. To fetch a grid from a server that declares no length, products.DownloadSession gained an opt-in streamed byte ceiling (off by default), with tests. The NCCOS inquiry was sent from the owner's mailbox at the owner's instruction. No registry record, status or hub export changed.",
+      "files": [
+        "spiderweb/access_points/products.py",
+        "tests/test_access_points_survey.py",
+        "docs/ACCESS_POINT_REGISTRIES.md",
+        "CHANGELOG.md",
+        "evidence/access_points/real_survey/2026-12-09-gmrt/"
+      ]
     }
   ]
 }
