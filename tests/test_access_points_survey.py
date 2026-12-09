@@ -227,6 +227,68 @@ def test_a_body_that_disagrees_with_its_declared_length_leaves_nothing(tmp_path,
     assert list(tmp_path.iterdir()) == []
 
 
+def undeclared_session(opener, max_bytes=None):
+    authorization = (
+        acq.Authorization(
+            acq.AuthorizationLevel.PRODUCT_DOWNLOAD, "the owner", 1, max_bytes
+        )
+        if max_bytes is not None
+        else grant()
+    )
+    return prod.DownloadSession(
+        authorization,
+        allowed_hosts=[HOST],
+        opener=opener,
+        allow_undeclared_length=True,
+    )
+
+
+def test_an_undeclared_length_is_still_refused_by_default(tmp_path):
+    opener = Opener(length=None)
+    with pytest.raises(prod.ProductRefused, match="declared no length"):
+        session(opener).fetch(request(size=None), tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_an_allowed_undeclared_length_is_streamed_and_recorded(tmp_path):
+    opener = Opener(length=None)
+    receipt = undeclared_session(opener).fetch(request(size=None), tmp_path)
+    assert receipt.size_bytes == len(BODY)
+    assert receipt.path.read_bytes() == BODY
+    manifest = json.loads(
+        receipt.path.with_name(receipt.path.name + ".manifest.json").read_text()
+    )
+    assert manifest["length_declared_by_server"] is False
+    held = prod.held_product(request(size=None), tmp_path)
+    assert held is not None and held.length_declared is False
+
+
+def test_an_undeclared_body_past_the_ceiling_is_aborted_and_removed(tmp_path):
+    opener = Opener(BODY * 4, length=None)
+    with pytest.raises(prod.ByteCeilingExceeded, match="passed"):
+        undeclared_session(opener, max_bytes=len(BODY)).fetch(
+            request(size=None), tmp_path
+        )
+    assert list(tmp_path.iterdir()) == []
+    assert opener.bytes_read < len(BODY) * 4 or len(BODY) * 4 <= prod._CHUNK
+
+
+def test_an_undeclared_body_that_disagrees_with_the_catalogue_is_refused(tmp_path):
+    for body in (BODY + b"z" * 5, BODY[:-5]):
+        opener = Opener(body, length=None)
+        with pytest.raises(prod.ProductRefused):
+            undeclared_session(opener).fetch(request(), tmp_path)
+        assert list(tmp_path.iterdir()) == []
+
+
+def test_an_empty_undeclared_body_is_refused(tmp_path):
+    with pytest.raises(prod.ProductRefused, match="empty"):
+        undeclared_session(Opener(b"", length=None)).fetch(
+            request(size=None), tmp_path
+        )
+    assert list(tmp_path.iterdir()) == []
+
+
 def test_a_product_address_must_be_https_and_name_a_file():
     with pytest.raises(ValueError, match="https"):
         request(url="http://products.example.invalid/tile.tif")

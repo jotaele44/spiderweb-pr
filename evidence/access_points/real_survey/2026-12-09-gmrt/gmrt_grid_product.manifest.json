@@ -1,0 +1,22 @@
+{
+  "filename": "GridServer",
+  "headers": {
+    "Content-Type": "application/octet-stream",
+    "Date": "Wed, 09 Dec 2026 14:56:04 GMT"
+  },
+  "length_declared_by_server": false,
+  "products_version": "access-point-products/1.0",
+  "request": {
+    "metadata_uri": "https://www.gmrt.org/services/GridServer/attribution/cruises?minlongitude=-65.95&maxlongitude=-65.86&minlatitude=17.78&maxlatitude=17.83&format=geotiff&resolution=max",
+    "native_identifier": "GMRT:4.5.1:topo-mask:box(-65.95,-65.86,17.78,17.83)",
+    "provider": "GMRT",
+    "published": null,
+    "size_bytes": null,
+    "title": "GMRT 4.5.1 topo-mask GeoTIFF, max resolution, box around the W00247 depressions",
+    "url": "https://www.gmrt.org/services/GridServer?minlongitude=-65.95&maxlongitude=-65.86&minlatitude=17.78&maxlatitude=17.83&format=geotiff&resolution=max&layer=topo-mask"
+  },
+  "response_sha256": "5bcf210d13caae1748975b3a4e021e1357deec87d60a4c6b0ee9255f683ad9aa",
+  "response_size": 66174,
+  "retrieved_utc": "2026-12-09T14:56:04+00:00",
+  "schema": "access_point_product_manifest/1.0"
+}

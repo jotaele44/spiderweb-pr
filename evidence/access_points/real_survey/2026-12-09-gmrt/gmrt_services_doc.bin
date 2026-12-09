@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>GMRT</title>
+	<meta name="Description" content="Global Multi Resoltion Topography (GMRT) Synthesis"/>
+	<meta name="Keywords" content="Bathymetry" />
+	<meta charset="utf-8"> 
+	<meta http-equiv="Content-Language" content="en-us">
+	<meta name="Copyright" content="Copyright (c) 2026 Marine Geoscience Data System">
+	<meta name="Author" content="Design by J. Morton, V. Ferrini, and S. O'Hara">
+	<meta name="Description" content="GMRT Synthesis - Global Bathymetry">
+	<meta name="Keywords" content="Ocean, Elevation, Digital Elevation, Maps, Grids, Bathymetry, GeoMapApp">
+			
+	<link rel="stylesheet" type="text/css" href="/css/main.min.css?a=2" media="all">
+	<link rel="stylesheet" type="text/css" href="/css/smoothness/jquery-ui-1.10.2.custom.min.css" media="all">
+    <link rel="stylesheet" type="text/css" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+	<link rel="shortcut icon" type="image/x-icon" href="/favicon.ico">
+	<link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+	
+	<script type="text/javascript" src="/js/jquery-1.9.1.js"></script>
+	<script type="text/javascript" src="/js/jquery-ui-1.10.2.custom.min.js"></script>
+    <script src="http://maps.googleapis.com/maps/api/js?key=AIzaSyATYahozDIlFIM1mO7o66AocXi72mkPT18&amp;sensor=false&amp;v=3.64" type="text/javascript"></script>
+    <script src="/js/basemapConf.js" type="text/javascript"></script>
+    <script src="/js/basemapMerc.js" type="text/javascript"></script>
+    <script src="/js/mapInitGMRT.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="wrapper">
+<div id="mgds-header">
+    <a href="/index.php">
+        <img class="gmrt_logo" src="/apple-touch-icon.png">
+    </a>
+    <a href="/index.php" style="margin-left: 10px;">
+        <img class="gmrt_name" alt="GMRT" src="/images/gmrtname.svg" >
+    </a>
+</div>
+<script type="text/javascript">
+    $document = $(document);
+    $document.ready(function(){
+        $document.scroll(function() {
+          $('#menu-wrap').toggleClass('fixedtotop', $document.scrollTop() >= 73);
+          $('#content').toggleClass('fixedtotop', $document.scrollTop() >= 73);
+        });
+    });
+
+</script>
+
+<div id="menu-wrap">
+  <ul id="menu">
+    <li><a href="/"><i class="fa fa-home" aria-hidden="true"></i></a></li>
+    <li><a style="cursor:pointer">About</a>
+      <ul id="menu_about">
+        <li><a href="/about/index.php">GMRT Overview</a></li>
+        <li><a href="/about/news.php">News</a></li>
+        <li><a href="/about/related.php">Related Links</a></li>
+        <li><a href="/about/citations.php">Citations</a></li>
+        <li><a href="/about/usage.php">Usage</a></li>
+        <li><a href="/about/contact.php">Contact Us</a></li>
+        <li><a href="/about/terms_of_use.php">Terms of Use</a></li>
+      </ul>
+    </li>
+    <li><a href="/contributors/index.php">Data Sources</a>
+    </li>
+    <li><a style="cursor:pointer">Tools</a>
+      <ul id="menu_tools">
+        <li><a href="/GMRTMapTool">GMRT MapTool</a></li>
+        <li><a href="/services/index.php">Web Services</a></li>
+      </ul>
+    </li>
+    <li><a href="/about/contribute.php">Contribute</a></li>
+
+  </ul>
+</div>
+<!--<div style="clear:both"></div>
+<div id="container" class="addthis_toolbox addthis_default_style" >
+    <a class="addthis_button_email"></a>
+    <a class="addthis_button_google"></a>
+    <a class="addthis_button_facebook"></a>
+    <a href="http://www.addthis.com/bookmark.php?v=250&amp;pubid=ra-4e568be608ebfd12" class="addthis_button_compact"></a>
+</div> -->
+<!--<div style="clear:both" ></div>-->
+    <div id="content">
+        <h3>Global Multi-Resolution Topography (GMRT)</h3>
+        <h4>GMRT Open Geospatial Consortium (OGC) WxS Services</h4>
+        <p>
+            Our Web Map Services (<a class="external" href="http://www.opengeospatial.org/standards/wms">WMS</a>)
+            are available in three projections and allow any <a class="external" href="http://www.opengeospatial.org">OGC</a>-enabled client to
+            access map imagery from our Global Multi-Resolution Topography (GMRT) Synthesis.
+            Use one the following URLS to access GMRT:
+        </p>
+        <ul>
+            <li>WGS 84 / World Mercator (EPSG:3395) or WGS 84 / Latitude/Longitude (EPSG:4326)
+                <ul>
+                    <li>Unmasked:  <a href="/services/mapserver/wms_merc?request=GetCapabilities&amp;service=WMS&amp;version=1.3.0"><em>http://www.gmrt.org/services/mapserver/wms_merc?request=GetCapabilities&amp;service=WMS&amp;version=1.3.0</em></a></li>
+                    <li>Masked:  <a href="/services/mapserver/wms_merc_mask?request=GetCapabilities&amp;service=WMS&amp;version=1.3.0"><em>http://www.gmrt.org/services/mapserver/wms_merc_mask?request=GetCapabilities&amp;service=WMS&amp;version=1.3.0</em></a></li>
+                </ul>
+            </li>
+            <li>WGS 84 / Antarctic Polar Stereographic (EPSG:3031)
+                <ul>
+                    <li>Unmasked: <a href="/services/mapserver/wms_SP?request=GetCapabilities&amp;service=WMS&amp;version=1.3.0"><em>http://www.gmrt.org/services/mapserver/wms_SP?request=GetCapabilities&amp;service=WMS&amp;version=1.3.0</em></a></li>
+                    <li>Masked: <a href="/services/mapserver/wms_SP_mask?request=GetCapabilities&amp;service=WMS&amp;version=1.3.0"><em>http://www.gmrt.org/services/mapserver/wms_SP_mask?request=GetCapabilities&amp;service=WMS&amp;version=1.3.0</em></a></li>
+                </ul>
+            </li>
+             <li>WGS 84 / Arctic Polar Stereographic (EPSG:3995)
+                <ul>
+                    <li>Unmasked: <a href="/services/mapserver/wms_NP?request=GetCapabilities&amp;service=WMS&amp;version=1.3.0"><em>http://www.gmrt.org/services/mapserver/wms_NP?request=GetCapabilities&amp;service=WMS&amp;version=1.3.0</em></a></li>
+                    <li>Masked: <a href="/services/mapserver/wms_NP_mask?request=GetCapabilities&amp;service=WMS&amp;version=1.3.0"><em>http://www.gmrt.org/services/mapserver/wms_NP_mask?request=GetCapabilities&amp;service=WMS&amp;version=1.3.0</em></a></li>
+                </ul>
+            </li>           </ul>
+
+        <a name="gmrtrest" id="gmrtrest"></a><h4>GMRT REST-type Services</h4>
+        <ul>
+            <li>
+                <b>GMRT GridServer</b> is a REST-type service for direct access to gridded
+                data from the GMRT Synthesis. A variety of output formats are supported.
+                Requested data may be up to 1GB in NetCDF, or approximately 14 by 14 degrees
+                at 100 meters per node (maximum available resolution). GeoTIFF and ESRI ASCII
+                grids have smaller node size limits (25% and 12.5% of NetCDF node size respectively).
+                To request larger areas at higher resolution, use our
+                <a href="/services/gridserverinfo.php#!/services/getGMRTGridURLs">URL Builder Service</a>.
+                More information about the service is
+                available from its documentation page. <info_text>(Output formats: GMT3 NetCDF, COARDS compliant NetCDF, ESRI ASCII (see note above), and GeoTIFF (see note above))</info_text>
+                <ul>
+                    <li><a href="/services/gridserverinfo.php#!/services/getGMRTGrid">GMRT GridServer Documentation and Url Builder</a></li>
+                    <li><a href="/services/gridserverinfo.php#!/services/getGMRTGridAttribution">GMRT Attribution Service Documentation and Url Builder</a></li>
+                    <li><a href="/services/gridserverinfo.php#!/services/getGMRTGridURLs">GMRT URL Builder Service Documentation and Url Builder</a></li>
+                    <li><a href="/services/GridServer/wadl">GridServer WADL description</a></li>
+                </ul>
+            </li>
+
+            <li>
+                <b>GMRT ImageServer</b> provides access to images from the
+                <a href="http://gmrt.marine-geo.org" target="_blank">GMRT Synthesis</a>. Requested
+                images may be up to 8000 pixels in either dimension. <info_text>(Output format: jpeg)</info_text>
+                <ul>
+                    <li><a href="/services/imageserverinfo.php#!/services/getGMRTImage">GMRT ImageServer Documentation and Url Builder</a></li>
+                    <li><a href="/services/ImageServer/wadl">ImageServer WADL description</a>
+                </ul>
+            </li>
+            <li>
+                <b>GMRT Profile Server</b> provides access to bathymetry profiles from the
+                <a href="http://gmrt.marine-geo.org" target="_blank">GMRT Synthesis</a>.
+                Profiles are currently 100 points and can be specified as a single
+                line or a multiline segment. <info_text>(Output formats: json, geojson, plain text)</info_text>
+                <ul>
+                    <li><a href="/services/profileserverinfo.php#!/services/getGMRTProfile">GMRT ProfileServer Documentation and Url Builder</a></li>
+                    <li><a href="/services/ProfileServer/wadl">ProfileServer WADL description</a>
+                </ul>
+            </li>
+            <li>
+                <b>GMRT Point Server</b> provides access to point data from the
+                <a href="http://gmrt.marine-geo.org" target="_blank">GMRT Synthesis</a>.
+                Point data is retrieved from the highest resolution data available. <info_text>(Output formats: json, geojson, plain text, xml)</info_text>
+                <ul>
+                    <li><a href="/services/pointserverinfo.php#!/services/getGMRTPoint">GMRT PointServer Documentation and Url Builder</a></li>
+                    <li><a href="/services/PointServer/wadl">PointServer WADL description</a>
+                </ul>
+            </li>
+            <li>
+                <b>GMRT Cruise Info</b> provides access to cruise metadata from the
+                <a href="http://gmrt.marine-geo.org" target="_blank">GMRT Synthesis</a>.
+                <info_text>(Output formats: json)</info_text>
+                <ul>
+                    <li><a href="/services/GmrtCruises.php">Merged Cruises</a></li>
+                    <li><a href="/services/GmrtCruises.php?is_rejected=true">Rejected Cruises</a>
+                    <li><a href="/services/GmrtCruises.php?under_review=true">Under Review Cruises</a>
+                </ul>
+            </li>
+        </ul>
+				<a name="gmrtshape" id="gmrtshape"></a><h4>GMRT Shape Files</h4>
+        <ul>
+            <li>
+							GMRT powers its OGC services with a set of shape files that indicate data coverage and provide attribution information. These are available for direct download to users.
+							<ul>
+								<li><a href="/shapefiles/gmrt_cgrids.zip">GMRT contributed grids</a></li>
+								<li><a href="/shapefiles/gmrt_cruise_tracks.zip">GMRT cruise tracks</a></li>
+								<li><a href="/shapefiles/gmrt_swath_polygons.zip">GMRT swath polygons</a> - Polygons of data coverage based on swath file extent corresponding to curated multibeam content (~100m resolution). Includes additional attribution metadata, and GMRT version number. Polygons are aggregated by survey.</li>
+							</ul>
+						</li>
+					</ul>
+
+
+    </div>
+    <div id="footer">
+<table style="width: 955px; margin:0px auto; border-style: none; ">
+<tr style="border-style: none; ">        
+    <td  style="border-style: none; width: 60%"  >  
+        <p> Hosted at <a href="http://www.ldeo.columbia.edu">Lamont-Doherty Earth Observatory</a> of <a href="http://www.columbia.edu">Columbia University</a>.</p>      
+    <p>Site licensed under <a href="/about/terms_of_use.php">Creative Commons Attribution 4.0 International</a> </p>
+    <p>
+        <a href="http://www.marine-geo.org/about/legal.php#credits">Acknowledgments</a> | 
+        <a class="noline" href="/about/contact.php">Contact</a> |
+        <a class="noline" href="/about/privacy.php">Privacy</a> |
+        <a class="noline" href="/about/terms_of_use.php">Terms of Use</a>
+    </p>
+</td> 
+    <td style="border-style: none; width: 5%; ">
+        <a  href="http://www.nsf.gov"><img id="nsf_logo" src="/images/nsf1.gif" width="60"></a></td>
+    <td style="border-style: none; width: 20%" >
+        Funded by the <a href="http://www.nsf.gov">US National Science Foundation (NSF)</a>
+    </td>
+</tr>
+</table>
+
+
+</div>
+
+
+<script type="text/javascript">
+    var gaJsHost = (("https:" == document.location.protocol) ? "https://ssl." : "http://www.");
+    document.write(unescape("%3Cscript src='" + gaJsHost + "google-analytics.com/ga.js' type='text/javascript'%3E%3C/script%3E"));
+</script>
+<script type="text/javascript">
+    try {
+    var pageTracker = _gat._getTracker("UA-15964490-1");
+    pageTracker._trackPageview();
+    } catch(err) {}
+</script>
+<!-- footer end -->
+
+
+	</div>
+</body>
+</html>

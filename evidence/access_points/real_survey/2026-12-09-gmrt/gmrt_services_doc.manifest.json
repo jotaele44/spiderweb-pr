@@ -1,0 +1,11 @@
+{
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Date": "Wed, 09 Dec 2026 14:53:07 GMT"
+  },
+  "request_url": "https://www.gmrt.org/services/",
+  "response_sha256": "dda12b9dd85f9a37813d36315e47e02f5426020233b729013f0027a520b20181",
+  "response_size": 13018,
+  "retrieved_utc": "2026-12-09T14:53:07.587703+00:00",
+  "status": 200
+}
