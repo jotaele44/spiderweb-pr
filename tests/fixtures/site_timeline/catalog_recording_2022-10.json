@@ -1,0 +1,1058 @@
+{
+ "catalog": "microsoft-planetary-computer-stac",
+ "exchanges": [
+  {
+   "body": {
+    "bbox": [
+     -66.06773,
+     17.984595,
+     -66.02773,
+     18.024595
+    ],
+    "collections": [
+     "sentinel-2-l2a"
+    ],
+    "datetime": "2022-10-01T00:00:00Z/2022-10-31T23:59:59Z",
+    "limit": 10
+   },
+   "response": {
+    "features": [
+     {
+      "bbox": [
+       -66.18158,
+       17.06546608,
+       -65.24103,
+       18.06826221
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2A_MSIL2A_20221029T150721_R082_T19QHV_20221030T034446",
+      "properties": {
+       "datetime": "2022-10-29T15:07:21.024000Z",
+       "eo:cloud_cover": 54.145718,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2A"
+      }
+     },
+     {
+      "bbox": [
+       -66.1676,
+       17.96378986,
+       -65.11011,
+       18.97059889
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2A_MSIL2A_20221029T150721_R082_T19QHA_20221030T032813",
+      "properties": {
+       "datetime": "2022-10-29T15:07:21.024000Z",
+       "eo:cloud_cover": 79.851741,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2A"
+      }
+     },
+     {
+      "bbox": [
+       -66.181578,
+       17.0654899,
+       -65.24228,
+       18.0682622
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2B_MSIL2A_20221024T150719_R082_T19QHV_20240724T102551",
+      "properties": {
+       "datetime": "2022-10-24T15:07:19.024000Z",
+       "eo:cloud_cover": 40.248564,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2B"
+      }
+     },
+     {
+      "bbox": [
+       -66.18158,
+       17.06548919,
+       -65.24225,
+       18.06826221
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2B_MSIL2A_20221024T150719_R082_T19QHV_20221025T211709",
+      "properties": {
+       "datetime": "2022-10-24T15:07:19.024000Z",
+       "eo:cloud_cover": 40.270367,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2B"
+      }
+     },
+     {
+      "bbox": [
+       -66.1675963,
+       17.9638114,
+       -65.1100978,
+       18.9705989
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2B_MSIL2A_20221024T150719_R082_T19QHA_20240724T102551",
+      "properties": {
+       "datetime": "2022-10-24T15:07:19.024000Z",
+       "eo:cloud_cover": 26.808676,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2B"
+      }
+     },
+     {
+      "bbox": [
+       -66.1676,
+       17.96381057,
+       -65.11011,
+       18.97059889
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2B_MSIL2A_20221024T150719_R082_T19QHA_20221025T205938",
+      "properties": {
+       "datetime": "2022-10-24T15:07:19.024000Z",
+       "eo:cloud_cover": 26.8197,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2B"
+      }
+     },
+     {
+      "bbox": [
+       -66.181578,
+       17.0652798,
+       -65.2293416,
+       18.0682622
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2A_MSIL2A_20221019T150721_R082_T19QHV_20240722T022633",
+      "properties": {
+       "datetime": "2022-10-19T15:07:21.024000Z",
+       "eo:cloud_cover": 9.173624,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2A"
+      }
+     },
+     {
+      "bbox": [
+       -66.18158,
+       17.06527968,
+       -65.22934,
+       18.06826221
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2A_MSIL2A_20221019T150721_R082_T19QHV_20221020T014934",
+      "properties": {
+       "datetime": "2022-10-19T15:07:21.024000Z",
+       "eo:cloud_cover": 12.586105,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2A"
+      }
+     },
+     {
+      "bbox": [
+       -66.1675963,
+       17.9635893,
+       -65.1100978,
+       18.9705989
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2A_MSIL2A_20221019T150721_R082_T19QHA_20240722T022633",
+      "properties": {
+       "datetime": "2022-10-19T15:07:21.024000Z",
+       "eo:cloud_cover": 6.791051,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2A"
+      }
+     },
+     {
+      "bbox": [
+       -66.1676,
+       17.96358912,
+       -65.11011,
+       18.97059889
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2A_MSIL2A_20221019T150721_R082_T19QHA_20221020T032015",
+      "properties": {
+       "datetime": "2022-10-19T15:07:21.024000Z",
+       "eo:cloud_cover": 8.712976,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2A"
+      }
+     }
+    ],
+    "links": [
+     {
+      "body": {
+       "bbox": [
+        -66.06773,
+        17.984595,
+        -66.02773,
+        18.024595
+       ],
+       "collections": [
+        "sentinel-2-l2a"
+       ],
+       "datetime": "2022-10-01T00:00:00Z/2022-10-31T23:59:59Z",
+       "limit": 10,
+       "token": "next:73656e74696e656c2d322d6c3261:5332415f4d53494c32415f3230323231303139543135303732315f523038325f5431395148415f323032323130323054303332303135"
+      },
+      "href": "https://planetarycomputer.microsoft.com/api/stac/v1/search?collections=sentinel-2-l2a",
+      "method": "POST",
+      "rel": "next",
+      "type": "application/geo+json"
+     }
+    ],
+    "type": "FeatureCollection"
+   },
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/search"
+  },
+  {
+   "body": {
+    "bbox": [
+     -66.06773,
+     17.984595,
+     -66.02773,
+     18.024595
+    ],
+    "collections": [
+     "sentinel-2-l2a"
+    ],
+    "datetime": "2022-10-01T00:00:00Z/2022-10-31T23:59:59Z",
+    "limit": 10,
+    "token": "next:73656e74696e656c2d322d6c3261:5332415f4d53494c32415f3230323231303139543135303732315f523038325f5431395148415f323032323130323054303332303135"
+   },
+   "response": {
+    "features": [
+     {
+      "bbox": [
+       -66.18158,
+       17.06548933,
+       -65.241974,
+       18.06826221
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2B_MSIL2A_20221014T150719_R082_T19QHV_20221015T082734",
+      "properties": {
+       "datetime": "2022-10-14T15:07:19.024000Z",
+       "eo:cloud_cover": 4.222769,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2B"
+      }
+     },
+     {
+      "bbox": [
+       -66.1676,
+       17.96380539,
+       -65.11011,
+       18.97059889
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2B_MSIL2A_20221014T150719_R082_T19QHA_20221015T090725",
+      "properties": {
+       "datetime": "2022-10-14T15:07:19.024000Z",
+       "eo:cloud_cover": 9.361277,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2B"
+      }
+     },
+     {
+      "bbox": [
+       -66.18158,
+       17.06548596,
+       -65.24216,
+       18.06826221
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2A_MSIL2A_20221009T150731_R082_T19QHV_20221010T014224",
+      "properties": {
+       "datetime": "2022-10-09T15:07:31.024000Z",
+       "eo:cloud_cover": 18.624286,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2A"
+      }
+     },
+     {
+      "bbox": [
+       -66.1676,
+       17.96381016,
+       -65.11011,
+       18.97059889
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2A_MSIL2A_20221009T150731_R082_T19QHA_20221010T022130",
+      "properties": {
+       "datetime": "2022-10-09T15:07:31.024000Z",
+       "eo:cloud_cover": 10.123949,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2A"
+      }
+     },
+     {
+      "bbox": [
+       -66.181578,
+       17.0654685,
+       -65.2407016,
+       18.0682622
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2B_MSIL2A_20221004T150719_R082_T19QHV_20240712T211254",
+      "properties": {
+       "datetime": "2022-10-04T15:07:19.024000Z",
+       "eo:cloud_cover": 6.413087,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2B"
+      }
+     },
+     {
+      "bbox": [
+       -66.18158,
+       17.06546838,
+       -65.24069,
+       18.06826221
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2B_MSIL2A_20221004T150719_R082_T19QHV_20221005T050644",
+      "properties": {
+       "datetime": "2022-10-04T15:07:19.024000Z",
+       "eo:cloud_cover": 8.978189,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2B"
+      }
+     },
+     {
+      "bbox": [
+       -66.1675963,
+       17.9637837,
+       -65.1100978,
+       18.9705989
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2B_MSIL2A_20221004T150719_R082_T19QHA_20240712T211254",
+      "properties": {
+       "datetime": "2022-10-04T15:07:19.024000Z",
+       "eo:cloud_cover": 8.453955,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2B"
+      }
+     },
+     {
+      "bbox": [
+       -66.1676,
+       17.96378354,
+       -65.11011,
+       18.97059889
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2B_MSIL2A_20221004T150719_R082_T19QHA_20221005T041732",
+      "properties": {
+       "datetime": "2022-10-04T15:07:19.024000Z",
+       "eo:cloud_cover": 10.907914,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2B"
+      }
+     }
+    ],
+    "links": [],
+    "type": "FeatureCollection"
+   },
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/search?collections=sentinel-2-l2a"
+  },
+  {
+   "body": {
+    "bbox": [
+     -66.06773,
+     17.984595,
+     -66.02773,
+     18.024595
+    ],
+    "collections": [
+     "landsat-c2-l2"
+    ],
+    "datetime": "2022-10-01T00:00:00Z/2022-10-31T23:59:59Z",
+    "limit": 10
+   },
+   "response": {
+    "features": [
+     {
+      "bbox": [
+       -67.76261142,
+       17.72429449,
+       -65.58887683,
+       19.83685551
+      ],
+      "collection": "landsat-c2-l2",
+      "id": "LC09_L2SP_005047_20221025_02_T1",
+      "properties": {
+       "datetime": "2022-10-25T14:50:40.589730Z",
+       "eo:cloud_cover": 46.24,
+       "gsd": 30,
+       "instruments": [
+        "oli",
+        "tirs"
+       ],
+       "platform": "landsat-9"
+      }
+     },
+     {
+      "bbox": [
+       -66.57292033,
+       16.26746449,
+       -64.38038806,
+       18.40999551
+      ],
+      "collection": "landsat-c2-l2",
+      "id": "LC09_L2SP_004048_20221018_02_T1",
+      "properties": {
+       "datetime": "2022-10-18T14:44:53.476249Z",
+       "eo:cloud_cover": 8.89,
+       "gsd": 30,
+       "instruments": [
+        "oli",
+        "tirs"
+       ],
+       "platform": "landsat-9"
+      }
+     },
+     {
+      "bbox": [
+       -68.06129034,
+       16.28298447,
+       -65.90751806,
+       18.39377553
+      ],
+      "collection": "landsat-c2-l2",
+      "id": "LC08_L2SP_005048_20221017_02_T1",
+      "properties": {
+       "datetime": "2022-10-17T14:51:09.781299Z",
+       "eo:cloud_cover": 7.36,
+       "gsd": 30,
+       "instruments": [
+        "oli",
+        "tirs"
+       ],
+       "platform": "landsat-8"
+      }
+     },
+     {
+      "bbox": [
+       -67.74281142,
+       17.72395449,
+       -65.56885683,
+       19.83671551
+      ],
+      "collection": "landsat-c2-l2",
+      "id": "LC08_L2SP_005047_20221017_02_T1",
+      "properties": {
+       "datetime": "2022-10-17T14:50:45.873315Z",
+       "eo:cloud_cover": 12.91,
+       "gsd": 30,
+       "instruments": [
+        "oli",
+        "tirs"
+       ],
+       "platform": "landsat-8"
+      }
+     },
+     {
+      "bbox": [
+       -66.54747033,
+       16.26518449,
+       -64.35509805,
+       18.41289551
+      ],
+      "collection": "landsat-c2-l2",
+      "id": "LC08_L2SP_004048_20221010_02_T1",
+      "properties": {
+       "datetime": "2022-10-10T14:44:58.825075Z",
+       "eo:cloud_cover": 42.34,
+       "gsd": 30,
+       "instruments": [
+        "oli",
+        "tirs"
+       ],
+       "platform": "landsat-8"
+      }
+     },
+     {
+      "bbox": [
+       -68.07533034,
+       16.28319447,
+       -65.92174806,
+       18.39113553
+      ],
+      "collection": "landsat-c2-l2",
+      "id": "LC09_L2SP_005048_20221009_02_T1",
+      "properties": {
+       "datetime": "2022-10-09T14:51:00.289657Z",
+       "eo:cloud_cover": 13.23,
+       "gsd": 30,
+       "instruments": [
+        "oli",
+        "tirs"
+       ],
+       "platform": "landsat-9"
+      }
+     },
+     {
+      "bbox": [
+       -67.75694142,
+       17.72685449,
+       -65.58029683,
+       19.83681551
+      ],
+      "collection": "landsat-c2-l2",
+      "id": "LC09_L2SP_005047_20221009_02_T1",
+      "properties": {
+       "datetime": "2022-10-09T14:50:36.385934Z",
+       "eo:cloud_cover": 18.97,
+       "gsd": 30,
+       "instruments": [
+        "oli",
+        "tirs"
+       ],
+       "platform": "landsat-9"
+      }
+     },
+     {
+      "bbox": [
+       -66.56158033,
+       16.26765449,
+       -64.36915806,
+       18.41008551
+      ],
+      "collection": "landsat-c2-l2",
+      "id": "LC09_L2SP_004048_20221002_02_T1",
+      "properties": {
+       "datetime": "2022-10-02T14:44:47.891266Z",
+       "eo:cloud_cover": 3.39,
+       "gsd": 30,
+       "instruments": [
+        "oli",
+        "tirs"
+       ],
+       "platform": "landsat-9"
+      }
+     },
+     {
+      "bbox": [
+       -68.08656034,
+       16.28335447,
+       -65.93303806,
+       18.39390553
+      ],
+      "collection": "landsat-c2-l2",
+      "id": "LC08_L2SP_005048_20221001_02_T2",
+      "properties": {
+       "datetime": "2022-10-01T14:51:15.151482Z",
+       "eo:cloud_cover": 44.19,
+       "gsd": 30,
+       "instruments": [
+        "oli",
+        "tirs"
+       ],
+       "platform": "landsat-8"
+      }
+     },
+     {
+      "bbox": [
+       -67.76544142,
+       17.72434449,
+       -65.59173683,
+       19.83687551
+      ],
+      "collection": "landsat-c2-l2",
+      "id": "LC08_L2SP_005047_20221001_02_T2",
+      "properties": {
+       "datetime": "2022-10-01T14:50:51.256206Z",
+       "eo:cloud_cover": 86.26,
+       "gsd": 30,
+       "instruments": [
+        "oli",
+        "tirs"
+       ],
+       "platform": "landsat-8"
+      }
+     }
+    ],
+    "links": [],
+    "type": "FeatureCollection"
+   },
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/search"
+  },
+  {
+   "body": {
+    "bbox": [
+     -66.06773,
+     17.984595,
+     -66.02773,
+     18.024595
+    ],
+    "collections": [
+     "naip"
+    ],
+    "datetime": "2022-10-01T00:00:00Z/2022-10-31T23:59:59Z",
+    "limit": 10
+   },
+   "response": {
+    "features": [
+     {
+      "bbox": [
+       -66.128891,
+       17.99632,
+       -66.058587,
+       18.066199
+      ],
+      "collection": "naip",
+      "id": "pr_m_1806664_sw_19_030_20221017_20230329",
+      "properties": {
+       "datetime": "2022-10-17T16:00:00Z",
+       "gsd": 0.3
+      }
+     },
+     {
+      "bbox": [
+       -66.066414,
+       17.996298,
+       -65.996063,
+       18.066221
+      ],
+      "collection": "naip",
+      "id": "pr_m_1806664_se_19_030_20221017_20230329",
+      "properties": {
+       "datetime": "2022-10-17T16:00:00Z",
+       "gsd": 0.3
+      }
+     },
+     {
+      "bbox": [
+       -66.128885,
+       17.933822,
+       -66.058592,
+       18.003696
+      ],
+      "collection": "naip",
+      "id": "pr_m_1706608_nw_19_030_20221014_20230329",
+      "properties": {
+       "datetime": "2022-10-14T16:00:00Z",
+       "gsd": 0.3
+      }
+     },
+     {
+      "bbox": [
+       -66.066408,
+       17.933801,
+       -65.996069,
+       18.003718
+      ],
+      "collection": "naip",
+      "id": "pr_m_1706608_ne_19_030_20221014_20230329",
+      "properties": {
+       "datetime": "2022-10-14T16:00:00Z",
+       "gsd": 0.3
+      }
+     }
+    ],
+    "links": [],
+    "type": "FeatureCollection"
+   },
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/search"
+  },
+  {
+   "body": {
+    "bbox": [
+     -66.574948,
+     18.345922,
+     -66.534948,
+     18.385922
+    ],
+    "collections": [
+     "sentinel-2-l2a"
+    ],
+    "datetime": "2022-10-01T00:00:00Z/2022-10-31T23:59:59Z",
+    "limit": 10
+   },
+   "response": {
+    "features": [
+     {
+      "bbox": [
+       -67.11151,
+       17.9780613,
+       -66.05847,
+       18.9827755
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2A_MSIL2A_20221029T150721_R082_T19QGA_20221030T033854",
+      "properties": {
+       "datetime": "2022-10-29T15:07:21.024000Z",
+       "eo:cloud_cover": 89.748049,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2A"
+      }
+     },
+     {
+      "bbox": [
+       -67.11151,
+       17.9780613,
+       -66.05847,
+       18.9827755
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2B_MSIL2A_20221024T150719_R082_T19QGA_20221025T214856",
+      "properties": {
+       "datetime": "2022-10-24T15:07:19.024000Z",
+       "eo:cloud_cover": 49.287876,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2B"
+      }
+     },
+     {
+      "bbox": [
+       -67.1115121,
+       17.9780613,
+       -66.0584775,
+       18.9827755
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2A_MSIL2A_20221019T150721_R082_T19QGA_20240722T022633",
+      "properties": {
+       "datetime": "2022-10-19T15:07:21.024000Z",
+       "eo:cloud_cover": 12.685943,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2A"
+      }
+     },
+     {
+      "bbox": [
+       -67.11151,
+       17.9780613,
+       -66.05847,
+       18.9827755
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2A_MSIL2A_20221019T150721_R082_T19QGA_20221020T013014",
+      "properties": {
+       "datetime": "2022-10-19T15:07:21.024000Z",
+       "eo:cloud_cover": 17.248647,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2A"
+      }
+     },
+     {
+      "bbox": [
+       -67.11151,
+       17.9780613,
+       -66.05847,
+       18.9827755
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2B_MSIL2A_20221014T150719_R082_T19QGA_20221015T101612",
+      "properties": {
+       "datetime": "2022-10-14T15:07:19.024000Z",
+       "eo:cloud_cover": 19.82647,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2B"
+      }
+     },
+     {
+      "bbox": [
+       -67.11151,
+       17.9780613,
+       -66.05847,
+       18.9827755
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2A_MSIL2A_20221009T150731_R082_T19QGA_20221010T012501",
+      "properties": {
+       "datetime": "2022-10-09T15:07:31.024000Z",
+       "eo:cloud_cover": 41.644245,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2A"
+      }
+     },
+     {
+      "bbox": [
+       -67.1115121,
+       17.9780613,
+       -66.0584775,
+       18.9827755
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2B_MSIL2A_20221004T150719_R082_T19QGA_20240712T211254",
+      "properties": {
+       "datetime": "2022-10-04T15:07:19.024000Z",
+       "eo:cloud_cover": 13.200726,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2B"
+      }
+     },
+     {
+      "bbox": [
+       -67.11151,
+       17.9780613,
+       -66.05847,
+       18.9827755
+      ],
+      "collection": "sentinel-2-l2a",
+      "id": "S2B_MSIL2A_20221004T150719_R082_T19QGA_20221005T043228",
+      "properties": {
+       "datetime": "2022-10-04T15:07:19.024000Z",
+       "eo:cloud_cover": 17.890617,
+       "instruments": [
+        "msi"
+       ],
+       "platform": "Sentinel-2B"
+      }
+     }
+    ],
+    "links": [],
+    "type": "FeatureCollection"
+   },
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/search"
+  },
+  {
+   "body": {
+    "bbox": [
+     -66.574948,
+     18.345922,
+     -66.534948,
+     18.385922
+    ],
+    "collections": [
+     "landsat-c2-l2"
+    ],
+    "datetime": "2022-10-01T00:00:00Z/2022-10-31T23:59:59Z",
+    "limit": 10
+   },
+   "response": {
+    "features": [
+     {
+      "bbox": [
+       -67.76261142,
+       17.72429449,
+       -65.58887683,
+       19.83685551
+      ],
+      "collection": "landsat-c2-l2",
+      "id": "LC09_L2SP_005047_20221025_02_T1",
+      "properties": {
+       "datetime": "2022-10-25T14:50:40.589730Z",
+       "eo:cloud_cover": 46.24,
+       "gsd": 30,
+       "instruments": [
+        "oli",
+        "tirs"
+       ],
+       "platform": "landsat-9"
+      }
+     },
+     {
+      "bbox": [
+       -67.74281142,
+       17.72395449,
+       -65.56885683,
+       19.83671551
+      ],
+      "collection": "landsat-c2-l2",
+      "id": "LC08_L2SP_005047_20221017_02_T1",
+      "properties": {
+       "datetime": "2022-10-17T14:50:45.873315Z",
+       "eo:cloud_cover": 12.91,
+       "gsd": 30,
+       "instruments": [
+        "oli",
+        "tirs"
+       ],
+       "platform": "landsat-8"
+      }
+     },
+     {
+      "bbox": [
+       -67.75694142,
+       17.72685449,
+       -65.58029683,
+       19.83681551
+      ],
+      "collection": "landsat-c2-l2",
+      "id": "LC09_L2SP_005047_20221009_02_T1",
+      "properties": {
+       "datetime": "2022-10-09T14:50:36.385934Z",
+       "eo:cloud_cover": 18.97,
+       "gsd": 30,
+       "instruments": [
+        "oli",
+        "tirs"
+       ],
+       "platform": "landsat-9"
+      }
+     },
+     {
+      "bbox": [
+       -67.76544142,
+       17.72434449,
+       -65.59173683,
+       19.83687551
+      ],
+      "collection": "landsat-c2-l2",
+      "id": "LC08_L2SP_005047_20221001_02_T2",
+      "properties": {
+       "datetime": "2022-10-01T14:50:51.256206Z",
+       "eo:cloud_cover": 86.26,
+       "gsd": 30,
+       "instruments": [
+        "oli",
+        "tirs"
+       ],
+       "platform": "landsat-8"
+      }
+     }
+    ],
+    "links": [],
+    "type": "FeatureCollection"
+   },
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/search"
+  },
+  {
+   "body": {
+    "bbox": [
+     -66.574948,
+     18.345922,
+     -66.534948,
+     18.385922
+    ],
+    "collections": [
+     "naip"
+    ],
+    "datetime": "2022-10-01T00:00:00Z/2022-10-31T23:59:59Z",
+    "limit": 10
+   },
+   "response": {
+    "features": [
+     {
+      "bbox": [
+       -66.628726,
+       18.308975,
+       -66.558748,
+       18.378544
+      ],
+      "collection": "naip",
+      "id": "pr_m_1806644_nw_19_030_20221018_20230329",
+      "properties": {
+       "datetime": "2022-10-18T16:00:00Z",
+       "gsd": 0.3
+      }
+     },
+     {
+      "bbox": [
+       -66.566251,
+       18.308954,
+       -66.496224,
+       18.378564
+      ],
+      "collection": "naip",
+      "id": "pr_m_1806644_ne_19_030_20221018_20230329",
+      "properties": {
+       "datetime": "2022-10-18T16:00:00Z",
+       "gsd": 0.3
+      }
+     },
+     {
+      "bbox": [
+       -66.62873,
+       18.371472,
+       -66.558743,
+       18.441043
+      ],
+      "collection": "naip",
+      "id": "pr_m_1806636_sw_19_030_20221018_20230329",
+      "properties": {
+       "datetime": "2022-10-18T16:00:00Z",
+       "gsd": 0.3
+      }
+     },
+     {
+      "bbox": [
+       -66.566255,
+       18.371452,
+       -66.49622,
+       18.441067
+      ],
+      "collection": "naip",
+      "id": "pr_m_1806636_se_19_030_20221018_20230329",
+      "properties": {
+       "datetime": "2022-10-18T16:00:00Z",
+       "gsd": 0.3
+      }
+     }
+    ],
+    "links": [],
+    "type": "FeatureCollection"
+   },
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/search"
+  }
+ ],
+ "provenance": "Real anonymous STAC search responses from the Microsoft Planetary Computer catalog, recorded once with catalog_stac.search_site. Each feature is trimmed to id, collection, bbox and the properties the reader uses (datetime, start_datetime, eo:cloud_cover, platform, instruments, gsd); assets, geometry, links other than the next link and all other fields are dropped. Metadata only: no asset link was requested and no pixel was fetched. The catalog may change its items later.",
+ "recorded_on": "2026-12-11",
+ "request": {
+  "collections": [
+   "sentinel-2-l2a",
+   "landsat-c2-l2",
+   "naip"
+  ],
+  "end": "2022-10-31",
+  "page_limit": 10,
+  "sites": [
+   "EPA_LMOP:2024-09:2342",
+   "EPA_LMOP:2024-09:2348"
+  ],
+  "start": "2022-10-01"
+ },
+ "schema_version": "spiderweb.catalog_exchange_recording.v1"
+}

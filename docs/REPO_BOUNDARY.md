@@ -24,17 +24,22 @@ doesn't drift back into split authority with the hub.
   off-shore access-point records that are candidates or better, each with a
   candidate, producer-local identity (`spiderweb/access_points/hub_export.py`;
   `docs/ACCESS_POINT_REGISTRIES.md`, "Export to the federation hub").
-- **Site imagery observations** (implemented offline; live acquisition is a fail-closed
-  stub): provisional dated-scene timelines for sites that another producer registers,
-  built by `spiderweb/site_timeline/` and exported as hub `observations` rows only when
-  `scripts/federation_export.py --site-imagery-timeline` is given. Tests and the
+- **Site imagery observations** (implemented offline; live pixel acquisition is a
+  fail-closed stub): provisional dated-scene timelines for sites that another producer
+  registers, built by `spiderweb/site_timeline/` and exported as hub `observations` rows
+  only when `scripts/federation_export.py --site-imagery-timeline` is given. Tests and the
   `scripts/build_site_imagery_timeline.py` command run on synthetic fixtures; live
   Sentinel-2 acquisition needs credentials supplied through environment variables and is
-  not wired. Contract: `docs/contracts/SITE_IMAGERY_TIMELINE.md`. This is an interim
-  path: hub ADR 0006 (Accepted, 2026-07-29) moves satellite-provider acquisition,
+  not wired. A separate, metadata-only scene inventory
+  (`scripts/build_scene_inventory.py`, `spiderweb/site_timeline/catalog_stac.py`) can list
+  the dated scenes the Planetary Computer STAC catalog holds for a site, anonymously and
+  only when `--live` is named; it fetches no pixel, signs no asset, exports no hub row and
+  is not evidence of what a site was used for. Contract:
+  `docs/contracts/SITE_IMAGERY_TIMELINE.md`. This is an interim path: hub ADR 0006 (Accepted, 2026-07-29) moves satellite-provider acquisition,
   credentials and caching into `thehub-pr`, and it names `thehub-pr` and `skywatcher-pr`,
   not this repo. `spiderweb/site_timeline/adapters.py` is the single seam to replace
-  when the hub acquisition runtime ships.
+  when the hub acquisition runtime ships, and `catalog_stac.py` is the reader to move or
+  retire with it.
 - **NOAA aerial imagery display** (diagnostic app only): `server/backend/eri_imagery.py`
   renders map tiles and image footprints from the public, credential-free NOAA
   Emergency Response Imagery bucket for the flights registered in
