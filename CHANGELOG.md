@@ -10,6 +10,13 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Added
+- **Visualization engine adapters (`viz_engine/adapters/`).** Read-only adapters turn a
+  frozen copy of AguaYLuz's aquifer-band registry (wells, with caller-supplied
+  coordinates) and ILAP cluster records into pinned snapshots. Nothing is invented:
+  records without coordinates or geometry are skipped and listed in the receipt, ILAP
+  clusters are always `inferred`, and the top-down map gains an `areas` layer. A well
+  without a depth is drawn at the surface only. Still fixture-only. See
+  `docs/GEOSPATIAL_VISUALIZATION_ENGINE.md`.
 - **Links open a module.** The open module is kept in the URL fragment
   (`#mod=spatial`), so a shared link lands on that module instead of Command; a
   Spatial map link (`#map=…&eri=…`) without `mod` also opens the map. Tabs switch
@@ -159,6 +166,12 @@ GitHub Release using the matching section below (T6-53).
   +1.09 m; receipt `evidence/dem_sources/vertical_datums_2026-11-24/`.
 
 ### Changed
+- `spiderweb/access_points/products.DownloadSession` takes an opt-in
+  `allow_undeclared_length`. Off by default, so a response with no declared
+  length is still refused. When on, the body is streamed and aborted, the
+  partial file deleted, the moment it passes the remaining ceiling or the
+  catalogue's stated size, and the manifest records
+  `length_declared_by_server: false`.
 - The DEM merge policy also keeps collection epochs apart. Products that otherwise
   merge but whose acquisition windows do not overlap become separate layers of one
   group, as products on different geoids already were. Both cases now return
@@ -178,6 +191,14 @@ GitHub Release using the matching section below (T6-53).
   `tools/pr_dem_batch_runner.py` forwards the flag.
 
 ### Notes
+- The W00247 seabed depressions are not replicated by an independent source.
+  GMRT 4.5.1 credits two processed cruises over them (RB0604, 2006; EX1502L3,
+  2015). Its grid, fetched under the owner's grant of 2026-12-09 (66,174 bytes),
+  shows none of the three within 64 m. Its seabed at their deepest points is
+  about 5 m shallower than W00247's floors, while the rims roughly agree. The
+  NCCOS inquiry was sent from the owner's mailbox the same day. Evidence is in
+  `evidence/access_points/real_survey/2026-12-09-gmrt/`; no registry record
+  changed.
 - Open leads for an independent second survey of the W00247 depressions,
   2026-12-06:
   - the NCCOS inquiry now sits unsent in the owner's mailbox;

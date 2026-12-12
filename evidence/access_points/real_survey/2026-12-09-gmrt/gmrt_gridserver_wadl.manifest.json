@@ -1,0 +1,14 @@
+{
+  "headers": {
+    "Content-Length": "11291",
+    "Content-Type": "application/vnd.sun.wadl+xml",
+    "Date": "Wed, 09 Dec 2026 14:53:21 GMT",
+    "ETag": "\"2c1b-661bcb8c18274\"",
+    "Last-Modified": "Thu, 03 Dec 2026 15:50:41 GMT"
+  },
+  "request_url": "https://www.gmrt.org/services/GridServer/wadl",
+  "response_sha256": "14614b31e2518df84ee3685b8278369d98cf80cc4ba4f0cb3c5560ccc05f9d7b",
+  "response_size": 11291,
+  "retrieved_utc": "2026-12-09T14:53:21.018468+00:00",
+  "status": 200
+}

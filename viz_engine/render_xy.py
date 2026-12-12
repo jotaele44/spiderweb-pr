@@ -11,7 +11,19 @@ from .snapshot import Snapshot
 from .svg import Svg
 from .validate import check_extent_coverage, evidence_of
 
-DEFAULT_LAYERS = ["terrain", "waterbody", "hydro_network", "wells", "connections"]
+LAYER_ORDER = ["terrain", "waterbody", "areas", "hydro_network", "wells", "connections"]
+
+
+def default_layers(snap: Snapshot) -> list[str]:
+    """Every layer kind present in the snapshot; terrain only when there is a DEM."""
+    kinds = {d.get("kind") for d in snap.layers.values()}
+    return [
+        k
+        for k in LAYER_ORDER
+        if k == "terrain" and "raster_dem" in kinds or k != "terrain" and k in kinds
+    ]
+
+
 UNKNOWN_STYLE = ("#ffffff", "#888888")
 
 
@@ -24,7 +36,7 @@ def render_xy(
     snap: Snapshot, config: dict[str, Any], render_id: str, issues: list[dict[str, Any]]
 ):
     w, s, e, n = config.get("extent") or snap.manifest["extent"]
-    layers = config.get("layers", DEFAULT_LAYERS)
+    layers = config.get("layers") or default_layers(snap)
     date = config.get("date")
     width = int(config.get("width", 800))
     lat0 = (s + n) / 2
@@ -95,6 +107,15 @@ def render_xy(
                     UNKNOWN_STYLE if ev == "unknown" else ("#9ecae1", "#08519c")
                 )
                 svg.polygon(ring, fill, stroke, 'fill-opacity="0.8"')
+                note(f, layer, "polygon")
+            elif kind == "areas":
+                ring = [px(*c) for c in geom["coordinates"][0]]
+                fill, stroke = (
+                    UNKNOWN_STYLE if ev == "unknown" else ("#fdd0a2", "#c77700")
+                )
+                svg.polygon(
+                    ring, fill, stroke, 'fill-opacity="0.35" stroke-dasharray="3 4"'
+                )
                 note(f, layer, "polygon")
             elif kind == "hydro_network":
                 colour = "#888888" if ev == "unknown" else "#1f78b4"

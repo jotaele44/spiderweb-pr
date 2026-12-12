@@ -112,6 +112,12 @@ geo = [
 dem = [
     "rasterio>=1.4,<2",
 ]
+# Lidar point-cloud reads (scripts/attribute_lidar_2016_offsets.py fetch): laspy
+# opens LAS/LAZ over HTTP byte ranges, lazrs decompresses LAZ chunks. The script's
+# analysis step and its tests need neither.
+lidar = [
+    "laspy[lazrs]>=2.5,<3",
+]
 # Embedded spatial SQL (spiderweb/spatial/duckdb_engine.py). DuckDB's `spatial`
 # extension is loaded at runtime (INSTALL/LOAD), not a separate pip package.
 # Deliberately not Spark/Sedona/Wherobots: every dataset here is PR-scoped and
@@ -123,7 +129,7 @@ spatial = [
 ]
 # Convenience union of every runtime subsystem (gebco is already in base).
 all = [
-    "spiderweb-pr[airspace,rag,earthgpt,server,federation,imagery,geo,dem,remote_monitoring,spatial]",
+    "spiderweb-pr[airspace,rag,earthgpt,server,federation,imagery,geo,dem,lidar,remote_monitoring,spatial]",
 ]
 dev = [
     "pytest>=9.0.2,<10",
