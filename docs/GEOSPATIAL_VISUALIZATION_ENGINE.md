@@ -9,10 +9,11 @@ never evidence of a connection.**
 
 `DESIGN-IMPLEMENTED / FIXTURE-CERTIFIED / NOT ACTIVATED`. The engine is exercised
 only against the synthetic snapshot in `tests/fixtures/viz/pilot_snapshot/`
-(invented data; it says nothing about real Puerto Rico hydrology). No real
-snapshot adapter exists yet, nothing is wired into the desktop app or API, and no
-production path calls it. Real-data wiring (NHD flowlines, 3DEP/GEBCO DEM, the
-AguaYLuz and ILAP adapters) is a later change; the NHD/NID acquisition gates in
+(invented data; it says nothing about real Puerto Rico hydrology) and against tiny
+fixture copies of the AguaYLuz and ILAP sources. Two adapters exist (below) but they
+are read-only helpers that nothing calls in production; nothing is wired into the
+desktop app or API. Real-data wiring (NHD flowlines, 3DEP/GEBCO DEM, real well
+coordinates and ILAP cluster geometry) is a later change; the NHD/NID acquisition gates in
 `docs/PR_HYDROGRAPHY_MAX_VECTOR_STATUS_v0_1.md` are still open.
 
 ## Ownership
@@ -91,6 +92,7 @@ output directory cannot be exported under an earlier run's `PASS`.
 | `DISCONNECTED_SEGMENT` | a segment is not in the main network and is not `network_role: isolated_declared` |
 | `MISSING_RASTER_COVERAGE` / `NO_RASTER` | the map extent, transect or a well falls outside the DEM or on nodata, or there is no DEM (a 3D run without a DEM still writes an empty glTF scene and a `FAIL` receipt) |
 | `UNSUPPORTED_CONNECTION` / `CONNECTION_ENDPOINT_MISSING` | see above |
+| `WELL_DEPTH_UNKNOWN` (warning) | a well has no `depth_ft`; it is shown at the surface only |
 | `DEPTH_REFERENCE_UNSUPPORTED` | a well's depth reference is not `below_land_surface` |
 
 A layer file whose bytes no longer match the manifest is rejected before any
@@ -108,6 +110,23 @@ output hash. Output is byte-reproducible: SVG and glTF are written by stdlib cod
 with fixed number formatting and no timestamps, and tests render twice and compare
 bytes.
 
+## Adapters (`viz_engine/adapters/`)
+
+An adapter reads a frozen copy of a source read-only, writes a new snapshot directory
+and pins it. It never invents data: a record without what the renderer needs is left
+out and listed under the layer's `source.skipped`, which the receipt carries.
+
+| Adapter | Source | Result |
+|---|---|---|
+| `AguaYLuzAquiferAdapter` | AguaYLuz `aquifer_band_registry.jsonl` (+ optional receipt) and a caller-supplied `viz_well_locations/v1` file | `wells` layer; latest revision per well; PRDNER/USGS condition bands, tier T2, carried in the properties. The registry has **no coordinates and no hole depth**, so a well is drawn only when the locations file gives it a position; evidence for that position is whatever the locations file declares, else `unknown`. With no usable well the adapter raises `AdapterError`. |
+| `IlapClusterAdapter` | JSON list or `{"ilap_clusters": [...]}` shaped like `schemas/ilap_cluster.schema.json` | `areas` layer (Polygon only). A cluster is analytic, so it is always `inferred` whatever its evidence tier, and keeps `CANDIDATE_NOT_IDENTITY`. Rejected clusters, clusters without geometry and non-Polygon geometry are skipped. ILAP corridor candidates are not turned into connections. Today the repo holds no cluster geometry (`ilap_clusters: []`), so real input raises `AdapterError`. |
+
+Both write a planimetric snapshot (vertical datum `NOT_APPLICABLE`): the top-down map
+works, section and 3D report `NO_RASTER` until a DEM is added. A well without
+`depth_ft` is drawn at the surface only (`WELL_DEPTH_UNKNOWN` warning; not drawn in 3D).
+When `layers` is not given, the top-down map draws every layer kind present, and the
+terrain only if the snapshot has a DEM.
+
 ## Contracts and fixtures
 
 - `schemas/viz_snapshot_v1.schema.json`, `viz_scene_v1.schema.json`,
@@ -115,13 +134,16 @@ bytes.
   artifacts and are deliberately not listed in `schemas/schema_index.json`.
 - `tests/fixtures/viz/build_pilot_fixture.py` regenerates the synthetic snapshot and
   scene configs.
-- Tests: `tests/test_viz_engine.py`, `tests/test_viz_engine_negative.py`
-  (`make test-viz`).
+- `tests/fixtures/viz/adapters/` holds small copies of two AguaYLuz registry rows and
+  receipt, a synthetic well-locations file (coordinates are invented, evidence
+  `unknown`) and synthetic ILAP clusters.
+- Tests: `tests/test_viz_engine.py`, `tests/test_viz_engine_negative.py`,
+  `tests/test_viz_engine_adapters.py` (`make test-viz`).
 
 ## Not built yet
 
 PNG/GeoTIFF/GeoJSON/3D Tiles export, temporal wet/dry comparison, hydrostratigraphic
-layers and volumes, real-data snapshot adapters, and the interactive MapLibre/Cesium
+layers and volumes, real well coordinates and ILAP cluster geometry for the adapters, composing an adapter snapshot with a DEM, and the interactive MapLibre/Cesium
 front end (the existing `server/frontend/src/spatial/runtime/` runtimes are the
 intended consumers of the same scene and receipt JSON). Promoting any of this as a
 shared federation contract needs a `federation-spatial-impact/1.0` report and hub

@@ -1,0 +1,13 @@
+{
+ "schema": "viz_well_locations/v1",
+ "source": {
+  "authority": "SYNTHETIC FIXTURE coordinates; not the real well locations",
+  "retrieved": "n/a"
+ },
+ "wells": {
+  "175934066364800": {
+   "lat": 18.0,
+   "lon": -66.6
+  }
+ }
+}

@@ -117,22 +117,29 @@ def render_section(
         gk = ground[k]
         assert gk is not None  # wells are only kept where the DEM covers them
         x, ytop = px(d, gk)
-        depth_m = p["depth_ft"] * FT_TO_M
-        _, ybot = px(d, gk - depth_m)
-        svg.polyline([(x, ytop), (x, ybot)], "#7f2704", 3)
-        svg.text(x + 4, ytop - 4, f["id"], 9)
-        if p.get("depth_to_water_ft") is not None:
-            _, yw = px(d, ground[k] - p["depth_to_water_ft"] * FT_TO_M)
-            svg.polygon(
-                [(x - 5, yw - 6), (x + 5, yw - 6), (x, yw)], "#1f78b4", "#08306b"
-            )
-        anchor[f["id"]] = (x, (ytop + ybot) / 2)
+        if p.get("depth_ft") is None:
+            svg.circle(x, ytop, 3, "#fdae6b", "#7f2704")
+            svg.text(x + 4, ytop - 4, f["id"], 9)
+            anchor[f["id"]] = (x, ytop)
+            style = "well_surface_only"
+        else:
+            style = "well_bar"
+            depth_m = p["depth_ft"] * FT_TO_M
+            _, ybot = px(d, gk - depth_m)
+            svg.polyline([(x, ytop), (x, ybot)], "#7f2704", 3)
+            svg.text(x + 4, ytop - 4, f["id"], 9)
+            if p.get("depth_to_water_ft") is not None:
+                _, yw = px(d, gk - p["depth_to_water_ft"] * FT_TO_M)
+                svg.polygon(
+                    [(x - 5, yw - 6), (x + 5, yw - 6), (x, yw)], "#1f78b4", "#08306b"
+                )
+            anchor[f["id"]] = (x, (ytop + ybot) / 2)
         drawn.append(
             {
                 "id": f["id"],
                 "layer_id": "wells",
                 "evidence": evidence_of(f),
-                "style": "well_bar",
+                "style": style,
                 "observation_date": p.get("observation_date"),
             }
         )
