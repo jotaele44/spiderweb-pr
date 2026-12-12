@@ -429,3 +429,16 @@ button.source-row { width: 100%; border: 0; background: transparent; color: inhe
 .ap-note { margin: 4px 0; padding: 4px 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-size: 12px; }
 .ap-alert { margin: 4px 0; padding: 6px 8px; border: 1px solid var(--alert); background: var(--surface); color: var(--alert); font-size: 12px; }
 .transect-banner { font-weight: 600; }
+
+/* Visualization engine panel */
+.viz-panel h2 { margin: 0 0 4px; }
+.viz-form { display: grid; gap: 4px; margin: 6px 0; }
+.viz-form fieldset { margin: 0; padding: 4px 8px; border: 1px solid var(--line); }
+.viz-check { display: inline-flex; gap: 4px; margin-right: 10px; font-size: 12px; }
+.viz-artifact { max-width: 100%; border: 1px solid var(--line); background: #fff; }
+.viz-facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; margin: 4px 0; font-size: 12px; }
+.viz-facts dt { color: var(--muted); }
+.viz-facts dd { margin: 0; word-break: break-word; }
+.viz-issues { margin: 4px 0; padding-left: 18px; font-size: 12px; color: var(--alert); }
+.viz-warnings { color: var(--muted); }
+

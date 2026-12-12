@@ -1,0 +1,214 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { errorMessage } from "../accessPoints/accessPointsApi";
+import { ReceiptSummary } from "./ReceiptSummary";
+import {
+  absoluteUrl,
+  buildRequest,
+  fetchVizSnapshots,
+  layersForKinds,
+  postVizRender,
+  VIEW_TITLES,
+  VIEWS,
+  type VizRenderResponse,
+  type VizSnapshot,
+  type VizView,
+} from "./vizApi";
+
+type Availability =
+  | { status: "checking" }
+  | { status: "unavailable" }
+  | { status: "ready"; snapshots: VizSnapshot[] };
+
+type RenderState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "ready"; response: VizRenderResponse }
+  | { status: "error"; message: string };
+
+/**
+ * Renders a frozen snapshot with the visualization engine and shows the image
+ * next to its receipt. The engine is fixture-certified and the backend routes
+ * are off by default, so the panel hides itself when they are not there.
+ */
+export function VizPanel() {
+  const [availability, setAvailability] = useState<Availability>({ status: "checking" });
+  const [render, setRender] = useState<RenderState>({ status: "idle" });
+  const [snapshotId, setSnapshotId] = useState("");
+  const [view, setView] = useState<VizView>("xy");
+  const [unchecked, setUnchecked] = useState<string[]>([]);
+  const [date, setDate] = useState("");
+  const [verticalExaggeration, setVerticalExaggeration] = useState("5");
+  const [extent, setExtent] = useState("");
+  const [transect, setTransect] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchVizSnapshots()
+      .then((snapshots) => {
+        if (cancelled) return;
+        if (snapshots.length === 0) setAvailability({ status: "unavailable" });
+        else {
+          setAvailability({ status: "ready", snapshots });
+          setSnapshotId(snapshots[0].id);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setAvailability({ status: "unavailable" });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (availability.status !== "ready") return null;
+
+  const snapshot = availability.snapshots.find((s) => s.id === snapshotId) ?? availability.snapshots[0];
+  const allLayers = layersForKinds(snapshot.layers.map((layer) => layer.kind));
+  const layers = allLayers.filter((name) => !unchecked.includes(name));
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const built = buildRequest({
+      snapshot: snapshot.id,
+      view,
+      layers,
+      allLayers,
+      date,
+      verticalExaggeration,
+      extent,
+      transect,
+    });
+    if (!built.ok) {
+      setRender({ status: "error", message: built.message });
+      return;
+    }
+    setRender({ status: "loading" });
+    postVizRender(built.request)
+      .then((response) => setRender({ status: "ready", response }))
+      .catch((reason: unknown) => setRender({ status: "error", message: errorMessage(reason) }));
+  };
+
+  return (
+    <>
+    <div className="hr" />
+    <div className="viz-panel">
+      <h2>Visualization engine</h2>
+      <p className="ap-note" role="note">
+        Fixture-certified renderer. Each image carries a receipt; a drawn line is not evidence of a connection.
+      </p>
+      <form className="viz-form" onSubmit={submit}>
+        <label htmlFor="viz-snapshot">Snapshot</label>
+        <select
+          id="viz-snapshot"
+          value={snapshot.id}
+          onChange={(e) => {
+            setSnapshotId(e.target.value);
+            setUnchecked([]);
+          }}
+        >
+          {availability.snapshots.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.snapshot_id} {s.version}
+            </option>
+          ))}
+        </select>
+        <label htmlFor="viz-view">View</label>
+        <select id="viz-view" value={view} onChange={(e) => setView(e.target.value as VizView)}>
+          {VIEWS.map((v) => (
+            <option key={v} value={v}>
+              {VIEW_TITLES[v]}
+            </option>
+          ))}
+        </select>
+        <fieldset>
+          <legend>Layers</legend>
+          {allLayers.map((name) => (
+            <label key={name} className="viz-check">
+              <input
+                type="checkbox"
+                checked={!unchecked.includes(name)}
+                onChange={(e) => setUnchecked(e.target.checked ? unchecked.filter((n) => n !== name) : [...unchecked, name])}
+              />
+              {name}
+            </label>
+          ))}
+        </fieldset>
+        <label htmlFor="viz-date">Measurement date (optional)</label>
+        <input id="viz-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        {view !== "xy" && (
+          <>
+            <label htmlFor="viz-ve">Vertical exaggeration (1–50)</label>
+            <input
+              id="viz-ve"
+              type="number"
+              min={1}
+              max={50}
+              step={0.5}
+              value={verticalExaggeration}
+              onChange={(e) => setVerticalExaggeration(e.target.value)}
+            />
+          </>
+        )}
+        {view === "xy" && (
+          <>
+            <label htmlFor="viz-extent">Extent west,south,east,north (optional)</label>
+            <input id="viz-extent" type="text" value={extent} placeholder={snapshot.extent.join(",")} onChange={(e) => setExtent(e.target.value)} />
+          </>
+        )}
+        {view === "section" && (
+          <>
+            <label htmlFor="viz-transect">Transect lon,lat; lon,lat</label>
+            <input id="viz-transect" type="text" value={transect} onChange={(e) => setTransect(e.target.value)} />
+          </>
+        )}
+        <button type="submit" className="act" disabled={render.status === "loading"}>
+          Render
+        </button>
+      </form>
+      {render.status === "loading" && <p role="status">Rendering…</p>}
+      {render.status === "error" && (
+        <p className="ap-alert" role="alert">
+          Render failed: {render.message}
+        </p>
+      )}
+      {render.status === "ready" && <RenderResult response={render.response} />}
+    </div>
+    </>
+  );
+}
+
+function RenderResult({ response }: { response: VizRenderResponse }) {
+  const { receipt } = response;
+  const failed = response.status === "FAIL";
+  const isImage = receipt.output.file.endsWith(".svg");
+  const artifact = absoluteUrl(response.artifact_url);
+  const failedCodes = receipt.validation.issues.filter((i) => i.severity === "error").map((i) => i.code);
+  return (
+    <div className="viz-result">
+      {failed && (
+        <p className="ap-alert" role="alert">
+          Validation failed ({failedCodes.join(", ")}). The image is watermarked and cannot be exported.
+        </p>
+      )}
+      {isImage ? (
+        <img className="viz-artifact" src={artifact} alt={`${VIEW_TITLES[receipt.view]} of ${receipt.inputs.snapshot_id}`} />
+      ) : (
+        <p>
+          <a href={artifact} download>
+            Download the 3D scene (glTF)
+          </a>
+        </p>
+      )}
+      {response.publication_ready ? (
+        <a className="act" href={absoluteUrl(response.export_url)} download>
+          Export publication
+        </a>
+      ) : (
+        <button type="button" className="act" disabled>
+          Export blocked
+        </button>
+      )}
+      <ReceiptSummary receipt={receipt} />
+    </div>
+  );
+}

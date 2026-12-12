@@ -18,6 +18,7 @@ import asyncio
 import hashlib
 import json
 import logging
+import os
 import sqlite3
 import subprocess
 import sys
@@ -112,6 +113,16 @@ try:
     app.include_router(_geo_sar_router)
 except ImportError as exc:
     log.warning("GEO-SAR routes unavailable: %s", exc)
+
+# Geospatial visualization engine (/v1/viz/*). Fixture-certified and off by default:
+# the routes exist only when SPIDERWEB_VIZ_ENABLED=1. Guarded like the routers above.
+if os.environ.get("SPIDERWEB_VIZ_ENABLED") == "1":
+    try:
+        from server.backend.viz_api import create_router as _viz_router
+
+        app.include_router(_viz_router())
+    except Exception as exc:  # noqa: BLE001 — log and keep serving
+        log.warning("visualization engine routes unavailable: %s", exc)
 
 # In-memory job registry: job_id → subprocess.Popen
 _jobs: dict = {}
