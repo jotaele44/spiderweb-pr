@@ -8,7 +8,7 @@
   "properties": {
     "title": {"type": "string"},
     "extent": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
-    "layers": {"type": "array", "items": {"enum": ["terrain", "waterbody", "hydro_network", "wells", "connections"]}},
+    "layers": {"type": "array", "items": {"enum": ["terrain", "waterbody", "areas", "hydro_network", "wells", "connections"]}},
     "width": {"type": "integer", "minimum": 200, "maximum": 4000},
     "date": {"type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
     "vertical_exaggeration": {"type": "number", "exclusiveMinimum": 0, "maximum": 50},

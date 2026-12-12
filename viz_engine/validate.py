@@ -4,7 +4,7 @@ Codes: CRS_MISMATCH, DATUM_MISMATCH, UNIT_MISMATCH, DUPLICATE_FEATURE_ID,
 MERGED_ID_WITHOUT_ADJUDICATION, REVERSED_FLOW, DISCONNECTED_SEGMENT,
 MISSING_RASTER_COVERAGE, NO_RASTER, UNSUPPORTED_CONNECTION,
 CONNECTION_ENDPOINT_MISSING, UNKNOWN_EVIDENCE_CLASS, DEPTH_REFERENCE_UNSUPPORTED,
-UNSUPPORTED_VERTICAL_UNIT.
+UNSUPPORTED_VERTICAL_UNIT, WELL_DEPTH_UNKNOWN (warning).
 """
 
 from __future__ import annotations
@@ -238,6 +238,15 @@ def check_wells(snap: Snapshot) -> list[Issue]:
                     "DEPTH_REFERENCE_UNSUPPORTED",
                     f"well {f['id']} depth reference {ref!r}; only {SUPPORTED_DEPTH_REFERENCE!r} is supported",
                     [f["id"]],
+                )
+            )
+        if (f.get("properties") or {}).get("depth_ft") is None:
+            out.append(
+                issue(
+                    "WELL_DEPTH_UNKNOWN",
+                    f"well {f['id']} has no depth_ft; shown at the surface only",
+                    [f["id"]],
+                    "warning",
                 )
             )
     return out

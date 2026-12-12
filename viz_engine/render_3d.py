@@ -108,6 +108,17 @@ def render_3d(
                 }
             )
             continue
+        if p.get("depth_ft") is None:
+            drawn.append(
+                {
+                    "id": f["id"],
+                    "layer_id": "wells",
+                    "evidence": evidence_of(f),
+                    "style": "not_drawn",
+                    "observation_date": p.get("observation_date"),
+                }
+            )
+            continue
         top, bot = local(lon, lat, g), local(lon, lat, g - p["depth_ft"] * FT_TO_M)
         prims.append((f["id"], [top, bot], [0, 1], 1, "#7f2704", evidence_of(f)))
         anchors[f["id"]] = ((top[0] + bot[0]) / 2, (top[1] + bot[1]) / 2, top[2])

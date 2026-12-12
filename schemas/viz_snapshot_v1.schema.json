@@ -28,7 +28,7 @@
         "required": ["layer_id", "kind", "path", "sha256", "bytes", "crs", "vertical_datum", "source"],
         "properties": {
           "layer_id": {"type": "string"},
-          "kind": {"enum": ["raster_dem", "hydro_network", "waterbody", "wells", "connections"]},
+          "kind": {"enum": ["raster_dem", "hydro_network", "waterbody", "areas", "wells", "connections"]},
           "path": {"type": "string"},
           "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
           "bytes": {"type": "integer", "minimum": 0},

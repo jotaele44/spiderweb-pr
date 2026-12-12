@@ -10,6 +10,13 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Added
+- **Visualization engine adapters (`viz_engine/adapters/`).** Read-only adapters turn a
+  frozen copy of AguaYLuz's aquifer-band registry (wells, with caller-supplied
+  coordinates) and ILAP cluster records into pinned snapshots. Nothing is invented:
+  records without coordinates or geometry are skipped and listed in the receipt, ILAP
+  clusters are always `inferred`, and the top-down map gains an `areas` layer. A well
+  without a depth is drawn at the surface only. Still fixture-only. See
+  `docs/GEOSPATIAL_VISUALIZATION_ENGINE.md`.
 - **Links open a module.** The open module is kept in the URL fragment
   (`#mod=spatial`), so a shared link lands on that module instead of Command; a
   Spatial map link (`#map=…&eri=…`) without `mod` also opens the map. Tabs switch
