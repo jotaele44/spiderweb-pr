@@ -10,6 +10,14 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Added
+- **Visualization engine HTTP API and Spatial panel (off by default).** `/v1/viz/*`
+  (`server/backend/viz_api.py`) renders a registered snapshot and serves the image with
+  its receipt; it is mounted only when `SPIDERWEB_VIZ_ENABLED=1`. Snapshots are named by
+  id from one allow-listed directory, a failed validation is shown watermarked but never
+  exportable, and the artifact is served sandboxed. A panel in the Spatial module's 2D
+  mode (`server/frontend/src/spatial/viz/`) drives it and shows the receipt; it hides
+  itself when the routes are off. Fixture-only; no snapshot is registered by default. See
+  `docs/GEOSPATIAL_VISUALIZATION_ENGINE.md`.
 - **Visualization engine adapters (`viz_engine/adapters/`).** Read-only adapters turn a
   frozen copy of AguaYLuz's aquifer-band registry (wells, with caller-supplied
   coordinates) and ILAP cluster records into pinned snapshots. Nothing is invented:
