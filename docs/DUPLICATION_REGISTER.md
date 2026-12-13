@@ -97,7 +97,10 @@ while skywatcher-pr has no satellite-ingest pipeline and carries a self-containe
 validator and writer. The duplication is tolerated only while listed, and only until
 the hub acquisition runtime ships: hub ADR 0006 moves satellite-provider access,
 credentials and the imagery cache into `thehub-pr`. Nothing in `spiderweb/site_timeline/`
-edits `imagery/`.
+edits `imagery/`. The anonymous catalog reader `spiderweb/site_timeline/catalog_stac.py`
+was written here for this change (no sibling repository's code was copied), and `imagery/providers/` is not touched;
+it is interim for the same reason and is the module to move or retire when the hub
+acquisition runtime ships.
 
 **SATIM epoch model and temporal score.** `spiderweb/site_timeline/epoch.py` and
 `spiderweb/site_timeline/score.py` re-implement skywatcher-pr's mixed-epoch classes and

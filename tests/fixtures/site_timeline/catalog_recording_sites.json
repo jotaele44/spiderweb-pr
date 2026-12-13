@@ -1,0 +1,18 @@
+[
+  {
+    "external_site_id": "EPA_LMOP:2024-09:2342",
+    "producer_entity_id": "ent_6db14f6d105b4cfa826d6c71f657f761",
+    "name": "Arroyo Landfill",
+    "lat": 18.004595,
+    "lon": -66.04773,
+    "authority": "EPA_LMOP"
+  },
+  {
+    "external_site_id": "EPA_LMOP:2024-09:2348",
+    "producer_entity_id": "ent_cac5596ccec03ec7ba75e72576f09618",
+    "name": "Florida Landfill",
+    "lat": 18.365922,
+    "lon": -66.554948,
+    "authority": "EPA_LMOP"
+  }
+]
