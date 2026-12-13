@@ -1,0 +1,74 @@
+[
+  {
+    "external_site_id": "EPA_LMOP:2024-09:2342",
+    "producer_entity_id": "ent_6db14f6d105b4cfa826d6c71f657f761",
+    "name": "Arroyo Landfill",
+    "lat": 18.004595,
+    "lon": -66.04773,
+    "authority": "EPA_LMOP"
+  },
+  {
+    "external_site_id": "EPA_LMOP:2024-09:2354",
+    "producer_entity_id": "ent_4b31d60827813d5feadcdee25f95f976",
+    "name": "Juncos Landfill",
+    "lat": 18.250523,
+    "lon": -65.907025,
+    "authority": "EPA_LMOP"
+  },
+  {
+    "external_site_id": "EPA_LMOP:2024-09:1935",
+    "producer_entity_id": "ent_86567ee3d350c7267568c13fdf2a4889",
+    "name": "Toa Baja LF",
+    "lat": 18.421713,
+    "lon": -66.204524,
+    "authority": "EPA_LMOP"
+  },
+  {
+    "external_site_id": "EPA_LMOP:2024-09:2341",
+    "producer_entity_id": "ent_404077d8a031f1e22afc89fafdb7d31f",
+    "name": "Arecibo Landfill",
+    "lat": 18.465776,
+    "lon": -66.621264,
+    "authority": "EPA_LMOP"
+  },
+  {
+    "external_site_id": "EPA_LMOP:2024-09:2355",
+    "producer_entity_id": "ent_4bf3047de7e75a83b189d9bfa08710d7",
+    "name": "Lajas Landfill",
+    "lat": 17.989905,
+    "lon": -67.097804,
+    "authority": "EPA_LMOP"
+  },
+  {
+    "external_site_id": "EPA_LMOP:2024-09:2356",
+    "producer_entity_id": "ent_0ccc3d0dcc4568885c5496a1211730d2",
+    "name": "Moca Landfill",
+    "lat": 18.414632,
+    "lon": -67.116116,
+    "authority": "EPA_LMOP"
+  },
+  {
+    "external_site_id": "EPA_LMOP:2024-09:2348",
+    "producer_entity_id": "ent_cac5596ccec03ec7ba75e72576f09618",
+    "name": "Florida Landfill",
+    "lat": 18.365922,
+    "lon": -66.554948,
+    "authority": "EPA_LMOP"
+  },
+  {
+    "external_site_id": "EPA_LMOP:2024-09:2361",
+    "producer_entity_id": "ent_ea7db2e3b19289cc2afe30455f954f7d",
+    "name": "Vega Baja Landfill",
+    "lat": 18.478323,
+    "lon": -66.359764,
+    "authority": "EPA_LMOP"
+  },
+  {
+    "external_site_id": "EPA_LMOP:2024-09:2351",
+    "producer_entity_id": "ent_a4968a5b4ca3bc4cf4c006a465169542",
+    "name": "Isabela Landfill",
+    "lat": 18.477891,
+    "lon": -67.042169,
+    "authority": "EPA_LMOP"
+  }
+]

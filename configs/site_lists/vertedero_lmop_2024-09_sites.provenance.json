@@ -1,0 +1,101 @@
+{
+  "schema_version": "spiderweb.site_list_provenance.v1",
+  "site_list": "configs/site_lists/vertedero_lmop_2024-09_sites.json",
+  "registering_producer": "aguayluz-pr",
+  "registry": "Puerto Rico solid-waste (vertedero) site registry, aguayluz-pr ADR-0004 (status Proposed)",
+  "read_on": "2026-12-11",
+  "source_files": {
+    "repository": "aguayluz-pr",
+    "commit": "db94b7d72",
+    "files": {
+      "data/environmental_entities.jsonl": "e3b677c31cf670879190fc354b07c33ea1aadacd35fc70a0a1dabc300aa953b2",
+      "data/environmental_geometries.jsonl": "05bcdc72ef89962c19467d9b2f356b511a15d7696ad5865dda242de661f7534a"
+    }
+  },
+  "selection": "The nine landfills EPA's September 2016 closure table and LMOP disagree on or date-pass (Florida, Juncos, Toa Baja, Vega Baja; Arecibo, Isabela, Lajas, Moca) plus Arroyo, where they agree, as a control. Selection is by municipality name and is a candidate, never an identity.",
+  "coordinates": "Copied unchanged from the registry's SOURCE_SITE_GEOMETRY point of each LMOP record (EPA Landfill Methane Outreach Program, 2024-09 release). The registry declares no datum, method or precision for them, so none is asserted here: the sites are treated as coarse seeds and the search chip is the wide one.",
+  "id_rule": "producer_entity_id is ent_ plus the first 32 hex of sha256('landfill_site|<authority>|<authority_id>'), the rule aguayluz-pr's scripts/prii_export_utils.py fid applies at export time (scripts/federation_export.py). The registry never stores these ids; tests recompute them from this rule.",
+  "hub_snapshot": {
+    "repository": "thehub-pr",
+    "commit": "9092f70",
+    "file": "data/aggregate/entities.jsonl",
+    "file_sha256": "ce56f10938a68ac8e65915fa20d7cc8a0c28a8732e6949bb089360eac97715e4",
+    "landfill_site_rows": 20,
+    "checked_on": "2026-12-11",
+    "note": "Read from an old local clone: the hub could not be read live. Six of the nine ids are in it; Florida, Vega Baja and Isabela are not, although all nine are accepted in the registry. Whether the snapshot is older than the registry or those rows were not exported is not established."
+  },
+  "sites": [
+    {
+      "external_site_id": "EPA_LMOP:2024-09:2342",
+      "lmop_landfill_id": "2342",
+      "municipality": "Arroyo",
+      "entity_review_status": "accepted",
+      "geometry_review_status": "accepted",
+      "hub_snapshot_9092f70": "present"
+    },
+    {
+      "external_site_id": "EPA_LMOP:2024-09:2354",
+      "lmop_landfill_id": "2354",
+      "municipality": "Juncos",
+      "entity_review_status": "accepted",
+      "geometry_review_status": "accepted",
+      "hub_snapshot_9092f70": "present"
+    },
+    {
+      "external_site_id": "EPA_LMOP:2024-09:1935",
+      "lmop_landfill_id": "1935",
+      "municipality": "Toa Baja",
+      "entity_review_status": "accepted",
+      "geometry_review_status": "accepted",
+      "hub_snapshot_9092f70": "present"
+    },
+    {
+      "external_site_id": "EPA_LMOP:2024-09:2341",
+      "lmop_landfill_id": "2341",
+      "municipality": "Arecibo",
+      "entity_review_status": "accepted",
+      "geometry_review_status": "accepted",
+      "hub_snapshot_9092f70": "present"
+    },
+    {
+      "external_site_id": "EPA_LMOP:2024-09:2355",
+      "lmop_landfill_id": "2355",
+      "municipality": "Lajas",
+      "entity_review_status": "accepted",
+      "geometry_review_status": "accepted",
+      "hub_snapshot_9092f70": "present"
+    },
+    {
+      "external_site_id": "EPA_LMOP:2024-09:2356",
+      "lmop_landfill_id": "2356",
+      "municipality": "Moca",
+      "entity_review_status": "accepted",
+      "geometry_review_status": "accepted",
+      "hub_snapshot_9092f70": "present"
+    },
+    {
+      "external_site_id": "EPA_LMOP:2024-09:2348",
+      "lmop_landfill_id": "2348",
+      "municipality": "Florida",
+      "entity_review_status": "accepted",
+      "geometry_review_status": "accepted",
+      "hub_snapshot_9092f70": "absent"
+    },
+    {
+      "external_site_id": "EPA_LMOP:2024-09:2361",
+      "lmop_landfill_id": "2361",
+      "municipality": "Vega Baja",
+      "entity_review_status": "accepted",
+      "geometry_review_status": "accepted",
+      "hub_snapshot_9092f70": "absent"
+    },
+    {
+      "external_site_id": "EPA_LMOP:2024-09:2351",
+      "lmop_landfill_id": "2351",
+      "municipality": "Isabela",
+      "entity_review_status": "accepted",
+      "geometry_review_status": "accepted",
+      "hub_snapshot_9092f70": "absent"
+    }
+  ]
+}
