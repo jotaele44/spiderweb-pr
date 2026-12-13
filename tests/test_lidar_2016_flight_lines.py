@@ -280,6 +280,20 @@ def test_tile_offset_surfaces_finds_a_tilt_and_a_geoid_pattern() -> None:
     assert mod.tile_offset_surfaces(thin)["tiles"] == 0
 
 
+def test_nearest_cors_test_measures_from_the_closest_station() -> None:
+    x0, y0 = mod.CORS_2016["PRAR"]
+    # due south of PRAR, 2, 12, 22 and 25 km: no other station is nearer (PRGY lies 47 km south-west)
+    rows = [{"x_m": x0, "y_m": y0 - km * 1000, "kept_median_m": v}
+            for km, v in ((2, -0.07), (12, -0.10), (22, -0.13), (25, -0.01))]
+    out = mod.nearest_cors_test(rows)
+    assert out["stations"] == list(mod.CORS_2016) and out["km_range"] == [2.0, 25.0]
+    assert [r["tiles"] for r in out["by_km"]] == [1, 1, 2, 0]
+    assert out["by_km"][2]["median_m"] == -0.07 and out["by_km"][3]["median_m"] is None
+    # the median is -0.085: departures 0.015, 0.015, 0.045, 0.075 rise with distance
+    assert out["spearman_abs_departure"] == pytest.approx(mod.spearman([2, 12, 22, 25], [0.015, 0.015, 0.045, 0.075]), abs=1e-3)
+    assert mod.nearest_cors_test(rows[:2]) is None
+
+
 def test_bootstrap_is_seeded_and_brackets_the_difference() -> None:
     rng = np.random.default_rng(1)
     a, b = rng.normal(-0.2, 0.05, 80), rng.normal(-0.1, 0.05, 60)

@@ -49,7 +49,8 @@ Method
                   against left (a roll or smile in the line geometry, which strip adjustment
                   can hide where lines overlap, would show here with one sign);
     place      -- tile offsets against separation (how far apart tiles must be to differ), an
-                  island-wide plane, and the GEOID18 - GEOID12B change at each tile;
+                  island-wide plane, the GEOID18 - GEOID12B change at each tile, and distance
+                  from the 2016 GNSS base stations;
     agreement  --point cloud against the 2016 DEM at the same points; core-box points against
                   the DEM-based tile medians; the NOAA copy against the USGS copy on the tiles
                   read from USGS earlier (``fetch --source usgs``); NOAA's file-name date
@@ -129,6 +130,15 @@ COPC_LEVELS = 2             # octree levels 0..2 of each COPC tile
 NOAA_BLOCK = 1 << 20        # 1 MiB range reads from S3
 OPR_2016 = ("https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/"
             "TIFF/USGS_OPR_PR_PuertoRico_2015_{tile}.tif")
+# The ten CORS base stations the 2016 acquisition flew from (project report, Table 2; T2), in EPSG:6566 metres.
+# "Distances from base station to aircraft were kept to a maximum of 40 km." Which station each mission used is
+# not published, so a tile's nearest station is only where its nearest base was.
+CORS_2016 = {"PRAR": (177385.0822, 268319.5488), "PRGY": (159651.0549, 224127.6493), "PRHL": (229565.292, 260531.3419),
+             "PRJC": (140157.4015, 256417.8022), "PRLP": (259777.1193, 240110.3683), "PRFJ": (282657.2547, 254740.455),
+             "PRLT": (119984.3796, 225234.2837), "PRN4": (206801.2228, 227146.0813), "VITH": (354752.3682, 257065.5267),
+             "CRO1": (396088.4633, 192529.7392)}
+CORS_BINS_KM = (0, 10, 20, 30, 80)
+REPORT_2016_ETAG = "8ccde8d0ff55fca0a37b6793f667f791"     # read 2026-12-13 (Last-Modified 2022-12-08)
 REPORT_2016 = ("https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/"
                "reports/USGS_PuertoRico_QL2_Lidar_Project_Report_Final_Delivery_20171228_rev1.pdf")
 
@@ -1291,11 +1301,11 @@ def spearman(a: Sequence[float], b: Sequence[float]) -> float | None:
 
 
 def tile_offset_surfaces(tiles: Sequence[Mapping]) -> dict:
-    """Two processing surfaces the place pattern could be, tested on the tile offsets.
+    """Three processing surfaces the place pattern could be, tested on the tile offsets.
 
-    An island-wide tilt (a plane in x and y, least squares; how much of the variance it takes) and
-    the GEOID18 - GEOID12B change at each tile (rank correlation), which a heights conversion slip
-    would follow.
+    An island-wide tilt (a plane in x and y, least squares; how much of the variance it takes); the
+    GEOID18 - GEOID12B change at each tile (rank correlation), which a heights conversion slip would
+    follow; and distance from the 2016 GNSS base stations (``nearest_cors_test``).
     """
     use = [t for t in tiles if (t["kept_n"] or 0) >= TILE_MIN and t["kept_median_m"] is not None and t["x_m"] is not None]
     keep = robust_keep([t["kept_median_m"] for t in use])
@@ -1319,7 +1329,32 @@ def tile_offset_surfaces(tiles: Sequence[Mapping]) -> dict:
         rho = spearman(g, [b for _, b in geo])
         out["geoid18_minus_geoid12b"] = {"tiles": len(geo), "range_m": [round(min(g), 3), round(max(g), 3)],
                                          "spearman": round(rho, 3) if rho is not None else None}
+    out["nearest_cors"] = nearest_cors_test(use)
     return out
+
+
+def nearest_cors_test(tiles: Sequence[Mapping]) -> dict | None:
+    """Do tile offsets stray further from the island median with distance from the 2016 GNSS base stations?
+
+    A kinematic GNSS height error grows with the baseline, so a place pattern that came from the base
+    stations would grow with distance from them. Rank correlations of distance with the offset and with
+    its absolute departure from the median, and both by distance band.
+    """
+    if len(tiles) < 3:
+        return None
+    xy = np.array([[t["x_m"], t["y_m"]] for t in tiles], dtype="float64")
+    v = np.array([t["kept_median_m"] for t in tiles], dtype="float64")
+    sta = np.array(list(CORS_2016.values()), dtype="float64")
+    km = np.sqrt(((xy[:, None, :] - sta[None, :, :]) ** 2).sum(-1)).min(axis=1) / 1000.0
+    dev = np.abs(v - np.median(v))
+    rows = []
+    for lo, hi in zip(CORS_BINS_KM[:-1], CORS_BINS_KM[1:]):
+        sel = (km >= lo) & (km < hi)
+        rows.append({"km": [lo, hi], "tiles": int(sel.sum()), "median_m": _q(v[sel], 50), "median_abs_departure_m": _q(dev[sel], 50)})
+    rho_v, rho_d = spearman(km, v), spearman(km, dev)
+    return {"stations": list(CORS_2016), "km_range": [round(float(km.min()), 1), round(float(km.max()), 1)],
+            "spearman_offset": round(rho_v, 3) if rho_v is not None else None,
+            "spearman_abs_departure": round(rho_d, 3) if rho_d is not None else None, "by_km": rows}
 
 
 DISTANCE_BINS_KM = (0, 2, 4, 8, 16, 32, 64, 250)
@@ -1499,12 +1534,18 @@ def analyze(args) -> int:
                                           "the points' own GPS times start 2015-09-19, see summary.point_days)"},
                     "2018": {"product": "usgs_3dep_1m_pr_prvi_2018", "heights": "PRVD02 (GEOID12B)"}},
         "context_t2": {
-            "report": REPORT_2016, "statements": [
+            "report": REPORT_2016, "report_etag": REPORT_2016_ETAG, "statements": [
                 "The initial lidar aerial acquisition was conducted from January 26, 2016 through May 15, 2016.",
                 "only eighty percent (80%) of the project areas was surveyed during this acquisition period due to persistent, low lying cloud cover in the southeast region",
                 "The subsequent lidar survey commenced on December 8, 2016 and was completed on March 16, 2017.",
                 "Leading Edge Geomatics operated two Cessna 172 (C-FMNB, C-FCAU) and a Piper Navajo (C-GKCN). Each of the Cessna's carried a Riegl 680i scanner and the Navajo carried a Riegl 780.",
-                "the project area was broken down into three areas based on height above sea level"],
+                "the project area was broken down into three areas based on height above sea level",
+                "Swath Overlap (%): 50 (Riegl 680i and Riegl 780); Total Sensor Scan Angle (degree): 60",
+                "Ten CORS base stations listed in Table 2 were employed by Leading Edge Geomatics for the collection. [...] Distances from base station to aircraft were kept to a maximum of 40 km.",
+                "Roll, pitch and scanner scale are optimized during the calibration process until the relative accuracy is met.",
+                "Relative Swath Accuracy <= 6 cm and <= 8 cm RMSDz within swath overlap.",
+                "Actual NVA accuracy was found to be RMSEz = 9.7 cm, equating to +/- 19.0 cm at 95% confidence level. "
+                "[Table 3, raw swaths at 125 non-vegetated checkpoints: mean -0.011, median -0.023, std dev 0.097, min -0.254, max 0.467 m]"],
             "noaa_metadata": NOAA_METADATA, "noaa_metadata_etag": cat.get("noaa_metadata_etag"),
             "noaa_metadata_statements": [
                 "gml:TimePeriod (description '| Currentness: Ground Condition'): beginPosition 2015-09-19, endPosition 2017-03-16",
