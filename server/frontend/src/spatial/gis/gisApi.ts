@@ -22,6 +22,10 @@ export interface GisCatalogLayer {
   temporal_field: string | null;
   exportable: boolean;
   data_available?: boolean;
+  /** Where the layer's data is served from, when the backend serves it. */
+  source?: { kind: string; url: string | null; source_layer: string | null } | null;
+  default_visible?: boolean;
+  blocked_reason?: string | null;
 }
 
 export interface GisCatalog {

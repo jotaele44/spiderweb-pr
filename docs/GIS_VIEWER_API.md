@@ -83,6 +83,7 @@ Integrity rules carried by every response:
 
 | Tool | Where |
 |---|---|
+| Layer tree: every catalog layer the backend serves as GeoJSON, grouped by category | `server/frontend/src/spatial/layers/` (`layerAdapter.ts`, `layerStyles.ts`, `LayerTree.tsx`) |
 | Search (places, features, coordinates) → fly/fit to result | `server/frontend/src/modules/GisViewerControls.tsx` |
 | Home extent, previous/next extent, Shift-drag zoom to box, scale bar, cursor coordinates | `GisViewerControls.tsx`, `src/spatial/gis/extentHistory.ts` |
 | Per-layer opacity | `GisViewerControls.tsx`, `src/spatial/gis/opacity.ts` |
@@ -91,6 +92,12 @@ Integrity rules carried by every response:
 | Identify, with Google Maps / Street View hand-off | `src/modules/SpatialToolsPanel.tsx`, `src/spatial/gis/externalLinks.ts` |
 | Area query (drawn polygon, current map view, or radius around a clicked point) with GeoJSON/CSV export | `SpatialToolsPanel.tsx`, `src/spatial/gis/gisApi.ts` |
 | Area measurement (spherical-excess ring area) | `SpatialToolsPanel.tsx`, `src/spatial/gis/measure.ts` |
+
+The layer tree lists a catalog layer when its `source` is GeoJSON under
+`/geo/` and it is not blocked; a layer whose `data_available` is false is
+listed as "no data". The adapter adds no tile sources: vector tiles remain the
+single municipios source. If the catalog cannot be fetched, the tree falls back
+to the five layers the map has always drawn.
 
 Identify and area query run against exactly the catalog layers switched on
 in the layer control. The three query areas are the `polygon`, `bbox` and

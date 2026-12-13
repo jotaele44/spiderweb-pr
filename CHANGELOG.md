@@ -10,6 +10,12 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Added
+- **Layer tree driven by the layer catalog.** The Spatial module's layer
+  control lists every layer `GET /gis/catalog` serves as GeoJSON, grouped by
+  category, instead of five hard-coded ones (`server/frontend/src/spatial/layers/`).
+  A layer with no data file on the deployment is marked "no data"; layers
+  switched on are the ones Identify and Area query use. With the backend
+  unreachable the five original layers remain. No new tile sources.
 - **Area query by current view or radius.** The Spatial tools' backend query
   (renamed from "Polygon query" to "Area query") can now take its area from the
   map as framed or from a radius around a clicked point, as well as a drawn

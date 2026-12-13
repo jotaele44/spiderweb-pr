@@ -569,8 +569,9 @@ async def geo_municipios_density(layer: str = "gazetteer_pr_domestic_names"):
 @app.get("/catalog")
 async def layer_catalog():
     """Layer Catalog: the visibility-class → family → layer folder tree (labels only,
-    no geometry). The frontend renders this as the layer-toggle tree ahead of any
-    pin/coordinate data. Source of truth: configs/layer_catalog.yaml."""
+    no geometry). Source of truth: configs/layer_catalog.yaml. Nothing in the
+    frontend calls this route: its layer tree reads GET /gis/catalog, which joins
+    this tree with each layer's data source and query metadata."""
     if not _LAYER_CATALOG:
         raise HTTPException(503, "layer catalog unavailable")
     return _LAYER_CATALOG

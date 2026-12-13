@@ -355,6 +355,8 @@ is a defect today — each is documented as intentional in
   already cached (viewed before, or pre-rendered with
   `scripts/prewarm_eri_tiles.py`) need only the backend.
 - **`/catalog` has no UI.** The backend serves it; nothing in the app calls it.
+  The Spatial module's layer tree is driven by the richer `GET /gis/catalog`
+  instead (`src/spatial/layers/`), which carries each layer's data source.
 - **Browser chrome cannot follow the theme toggle.** `index.html` gained a
   description, a `<noscript>` fallback and a web manifest for the previously
   unreferenced `public/icon-512.png`, but its `theme-color` must stay the
