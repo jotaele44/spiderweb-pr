@@ -603,3 +603,159 @@ def test_anova_sums_match_the_per_group_definition() -> None:
     want = sum(v[g == key].size * (v[g == key].mean() - v.mean()) ** 2 for key in keys)
     assert (n, k) == (400, keys.size) and total == pytest.approx(((v - v.mean()) ** 2).sum()) and between == pytest.approx(want)
     assert mod._anova([], []) == (0, 0, 0.0, 0.0)
+
+
+# -- receipt -------------------------------------------------------------------------------
+
+RECEIPT = REPO_ROOT / "evidence" / "dem_sources" / "lidar_2016_flight_lines_2026-12-13"
+
+
+def _table(name: str, key: str) -> list[dict]:
+    import json
+
+    data = json.loads((RECEIPT / name).read_text())
+    return [dict(zip(data["columns"], row)) for row in data[key]]
+
+
+@pytest.fixture(scope="module")
+def receipt() -> dict:
+    import json
+
+    return json.loads((RECEIPT / "attribution.json").read_text())
+
+
+@pytest.fixture(scope="module")
+def segments() -> list[dict]:
+    import json
+
+    segs = mod.annotate(_table("segments.json", "segments"))
+    for i, *bins in json.loads((RECEIPT / "scan.json").read_text())["scan"]:
+        segs[i]["scan"] = bins
+    return segs
+
+
+@pytest.fixture(scope="module")
+def pairs() -> list[list]:
+    import json
+
+    return json.loads((RECEIPT / "pairs.json").read_text())["pairs"]
+
+
+@pytest.fixture(scope="module")
+def tiles() -> list[dict]:
+    return _table("tiles.json", "tiles")
+
+
+def test_segment_summary_recomputes_from_the_segments_and_pairs(receipt: dict, segments: list[dict], pairs: list[list]) -> None:
+    import json
+
+    got = json.loads(json.dumps(mod.segment_summary(segments, pairs)))
+    for key, value in got.items():
+        assert receipt["summary"][key] == value, key
+
+
+def test_segments_and_pairs_are_well_formed(receipt: dict, segments: list[dict], pairs: list[list]) -> None:
+    assert len(segments) == receipt["summary"]["segments"] and all(s["kept"] >= mod.SEGMENT_MIN for s in segments)
+    assert all(s["median_m"] is not None for s in segments)
+    assert all(0 <= i < j < len(segments) and n >= 1 for i, j, n, _ in pairs)
+    assert len({(i, j) for i, j, _, _ in pairs}) == len(pairs)
+
+
+def test_scan_bins_are_well_formed(receipt: dict, segments: list[dict]) -> None:
+    import json
+
+    scan = json.loads((RECEIPT / "scan.json").read_text())
+    assert scan["bins_deg"] == list(mod.SCAN_BINS_DEG) and scan["labels"] == list(mod.SCAN_LABELS)
+    idx = [r[0] for r in scan["scan"]]
+    assert idx == sorted(set(idx)) and all(0 <= i < len(segments) for i in idx)
+    for _, *bins in scan["scan"]:
+        assert len(bins) == len(mod.SCAN_LABELS)
+        assert all(n >= 0 and ((m is None) == (n < mod.SCAN_MIN)) for n, m in bins)
+    st = receipt["summary"]["scan_angle"]
+    assert st["segments_with_scan"] == len(idx) and sum(st["points_by_bin"]) == sum(n for _, *b in scan["scan"] for n, _ in b)
+
+
+def test_tile_summary_recomputes_from_the_tiles(receipt: dict, tiles: list[dict]) -> None:
+    import json
+
+    got = json.loads(json.dumps(mod.tile_summary(tiles, mod.c_tile_medians())))
+    for key, value in got.items():
+        assert receipt["summary"][key] == value, key
+
+
+def test_every_tile_was_read_from_the_noaa_copy(receipt: dict, tiles: list[dict]) -> None:
+    import json
+
+    prov = json.loads((RECEIPT / "tiles_provenance.json").read_text())
+    rows = {r[0]: dict(zip(prov["noaa_tile_columns"], r)) for r in prov["noaa_tiles"]}
+    assert set(rows) == {t["tile"] for t in tiles} and len(rows) == len(tiles) == receipt["tiles_read"]
+    assert receipt["tiles_read"] + len(receipt["tiles_failed"]) <= receipt["tiles_listed"]
+    assert receipt["bytes_read"] == sum(t["bytes_read"] for t in tiles)
+    assert prov["noaa_url"] == f"{mod.NOAA_BUCKET}/<key>" and prov["noaa_metadata_etag"]
+    for t in tiles:
+        r = rows[t["tile"]]
+        day, tile = mod.noaa_key(r["key"])
+        assert tile == t["tile"] and day.isoformat() == t["file_day"] and r["key"].startswith(mod.NOAA_PREFIX)
+        assert r["etag"] and r["content_length"] > 0
+    common = receipt["tiles_common"]
+    assert common["point_format"] == [6] and common["gps_time_type"] == [1] and common["las_version"] == ["1.4"]
+    assert common["levels_read"] == [f"0-{mod.COPC_LEVELS}"]
+    assert all("NAD83(2011) / UTM zone" in c and "PRVD02" in c for c in common["crs"])
+
+
+def test_every_point_day_falls_in_a_collection_period(receipt: dict) -> None:
+    s = receipt["summary"]
+    assert s["point_days"]["outside_campaigns"] == [] and s["segment_days_outside_campaigns"] == []
+    early = [d for d in s["point_days"]["outside_project_window"] if d < mod.PROJECT_WINDOW[0].isoformat()]
+    assert early and all(mod.campaign_of(date.fromisoformat(d)) == 0 for d in early)
+
+
+def test_each_tiles_file_name_date_is_its_first_point_day(receipt: dict) -> None:
+    check = receipt["summary"]["file_day_check"]
+    after = check["first_point_day_after_file_day"]
+    assert check["first_point_day_before_file_day"] == []
+    assert check["first_point_day_equals_file_day"] + len(after) == check["tiles"] == receipt["tiles_read"]
+    if after:                                   # the sample missed the day; a deeper level holds it
+        depth = receipt["file_day_depth"]
+        assert [r["tile"] for r in depth["tiles"]] == after and depth["file_day_found"] == len(after)
+        assert depth["not_checked"] == depth["not_found"] == []
+        assert all(r["file_day_level"] > mod.COPC_LEVELS and r["file_day_points"] > 0 for r in depth["tiles"])
+
+
+def test_the_copies_and_the_2016_dem_agree(receipt: dict) -> None:
+    copies = receipt["copies"]
+    assert copies["run"] and copies["agree"] and abs(copies["signed_noaa_minus_usgs_m"]["median_m"]) <= mod.COPIES_M
+    assert copies["cells"] == sum(r["cells"] for r in copies["rows"])
+    pm = receipt["summary"]["agreement"]["point_cloud_vs_2016_dem_same_points"]["point_minus_dem2016_tile_median_m"]
+    assert abs(pm["median"]) <= mod.COPIES_M
+    core = receipt["summary"]["agreement"]["core_tiles_vs_dem_comparison"]
+    assert core["tiles"] == core["dem_tiles_with_1ha"] and core["within"] == core["tiles"]
+
+
+def test_receipts_record_no_credentials() -> None:
+    names = ("attribution.json", "segments.json", "pairs.json", "scan.json", "tiles.json", "tiles_provenance.json")
+    text = "".join((RECEIPT / n).read_text() for n in names)
+    for marker in ("API_Key", "Authorization", "Signature", "X-Amz", "token="):
+        assert marker not in text
+
+
+def test_the_documented_findings_hold_in_the_receipt(receipt: dict) -> None:
+    """The claims docs/sources/dem_lidar_comparison.md makes from this receipt, as bounds."""
+    s = receipt["summary"]
+    signed = s["same_place"]["other_campaign_signed_m"]
+    # Collection periods differ overall but not where they overlap: the difference is where each flew.
+    assert abs(s["campaign"]["campaign2_minus_campaign1"]["difference_m"]) >= 0.05
+    assert abs(signed["c2_minus_c1"]["median_m"]) <= 0.01 and abs(signed["c1_minus_c0"]["median_m"]) <= 0.01
+    # Two lines over the same 100 m cells agree whatever separates them.
+    for k in ("same_day_other_line", "other_day_same_campaign", "other_campaign"):
+        assert s["same_place"]["pairs"][k]["median_abs_gap_m"] <= 0.015, k
+    assert s["same_place_cells"]["place_share_on_shared_cells"]["omega2"] >= 0.9
+    # The place pattern is not a tilt, the geoid change or distance from the GNSS base stations.
+    surf = s["tile_offset_surfaces"]
+    assert surf["plane"]["share_of_variance"] <= 0.1 and abs(surf["geoid18_minus_geoid12b"]["spearman"]) <= 0.3
+    assert abs(surf["nearest_cors"]["spearman_abs_departure"]) <= 0.1
+    # Offsets drift apart with distance.
+    gaps = [r["median_abs_diff_m"] for r in s["offset_by_distance"]]
+    assert gaps[0] < gaps[-1]
+    # Line geometry: no roll; right minus left beyond 15 degrees is under a centimetre.
+    assert abs(s["scan_angle"]["right_minus_left_m"]["over_15"]["median_m"]) <= 0.01
