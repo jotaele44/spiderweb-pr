@@ -26,6 +26,7 @@ Seven registries exist. Each belongs to one lane. None references another.
 | `data_sources/elevation/lidar_comparison_tiles.json` | 8 sites | Files used by the lidar comparison of 2026-11-24, re-run 2026-11-26; records 477 files of this family over Puerto Rico. Since 2026-12-03 also each site's 3 x 3 km core and its 72 2016 OPR tiles (PR_PuertoRico_2015) for the 2016 vs 2018 comparison |
 | `evidence/dem_sources/lidar_comparison_2026-11-26/tiles_provenance.json` | 18 files with SHA-256 | Bytes not kept. Three are pilot files. The same hashes were read on 2026-11-24 and 2026-11-26. |
 | `evidence/dem_sources/lidar_2016_vs_2018_2026-12-03/tiles_provenance.json` | 72 files with SHA-256 | The 2016 OPR tiles; bytes not kept. The 2018, D24 and WorldCover rasters were read as windows and carry ETags only. |
+| `evidence/dem_sources/lidar_2016_flight_lines_2026-12-13/tiles_provenance.json` | 4,452 files with ETag | NOAA Digital Coast 8630 COPC tiles of the 2016 point cloud. Octree levels 0-2 were read by byte range; nothing was kept. Also lists the 37 USGS LAZ tiles of the copies check and every raster read. |
 | `registry/spatial/source_manifestations.json` | 28 files | USGS 3DEP 1 m, one bounding box. Before this work 20 of 28 had no footprint; no checksum on any |
 | `registry/geo_sar/pilot_001_asset_ledger.json` | 28 files | Same 28, all footprints read from the files, bound to 42 segments |
 | `data/tiger/2026/pr_source_inventory.csv` | 796 rows | Census TIGER 2026 file inventory |

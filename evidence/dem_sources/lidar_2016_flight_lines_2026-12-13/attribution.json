@@ -1,0 +1,4843 @@
+{
+ "generated": "2026-12-13T20:18:31Z",
+ "question": "Do the 2016 lidar's offsets from the 2018 lidar on flat open and built-up ground follow its campaigns, collection days or flight lines?",
+ "surveys": {
+  "2016": {
+   "point_cloud": "NOAA Digital Coast dataset 8630 (COPC on public S3), the same survey and points as USGS_LPC_PR_PuertoRico_2015_LAS_2018",
+   "noaa_inport": "https://www.fisheries.noaa.gov/inport/item/54852",
+   "dem": "USGS_OPR_PR_PuertoRico_2015_<tile>.tif",
+   "crs_read": [
+    "NAD83(2011) / UTM zone 19N + PRVD02 height (m)"
+   ],
+   "geoid_grids": {
+    "GEOID12B": "https://cdn.proj.org/us_noaa_g2012bp0.tif",
+    "GEOID18": "https://cdn.proj.org/us_noaa_g2018p0.tif"
+   },
+   "crs_used": "EPSG:6566 + PRVD02 height (GEOID12B): z12b = z18 + N(GEOID18) - N(GEOID12B)",
+   "work_unit": "PR_PuertoRico_2015 (WESM and the project report: collected 2016-01-26..2017-03-16; the points' own GPS times start 2015-09-19, see summary.point_days)"
+  },
+  "2018": {
+   "product": "usgs_3dep_1m_pr_prvi_2018",
+   "heights": "PRVD02 (GEOID12B)"
+  }
+ },
+ "context_t2": {
+  "report": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/reports/USGS_PuertoRico_QL2_Lidar_Project_Report_Final_Delivery_20171228_rev1.pdf",
+  "report_etag": "8ccde8d0ff55fca0a37b6793f667f791",
+  "statements": [
+   "The initial lidar aerial acquisition was conducted from January 26, 2016 through May 15, 2016.",
+   "only eighty percent (80%) of the project areas was surveyed during this acquisition period due to persistent, low lying cloud cover in the southeast region",
+   "The subsequent lidar survey commenced on December 8, 2016 and was completed on March 16, 2017.",
+   "Leading Edge Geomatics operated two Cessna 172 (C-FMNB, C-FCAU) and a Piper Navajo (C-GKCN). Each of the Cessna's carried a Riegl 680i scanner and the Navajo carried a Riegl 780.",
+   "the project area was broken down into three areas based on height above sea level",
+   "Swath Overlap (%): 50 (Riegl 680i and Riegl 780); Total Sensor Scan Angle (degree): 60",
+   "Ten CORS base stations listed in Table 2 were employed by Leading Edge Geomatics for the collection. [...] Distances from base station to aircraft were kept to a maximum of 40 km.",
+   "Roll, pitch and scanner scale are optimized during the calibration process until the relative accuracy is met.",
+   "Relative Swath Accuracy <= 6 cm and <= 8 cm RMSDz within swath overlap.",
+   "Actual NVA accuracy was found to be RMSEz = 9.7 cm, equating to +/- 19.0 cm at 95% confidence level. [Table 3, raw swaths at 125 non-vegetated checkpoints: mean -0.011, median -0.023, std dev 0.097, min -0.254, max 0.467 m]"
+  ],
+  "noaa_metadata": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/geoid18/8630/metadata_2015_usgs_puerto_rico.xml",
+  "noaa_metadata_etag": "eecce9b42960f5862d7d03030c996eff",
+  "noaa_metadata_statements": [
+   "gml:TimePeriod (description '| Currentness: Ground Condition'): beginPosition 2015-09-19, endPosition 2017-03-16",
+   "The lidar data were acquired over two different acquisition campaigns. The first campaign occurred from January 26, 2016 through May 15, 2016 [...]. The second campaign occurred from December 8, 2016 through March 16, 2017 [...]"
+  ]
+ },
+ "method": {
+  "tiles": "every tile of NOAA 8630 (4452), read in a fixed order: the comparison's core tiles, then the nine interleaved every-3rd-tile lattices (tile-name easting and northing // 150 mod 3) in the order [[0, 0], [1, 1], [2, 2], [0, 1], [1, 2], [2, 0], [0, 2], [1, 0], [2, 1]], each by name",
+  "reads": "HTTP byte ranges of each COPC file: header, hierarchy pages and the octree nodes of levels 0..2",
+  "points": "class 2 (ground), not withheld, not flagged overlap",
+  "horizontal": "header CRS (NAD83(2011) UTM) -> EPSG:6566, a change of projection only",
+  "heights": "z12b = z18 + N(GEOID18) - N(GEOID12B), the two PROJ grids sampled bilinearly at each point's NAD83(2011) longitude (mod 360) and latitude",
+  "reference": "2018 1 m DEM sampled bilinearly at each point after EPSG:6566 -> NAD83(2011) UTM (projection only); both PRVD02 via GEOID12B",
+  "mask": "2018 Horn slope < 2.0 deg and ESA WorldCover 2021 class in [30, 40, 60, 50] eroded by 1 cell (10 m)",
+  "segment": "one PointSourceId (flight line) inside one tile, over the levels read, with >= 200 kept points; its offset is the median of 2016 ground minus 2018 DEM",
+  "time": "adjusted standard GPS time (LAS global encoding bit 0); UTC = GPS - 17 s before 2017-01-01, - 18 s after; days are AST (UTC-4)",
+  "collection_periods": "campaigns 1 and 2 as the project report gives them; campaign 0 = 2015-09-19..2016-01-25, points before the report's first day, from the NOAA metadata's begin date",
+  "lift": "sampled GPS times split where more than 3.0 h pass without a sample (aircraft flying at the same time share a lift)",
+  "same_place": "segments compared on shared 100 m cells (EPSG:6566) with >= 30 kept points each; a pair's gap is the median of its cell differences; pairs from two campaigns give a signed gap, later minus earlier",
+  "within_10km_cell": "segment offsets minus their 10 km cell mean, over cells holding two or more days (or campaigns)",
+  "tile_median": "median over all kept points of a tile, counted with >= 500 points",
+  "agreement": "(a) the same kept points against the 2016 OPR DEM tile of the same name, sampled bilinearly (tile medians within 0.01 m); (b) core-tile points inside the comparison's 3 km core box against the DEM-based per-tile medians of lidar_2016_vs_2018_2026-12-03 (tiles with >= 1 ha), within 0.03 m; (c) NOAA copy minus USGS copy per (tile, flight line, 100 m cell), signed median within 0.01 m; (d) NOAA's file-name date against the tile's first point day",
+  "bootstrap": "2000 resamples, seed 20161, percentile 95% interval"
+ },
+ "tiles_listed": 4452,
+ "tiles_read": 4452,
+ "tiles_failed": [],
+ "bytes_read": 93088297841,
+ "tiles_common": {
+  "crs": [
+   "NAD83(2011) / UTM zone 19N + PRVD02 height (m)"
+  ],
+  "las_version": [
+   "1.4"
+  ],
+  "point_format": [
+   6
+  ],
+  "gps_time_type": [
+   1
+  ],
+  "levels_read": [
+   "0-2"
+  ]
+ },
+ "summary": {
+  "segments": 13629,
+  "tiles_with_segments": 3136,
+  "segment_offsets": {
+   "median_m": -0.061,
+   "p10_m": -0.163,
+   "p90_m": 0.057
+  },
+  "campaign": {
+   "segments": {
+    "0": 602,
+    "1": 10575,
+    "2": 2452
+   },
+   "tiles": {
+    "0": 208,
+    "1": 2713,
+    "2": 671
+   },
+   "median_m": {
+    "0": -0.115,
+    "1": -0.076,
+    "2": 0.021
+   },
+   "nmad_m": {
+    "0": 0.035,
+    "1": 0.076,
+    "2": 0.05
+   },
+   "campaign0_minus_campaign1": {
+    "difference_m": -0.039,
+    "ci95_m": [
+     -0.042,
+     -0.034
+    ],
+    "n": [
+     10575,
+     602
+    ],
+    "resamples": 2000,
+    "seed": 20161
+   },
+   "campaign2_minus_campaign1": {
+    "difference_m": 0.097,
+    "ci95_m": [
+     0.094,
+     0.101
+    ],
+    "n": [
+     10575,
+     2452
+    ],
+    "resamples": 2000,
+    "seed": 20161
+   }
+  },
+  "variance_basis": {
+   "rule": "segments within 5 NMAD of the median segment offset",
+   "segments": 13520,
+   "left_out": 109,
+   "left_out_segments": {
+    "columns": [
+     "tile",
+     "source_id",
+     "day",
+     "kept",
+     "median_m",
+     "nmad_m"
+    ],
+    "rows": [
+     [
+      "19QGV70001950",
+      229,
+      "2016-02-12",
+      1296,
+      -13.039,
+      13.325
+     ],
+     [
+      "19QGA97003000",
+      537,
+      "2016-02-29",
+      224,
+      -7.783,
+      1.357
+     ],
+     [
+      "19QGA97003000",
+      558,
+      "2016-03-19",
+      209,
+      -7.718,
+      1.439
+     ],
+     [
+      "19QGA97003000",
+      538,
+      "2016-02-29",
+      313,
+      -7.678,
+      1.409
+     ],
+     [
+      "19QGA97003000",
+      557,
+      "2016-03-19",
+      277,
+      -7.588,
+      1.542
+     ],
+     [
+      "19QFA25005250",
+      45,
+      "2016-02-06",
+      235,
+      -4.939,
+      2.299
+     ],
+     [
+      "19QHV40501800",
+      480,
+      "2016-03-09",
+      1120,
+      -4.656,
+      0.417
+     ],
+     [
+      "19QHV40501800",
+      479,
+      "2016-03-09",
+      1668,
+      -4.05,
+      5.223
+     ],
+     [
+      "19QGV74501800",
+      226,
+      "2016-02-12",
+      3872,
+      -3.503,
+      5.074
+     ],
+     [
+      "19QGA80507200",
+      419,
+      "2016-02-23",
+      955,
+      3.077,
+      2.728
+     ],
+     [
+      "19QGA95502850",
+      521,
+      "2016-02-17",
+      798,
+      -2.737,
+      4.109
+     ],
+     [
+      "19QGV74501800",
+      225,
+      "2016-02-12",
+      4730,
+      -2.64,
+      3.862
+     ],
+     [
+      "20QKF17005400",
+      133,
+      "2016-03-04",
+      253,
+      -2.527,
+      1.065
+     ],
+     [
+      "19QGA95502850",
+      537,
+      "2016-02-29",
+      2175,
+      -2.432,
+      3.514
+     ],
+     [
+      "19QGA77504500",
+      598,
+      "2016-02-27",
+      378,
+      -2.284,
+      2.811
+     ],
+     [
+      "19QGA77504500",
+      498,
+      "2016-02-06",
+      249,
+      -2.021,
+      2.455
+     ],
+     [
+      "19QGA95502850",
+      536,
+      "2016-02-29",
+      1944,
+      -1.972,
+      3.01
+     ],
+     [
+      "20QKF84005100",
+      1048,
+      "2017-01-12",
+      3753,
+      -1.948,
+      3.088
+     ],
+     [
+      "19QGA16505850",
+      392,
+      "2016-02-05",
+      276,
+      -1.924,
+      2.939
+     ],
+     [
+      "19QGA77504050",
+      503,
+      "2016-02-08",
+      557,
+      -1.911,
+      0.988
+     ],
+     [
+      "19QGA77504500",
+      486,
+      "2016-02-06",
+      363,
+      -1.906,
+      3.109
+     ],
+     [
+      "19QGA94003000",
+      537,
+      "2016-02-29",
+      814,
+      -1.873,
+      2.864
+     ],
+     [
+      "19QGA95502850",
+      538,
+      "2016-02-29",
+      1266,
+      -1.862,
+      2.741
+     ],
+     [
+      "19QGA77504050",
+      502,
+      "2016-02-08",
+      812,
+      -1.754,
+      1.091
+     ],
+     [
+      "20QKF78005850",
+      612,
+      "2016-03-10",
+      2111,
+      1.692,
+      1.17
+     ],
+     [
+      "19QHA31505400",
+      1225,
+      "2016-04-05",
+      847,
+      1.678,
+      2.763
+     ],
+     [
+      "19QGA95502850",
+      557,
+      "2016-03-19",
+      708,
+      -1.657,
+      2.231
+     ],
+     [
+      "19QGA24006750",
+      401,
+      "2016-02-09",
+      476,
+      1.583,
+      0.934
+     ],
+     [
+      "20QKF78005850",
+      588,
+      "2016-02-13",
+      2253,
+      1.57,
+      1.088
+     ],
+     [
+      "19QGA13506150",
+      394,
+      "2016-02-09",
+      663,
+      1.473,
+      1.785
+     ],
+     [
+      "19QFA17505100",
+      44,
+      "2016-02-06",
+      577,
+      -1.439,
+      3.074
+     ],
+     [
+      "19QFA17505100",
+      45,
+      "2016-02-06",
+      430,
+      -1.36,
+      3.339
+     ],
+     [
+      "20QKF78003900",
+      1111,
+      "2017-01-16",
+      496,
+      -1.238,
+      1.296
+     ],
+     [
+      "20QKF78003900",
+      1110,
+      "2017-01-16",
+      399,
+      -1.222,
+      1.241
+     ],
+     [
+      "20QKF78003900",
+      1101,
+      "2017-01-12",
+      318,
+      -1.21,
+      1.248
+     ],
+     [
+      "19QGA13506750",
+      408,
+      "2016-02-13",
+      673,
+      -1.17,
+      1.561
+     ],
+     [
+      "20QJF51005250",
+      1231,
+      "2016-04-25",
+      592,
+      -1.155,
+      0.048
+     ],
+     [
+      "19QGA56503900",
+      208,
+      "2016-02-11",
+      230,
+      -1.066,
+      0.148
+     ],
+     [
+      "20QJF55504500",
+      1248,
+      "2017-02-20",
+      829,
+      1.054,
+      0.797
+     ],
+     [
+      "19QGA56503900",
+      206,
+      "2016-02-09",
+      451,
+      -1.036,
+      0.193
+     ],
+     [
+      "19QGA77504500",
+      597,
+      "2016-02-27",
+      264,
+      -0.99,
+      3.212
+     ],
+     [
+      "19QHA31505400",
+      1210,
+      "2016-02-25",
+      1696,
+      0.947,
+      1.714
+     ],
+     [
+      "19QGA29503600",
+      276,
+      "2016-02-17",
+      245,
+      0.935,
+      0.981
+     ],
+     [
+      "20QJF57006750",
+      9003,
+      "2016-03-19",
+      260,
+      0.857,
+      0.313
+     ],
+     [
+      "19QGV70001950",
+      225,
+      "2016-02-12",
+      263,
+      -0.848,
+      0.563
+     ],
+     [
+      "20QJF58506600",
+      9003,
+      "2016-03-19",
+      2293,
+      0.769,
+      0.531
+     ],
+     [
+      "19QFA28004800",
+      40,
+      "2016-02-06",
+      2018,
+      -0.738,
+      0.532
+     ],
+     [
+      "19QGA24005400",
+      380,
+      "2016-01-31",
+      987,
+      -0.72,
+      0.913
+     ],
+     [
+      "20QJF57006750",
+      9002,
+      "2016-03-19",
+      273,
+      0.719,
+      0.548
+     ],
+     [
+      "19QGA19506900",
+      409,
+      "2016-02-13",
+      33456,
+      0.709,
+      0.48
+     ],
+     [
+      "19QGA19506900",
+      408,
+      "2016-02-13",
+      36965,
+      0.689,
+      0.504
+     ],
+     [
+      "19QGA22506900",
+      409,
+      "2016-02-13",
+      2755,
+      -0.643,
+      0.173
+     ],
+     [
+      "20QJF58506600",
+      9004,
+      "2016-03-19",
+      26395,
+      0.64,
+      0.131
+     ],
+     [
+      "20QJF57006600",
+      9003,
+      "2016-03-19",
+      5661,
+      0.636,
+      0.07
+     ],
+     [
+      "19QGV47501350",
+      368,
+      "2016-02-06",
+      604,
+      -0.633,
+      0.147
+     ],
+     [
+      "20QJE54001950",
+      1106,
+      "2017-01-12",
+      338,
+      -0.632,
+      0.403
+     ],
+     [
+      "20QJF57006600",
+      9004,
+      "2016-03-19",
+      12696,
+      0.63,
+      0.069
+     ],
+     [
+      "20QJF58506600",
+      9005,
+      "2016-03-19",
+      38940,
+      0.613,
+      0.127
+     ],
+     [
+      "20QJF57006600",
+      9005,
+      "2016-03-19",
+      9931,
+      0.594,
+      0.092
+     ],
+     [
+      "19QGA22506900",
+      407,
+      "2016-02-13",
+      2136,
+      0.586,
+      0.54
+     ],
+     [
+      "19QGA19506900",
+      400,
+      "2016-02-09",
+      9208,
+      0.584,
+      0.66
+     ],
+     [
+      "19QGA21006750",
+      409,
+      "2016-02-13",
+      14854,
+      0.584,
+      0.647
+     ],
+     [
+      "19QFA26506300",
+      65,
+      "2016-02-11",
+      304,
+      0.576,
+      0.187
+     ],
+     [
+      "20QJF58506600",
+      9006,
+      "2016-03-19",
+      21250,
+      0.562,
+      0.135
+     ],
+     [
+      "20QJF52506300",
+      9007,
+      "2016-03-19",
+      815,
+      0.56,
+      0.505
+     ],
+     [
+      "20QJF57006600",
+      9006,
+      "2016-03-19",
+      7698,
+      0.553,
+      0.084
+     ],
+     [
+      "19QGA21006900",
+      400,
+      "2016-02-09",
+      3260,
+      0.55,
+      0.56
+     ],
+     [
+      "20QJF61505700",
+      1041,
+      "2016-04-25",
+      339,
+      -0.544,
+      0.423
+     ],
+     [
+      "20QJF46506900",
+      630,
+      "2016-03-16",
+      1873,
+      -0.525,
+      0.066
+     ],
+     [
+      "20QKF81005850",
+      612,
+      "2016-03-10",
+      271,
+      -0.524,
+      0.92
+     ],
+     [
+      "20QKF17003150",
+      4024,
+      "2016-04-16",
+      700,
+      0.52,
+      0.467
+     ],
+     [
+      "19QGA18006600",
+      397,
+      "2016-02-09",
+      3357,
+      -0.501,
+      0.218
+     ],
+     [
+      "19QGA74506900",
+      424,
+      "2016-02-27",
+      554,
+      0.5,
+      0.438
+     ],
+     [
+      "19QGA29503600",
+      301,
+      "2016-02-24",
+      250,
+      0.498,
+      0.789
+     ],
+     [
+      "20QJF58506450",
+      9005,
+      "2016-03-19",
+      15210,
+      0.491,
+      0.139
+     ],
+     [
+      "19QGA21006900",
+      409,
+      "2016-02-13",
+      37563,
+      0.48,
+      0.417
+     ],
+     [
+      "19QGA19506750",
+      408,
+      "2016-02-13",
+      378,
+      0.472,
+      0.507
+     ],
+     [
+      "19QGA22503150",
+      1199,
+      "2017-02-20",
+      214,
+      0.472,
+      0.058
+     ],
+     [
+      "20QJF57006450",
+      9005,
+      "2016-03-19",
+      11219,
+      0.468,
+      0.109
+     ],
+     [
+      "20QJF58506450",
+      9006,
+      "2016-03-19",
+      32576,
+      0.46,
+      0.128
+     ],
+     [
+      "19QFA22003750",
+      303,
+      "2016-02-24",
+      2626,
+      0.447,
+      0.316
+     ],
+     [
+      "19QGA22503150",
+      1201,
+      "2017-02-20",
+      741,
+      0.446,
+      0.027
+     ],
+     [
+      "19QGA89506450",
+      433,
+      "2016-02-28",
+      10183,
+      0.445,
+      0.383
+     ],
+     [
+      "19QGA22503150",
+      1202,
+      "2017-02-25",
+      407,
+      0.444,
+      0.022
+     ],
+     [
+      "19QGA22503150",
+      1200,
+      "2017-02-20",
+      800,
+      0.442,
+      0.033
+     ],
+     [
+      "19QGA22503300",
+      1197,
+      "2017-02-20",
+      552,
+      0.439,
+      0.037
+     ],
+     [
+      "19QGA24003300",
+      1199,
+      "2017-02-20",
+      265,
+      0.437,
+      0.04
+     ],
+     [
+      "19QGA22503300",
+      1196,
+      "2017-02-20",
+      464,
+      0.434,
+      0.046
+     ],
+     [
+      "19QGA24003300",
+      1198,
+      "2017-02-20",
+      703,
+      0.432,
+      0.028
+     ],
+     [
+      "19QGA22503300",
+      1198,
+      "2017-02-20",
+      559,
+      0.43,
+      0.057
+     ],
+     [
+      "20QJF55506600",
+      9004,
+      "2016-03-19",
+      3122,
+      0.427,
+      0.046
+     ],
+     [
+      "19QGA76006900",
+      424,
+      "2016-02-27",
+      6169,
+      0.422,
+      0.501
+     ],
+     [
+      "19QHA31503300",
+      1198,
+      "2017-02-20",
+      1181,
+      0.419,
+      0.046
+     ],
+     [
+      "19QGA24003300",
+      1197,
+      "2017-02-20",
+      582,
+      0.418,
+      0.027
+     ],
+     [
+      "19QHA31503300",
+      1197,
+      "2017-02-20",
+      1983,
+      0.417,
+      0.041
+     ],
+     [
+      "20QJF55506600",
+      9005,
+      "2016-03-19",
+      6571,
+      0.414,
+      0.04
+     ],
+     [
+      "19QHA31503300",
+      1196,
+      "2017-02-20",
+      1917,
+      0.413,
+      0.048
+     ],
+     [
+      "19QHA30003300",
+      1198,
+      "2017-02-20",
+      838,
+      0.412,
+      0.052
+     ],
+     [
+      "19QHA45004650",
+      1238,
+      "2017-01-26",
+      258,
+      0.411,
+      0.336
+     ],
+     [
+      "19QGA24003300",
+      1196,
+      "2017-02-20",
+      702,
+      0.409,
+      0.026
+     ],
+     [
+      "19QHA30003300",
+      1197,
+      "2017-02-20",
+      1113,
+      0.409,
+      0.046
+     ],
+     [
+      "20QJF55506600",
+      9006,
+      "2016-03-19",
+      4976,
+      0.398,
+      0.035
+     ],
+     [
+      "20QJF57006450",
+      9006,
+      "2016-03-19",
+      30127,
+      0.398,
+      0.155
+     ],
+     [
+      "19QHA30003300",
+      1196,
+      "2017-02-20",
+      915,
+      0.395,
+      0.049
+     ],
+     [
+      "19QHA33003300",
+      1198,
+      "2017-02-20",
+      1413,
+      0.39,
+      0.047
+     ],
+     [
+      "19QGA27003300",
+      1198,
+      "2017-02-20",
+      660,
+      0.388,
+      0.038
+     ],
+     [
+      "19QGA25503450",
+      1197,
+      "2017-02-20",
+      330,
+      0.385,
+      0.057
+     ],
+     [
+      "19QHA28503300",
+      1197,
+      "2017-02-20",
+      407,
+      0.381,
+      0.04
+     ],
+     [
+      "19QHA33003300",
+      1197,
+      "2017-02-20",
+      3409,
+      0.379,
+      0.035
+     ]
+    ]
+   }
+  },
+  "factors": {
+   "campaign": {
+    "groups": 3,
+    "eta2": 0.172,
+    "omega2": 0.172
+   },
+   "source_id_block": {
+    "groups": 4,
+    "eta2": 0.131,
+    "omega2": 0.131
+   },
+   "height_band": {
+    "groups": 5,
+    "eta2": 0.027,
+    "omega2": 0.027
+   },
+   "day": {
+    "groups": 81,
+    "eta2": 0.434,
+    "omega2": 0.43
+   },
+   "lift": {
+    "groups": 85,
+    "eta2": 0.439,
+    "omega2": 0.435
+   },
+   "flight_line": {
+    "groups": 879,
+    "eta2": 0.749,
+    "omega2": 0.732
+   },
+   "cell_10km": {
+    "groups": 128,
+    "eta2": 0.465,
+    "omega2": 0.46
+   },
+   "tile": {
+    "groups": 3122,
+    "eta2": 0.864,
+    "omega2": 0.823
+   }
+  },
+  "within_10km_cell": {
+   "day": {
+    "blocks": 114,
+    "segments": 13280,
+    "eta2": 0.431,
+    "omega2": 0.408
+   },
+   "campaign": {
+    "blocks": 44,
+    "segments": 5702,
+    "eta2": 0.127,
+    "omega2": 0.12
+   },
+   "source_id_block": {
+    "blocks": 38,
+    "segments": 4964,
+    "eta2": 0.15,
+    "omega2": 0.142
+   }
+  },
+  "by_source_id_block": [
+   {
+    "group": "0-999",
+    "segments": 9335,
+    "days": 50,
+    "tiles": 2329,
+    "median_m": -0.082,
+    "p10_p90_m": [
+     -0.165,
+     0.029
+    ]
+   },
+   {
+    "group": "1000-1999",
+    "segments": 3223,
+    "days": 36,
+    "tiles": 831,
+    "median_m": 0.012,
+    "p10_p90_m": [
+     -0.108,
+     0.089
+    ]
+   },
+   {
+    "group": "4000-4999",
+    "segments": 831,
+    "days": 11,
+    "tiles": 238,
+    "median_m": -0.054,
+    "p10_p90_m": [
+     -0.194,
+     0.054
+    ]
+   },
+   {
+    "group": "9000-9999",
+    "segments": 240,
+    "days": 1,
+    "tiles": 84,
+    "median_m": -0.098,
+    "p10_p90_m": [
+     -0.277,
+     0.245
+    ]
+   }
+  ],
+  "by_height_band_m": [
+   {
+    "group": "-50-50",
+    "segments": 5682,
+    "days": 61,
+    "tiles": 1372,
+    "median_m": -0.063,
+    "p10_p90_m": [
+     -0.174,
+     0.049
+    ]
+   },
+   {
+    "group": "50-150",
+    "segments": 4052,
+    "days": 65,
+    "tiles": 1136,
+    "median_m": -0.066,
+    "p10_p90_m": [
+     -0.161,
+     0.045
+    ]
+   },
+   {
+    "group": "150-300",
+    "segments": 2035,
+    "days": 59,
+    "tiles": 694,
+    "median_m": -0.073,
+    "p10_p90_m": [
+     -0.156,
+     0.054
+    ]
+   },
+   {
+    "group": "300-600",
+    "segments": 1363,
+    "days": 55,
+    "tiles": 429,
+    "median_m": -0.025,
+    "p10_p90_m": [
+     -0.145,
+     0.13
+    ]
+   },
+   {
+    "group": "600-1400",
+    "segments": 497,
+    "days": 29,
+    "tiles": 182,
+    "median_m": -0.002,
+    "p10_p90_m": [
+     -0.111,
+     0.051
+    ]
+   }
+  ],
+  "same_place": {
+   "cell_m": 100.0,
+   "cell_min_points": 30,
+   "pairs": {
+    "same_line": {
+     "pairs": 0,
+     "median_abs_gap_m": null,
+     "p90_abs_gap_m": null
+    },
+    "same_day_other_line": {
+     "pairs": 11309,
+     "median_abs_gap_m": 0.005,
+     "p90_abs_gap_m": 0.027
+    },
+    "other_day_same_campaign": {
+     "pairs": 6801,
+     "median_abs_gap_m": 0.01,
+     "p90_abs_gap_m": 0.05
+    },
+    "other_campaign": {
+     "pairs": 1655,
+     "median_abs_gap_m": 0.01,
+     "p90_abs_gap_m": 0.061
+    }
+   },
+   "other_campaign_signed_m": {
+    "c1_minus_c0": {
+     "pairs": 520,
+     "median_m": 0.0,
+     "ci95_m": [
+      -0.001,
+      0.0
+     ],
+     "n": 520,
+     "resamples": 2000,
+     "seed": 20161
+    },
+    "c2_minus_c1": {
+     "pairs": 1135,
+     "median_m": -0.002,
+     "ci95_m": [
+      -0.003,
+      0.0
+     ],
+     "n": 1135,
+     "resamples": 2000,
+     "seed": 20161
+    }
+   },
+   "along_line_p10_p90_spread_m": {
+    "segments_with_3_cells": 12738,
+    "median_m": 0.072
+   }
+  },
+  "scan_angle": {
+   "bins_deg": [
+    -90.0,
+    -15.0,
+    -5.0,
+    5.0,
+    15.0,
+    90.0
+   ],
+   "labels": [
+    "left_over_15",
+    "left_5_15",
+    "nadir_5",
+    "right_5_15",
+    "right_over_15"
+   ],
+   "bin_min_points": 50,
+   "segments_with_scan": 13629,
+   "points_by_bin": [
+    33187305,
+    28131420,
+    26289245,
+    24807230,
+    34959935
+   ],
+   "minus_nadir_m": {
+    "left_over_15": {
+     "median_m": -0.005,
+     "ci95_m": [
+      -0.006,
+      -0.004
+     ],
+     "n": 5091,
+     "resamples": 2000,
+     "seed": 20161,
+     "p10_p90_m": [
+      -0.055,
+      0.047
+     ]
+    },
+    "left_5_15": {
+     "median_m": -0.003,
+     "ci95_m": [
+      -0.003,
+      -0.002
+     ],
+     "n": 6020,
+     "resamples": 2000,
+     "seed": 20161,
+     "p10_p90_m": [
+      -0.036,
+      0.03
+     ]
+    },
+    "right_5_15": {
+     "median_m": 0.0,
+     "ci95_m": [
+      -0.0,
+      0.001
+     ],
+     "n": 5945,
+     "resamples": 2000,
+     "seed": 20161,
+     "p10_p90_m": [
+      -0.034,
+      0.036
+     ]
+    },
+    "right_over_15": {
+     "median_m": -0.006,
+     "ci95_m": [
+      -0.007,
+      -0.005
+     ],
+     "n": 5011,
+     "resamples": 2000,
+     "seed": 20161,
+     "p10_p90_m": [
+      -0.059,
+      0.044
+     ]
+    }
+   },
+   "right_minus_left_m": {
+    "5_15": {
+     "median_m": 0.004,
+     "ci95_m": [
+      0.003,
+      0.005
+     ],
+     "n": 4789,
+     "resamples": 2000,
+     "seed": 20161,
+     "p10_p90_m": [
+      -0.047,
+      0.056
+     ]
+    },
+    "over_15": {
+     "median_m": -0.001,
+     "ci95_m": [
+      -0.002,
+      0.001
+     ],
+     "n": 3247,
+     "resamples": 2000,
+     "seed": 20161,
+     "p10_p90_m": [
+      -0.074,
+      0.073
+     ]
+    }
+   }
+  },
+  "days": [
+   {
+    "day": "2015-09-19",
+    "campaign": 0,
+    "segments": 242,
+    "tiles": 110,
+    "lines": 11,
+    "source_id_range": [
+     334,
+     4018
+    ],
+    "median_m": -0.132,
+    "p10_p90_m": [
+     -0.174,
+     -0.063
+    ]
+   },
+   {
+    "day": "2015-09-27",
+    "campaign": 0,
+    "segments": 29,
+    "tiles": 25,
+    "lines": 2,
+    "source_id_range": [
+     272,
+     273
+    ],
+    "median_m": -0.078,
+    "p10_p90_m": [
+     -0.126,
+     -0.024
+    ]
+   },
+   {
+    "day": "2015-10-04",
+    "campaign": 0,
+    "segments": 331,
+    "tiles": 109,
+    "lines": 13,
+    "source_id_range": [
+     285,
+     297
+    ],
+    "median_m": -0.108,
+    "p10_p90_m": [
+     -0.139,
+     -0.067
+    ]
+   },
+   {
+    "day": "2016-01-30",
+    "campaign": 1,
+    "segments": 76,
+    "tiles": 57,
+    "lines": 10,
+    "source_id_range": [
+     127,
+     136
+    ],
+    "median_m": -0.081,
+    "p10_p90_m": [
+     -0.122,
+     -0.002
+    ]
+   },
+   {
+    "day": "2016-01-31",
+    "campaign": 1,
+    "segments": 171,
+    "tiles": 72,
+    "lines": 11,
+    "source_id_range": [
+     10,
+     562
+    ],
+    "median_m": -0.121,
+    "p10_p90_m": [
+     -0.154,
+     -0.072
+    ]
+   },
+   {
+    "day": "2016-02-01",
+    "campaign": 1,
+    "segments": 264,
+    "tiles": 115,
+    "lines": 11,
+    "source_id_range": [
+     23,
+     390
+    ],
+    "median_m": -0.037,
+    "p10_p90_m": [
+     -0.21,
+     0.011
+    ]
+   },
+   {
+    "day": "2016-02-02",
+    "campaign": 1,
+    "segments": 27,
+    "tiles": 13,
+    "lines": 12,
+    "source_id_range": [
+     172,
+     186
+    ],
+    "median_m": -0.064,
+    "p10_p90_m": [
+     -0.116,
+     0.001
+    ]
+   },
+   {
+    "day": "2016-02-03",
+    "campaign": 1,
+    "segments": 53,
+    "tiles": 36,
+    "lines": 2,
+    "source_id_range": [
+     188,
+     189
+    ],
+    "median_m": -0.194,
+    "p10_p90_m": [
+     -0.263,
+     -0.142
+    ]
+   },
+   {
+    "day": "2016-02-04",
+    "campaign": 1,
+    "segments": 43,
+    "tiles": 21,
+    "lines": 9,
+    "source_id_range": [
+     193,
+     202
+    ],
+    "median_m": -0.175,
+    "p10_p90_m": [
+     -0.288,
+     -0.104
+    ]
+   },
+   {
+    "day": "2016-02-05",
+    "campaign": 1,
+    "segments": 51,
+    "tiles": 31,
+    "lines": 4,
+    "source_id_range": [
+     391,
+     568
+    ],
+    "median_m": -0.109,
+    "p10_p90_m": [
+     -0.178,
+     -0.085
+    ]
+   },
+   {
+    "day": "2016-02-06",
+    "campaign": 1,
+    "segments": 527,
+    "tiles": 195,
+    "lines": 44,
+    "source_id_range": [
+     27,
+     501
+    ],
+    "median_m": -0.125,
+    "p10_p90_m": [
+     -0.261,
+     -0.03
+    ]
+   },
+   {
+    "day": "2016-02-07",
+    "campaign": 1,
+    "segments": 65,
+    "tiles": 27,
+    "lines": 5,
+    "source_id_range": [
+     2,
+     6
+    ],
+    "median_m": -0.103,
+    "p10_p90_m": [
+     -0.132,
+     -0.045
+    ]
+   },
+   {
+    "day": "2016-02-08",
+    "campaign": 1,
+    "segments": 344,
+    "tiles": 141,
+    "lines": 32,
+    "source_id_range": [
+     7,
+     587
+    ],
+    "median_m": -0.048,
+    "p10_p90_m": [
+     -0.131,
+     0.06
+    ]
+   },
+   {
+    "day": "2016-02-09",
+    "campaign": 1,
+    "segments": 451,
+    "tiles": 235,
+    "lines": 15,
+    "source_id_range": [
+     17,
+     401
+    ],
+    "median_m": -0.063,
+    "p10_p90_m": [
+     -0.128,
+     0.005
+    ]
+   },
+   {
+    "day": "2016-02-10",
+    "campaign": 1,
+    "segments": 352,
+    "tiles": 139,
+    "lines": 16,
+    "source_id_range": [
+     49,
+     64
+    ],
+    "median_m": -0.12,
+    "p10_p90_m": [
+     -0.193,
+     -0.064
+    ]
+   },
+   {
+    "day": "2016-02-11",
+    "campaign": 1,
+    "segments": 319,
+    "tiles": 150,
+    "lines": 23,
+    "source_id_range": [
+     10,
+     519
+    ],
+    "median_m": -0.053,
+    "p10_p90_m": [
+     -0.153,
+     -0.007
+    ]
+   },
+   {
+    "day": "2016-02-12",
+    "campaign": 1,
+    "segments": 235,
+    "tiles": 72,
+    "lines": 9,
+    "source_id_range": [
+     222,
+     231
+    ],
+    "median_m": -0.14,
+    "p10_p90_m": [
+     -0.19,
+     -0.105
+    ]
+   },
+   {
+    "day": "2016-02-13",
+    "campaign": 1,
+    "segments": 390,
+    "tiles": 177,
+    "lines": 35,
+    "source_id_range": [
+     81,
+     1036
+    ],
+    "median_m": -0.052,
+    "p10_p90_m": [
+     -0.133,
+     0.058
+    ]
+   },
+   {
+    "day": "2016-02-14",
+    "campaign": 1,
+    "segments": 354,
+    "tiles": 120,
+    "lines": 17,
+    "source_id_range": [
+     137,
+     266
+    ],
+    "median_m": -0.045,
+    "p10_p90_m": [
+     -0.151,
+     0.031
+    ]
+   },
+   {
+    "day": "2016-02-16",
+    "campaign": 1,
+    "segments": 333,
+    "tiles": 104,
+    "lines": 12,
+    "source_id_range": [
+     114,
+     125
+    ],
+    "median_m": -0.1,
+    "p10_p90_m": [
+     -0.149,
+     -0.048
+    ]
+   },
+   {
+    "day": "2016-02-17",
+    "campaign": 1,
+    "segments": 436,
+    "tiles": 184,
+    "lines": 20,
+    "source_id_range": [
+     90,
+     521
+    ],
+    "median_m": -0.104,
+    "p10_p90_m": [
+     -0.148,
+     -0.035
+    ]
+   },
+   {
+    "day": "2016-02-18",
+    "campaign": 1,
+    "segments": 359,
+    "tiles": 144,
+    "lines": 20,
+    "source_id_range": [
+     147,
+     4016
+    ],
+    "median_m": -0.084,
+    "p10_p90_m": [
+     -0.124,
+     -0.049
+    ]
+   },
+   {
+    "day": "2016-02-19",
+    "campaign": 1,
+    "segments": 80,
+    "tiles": 50,
+    "lines": 6,
+    "source_id_range": [
+     280,
+     593
+    ],
+    "median_m": -0.102,
+    "p10_p90_m": [
+     -0.138,
+     -0.062
+    ]
+   },
+   {
+    "day": "2016-02-21",
+    "campaign": 1,
+    "segments": 182,
+    "tiles": 80,
+    "lines": 13,
+    "source_id_range": [
+     281,
+     534
+    ],
+    "median_m": -0.109,
+    "p10_p90_m": [
+     -0.139,
+     0.013
+    ]
+   },
+   {
+    "day": "2016-02-23",
+    "campaign": 1,
+    "segments": 166,
+    "tiles": 104,
+    "lines": 11,
+    "source_id_range": [
+     106,
+     421
+    ],
+    "median_m": -0.094,
+    "p10_p90_m": [
+     -0.172,
+     0.058
+    ]
+   },
+   {
+    "day": "2016-02-24",
+    "campaign": 1,
+    "segments": 101,
+    "tiles": 44,
+    "lines": 9,
+    "source_id_range": [
+     299,
+     307
+    ],
+    "median_m": -0.046,
+    "p10_p90_m": [
+     -0.094,
+     -0.013
+    ]
+   },
+   {
+    "day": "2016-02-25",
+    "campaign": 1,
+    "segments": 172,
+    "tiles": 102,
+    "lines": 12,
+    "source_id_range": [
+     309,
+     4005
+    ],
+    "median_m": -0.102,
+    "p10_p90_m": [
+     -0.2,
+     -0.044
+    ]
+   },
+   {
+    "day": "2016-02-26",
+    "campaign": 1,
+    "segments": 205,
+    "tiles": 86,
+    "lines": 8,
+    "source_id_range": [
+     316,
+     323
+    ],
+    "median_m": -0.074,
+    "p10_p90_m": [
+     -0.118,
+     -0.044
+    ]
+   },
+   {
+    "day": "2016-02-27",
+    "campaign": 1,
+    "segments": 307,
+    "tiles": 125,
+    "lines": 14,
+    "source_id_range": [
+     422,
+     604
+    ],
+    "median_m": 0.016,
+    "p10_p90_m": [
+     -0.123,
+     0.078
+    ]
+   },
+   {
+    "day": "2016-02-28",
+    "campaign": 1,
+    "segments": 344,
+    "tiles": 114,
+    "lines": 12,
+    "source_id_range": [
+     429,
+     440
+    ],
+    "median_m": 0.003,
+    "p10_p90_m": [
+     -0.112,
+     0.054
+    ]
+   },
+   {
+    "day": "2016-02-29",
+    "campaign": 1,
+    "segments": 170,
+    "tiles": 100,
+    "lines": 10,
+    "source_id_range": [
+     458,
+     1029
+    ],
+    "median_m": -0.015,
+    "p10_p90_m": [
+     -0.172,
+     0.106
+    ]
+   },
+   {
+    "day": "2016-03-01",
+    "campaign": 1,
+    "segments": 27,
+    "tiles": 12,
+    "lines": 5,
+    "source_id_range": [
+     542,
+     546
+    ],
+    "median_m": -0.018,
+    "p10_p90_m": [
+     -0.056,
+     0.008
+    ]
+   },
+   {
+    "day": "2016-03-02",
+    "campaign": 1,
+    "segments": 180,
+    "tiles": 91,
+    "lines": 8,
+    "source_id_range": [
+     103,
+     606
+    ],
+    "median_m": 0.049,
+    "p10_p90_m": [
+     -0.078,
+     0.131
+    ]
+   },
+   {
+    "day": "2016-03-03",
+    "campaign": 1,
+    "segments": 62,
+    "tiles": 55,
+    "lines": 4,
+    "source_id_range": [
+     470,
+     607
+    ],
+    "median_m": -0.112,
+    "p10_p90_m": [
+     -0.213,
+     -0.04
+    ]
+   },
+   {
+    "day": "2016-03-04",
+    "campaign": 1,
+    "segments": 293,
+    "tiles": 90,
+    "lines": 20,
+    "source_id_range": [
+     117,
+     449
+    ],
+    "median_m": -0.087,
+    "p10_p90_m": [
+     -0.169,
+     -0.034
+    ]
+   },
+   {
+    "day": "2016-03-09",
+    "campaign": 1,
+    "segments": 543,
+    "tiles": 181,
+    "lines": 19,
+    "source_id_range": [
+     136,
+     611
+    ],
+    "median_m": -0.042,
+    "p10_p90_m": [
+     -0.099,
+     0.023
+    ]
+   },
+   {
+    "day": "2016-03-10",
+    "campaign": 1,
+    "segments": 194,
+    "tiles": 67,
+    "lines": 14,
+    "source_id_range": [
+     612,
+     626
+    ],
+    "median_m": -0.091,
+    "p10_p90_m": [
+     -0.169,
+     -0.038
+    ]
+   },
+   {
+    "day": "2016-03-15",
+    "campaign": 1,
+    "segments": 50,
+    "tiles": 27,
+    "lines": 3,
+    "source_id_range": [
+     4027,
+     4029
+    ],
+    "median_m": 0.0,
+    "p10_p90_m": [
+     -0.046,
+     0.033
+    ]
+   },
+   {
+    "day": "2016-03-16",
+    "campaign": 1,
+    "segments": 214,
+    "tiles": 89,
+    "lines": 8,
+    "source_id_range": [
+     628,
+     635
+    ],
+    "median_m": -0.101,
+    "p10_p90_m": [
+     -0.173,
+     -0.029
+    ]
+   },
+   {
+    "day": "2016-03-18",
+    "campaign": 1,
+    "segments": 131,
+    "tiles": 76,
+    "lines": 21,
+    "source_id_range": [
+     162,
+     1214
+    ],
+    "median_m": -0.139,
+    "p10_p90_m": [
+     -0.231,
+     -0.018
+    ]
+   },
+   {
+    "day": "2016-03-19",
+    "campaign": 1,
+    "segments": 462,
+    "tiles": 197,
+    "lines": 32,
+    "source_id_range": [
+     451,
+     9007
+    ],
+    "median_m": -0.071,
+    "p10_p90_m": [
+     -0.244,
+     0.093
+    ]
+   },
+   {
+    "day": "2016-03-20",
+    "campaign": 1,
+    "segments": 443,
+    "tiles": 164,
+    "lines": 21,
+    "source_id_range": [
+     411,
+     4043
+    ],
+    "median_m": 0.013,
+    "p10_p90_m": [
+     -0.065,
+     0.115
+    ]
+   },
+   {
+    "day": "2016-03-21",
+    "campaign": 1,
+    "segments": 8,
+    "tiles": 8,
+    "lines": 1,
+    "source_id_range": [
+     1003,
+     1003
+    ],
+    "median_m": -0.316,
+    "p10_p90_m": [
+     -0.374,
+     -0.206
+    ]
+   },
+   {
+    "day": "2016-03-22",
+    "campaign": 1,
+    "segments": 249,
+    "tiles": 107,
+    "lines": 12,
+    "source_id_range": [
+     1043,
+     4017
+    ],
+    "median_m": -0.093,
+    "p10_p90_m": [
+     -0.221,
+     0.092
+    ]
+   },
+   {
+    "day": "2016-03-28",
+    "campaign": 1,
+    "segments": 98,
+    "tiles": 60,
+    "lines": 3,
+    "source_id_range": [
+     647,
+     649
+    ],
+    "median_m": 0.025,
+    "p10_p90_m": [
+     -0.086,
+     0.105
+    ]
+   },
+   {
+    "day": "2016-03-31",
+    "campaign": 1,
+    "segments": 30,
+    "tiles": 30,
+    "lines": 1,
+    "source_id_range": [
+     4018,
+     4018
+    ],
+    "median_m": -0.191,
+    "p10_p90_m": [
+     -0.224,
+     -0.14
+    ]
+   },
+   {
+    "day": "2016-04-05",
+    "campaign": 1,
+    "segments": 176,
+    "tiles": 105,
+    "lines": 17,
+    "source_id_range": [
+     650,
+     4020
+    ],
+    "median_m": -0.071,
+    "p10_p90_m": [
+     -0.139,
+     0.004
+    ]
+   },
+   {
+    "day": "2016-04-06",
+    "campaign": 1,
+    "segments": 68,
+    "tiles": 38,
+    "lines": 2,
+    "source_id_range": [
+     1227,
+     1228
+    ],
+    "median_m": 0.048,
+    "p10_p90_m": [
+     0.022,
+     0.064
+    ]
+   },
+   {
+    "day": "2016-04-09",
+    "campaign": 1,
+    "segments": 26,
+    "tiles": 20,
+    "lines": 3,
+    "source_id_range": [
+     659,
+     661
+    ],
+    "median_m": 0.057,
+    "p10_p90_m": [
+     -0.011,
+     0.098
+    ]
+   },
+   {
+    "day": "2016-04-11",
+    "campaign": 1,
+    "segments": 2,
+    "tiles": 2,
+    "lines": 1,
+    "source_id_range": [
+     10,
+     10
+    ],
+    "median_m": -0.026,
+    "p10_p90_m": [
+     -0.047,
+     -0.006
+    ]
+   },
+   {
+    "day": "2016-04-12",
+    "campaign": 1,
+    "segments": 56,
+    "tiles": 43,
+    "lines": 6,
+    "source_id_range": [
+     662,
+     1258
+    ],
+    "median_m": 0.044,
+    "p10_p90_m": [
+     -0.004,
+     0.099
+    ]
+   },
+   {
+    "day": "2016-04-13",
+    "campaign": 1,
+    "segments": 92,
+    "tiles": 40,
+    "lines": 6,
+    "source_id_range": [
+     669,
+     674
+    ],
+    "median_m": -0.085,
+    "p10_p90_m": [
+     -0.17,
+     -0.033
+    ]
+   },
+   {
+    "day": "2016-04-14",
+    "campaign": 1,
+    "segments": 124,
+    "tiles": 49,
+    "lines": 10,
+    "source_id_range": [
+     676,
+     687
+    ],
+    "median_m": -0.116,
+    "p10_p90_m": [
+     -0.177,
+     -0.038
+    ]
+   },
+   {
+    "day": "2016-04-15",
+    "campaign": 1,
+    "segments": 36,
+    "tiles": 25,
+    "lines": 2,
+    "source_id_range": [
+     4022,
+     4023
+    ],
+    "median_m": 0.046,
+    "p10_p90_m": [
+     -0.027,
+     0.085
+    ]
+   },
+   {
+    "day": "2016-04-16",
+    "campaign": 1,
+    "segments": 23,
+    "tiles": 21,
+    "lines": 7,
+    "source_id_range": [
+     690,
+     4024
+    ],
+    "median_m": 0.027,
+    "p10_p90_m": [
+     -0.075,
+     0.102
+    ]
+   },
+   {
+    "day": "2016-04-19",
+    "campaign": 1,
+    "segments": 93,
+    "tiles": 31,
+    "lines": 6,
+    "source_id_range": [
+     705,
+     710
+    ],
+    "median_m": -0.154,
+    "p10_p90_m": [
+     -0.193,
+     -0.126
+    ]
+   },
+   {
+    "day": "2016-04-25",
+    "campaign": 1,
+    "segments": 109,
+    "tiles": 75,
+    "lines": 5,
+    "source_id_range": [
+     1040,
+     1231
+    ],
+    "median_m": -0.129,
+    "p10_p90_m": [
+     -0.264,
+     -0.074
+    ]
+   },
+   {
+    "day": "2016-04-30",
+    "campaign": 1,
+    "segments": 14,
+    "tiles": 10,
+    "lines": 2,
+    "source_id_range": [
+     1007,
+     1008
+    ],
+    "median_m": -0.101,
+    "p10_p90_m": [
+     -0.215,
+     -0.04
+    ]
+   },
+   {
+    "day": "2016-05-02",
+    "campaign": 1,
+    "segments": 31,
+    "tiles": 21,
+    "lines": 3,
+    "source_id_range": [
+     1011,
+     1261
+    ],
+    "median_m": 0.029,
+    "p10_p90_m": [
+     -0.054,
+     0.053
+    ]
+   },
+   {
+    "day": "2016-05-03",
+    "campaign": 1,
+    "segments": 29,
+    "tiles": 16,
+    "lines": 4,
+    "source_id_range": [
+     1265,
+     1269
+    ],
+    "median_m": 0.039,
+    "p10_p90_m": [
+     0.014,
+     0.07
+    ]
+   },
+   {
+    "day": "2016-05-12",
+    "campaign": 1,
+    "segments": 135,
+    "tiles": 54,
+    "lines": 16,
+    "source_id_range": [
+     1013,
+     1089
+    ],
+    "median_m": -0.06,
+    "p10_p90_m": [
+     -0.173,
+     -0.015
+    ]
+   },
+   {
+    "day": "2016-12-15",
+    "campaign": 2,
+    "segments": 113,
+    "tiles": 91,
+    "lines": 5,
+    "source_id_range": [
+     1024,
+     1034
+    ],
+    "median_m": -0.006,
+    "p10_p90_m": [
+     -0.132,
+     0.087
+    ]
+   },
+   {
+    "day": "2017-01-08",
+    "campaign": 2,
+    "segments": 7,
+    "tiles": 7,
+    "lines": 1,
+    "source_id_range": [
+     1273,
+     1273
+    ],
+    "median_m": 0.079,
+    "p10_p90_m": [
+     0.067,
+     0.092
+    ]
+   },
+   {
+    "day": "2017-01-12",
+    "campaign": 2,
+    "segments": 364,
+    "tiles": 135,
+    "lines": 22,
+    "source_id_range": [
+     1045,
+     1109
+    ],
+    "median_m": 0.001,
+    "p10_p90_m": [
+     -0.054,
+     0.054
+    ]
+   },
+   {
+    "day": "2017-01-15",
+    "campaign": 2,
+    "segments": 52,
+    "tiles": 20,
+    "lines": 3,
+    "source_id_range": [
+     1311,
+     1313
+    ],
+    "median_m": -0.05,
+    "p10_p90_m": [
+     -0.082,
+     -0.011
+    ]
+   },
+   {
+    "day": "2017-01-16",
+    "campaign": 2,
+    "segments": 253,
+    "tiles": 81,
+    "lines": 10,
+    "source_id_range": [
+     1050,
+     1117
+    ],
+    "median_m": 0.053,
+    "p10_p90_m": [
+     -0.026,
+     0.097
+    ]
+   },
+   {
+    "day": "2017-01-19",
+    "campaign": 2,
+    "segments": 91,
+    "tiles": 50,
+    "lines": 10,
+    "source_id_range": [
+     1119,
+     1232
+    ],
+    "median_m": 0.004,
+    "p10_p90_m": [
+     -0.068,
+     0.056
+    ]
+   },
+   {
+    "day": "2017-01-20",
+    "campaign": 2,
+    "segments": 111,
+    "tiles": 70,
+    "lines": 10,
+    "source_id_range": [
+     1026,
+     1278
+    ],
+    "median_m": 0.023,
+    "p10_p90_m": [
+     -0.052,
+     0.104
+    ]
+   },
+   {
+    "day": "2017-01-22",
+    "campaign": 2,
+    "segments": 52,
+    "tiles": 41,
+    "lines": 6,
+    "source_id_range": [
+     1056,
+     1069
+    ],
+    "median_m": 0.04,
+    "p10_p90_m": [
+     -0.017,
+     0.12
+    ]
+   },
+   {
+    "day": "2017-01-23",
+    "campaign": 2,
+    "segments": 144,
+    "tiles": 73,
+    "lines": 11,
+    "source_id_range": [
+     1233,
+     1286
+    ],
+    "median_m": -0.011,
+    "p10_p90_m": [
+     -0.276,
+     0.033
+    ]
+   },
+   {
+    "day": "2017-01-25",
+    "campaign": 2,
+    "segments": 75,
+    "tiles": 33,
+    "lines": 8,
+    "source_id_range": [
+     1070,
+     1130
+    ],
+    "median_m": 0.0,
+    "p10_p90_m": [
+     -0.036,
+     0.032
+    ]
+   },
+   {
+    "day": "2017-01-26",
+    "campaign": 2,
+    "segments": 497,
+    "tiles": 178,
+    "lines": 47,
+    "source_id_range": [
+     1079,
+     1302
+    ],
+    "median_m": 0.029,
+    "p10_p90_m": [
+     -0.022,
+     0.077
+    ]
+   },
+   {
+    "day": "2017-01-27",
+    "campaign": 2,
+    "segments": 207,
+    "tiles": 86,
+    "lines": 9,
+    "source_id_range": [
+     1166,
+     1246
+    ],
+    "median_m": 0.021,
+    "p10_p90_m": [
+     -0.027,
+     0.068
+    ]
+   },
+   {
+    "day": "2017-01-28",
+    "campaign": 2,
+    "segments": 35,
+    "tiles": 18,
+    "lines": 4,
+    "source_id_range": [
+     1303,
+     1306
+    ],
+    "median_m": 0.031,
+    "p10_p90_m": [
+     0.018,
+     0.059
+    ]
+   },
+   {
+    "day": "2017-02-09",
+    "campaign": 2,
+    "segments": 103,
+    "tiles": 48,
+    "lines": 9,
+    "source_id_range": [
+     1170,
+     1178
+    ],
+    "median_m": 0.082,
+    "p10_p90_m": [
+     -0.017,
+     0.192
+    ]
+   },
+   {
+    "day": "2017-02-13",
+    "campaign": 2,
+    "segments": 21,
+    "tiles": 21,
+    "lines": 2,
+    "source_id_range": [
+     1082,
+     1131
+    ],
+    "median_m": 0.019,
+    "p10_p90_m": [
+     -0.011,
+     0.035
+    ]
+   },
+   {
+    "day": "2017-02-20",
+    "campaign": 2,
+    "segments": 282,
+    "tiles": 104,
+    "lines": 25,
+    "source_id_range": [
+     1179,
+     1249
+    ],
+    "median_m": 0.06,
+    "p10_p90_m": [
+     -0.015,
+     0.366
+    ]
+   },
+   {
+    "day": "2017-02-22",
+    "campaign": 2,
+    "segments": 23,
+    "tiles": 10,
+    "lines": 7,
+    "source_id_range": [
+     1314,
+     1322
+    ],
+    "median_m": -0.068,
+    "p10_p90_m": [
+     -0.09,
+     -0.026
+    ]
+   },
+   {
+    "day": "2017-02-25",
+    "campaign": 2,
+    "segments": 7,
+    "tiles": 7,
+    "lines": 1,
+    "source_id_range": [
+     1202,
+     1202
+    ],
+    "median_m": 0.223,
+    "p10_p90_m": [
+     0.185,
+     0.324
+    ]
+   },
+   {
+    "day": "2017-02-26",
+    "campaign": 2,
+    "segments": 4,
+    "tiles": 4,
+    "lines": 1,
+    "source_id_range": [
+     1205,
+     1205
+    ],
+    "median_m": -0.056,
+    "p10_p90_m": [
+     -0.071,
+     0.087
+    ]
+   },
+   {
+    "day": "2017-02-27",
+    "campaign": 2,
+    "segments": 11,
+    "tiles": 11,
+    "lines": 1,
+    "source_id_range": [
+     1323,
+     1323
+    ],
+    "median_m": -0.013,
+    "p10_p90_m": [
+     -0.048,
+     0.035
+    ]
+   }
+  ],
+  "flight_lines": {
+   "count": 835,
+   "ids_on_more_than_one_day": [
+    10,
+    103,
+    115,
+    116,
+    117,
+    123,
+    124,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    339,
+    354,
+    1045,
+    4004,
+    4005,
+    4006,
+    4007,
+    4008,
+    4009,
+    4010,
+    4011,
+    4012,
+    4013,
+    4015,
+    4016,
+    4017,
+    4018
+   ]
+  },
+  "segment_days_outside_campaigns": [],
+  "same_place_cells": {
+   "shared_cells": 189564,
+   "place_share_on_shared_cells": {
+    "cell_medians": 491321,
+    "left_out": 7582,
+    "rule": "cell medians within 5 NMAD of their median",
+    "eta2": 0.972,
+    "omega2": 0.955
+   }
+  },
+  "tile_offsets": {
+   "tiles": 3137,
+   "median_m": -0.062,
+   "p10_m": -0.157,
+   "p90_m": 0.051,
+   "std_m": 0.18,
+   "nmad_m": 0.085
+  },
+  "offset_by_distance": [
+   {
+    "km": [
+     0,
+     2
+    ],
+    "pairs": 6552,
+    "median_abs_diff_m": 0.027,
+    "p90_abs_diff_m": 0.092
+   },
+   {
+    "km": [
+     2,
+     4
+    ],
+    "pairs": 19095,
+    "median_abs_diff_m": 0.041,
+    "p90_abs_diff_m": 0.134
+   },
+   {
+    "km": [
+     4,
+     8
+    ],
+    "pairs": 75523,
+    "median_abs_diff_m": 0.055,
+    "p90_abs_diff_m": 0.171
+   },
+   {
+    "km": [
+     8,
+     16
+    ],
+    "pairs": 236861,
+    "median_abs_diff_m": 0.068,
+    "p90_abs_diff_m": 0.193
+   },
+   {
+    "km": [
+     16,
+     32
+    ],
+    "pairs": 737724,
+    "median_abs_diff_m": 0.076,
+    "p90_abs_diff_m": 0.209
+   },
+   {
+    "km": [
+     32,
+     64
+    ],
+    "pairs": 1709268,
+    "median_abs_diff_m": 0.079,
+    "p90_abs_diff_m": 0.207
+   },
+   {
+    "km": [
+     64,
+     250
+    ],
+    "pairs": 2133061,
+    "median_abs_diff_m": 0.087,
+    "p90_abs_diff_m": 0.205
+   }
+  ],
+  "tile_offset_surfaces": {
+   "rule": "tile offsets within 5 NMAD of their median",
+   "tiles": 3113,
+   "left_out": [
+    [
+     "19QGA97003000",
+     -7.648
+    ],
+    [
+     "19QGA95502850",
+     -2.028
+    ],
+    [
+     "19QGA77504050",
+     -1.782
+    ],
+    [
+     "19QGA77504500",
+     -1.709
+    ],
+    [
+     "20QKF78005850",
+     1.62
+    ],
+    [
+     "19QGV74501800",
+     -1.383
+    ],
+    [
+     "20QKF78003900",
+     -1.207
+    ],
+    [
+     "20QJF57006750",
+     0.791
+    ],
+    [
+     "19QGA56503900",
+     -0.697
+    ],
+    [
+     "20QJF51005250",
+     -0.674
+    ],
+    [
+     "19QGA19506900",
+     0.666
+    ],
+    [
+     "20QJF58506600",
+     0.616
+    ],
+    [
+     "20QJF57006600",
+     0.605
+    ],
+    [
+     "19QGA22503150",
+     0.445
+    ],
+    [
+     "19QGA24003300",
+     0.421
+    ],
+    [
+     "19QHA31503300",
+     0.416
+    ],
+    [
+     "20QJF58506450",
+     0.413
+    ],
+    [
+     "20QJF55506600",
+     0.41
+    ],
+    [
+     "19QHA30003300",
+     0.405
+    ],
+    [
+     "19QGA22503300",
+     0.401
+    ],
+    [
+     "19QGA21006900",
+     0.387
+    ],
+    [
+     "19QHA33003300",
+     0.378
+    ],
+    [
+     "19QGA27003300",
+     0.376
+    ],
+    [
+     "19QHA28503300",
+     0.372
+    ]
+   ],
+   "plane": {
+    "east_m_per_100km": 0.047,
+    "north_m_per_100km": -0.002,
+    "std_m": 0.086,
+    "std_after_plane_m": 0.082,
+    "share_of_variance": 0.076
+   },
+   "geoid18_minus_geoid12b": {
+    "tiles": 3113,
+    "range_m": [
+     -0.138,
+     0.121
+    ],
+    "spearman": -0.215
+   },
+   "nearest_cors": {
+    "stations": [
+     "PRAR",
+     "PRGY",
+     "PRHL",
+     "PRJC",
+     "PRLP",
+     "PRFJ",
+     "PRLT",
+     "PRN4",
+     "VITH",
+     "CRO1"
+    ],
+    "km_range": [
+     0.5,
+     79.5
+    ],
+    "spearman_offset": 0.119,
+    "spearman_abs_departure": -0.031,
+    "by_km": [
+     {
+      "km": [
+       0,
+       10
+      ],
+      "tiles": 800,
+      "median_m": -0.074,
+      "median_abs_departure_m": 0.064
+     },
+     {
+      "km": [
+       10,
+       20
+      ],
+      "tiles": 1631,
+      "median_m": -0.068,
+      "median_abs_departure_m": 0.053
+     },
+     {
+      "km": [
+       20,
+       30
+      ],
+      "tiles": 595,
+      "median_m": -0.042,
+      "median_abs_departure_m": 0.055
+     },
+     {
+      "km": [
+       30,
+       80
+      ],
+      "tiles": 87,
+      "median_m": -0.009,
+      "median_abs_departure_m": 0.063
+     }
+    ]
+   }
+  },
+  "point_days": {
+   "first": "2015-09-19",
+   "last": "2017-02-27",
+   "days": 82,
+   "outside_project_window": [
+    "2015-09-19",
+    "2015-09-27",
+    "2015-10-04"
+   ],
+   "outside_campaigns": []
+  },
+  "collection_days": [
+   {
+    "day": "2015-09-19",
+    "campaign": 0,
+    "tiles": 129,
+    "points": 67553623,
+    "ground_points": 26783914
+   },
+   {
+    "day": "2015-09-27",
+    "campaign": 0,
+    "tiles": 47,
+    "points": 21388486,
+    "ground_points": 3696689
+   },
+   {
+    "day": "2015-10-04",
+    "campaign": 0,
+    "tiles": 197,
+    "points": 221812699,
+    "ground_points": 53623068
+   },
+   {
+    "day": "2016-01-30",
+    "campaign": 1,
+    "tiles": 143,
+    "points": 103324641,
+    "ground_points": 16011947
+   },
+   {
+    "day": "2016-01-31",
+    "campaign": 1,
+    "tiles": 194,
+    "points": 237170740,
+    "ground_points": 37061015
+   },
+   {
+    "day": "2016-02-01",
+    "campaign": 1,
+    "tiles": 189,
+    "points": 223418002,
+    "ground_points": 39226793
+   },
+   {
+    "day": "2016-02-02",
+    "campaign": 1,
+    "tiles": 89,
+    "points": 219946448,
+    "ground_points": 26624747
+   },
+   {
+    "day": "2016-02-03",
+    "campaign": 1,
+    "tiles": 60,
+    "points": 21870199,
+    "ground_points": 3972244
+   },
+   {
+    "day": "2016-02-04",
+    "campaign": 1,
+    "tiles": 49,
+    "points": 32552986,
+    "ground_points": 5854959
+   },
+   {
+    "day": "2016-02-05",
+    "campaign": 1,
+    "tiles": 70,
+    "points": 52733977,
+    "ground_points": 8693405
+   },
+   {
+    "day": "2016-02-06",
+    "campaign": 1,
+    "tiles": 412,
+    "points": 646641128,
+    "ground_points": 99662640
+   },
+   {
+    "day": "2016-02-07",
+    "campaign": 1,
+    "tiles": 30,
+    "points": 17755504,
+    "ground_points": 5172475
+   },
+   {
+    "day": "2016-02-08",
+    "campaign": 1,
+    "tiles": 309,
+    "points": 371581491,
+    "ground_points": 68939222
+   },
+   {
+    "day": "2016-02-09",
+    "campaign": 1,
+    "tiles": 349,
+    "points": 249725513,
+    "ground_points": 57306604
+   },
+   {
+    "day": "2016-02-10",
+    "campaign": 1,
+    "tiles": 161,
+    "points": 221207986,
+    "ground_points": 45692679
+   },
+   {
+    "day": "2016-02-11",
+    "campaign": 1,
+    "tiles": 301,
+    "points": 419958993,
+    "ground_points": 64676648
+   },
+   {
+    "day": "2016-02-12",
+    "campaign": 1,
+    "tiles": 173,
+    "points": 243102795,
+    "ground_points": 44932565
+   },
+   {
+    "day": "2016-02-13",
+    "campaign": 1,
+    "tiles": 381,
+    "points": 571278060,
+    "ground_points": 80312219
+   },
+   {
+    "day": "2016-02-14",
+    "campaign": 1,
+    "tiles": 248,
+    "points": 471624173,
+    "ground_points": 77848770
+   },
+   {
+    "day": "2016-02-16",
+    "campaign": 1,
+    "tiles": 137,
+    "points": 268007500,
+    "ground_points": 47811568
+   },
+   {
+    "day": "2016-02-17",
+    "campaign": 1,
+    "tiles": 302,
+    "points": 393116948,
+    "ground_points": 68877553
+   },
+   {
+    "day": "2016-02-18",
+    "campaign": 1,
+    "tiles": 194,
+    "points": 157771240,
+    "ground_points": 46118402
+   },
+   {
+    "day": "2016-02-19",
+    "campaign": 1,
+    "tiles": 79,
+    "points": 71770222,
+    "ground_points": 14129049
+   },
+   {
+    "day": "2016-02-21",
+    "campaign": 1,
+    "tiles": 124,
+    "points": 108141397,
+    "ground_points": 22576178
+   },
+   {
+    "day": "2016-02-23",
+    "campaign": 1,
+    "tiles": 203,
+    "points": 128688741,
+    "ground_points": 20152899
+   },
+   {
+    "day": "2016-02-24",
+    "campaign": 1,
+    "tiles": 133,
+    "points": 132821019,
+    "ground_points": 20347810
+   },
+   {
+    "day": "2016-02-25",
+    "campaign": 1,
+    "tiles": 167,
+    "points": 222280846,
+    "ground_points": 33395842
+   },
+   {
+    "day": "2016-02-26",
+    "campaign": 1,
+    "tiles": 129,
+    "points": 155325615,
+    "ground_points": 35999621
+   },
+   {
+    "day": "2016-02-27",
+    "campaign": 1,
+    "tiles": 212,
+    "points": 217585176,
+    "ground_points": 49252426
+   },
+   {
+    "day": "2016-02-28",
+    "campaign": 1,
+    "tiles": 189,
+    "points": 331805901,
+    "ground_points": 63278708
+   },
+   {
+    "day": "2016-02-29",
+    "campaign": 1,
+    "tiles": 205,
+    "points": 162146339,
+    "ground_points": 28941044
+   },
+   {
+    "day": "2016-03-01",
+    "campaign": 1,
+    "tiles": 41,
+    "points": 57515162,
+    "ground_points": 7507616
+   },
+   {
+    "day": "2016-03-02",
+    "campaign": 1,
+    "tiles": 134,
+    "points": 73546765,
+    "ground_points": 16145166
+   },
+   {
+    "day": "2016-03-03",
+    "campaign": 1,
+    "tiles": 83,
+    "points": 28688246,
+    "ground_points": 6052773
+   },
+   {
+    "day": "2016-03-04",
+    "campaign": 1,
+    "tiles": 154,
+    "points": 304659391,
+    "ground_points": 56751281
+   },
+   {
+    "day": "2016-03-09",
+    "campaign": 1,
+    "tiles": 244,
+    "points": 246667151,
+    "ground_points": 67106356
+   },
+   {
+    "day": "2016-03-10",
+    "campaign": 1,
+    "tiles": 86,
+    "points": 77130832,
+    "ground_points": 16521802
+   },
+   {
+    "day": "2016-03-15",
+    "campaign": 1,
+    "tiles": 58,
+    "points": 53371267,
+    "ground_points": 11153680
+   },
+   {
+    "day": "2016-03-16",
+    "campaign": 1,
+    "tiles": 107,
+    "points": 92750215,
+    "ground_points": 23865877
+   },
+   {
+    "day": "2016-03-18",
+    "campaign": 1,
+    "tiles": 281,
+    "points": 317365725,
+    "ground_points": 51613495
+   },
+   {
+    "day": "2016-03-19",
+    "campaign": 1,
+    "tiles": 480,
+    "points": 651416128,
+    "ground_points": 113010197
+   },
+   {
+    "day": "2016-03-20",
+    "campaign": 1,
+    "tiles": 223,
+    "points": 286967830,
+    "ground_points": 63844255
+   },
+   {
+    "day": "2016-03-21",
+    "campaign": 1,
+    "tiles": 28,
+    "points": 19421344,
+    "ground_points": 3319148
+   },
+   {
+    "day": "2016-03-22",
+    "campaign": 1,
+    "tiles": 138,
+    "points": 151524699,
+    "ground_points": 33542519
+   },
+   {
+    "day": "2016-03-28",
+    "campaign": 1,
+    "tiles": 69,
+    "points": 87305924,
+    "ground_points": 16174935
+   },
+   {
+    "day": "2016-03-31",
+    "campaign": 1,
+    "tiles": 36,
+    "points": 25702416,
+    "ground_points": 4578154
+   },
+   {
+    "day": "2016-04-04",
+    "campaign": 1,
+    "tiles": 8,
+    "points": 5801708,
+    "ground_points": 941649
+   },
+   {
+    "day": "2016-04-05",
+    "campaign": 1,
+    "tiles": 203,
+    "points": 324704010,
+    "ground_points": 59722853
+   },
+   {
+    "day": "2016-04-06",
+    "campaign": 1,
+    "tiles": 93,
+    "points": 72471133,
+    "ground_points": 10725989
+   },
+   {
+    "day": "2016-04-09",
+    "campaign": 1,
+    "tiles": 72,
+    "points": 84183044,
+    "ground_points": 12643164
+   },
+   {
+    "day": "2016-04-11",
+    "campaign": 1,
+    "tiles": 5,
+    "points": 4709961,
+    "ground_points": 511490
+   },
+   {
+    "day": "2016-04-12",
+    "campaign": 1,
+    "tiles": 85,
+    "points": 66675789,
+    "ground_points": 11532179
+   },
+   {
+    "day": "2016-04-13",
+    "campaign": 1,
+    "tiles": 70,
+    "points": 78656270,
+    "ground_points": 15211157
+   },
+   {
+    "day": "2016-04-14",
+    "campaign": 1,
+    "tiles": 78,
+    "points": 108457336,
+    "ground_points": 16165933
+   },
+   {
+    "day": "2016-04-15",
+    "campaign": 1,
+    "tiles": 49,
+    "points": 36955563,
+    "ground_points": 6233514
+   },
+   {
+    "day": "2016-04-16",
+    "campaign": 1,
+    "tiles": 152,
+    "points": 218405508,
+    "ground_points": 24399982
+   },
+   {
+    "day": "2016-04-19",
+    "campaign": 1,
+    "tiles": 45,
+    "points": 55928295,
+    "ground_points": 11811541
+   },
+   {
+    "day": "2016-04-25",
+    "campaign": 1,
+    "tiles": 126,
+    "points": 114050888,
+    "ground_points": 19783384
+   },
+   {
+    "day": "2016-04-30",
+    "campaign": 1,
+    "tiles": 29,
+    "points": 30908764,
+    "ground_points": 4354663
+   },
+   {
+    "day": "2016-05-02",
+    "campaign": 1,
+    "tiles": 62,
+    "points": 42127749,
+    "ground_points": 6567010
+   },
+   {
+    "day": "2016-05-03",
+    "campaign": 1,
+    "tiles": 50,
+    "points": 34303180,
+    "ground_points": 5333715
+   },
+   {
+    "day": "2016-05-12",
+    "campaign": 1,
+    "tiles": 127,
+    "points": 213717047,
+    "ground_points": 32473968
+   },
+   {
+    "day": "2016-12-15",
+    "campaign": 2,
+    "tiles": 156,
+    "points": 85178845,
+    "ground_points": 11686138
+   },
+   {
+    "day": "2017-01-08",
+    "campaign": 2,
+    "tiles": 19,
+    "points": 7745668,
+    "ground_points": 870566
+   },
+   {
+    "day": "2017-01-12",
+    "campaign": 2,
+    "tiles": 240,
+    "points": 221407889,
+    "ground_points": 37891839
+   },
+   {
+    "day": "2017-01-15",
+    "campaign": 2,
+    "tiles": 30,
+    "points": 22229806,
+    "ground_points": 4397685
+   },
+   {
+    "day": "2017-01-16",
+    "campaign": 2,
+    "tiles": 117,
+    "points": 120461424,
+    "ground_points": 22764736
+   },
+   {
+    "day": "2017-01-19",
+    "campaign": 2,
+    "tiles": 119,
+    "points": 121790199,
+    "ground_points": 16413877
+   },
+   {
+    "day": "2017-01-20",
+    "campaign": 2,
+    "tiles": 222,
+    "points": 196122013,
+    "ground_points": 28301528
+   },
+   {
+    "day": "2017-01-22",
+    "campaign": 2,
+    "tiles": 135,
+    "points": 103594750,
+    "ground_points": 14159307
+   },
+   {
+    "day": "2017-01-23",
+    "campaign": 2,
+    "tiles": 157,
+    "points": 138115763,
+    "ground_points": 22407903
+   },
+   {
+    "day": "2017-01-25",
+    "campaign": 2,
+    "tiles": 96,
+    "points": 88278288,
+    "ground_points": 15688550
+   },
+   {
+    "day": "2017-01-26",
+    "campaign": 2,
+    "tiles": 360,
+    "points": 442681259,
+    "ground_points": 76939397
+   },
+   {
+    "day": "2017-01-27",
+    "campaign": 2,
+    "tiles": 119,
+    "points": 135784144,
+    "ground_points": 25993655
+   },
+   {
+    "day": "2017-01-28",
+    "campaign": 2,
+    "tiles": 31,
+    "points": 27941800,
+    "ground_points": 4639742
+   },
+   {
+    "day": "2017-02-09",
+    "campaign": 2,
+    "tiles": 76,
+    "points": 87214761,
+    "ground_points": 15513638
+   },
+   {
+    "day": "2017-02-13",
+    "campaign": 2,
+    "tiles": 52,
+    "points": 21597697,
+    "ground_points": 3792639
+   },
+   {
+    "day": "2017-02-20",
+    "campaign": 2,
+    "tiles": 189,
+    "points": 263505998,
+    "ground_points": 47423419
+   },
+   {
+    "day": "2017-02-22",
+    "campaign": 2,
+    "tiles": 52,
+    "points": 99791391,
+    "ground_points": 14612013
+   },
+   {
+    "day": "2017-02-25",
+    "campaign": 2,
+    "tiles": 11,
+    "points": 6409349,
+    "ground_points": 1117636
+   },
+   {
+    "day": "2017-02-26",
+    "campaign": 2,
+    "tiles": 16,
+    "points": 14655959,
+    "ground_points": 2596194
+   },
+   {
+    "day": "2017-02-27",
+    "campaign": 2,
+    "tiles": 17,
+    "points": 12698196,
+    "ground_points": 3175471
+   }
+  ],
+  "before_report_window": {
+   "report_first_day": "2016-01-26",
+   "tiles": 320,
+   "points": 310754808,
+   "ground_points": 84103671,
+   "tiles_by_file_day": {
+    "2015-09-19": 130,
+    "2015-09-27": 47,
+    "2015-10-04": 143
+   },
+   "tile_ids": [
+    "19QFA17502850",
+    "19QFA19002850",
+    "19QFA19003000",
+    "19QFA19003150",
+    "19QFA19003300",
+    "19QFA20502850",
+    "19QFA20503000",
+    "19QFA20503150",
+    "19QFA20503300",
+    "19QFA20503450",
+    "19QFA22002850",
+    "19QFA22003000",
+    "19QFA22003150",
+    "19QFA22003300",
+    "19QFA22003450",
+    "19QFA23502850",
+    "19QFA23503000",
+    "19QFA23503150",
+    "19QFA23503300",
+    "19QFA23503450",
+    "19QFA25002850",
+    "19QFA25003000",
+    "19QFA25003150",
+    "19QFA25003300",
+    "19QFA25003450",
+    "19QFA26502850",
+    "19QFA26503000",
+    "19QFA26503150",
+    "19QFA26503300",
+    "19QFA26503450",
+    "19QFA28002850",
+    "19QFA28003000",
+    "19QFA28003150",
+    "19QFA28003300",
+    "19QFA28003450",
+    "19QFV16001200",
+    "19QFV16001350",
+    "19QFV16001500",
+    "19QFV16001650",
+    "19QFV17501050",
+    "19QFV17501200",
+    "19QFV17501350",
+    "19QFV17501500",
+    "19QFV17501650",
+    "19QFV17501800",
+    "19QFV17502100",
+    "19QFV17502250",
+    "19QFV17502400",
+    "19QFV17502550",
+    "19QFV17502700",
+    "19QFV19001050",
+    "19QFV19001200",
+    "19QFV19001350",
+    "19QFV19001500",
+    "19QFV19001650",
+    "19QFV19001800",
+    "19QFV19001950",
+    "19QFV19002100",
+    "19QFV19002250",
+    "19QFV19002400",
+    "19QFV19002550",
+    "19QFV19002700",
+    "19QFV20501050",
+    "19QFV20501350",
+    "19QFV20501500",
+    "19QFV20501650",
+    "19QFV20501800",
+    "19QFV20501950",
+    "19QFV20502100",
+    "19QFV20502250",
+    "19QFV20502400",
+    "19QFV20502550",
+    "19QFV20502700",
+    "19QFV22001200",
+    "19QFV22001350",
+    "19QFV22001500",
+    "19QFV22001650",
+    "19QFV22001800",
+    "19QFV22001950",
+    "19QFV22002100",
+    "19QFV22002250",
+    "19QFV22002400",
+    "19QFV22002550",
+    "19QFV22002700",
+    "19QFV23501200",
+    "19QFV23501350",
+    "19QFV23501500",
+    "19QFV23501650",
+    "19QFV23501800",
+    "19QFV23501950",
+    "19QFV23502100",
+    "19QFV23502250",
+    "19QFV23502400",
+    "19QFV23502550",
+    "19QFV23502700",
+    "19QFV25001200",
+    "19QFV25001350",
+    "19QFV25001500",
+    "19QFV25001650",
+    "19QFV25001800",
+    "19QFV25001950",
+    "19QFV25002100",
+    "19QFV25002250",
+    "19QFV25002400",
+    "19QFV25002550",
+    "19QFV25002700",
+    "19QFV26501200",
+    "19QFV26501350",
+    "19QFV26501500",
+    "19QFV26501650",
+    "19QFV26501800",
+    "19QFV26501950",
+    "19QFV26502100",
+    "19QFV26502250",
+    "19QFV26502400",
+    "19QFV26502700",
+    "19QFV28001200",
+    "19QFV28001350",
+    "19QFV28001500",
+    "19QFV28001650",
+    "19QFV28001800",
+    "19QFV28001950",
+    "19QFV28002100",
+    "19QFV28002250",
+    "19QFV28002400",
+    "19QFV28002700",
+    "19QGA29502850",
+    "19QGA29503000",
+    "19QGA29503150",
+    "19QGA29503300",
+    "19QGA29503450",
+    "19QGA31002850",
+    "19QGA31003000",
+    "19QGA31003150",
+    "19QGA31003300",
+    "19QGA31003450",
+    "19QGA32502850",
+    "19QGA32503000",
+    "19QGA32503150",
+    "19QGA32503300",
+    "19QGA32503450",
+    "19QGA34002850",
+    "19QGA34003000",
+    "19QGA34003150",
+    "19QGA34003300",
+    "19QGA34003450",
+    "19QGA35502850",
+    "19QGA35503000",
+    "19QGA35503150",
+    "19QGA35503300",
+    "19QGA35503450",
+    "19QGA37002850",
+    "19QGA37003000",
+    "19QGA37003150",
+    "19QGA37003300",
+    "19QGA37003450",
+    "19QGA38502850",
+    "19QGA38503000",
+    "19QGA38503150",
+    "19QGA38503300",
+    "19QGA38503450",
+    "19QGA40002850",
+    "19QGA40003000",
+    "19QGA40003150",
+    "19QGA40003300",
+    "19QGA41502850",
+    "19QGA41503000",
+    "19QGA41503150",
+    "19QGA41503300",
+    "19QGA43002850",
+    "19QGA43003000",
+    "19QGA43003150",
+    "19QGA43003300",
+    "19QGA44502850",
+    "19QGA44503000",
+    "19QGA44503150",
+    "19QGA46002850",
+    "19QGA46003000",
+    "19QGA46003150",
+    "19QGA46003300",
+    "19QGA47502850",
+    "19QGA47503000",
+    "19QGA47503150",
+    "19QGA49002850",
+    "19QGA49003000",
+    "19QGA49003150",
+    "19QGA49003300",
+    "19QGA50502850",
+    "19QGA50503000",
+    "19QGA50503150",
+    "19QGA52002850",
+    "19QGA52003000",
+    "19QGA52003150",
+    "19QGA53502850",
+    "19QGA53503000",
+    "19QGA53503150",
+    "19QGA55002850",
+    "19QGA55003000",
+    "19QGA55003150",
+    "19QGA56502850",
+    "19QGA56503000",
+    "19QGA58002850",
+    "19QGA58003000",
+    "19QGV29501200",
+    "19QGV29501350",
+    "19QGV29501500",
+    "19QGV29501650",
+    "19QGV29501800",
+    "19QGV29501950",
+    "19QGV29502100",
+    "19QGV29502250",
+    "19QGV29502400",
+    "19QGV29502700",
+    "19QGV31001350",
+    "19QGV31001500",
+    "19QGV31001650",
+    "19QGV31001800",
+    "19QGV31001950",
+    "19QGV31002100",
+    "19QGV31002250",
+    "19QGV31002400",
+    "19QGV31002700",
+    "19QGV32501350",
+    "19QGV32501500",
+    "19QGV32501650",
+    "19QGV32501800",
+    "19QGV32501950",
+    "19QGV32502100",
+    "19QGV32502250",
+    "19QGV32502400",
+    "19QGV32502700",
+    "19QGV34001500",
+    "19QGV34001650",
+    "19QGV34001800",
+    "19QGV34001950",
+    "19QGV34002100",
+    "19QGV34002250",
+    "19QGV34002400",
+    "19QGV34002700",
+    "19QGV35501500",
+    "19QGV35501650",
+    "19QGV35501800",
+    "19QGV35501950",
+    "19QGV35502100",
+    "19QGV35502250",
+    "19QGV35502400",
+    "19QGV35502550",
+    "19QGV35502700",
+    "19QGV37001500",
+    "19QGV37001650",
+    "19QGV37001800",
+    "19QGV37001950",
+    "19QGV37002100",
+    "19QGV37002250",
+    "19QGV37002400",
+    "19QGV37002550",
+    "19QGV37002700",
+    "19QGV38501500",
+    "19QGV38501650",
+    "19QGV38501800",
+    "19QGV38501950",
+    "19QGV38502100",
+    "19QGV38502250",
+    "19QGV38502400",
+    "19QGV38502700",
+    "19QGV40001500",
+    "19QGV40001650",
+    "19QGV40001800",
+    "19QGV40001950",
+    "19QGV40002100",
+    "19QGV40002250",
+    "19QGV40002400",
+    "19QGV40002700",
+    "19QGV41501500",
+    "19QGV41501650",
+    "19QGV41501800",
+    "19QGV41501950",
+    "19QGV41502100",
+    "19QGV41502250",
+    "19QGV41502400",
+    "19QGV41502700",
+    "19QGV43001500",
+    "19QGV43001650",
+    "19QGV43001800",
+    "19QGV43001950",
+    "19QGV43002100",
+    "19QGV43002250",
+    "19QGV43002400",
+    "19QGV43002700",
+    "19QGV44501500",
+    "19QGV44501650",
+    "19QGV44501800",
+    "19QGV44501950",
+    "19QGV44502100",
+    "19QGV44502250",
+    "19QGV44502400",
+    "19QGV44502700",
+    "19QGV46001500",
+    "19QGV46001650",
+    "19QGV46001800",
+    "19QGV46001950",
+    "19QGV46002100",
+    "19QGV46002250",
+    "19QGV46002400",
+    "19QGV46002550",
+    "19QGV46002700",
+    "19QGV47501500",
+    "19QGV47501650",
+    "19QGV47501800",
+    "19QGV47501950",
+    "19QGV47502100",
+    "19QGV47502250",
+    "19QGV47502400",
+    "19QGV47502700",
+    "19QGV49002700",
+    "19QGV50502700",
+    "19QGV52002700",
+    "19QGV53502700",
+    "19QGV55002700",
+    "19QGV56502700"
+   ]
+  },
+  "file_day_check": {
+   "tiles": 4452,
+   "first_point_day_equals_file_day": 4448,
+   "first_point_day_before_file_day": [],
+   "first_point_day_after_file_day": [
+    "19QFA22003900",
+    "19QFV17502100",
+    "19QGV68501500",
+    "20QJF48004500"
+   ]
+  },
+  "agreement": {
+   "point_cloud_vs_2016_dem_same_points": {
+    "tiles": 3120,
+    "point_minus_dem2016_tile_median_m": {
+     "median": 0.001,
+     "p10": -0.002,
+     "p90": 0.003,
+     "within": 3090,
+     "within_m": 0.01
+    },
+    "tile_gap_point_vs_dem_offset_from_2018_m": {
+     "median_abs": 0.002,
+     "p90_abs": 0.005,
+     "within": 3115,
+     "of": 3120,
+     "within_m": 0.03
+    }
+   },
+   "core_tiles_vs_dem_comparison": {
+    "dem_tiles_with_1ha": 29,
+    "tiles": 29,
+    "read_but_under_min_points_in_core_box": [],
+    "within_m": 0.03,
+    "within": 29,
+    "median_abs_gap_m": 0.004,
+    "rows": [
+     {
+      "tile": "19QFA23504050",
+      "site": "west_mayaguez",
+      "point_cloud_in_core_median_m": -0.063,
+      "point_cloud_whole_sample_median_m": -0.065,
+      "points_in_core": 17985,
+      "dem_median_m": -0.067,
+      "gap_m": 0.004
+     },
+     {
+      "tile": "19QHA36006750",
+      "site": "urban_san_juan",
+      "point_cloud_in_core_median_m": -0.169,
+      "point_cloud_whole_sample_median_m": -0.19,
+      "points_in_core": 56061,
+      "dem_median_m": -0.17,
+      "gap_m": 0.001
+     },
+     {
+      "tile": "19QFA25004200",
+      "site": "west_mayaguez",
+      "point_cloud_in_core_median_m": -0.058,
+      "point_cloud_whole_sample_median_m": -0.098,
+      "points_in_core": 5540,
+      "dem_median_m": -0.061,
+      "gap_m": 0.003
+     },
+     {
+      "tile": "19QGA52006900",
+      "site": "north_karst_hatillo",
+      "point_cloud_in_core_median_m": -0.088,
+      "point_cloud_whole_sample_median_m": -0.092,
+      "points_in_core": 86680,
+      "dem_median_m": -0.086,
+      "gap_m": -0.002
+     },
+     {
+      "tile": "19QHA37506450",
+      "site": "urban_san_juan",
+      "point_cloud_in_core_median_m": -0.074,
+      "point_cloud_whole_sample_median_m": -0.059,
+      "points_in_core": 77783,
+      "dem_median_m": -0.078,
+      "gap_m": 0.004
+     },
+     {
+      "tile": "19QGA53507050",
+      "site": "north_karst_hatillo",
+      "point_cloud_in_core_median_m": -0.01,
+      "point_cloud_whole_sample_median_m": -0.01,
+      "points_in_core": 82586,
+      "dem_median_m": -0.006,
+      "gap_m": -0.004
+     },
+     {
+      "tile": "19QGV49001650",
+      "site": "dry_south_guanica",
+      "point_cloud_in_core_median_m": -0.311,
+      "point_cloud_whole_sample_median_m": -0.248,
+      "points_in_core": 13855,
+      "dem_median_m": -0.336,
+      "gap_m": 0.025
+     },
+     {
+      "tile": "19QHA30003000",
+      "site": "east_central_cayey",
+      "point_cloud_in_core_median_m": 0.01,
+      "point_cloud_whole_sample_median_m": 0.092,
+      "points_in_core": 6961,
+      "dem_median_m": 0.002,
+      "gap_m": 0.008
+     },
+     {
+      "tile": "19QHA39006600",
+      "site": "urban_san_juan",
+      "point_cloud_in_core_median_m": -0.134,
+      "point_cloud_whole_sample_median_m": -0.134,
+      "points_in_core": 98931,
+      "dem_median_m": -0.157,
+      "gap_m": 0.023
+     },
+     {
+      "tile": "19QFA23504200",
+      "site": "west_mayaguez",
+      "point_cloud_in_core_median_m": -0.049,
+      "point_cloud_whole_sample_median_m": -0.102,
+      "points_in_core": 4410,
+      "dem_median_m": -0.063,
+      "gap_m": 0.014
+     },
+     {
+      "tile": "19QGA55006900",
+      "site": "north_karst_hatillo",
+      "point_cloud_in_core_median_m": -0.083,
+      "point_cloud_whole_sample_median_m": -0.081,
+      "points_in_core": 23628,
+      "dem_median_m": -0.08,
+      "gap_m": -0.003
+     },
+     {
+      "tile": "19QGV50501500",
+      "site": "dry_south_guanica",
+      "point_cloud_in_core_median_m": -0.253,
+      "point_cloud_whole_sample_median_m": -0.253,
+      "points_in_core": 56849,
+      "dem_median_m": -0.257,
+      "gap_m": 0.004
+     },
+     {
+      "tile": "19QFA25003900",
+      "site": "west_mayaguez",
+      "point_cloud_in_core_median_m": -0.1,
+      "point_cloud_whole_sample_median_m": -0.099,
+      "points_in_core": 25230,
+      "dem_median_m": -0.108,
+      "gap_m": 0.008
+     },
+     {
+      "tile": "19QGA52007050",
+      "site": "north_karst_hatillo",
+      "point_cloud_in_core_median_m": -0.021,
+      "point_cloud_whole_sample_median_m": -0.024,
+      "points_in_core": 87337,
+      "dem_median_m": -0.019,
+      "gap_m": -0.002
+     },
+     {
+      "tile": "19QHA28503000",
+      "site": "east_central_cayey",
+      "point_cloud_in_core_median_m": 0.065,
+      "point_cloud_whole_sample_median_m": 0.111,
+      "points_in_core": 37782,
+      "dem_median_m": 0.071,
+      "gap_m": -0.006
+     },
+     {
+      "tile": "19QHA37506600",
+      "site": "urban_san_juan",
+      "point_cloud_in_core_median_m": -0.16,
+      "point_cloud_whole_sample_median_m": -0.16,
+      "points_in_core": 77882,
+      "dem_median_m": -0.151,
+      "gap_m": -0.009
+     },
+     {
+      "tile": "19QFA26504050",
+      "site": "west_mayaguez",
+      "point_cloud_in_core_median_m": -0.052,
+      "point_cloud_whole_sample_median_m": -0.053,
+      "points_in_core": 13436,
+      "dem_median_m": -0.054,
+      "gap_m": 0.002
+     },
+     {
+      "tile": "19QGV49001350",
+      "site": "dry_south_guanica",
+      "point_cloud_in_core_median_m": -0.278,
+      "point_cloud_whole_sample_median_m": -0.278,
+      "points_in_core": 30201,
+      "dem_median_m": -0.287,
+      "gap_m": 0.009
+     },
+     {
+      "tile": "19QHA39006750",
+      "site": "urban_san_juan",
+      "point_cloud_in_core_median_m": -0.393,
+      "point_cloud_whole_sample_median_m": -0.382,
+      "points_in_core": 62349,
+      "dem_median_m": -0.403,
+      "gap_m": 0.01
+     },
+     {
+      "tile": "19QFA23503900",
+      "site": "west_mayaguez",
+      "point_cloud_in_core_median_m": -0.096,
+      "point_cloud_whole_sample_median_m": -0.101,
+      "points_in_core": 15561,
+      "dem_median_m": -0.1,
+      "gap_m": 0.004
+     },
+     {
+      "tile": "19QGA55007050",
+      "site": "north_karst_hatillo",
+      "point_cloud_in_core_median_m": -0.032,
+      "point_cloud_whole_sample_median_m": -0.021,
+      "points_in_core": 11197,
+      "dem_median_m": -0.028,
+      "gap_m": -0.004
+     },
+     {
+      "tile": "19QGV50501650",
+      "site": "dry_south_guanica",
+      "point_cloud_in_core_median_m": -0.252,
+      "point_cloud_whole_sample_median_m": -0.199,
+      "points_in_core": 5822,
+      "dem_median_m": -0.255,
+      "gap_m": 0.003
+     },
+     {
+      "tile": "19QHA36006600",
+      "site": "urban_san_juan",
+      "point_cloud_in_core_median_m": -0.105,
+      "point_cloud_whole_sample_median_m": -0.098,
+      "points_in_core": 31505,
+      "dem_median_m": -0.112,
+      "gap_m": 0.007
+     },
+     {
+      "tile": "19QFA25004050",
+      "site": "west_mayaguez",
+      "point_cloud_in_core_median_m": -0.055,
+      "point_cloud_whole_sample_median_m": -0.055,
+      "points_in_core": 72061,
+      "dem_median_m": -0.06,
+      "gap_m": 0.005
+     },
+     {
+      "tile": "19QHA37506750",
+      "site": "urban_san_juan",
+      "point_cloud_in_core_median_m": -0.231,
+      "point_cloud_whole_sample_median_m": -0.259,
+      "points_in_core": 129595,
+      "dem_median_m": -0.219,
+      "gap_m": -0.012
+     },
+     {
+      "tile": "19QHA42005400",
+      "site": "northeast_carolina",
+      "point_cloud_in_core_median_m": -0.125,
+      "point_cloud_whole_sample_median_m": -0.125,
+      "points_in_core": 21000,
+      "dem_median_m": -0.124,
+      "gap_m": -0.001
+     },
+     {
+      "tile": "19QGA53506900",
+      "site": "north_karst_hatillo",
+      "point_cloud_in_core_median_m": -0.111,
+      "point_cloud_whole_sample_median_m": -0.112,
+      "points_in_core": 111873,
+      "dem_median_m": -0.112,
+      "gap_m": 0.001
+     },
+     {
+      "tile": "19QGV49001500",
+      "site": "dry_south_guanica",
+      "point_cloud_in_core_median_m": -0.264,
+      "point_cloud_whole_sample_median_m": -0.264,
+      "points_in_core": 226750,
+      "dem_median_m": -0.272,
+      "gap_m": 0.008
+     },
+     {
+      "tile": "19QHA39006450",
+      "site": "urban_san_juan",
+      "point_cloud_in_core_median_m": -0.05,
+      "point_cloud_whole_sample_median_m": -0.045,
+      "points_in_core": 46888,
+      "dem_median_m": -0.071,
+      "gap_m": 0.021
+     }
+    ]
+   }
+  }
+ },
+ "copies": {
+  "run": true,
+  "usgs_tiles": 37,
+  "tiles_in_both": 37,
+  "tiles_with_shared_cells": 24,
+  "cells": 387,
+  "signed_noaa_minus_usgs_m": {
+   "median_m": -0.001,
+   "ci95_m": [
+    -0.002,
+    0.001
+   ],
+   "n": 387,
+   "resamples": 2000,
+   "seed": 20161
+  },
+  "median_abs_m": 0.007,
+  "p90_abs_m": 0.032,
+  "within_m": 0.01,
+  "agree": true,
+  "rows": [
+   {
+    "tile": "19QFA10005850",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA10005850_LAS_2018.laz",
+    "usgs_etag": "5b64d0c2-2fc7ee",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:01:38 GMT",
+    "noaa_key": "laz/geoid18/8630/20160210_19QFA10005850.copc.laz",
+    "noaa_etag": "152bf22c66a7e27b08b53f10eb9092b5",
+    "cells": 0,
+    "signed_median_m": null,
+    "median_abs_m": null,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.006,
+     "usgs": 0.004
+    }
+   },
+   {
+    "tile": "19QFA14505400",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA14505400_LAS_2018.laz",
+    "usgs_etag": "5b64d0cf-36a9c39",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:01:51 GMT",
+    "noaa_key": "laz/geoid18/8630/20160206_19QFA14505400.copc.laz",
+    "noaa_etag": "36d8def2770361c01929fc08a8317937-9",
+    "cells": 19,
+    "signed_median_m": -0.01,
+    "median_abs_m": 0.01,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.007,
+     "usgs": -0.003
+    }
+   },
+   {
+    "tile": "19QFA14505850",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA14505850_LAS_2018.laz",
+    "usgs_etag": "5b64d0d1-49418da",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:01:53 GMT",
+    "noaa_key": "laz/geoid18/8630/20160209_19QFA14505850.copc.laz",
+    "noaa_etag": "e07a421c45f40747c035a4edc2048585-13",
+    "cells": 0,
+    "signed_median_m": null,
+    "median_abs_m": null,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.003,
+     "usgs": 0.004
+    }
+   },
+   {
+    "tile": "19QFA19003150",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA19003150_LAS_2018.laz",
+    "usgs_etag": "5b64d0cc-3d314d",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:01:48 GMT",
+    "noaa_key": "laz/geoid18/8630/20150927_19QFA19003150.copc.laz",
+    "noaa_etag": "dbf246b05fa560092986c6a470d2b617",
+    "cells": 0,
+    "signed_median_m": null,
+    "median_abs_m": null,
+    "point_minus_dem2016_median_m": {
+     "noaa": null,
+     "usgs": null
+    }
+   },
+   {
+    "tile": "19QFA19003600",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA19003600_LAS_2018.laz",
+    "usgs_etag": "5b64d0cd-330525",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:01:49 GMT",
+    "noaa_key": "laz/geoid18/8630/20160217_19QFA19003600.copc.laz",
+    "noaa_etag": "44608e81214ba8252da264b6a1c41cfe",
+    "cells": 0,
+    "signed_median_m": null,
+    "median_abs_m": null,
+    "point_minus_dem2016_median_m": {
+     "noaa": null,
+     "usgs": null
+    }
+   },
+   {
+    "tile": "19QFA19004950",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA19004950_LAS_2018.laz",
+    "usgs_etag": "5b64d0d7-23e13f0",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:01:59 GMT",
+    "noaa_key": "laz/geoid18/8630/20160130_19QFA19004950.copc.laz",
+    "noaa_etag": "8948a1c42afbd0747c2e671c407253d7-6",
+    "cells": 15,
+    "signed_median_m": -0.002,
+    "median_abs_m": 0.006,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.008,
+     "usgs": 0.001
+    }
+   },
+   {
+    "tile": "19QFA19005400",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA19005400_LAS_2018.laz",
+    "usgs_etag": "5b64d0e3-4d1c7e0",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:02:11 GMT",
+    "noaa_key": "laz/geoid18/8630/20160206_19QFA19005400.copc.laz",
+    "noaa_etag": "c515271f1af28a0b1920dcad76419520-12",
+    "cells": 2,
+    "signed_median_m": -0.051,
+    "median_abs_m": 0.051,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.011,
+     "usgs": -0.004
+    }
+   },
+   {
+    "tile": "19QFA19005850",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA19005850_LAS_2018.laz",
+    "usgs_etag": "5b64d0e0-36dc0f0",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:02:08 GMT",
+    "noaa_key": "laz/geoid18/8630/20160209_19QFA19005850.copc.laz",
+    "noaa_etag": "7c97c754999cef68a77dca546aa1260c-10",
+    "cells": 6,
+    "signed_median_m": -0.006,
+    "median_abs_m": 0.007,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.01,
+     "usgs": -0.002
+    }
+   },
+   {
+    "tile": "19QFA19006300",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA19006300_LAS_2018.laz",
+    "usgs_etag": "5b64d0d3-16bebe",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:01:55 GMT",
+    "noaa_key": "laz/geoid18/8630/20160210_19QFA19006300.copc.laz",
+    "noaa_etag": "6a1e466bf0167474132c782e4ddba2e7",
+    "cells": 0,
+    "signed_median_m": null,
+    "median_abs_m": null,
+    "point_minus_dem2016_median_m": {
+     "noaa": null,
+     "usgs": null
+    }
+   },
+   {
+    "tile": "19QFA23503600",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA23503600_LAS_2018.laz",
+    "usgs_etag": "5b64d104-430c0aa",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:02:44 GMT",
+    "noaa_key": "laz/geoid18/8630/20160217_19QFA23503600.copc.laz",
+    "noaa_etag": "5c2a3eb541eb6b71b1f26ef0926477ff-13",
+    "cells": 35,
+    "signed_median_m": -0.004,
+    "median_abs_m": 0.009,
+    "point_minus_dem2016_median_m": {
+     "noaa": 0.002,
+     "usgs": 0.001
+    }
+   },
+   {
+    "tile": "19QFA23503900",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA23503900_LAS_2018.laz",
+    "usgs_etag": "5b64d104-3d276c2",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:02:44 GMT",
+    "noaa_key": "laz/geoid18/8630/20160217_19QFA23503900.copc.laz",
+    "noaa_etag": "c700c252395232fc3474baeb3eb3b308-12",
+    "cells": 10,
+    "signed_median_m": -0.001,
+    "median_abs_m": 0.003,
+    "point_minus_dem2016_median_m": {
+     "noaa": 0.002,
+     "usgs": 0.001
+    }
+   },
+   {
+    "tile": "19QFA23504050",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA23504050_LAS_2018.laz",
+    "usgs_etag": "5b64d107-4c599ee",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:02:47 GMT",
+    "noaa_key": "laz/geoid18/8630/20160206_19QFA23504050.copc.laz",
+    "noaa_etag": "f81850e3fe59a1949e5bd5e8b52b2f09-13",
+    "cells": 41,
+    "signed_median_m": -0.003,
+    "median_abs_m": 0.006,
+    "point_minus_dem2016_median_m": {
+     "noaa": 0.0,
+     "usgs": -0.0
+    }
+   },
+   {
+    "tile": "19QFA23504200",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA23504200_LAS_2018.laz",
+    "usgs_etag": "5b64d10f-6c91ca5",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:02:55 GMT",
+    "noaa_key": "laz/geoid18/8630/20160206_19QFA23504200.copc.laz",
+    "noaa_etag": "1c24f0c2b52fd7bcc9906cbb142418b7-18",
+    "cells": 26,
+    "signed_median_m": -0.003,
+    "median_abs_m": 0.005,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.0,
+     "usgs": 0.004
+    }
+   },
+   {
+    "tile": "19QFA23504500",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA23504500_LAS_2018.laz",
+    "usgs_etag": "5b64d106-3d9ed7e",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:02:46 GMT",
+    "noaa_key": "laz/geoid18/8630/20160206_19QFA23504500.copc.laz",
+    "noaa_etag": "e9d61093a33abeec04eccb6ccfebb711-11",
+    "cells": 4,
+    "signed_median_m": 0.007,
+    "median_abs_m": 0.007,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.0,
+     "usgs": 0.011
+    }
+   },
+   {
+    "tile": "19QFA23504950",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA23504950_LAS_2018.laz",
+    "usgs_etag": "5b64d101-2c3887d",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:02:41 GMT",
+    "noaa_key": "laz/geoid18/8630/20160130_19QFA23504950.copc.laz",
+    "noaa_etag": "3b27dadac783dff1512b52fec0a8dec4-8",
+    "cells": 28,
+    "signed_median_m": 0.015,
+    "median_abs_m": 0.041,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.001,
+     "usgs": -0.004
+    }
+   },
+   {
+    "tile": "19QFA23505400",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA23505400_LAS_2018.laz",
+    "usgs_etag": "5b64d10c-4ae00fd",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:02:52 GMT",
+    "noaa_key": "laz/geoid18/8630/20160206_19QFA23505400.copc.laz",
+    "noaa_etag": "80429b65581c420b5217c65d598d29a8-12",
+    "cells": 1,
+    "signed_median_m": -0.017,
+    "median_abs_m": 0.017,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.012,
+     "usgs": 0.009
+    }
+   },
+   {
+    "tile": "19QFA23505850",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA23505850_LAS_2018.laz",
+    "usgs_etag": "5b64d109-38ffe7d",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:02:49 GMT",
+    "noaa_key": "laz/geoid18/8630/20160209_19QFA23505850.copc.laz",
+    "noaa_etag": "88256418a7bae0c20ae88fa3b8260e21-11",
+    "cells": 5,
+    "signed_median_m": 0.006,
+    "median_abs_m": 0.01,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.009,
+     "usgs": 0.003
+    }
+   },
+   {
+    "tile": "19QFA23506300",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA23506300_LAS_2018.laz",
+    "usgs_etag": "5b64d10e-492b3a7",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:02:54 GMT",
+    "noaa_key": "laz/geoid18/8630/20160210_19QFA23506300.copc.laz",
+    "noaa_etag": "6b60072ca6c598f281fd153b23c229ac-13",
+    "cells": 17,
+    "signed_median_m": 0.0,
+    "median_abs_m": 0.003,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.0,
+     "usgs": 0.002
+    }
+   },
+   {
+    "tile": "19QFA23507200",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA23507200_LAS_2018.laz",
+    "usgs_etag": "5b64d10e-2b355b1",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:02:54 GMT",
+    "noaa_key": "laz/geoid18/8630/20160207_19QFA23507200.copc.laz",
+    "noaa_etag": "205e737b2580c1ca63ddf7054f2efdae-8",
+    "cells": 14,
+    "signed_median_m": -0.003,
+    "median_abs_m": 0.01,
+    "point_minus_dem2016_median_m": {
+     "noaa": 0.003,
+     "usgs": -0.0
+    }
+   },
+   {
+    "tile": "19QFA25003900",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA25003900_LAS_2018.laz",
+    "usgs_etag": "5b64d11c-512b4d0",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:03:08 GMT",
+    "noaa_key": "laz/geoid18/8630/20160217_19QFA25003900.copc.laz",
+    "noaa_etag": "a507161e1df9a5c364d0ba75069f31da-13",
+    "cells": 25,
+    "signed_median_m": 0.001,
+    "median_abs_m": 0.005,
+    "point_minus_dem2016_median_m": {
+     "noaa": 0.002,
+     "usgs": 0.001
+    }
+   },
+   {
+    "tile": "19QFA25004050",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA25004050_LAS_2018.laz",
+    "usgs_etag": "5b64d123-685442a",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:03:15 GMT",
+    "noaa_key": "laz/geoid18/8630/20160206_19QFA25004050.copc.laz",
+    "noaa_etag": "5ea543ac9455e88f2a7df82742d36bde-15",
+    "cells": 33,
+    "signed_median_m": 0.001,
+    "median_abs_m": 0.003,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.0,
+     "usgs": 0.001
+    }
+   },
+   {
+    "tile": "19QFA25004200",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA25004200_LAS_2018.laz",
+    "usgs_etag": "5b64d124-6ce885b",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:03:16 GMT",
+    "noaa_key": "laz/geoid18/8630/20160206_19QFA25004200.copc.laz",
+    "noaa_etag": "9af07054a93e821bce207cff547ad1cd-18",
+    "cells": 2,
+    "signed_median_m": 0.019,
+    "median_abs_m": 0.019,
+    "point_minus_dem2016_median_m": {
+     "noaa": 0.001,
+     "usgs": 0.01
+    }
+   },
+   {
+    "tile": "19QFA26503900",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA26503900_LAS_2018.laz",
+    "usgs_etag": "5b64d135-5cf4738",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:03:33 GMT",
+    "noaa_key": "laz/geoid18/8630/20160217_19QFA26503900.copc.laz",
+    "noaa_etag": "570f980a009777ab047b23d179b3a183-15",
+    "cells": 3,
+    "signed_median_m": -0.003,
+    "median_abs_m": 0.003,
+    "point_minus_dem2016_median_m": {
+     "noaa": 0.001,
+     "usgs": -0.0
+    }
+   },
+   {
+    "tile": "19QFA26504050",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA26504050_LAS_2018.laz",
+    "usgs_etag": "5b64d13e-7bcc0ba",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:03:42 GMT",
+    "noaa_key": "laz/geoid18/8630/20160206_19QFA26504050.copc.laz",
+    "noaa_etag": "3f301c5a5d8e6b3de76fc4ccb2a1b0b8-20",
+    "cells": 0,
+    "signed_median_m": null,
+    "median_abs_m": null,
+    "point_minus_dem2016_median_m": {
+     "noaa": 0.0,
+     "usgs": 0.059
+    }
+   },
+   {
+    "tile": "19QFA26504200",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA26504200_LAS_2018.laz",
+    "usgs_etag": "5b64d13e-7fad630",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:03:42 GMT",
+    "noaa_key": "laz/geoid18/8630/20160206_19QFA26504200.copc.laz",
+    "noaa_etag": "1b953b8668cbecdc9c52035e31c95f18-20",
+    "cells": 0,
+    "signed_median_m": null,
+    "median_abs_m": null,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.001,
+     "usgs": null
+    }
+   },
+   {
+    "tile": "19QFA28003150",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA28003150_LAS_2018.laz",
+    "usgs_etag": "5b64d140-2b2cabb",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:03:44 GMT",
+    "noaa_key": "laz/geoid18/8630/20150927_19QFA28003150.copc.laz",
+    "noaa_etag": "e69c4a3dde00d91d14836d3ca4839007-9",
+    "cells": 25,
+    "signed_median_m": 0.003,
+    "median_abs_m": 0.011,
+    "point_minus_dem2016_median_m": {
+     "noaa": 0.001,
+     "usgs": 0.0
+    }
+   },
+   {
+    "tile": "19QFA28003600",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA28003600_LAS_2018.laz",
+    "usgs_etag": "5b64d14f-6379df6",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:03:59 GMT",
+    "noaa_key": "laz/geoid18/8630/20160217_19QFA28003600.copc.laz",
+    "noaa_etag": "32986304cf854a420f88e1c72bcb938c-15",
+    "cells": 5,
+    "signed_median_m": 0.011,
+    "median_abs_m": 0.011,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.001,
+     "usgs": -0.0
+    }
+   },
+   {
+    "tile": "19QFA28004050",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA28004050_LAS_2018.laz",
+    "usgs_etag": "5b64d158-8ae1321",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:04:08 GMT",
+    "noaa_key": "laz/geoid18/8630/20160206_19QFA28004050.copc.laz",
+    "noaa_etag": "2bc004861de61a1dee1249e242388773-22",
+    "cells": 0,
+    "signed_median_m": null,
+    "median_abs_m": null,
+    "point_minus_dem2016_median_m": {
+     "noaa": 0.0,
+     "usgs": null
+    }
+   },
+   {
+    "tile": "19QFA28004500",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA28004500_LAS_2018.laz",
+    "usgs_etag": "5b64d14f-597a4fc",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:03:59 GMT",
+    "noaa_key": "laz/geoid18/8630/20160206_19QFA28004500.copc.laz",
+    "noaa_etag": "ae742440ea8731c30fdefb5f2c852c36-14",
+    "cells": 0,
+    "signed_median_m": null,
+    "median_abs_m": null,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.002,
+     "usgs": 0.005
+    }
+   },
+   {
+    "tile": "19QFA28004950",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA28004950_LAS_2018.laz",
+    "usgs_etag": "5b64d14d-4b550d1",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:03:57 GMT",
+    "noaa_key": "laz/geoid18/8630/20160130_19QFA28004950.copc.laz",
+    "noaa_etag": "53f971eb01c9786c545c4215440118c9-12",
+    "cells": 0,
+    "signed_median_m": null,
+    "median_abs_m": null,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.005,
+     "usgs": null
+    }
+   },
+   {
+    "tile": "19QFA28005400",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA28005400_LAS_2018.laz",
+    "usgs_etag": "5b64d14f-4c1c93c",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:03:59 GMT",
+    "noaa_key": "laz/geoid18/8630/20160206_19QFA28005400.copc.laz",
+    "noaa_etag": "9c78080aa8d37272da3dddf806b30820-13",
+    "cells": 0,
+    "signed_median_m": null,
+    "median_abs_m": null,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.006,
+     "usgs": 0.005
+    }
+   },
+   {
+    "tile": "19QFA28005850",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QFA28005850_LAS_2018.laz",
+    "usgs_etag": "5b64d150-48e4033",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:04:00 GMT",
+    "noaa_key": "laz/geoid18/8630/20160209_19QFA28005850.copc.laz",
+    "noaa_etag": "e734fbaf5642954bdabcd8e512c13cc0-12",
+    "cells": 3,
+    "signed_median_m": -0.131,
+    "median_abs_m": 0.131,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.004,
+     "usgs": -0.003
+    }
+   },
+   {
+    "tile": "19QGA53507050",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QGA53507050_LAS_2018.laz",
+    "usgs_etag": "5b64d5b0-312e101",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:22:40 GMT",
+    "noaa_key": "laz/geoid18/8630/20160214_19QGA53507050.copc.laz",
+    "noaa_etag": "9e16ca6987dffaab5ba01fa0b04e0122-9",
+    "cells": 15,
+    "signed_median_m": -0.002,
+    "median_abs_m": 0.006,
+    "point_minus_dem2016_median_m": {
+     "noaa": 0.0,
+     "usgs": -0.0
+    }
+   },
+   {
+    "tile": "19QGA82003750",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QGA82003750_LAS_2018.laz",
+    "usgs_etag": "5b64d846-f0999c2",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:33:42 GMT",
+    "noaa_key": "laz/geoid18/8630/20160211_19QGA82003750.copc.laz",
+    "noaa_etag": "36c563a25638db586bec1962005d61ea-35",
+    "cells": 0,
+    "signed_median_m": null,
+    "median_abs_m": null,
+    "point_minus_dem2016_median_m": {
+     "noaa": -0.111,
+     "usgs": null
+    }
+   },
+   {
+    "tile": "19QGV49001500",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QGV49001500_LAS_2018.laz",
+    "usgs_etag": "5b64da66-3bb4a49",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:42:46 GMT",
+    "noaa_key": "laz/geoid18/8630/20160203_19QGV49001500.copc.laz",
+    "noaa_etag": "0ffe40b7f3b365ab190aefabc58abf11-10",
+    "cells": 27,
+    "signed_median_m": 0.002,
+    "median_abs_m": 0.007,
+    "point_minus_dem2016_median_m": {
+     "noaa": 0.003,
+     "usgs": 0.002
+    }
+   },
+   {
+    "tile": "19QHA39006750",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_19QHA39006750_LAS_2018.laz",
+    "usgs_etag": "5b64dc0e-28e76d1",
+    "usgs_last_modified": "Fri, 03 Aug 2018 22:49:50 GMT",
+    "noaa_key": "laz/geoid18/8630/20160319_19QHA39006750.copc.laz",
+    "noaa_etag": "cd90227753f1d9cba434141fe72377a1-8",
+    "cells": 26,
+    "signed_median_m": 0.006,
+    "median_abs_m": 0.008,
+    "point_minus_dem2016_median_m": {
+     "noaa": 0.004,
+     "usgs": 0.0
+    }
+   },
+   {
+    "tile": "20QKF69005100",
+    "usgs_url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/USGS_LPC_PR_PuertoRico_2015_LAS_2018/laz/USGS_LPC_PR_PuertoRico_2015_20QKF69005100_LAS_2018.laz",
+    "usgs_etag": "5b64deb9-bf148a2",
+    "usgs_last_modified": "Fri, 03 Aug 2018 23:01:13 GMT",
+    "noaa_key": "laz/geoid18/8630/20160416_20QKF69005100.copc.laz",
+    "noaa_etag": "4097bd21a890874ca16ca776294ab246-28",
+    "cells": 0,
+    "signed_median_m": null,
+    "median_abs_m": null,
+    "point_minus_dem2016_median_m": {
+     "noaa": null,
+     "usgs": null
+    }
+   }
+  ]
+ },
+ "file_day_depth": {
+  "checked": "2026-12-13T20:07:32Z",
+  "rule": "COPC levels 3..10 read in turn until the tile's file-name day appears among all points",
+  "tiles": [
+   {
+    "tile": "19QFA22003900",
+    "key": "laz/geoid18/8630/20160224_19QFA22003900.copc.laz",
+    "etag": "a6e6b6147cad714dd84785c86329cc8c-3",
+    "file_day": "2016-02-24",
+    "sampled_first_day": "2016-02-25",
+    "levels_read": [
+     3
+    ],
+    "file_day_level": 3,
+    "file_day_points": 7,
+    "file_day_ground_points": 0,
+    "bytes_read": 8672042
+   },
+   {
+    "tile": "19QFV17502100",
+    "key": "laz/geoid18/8630/20150919_19QFV17502100.copc.laz",
+    "etag": "2dbd8216ba9c642986fe99a7a9910359",
+    "file_day": "2015-09-19",
+    "sampled_first_day": "2015-10-04",
+    "levels_read": [
+     3
+    ],
+    "file_day_level": 3,
+    "file_day_points": 1,
+    "file_day_ground_points": 0,
+    "bytes_read": 5242880
+   },
+   {
+    "tile": "19QGV68501500",
+    "key": "laz/geoid18/8630/20160204_19QGV68501500.copc.laz",
+    "etag": "43771d060ab3eb56a9a4a9a09d16ee9d-2",
+    "file_day": "2016-02-04",
+    "sampled_first_day": "2016-02-06",
+    "levels_read": [
+     3
+    ],
+    "file_day_level": 3,
+    "file_day_points": 2,
+    "file_day_ground_points": 0,
+    "bytes_read": 12921207
+   },
+   {
+    "tile": "20QJF48004500",
+    "key": "laz/geoid18/8630/20170126_20QJF48004500.copc.laz",
+    "etag": "46f19e62a5eae3a5a4b9d57543ed45f3-9",
+    "file_day": "2017-01-26",
+    "sampled_first_day": "2017-01-27",
+    "levels_read": [
+     3
+    ],
+    "file_day_level": 3,
+    "file_day_points": 2,
+    "file_day_ground_points": 0,
+    "bytes_read": 26520531
+   }
+  ],
+  "file_day_found": 4,
+  "not_checked": [],
+  "not_found": []
+ },
+ "files": {
+  "segments.json": "the 13629 segments, columns ['tile', 'source_id', 'ground', 'kept', 'gps_min', 'gps_max', 'gps_median', 'x_median', 'y_median', 'z_median', 'median_m', 'nmad_m', 'along_p10_p90_m'] (day, campaign, lift and cell are recomputed with annotate)",
+  "pairs.json": "same-place pairs [a, b, shared cells, gap_m]: a and b index segments.json, gap = median(cell median a - b)",
+  "scan.json": "per segment with scan-angle bins: [segment index, then [points, median_m] per bin ['left_over_15', 'left_5_15', 'nadir_5', 'right_5_15', 'right_over_15']]",
+  "tiles.json": "one row per tile read, columns ['tile', 'core_site', 'file_day', 'horizontal_epsg', 'x_m', 'y_m', 'points_read', 'ground_read', 'kept_n', 'kept_median_m', 'kept_nmad_m', 'same_n', 'dem2016_minus_2018_m', 'point_minus_dem2016_m', 'core_n', 'core_median_m', 'geoid18_minus_geoid12b_m', 'gps_first', 'gps_last', 'point_days', 'bytes_read', 'requests', 'seconds']",
+  "tiles_provenance.json": "the NOAA key, ETag, Last-Modified and size of every tile read; USGS tiles of the copies check; rasters read"
+ },
+ "recomputable": "summary minus same_place_cells, from segments.json (with scan.json), pairs.json and tiles.json (segment_summary, tile_summary)"
+}

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -48,11 +48,25 @@ def test_days_are_local_so_an_evening_flight_keeps_its_date() -> None:
 
 
 @pytest.mark.parametrize("day, campaign", [
-    (date(2016, 1, 25), None), (date(2016, 1, 26), 1), (date(2016, 5, 15), 1), (date(2016, 5, 16), None),
+    (date(2015, 9, 18), None), (date(2015, 9, 19), 0), (date(2015, 10, 4), 0), (date(2016, 1, 25), 0),
+    (date(2016, 1, 26), 1), (date(2016, 5, 15), 1), (date(2016, 5, 16), None),
     (date(2016, 12, 7), None), (date(2016, 12, 8), 2), (date(2017, 3, 16), 2), (date(2017, 3, 17), None),
 ])
-def test_campaigns_follow_the_project_report(day, campaign) -> None:
+def test_campaigns_follow_the_project_report_after_a_pre_window_period(day, campaign) -> None:
+    # 1 and 2 are the report's campaigns; 0 runs from the NOAA metadata's begin date to the day before campaign 1
     assert mod.campaign_of(day) == campaign
+
+
+def test_vectorized_days_match_ast_day() -> None:
+    times = [_adjusted_gps(datetime(2016, 3, 20, 1, 30, tzinfo=timezone.utc), 17),     # 21:30 AST on the 19th
+             _adjusted_gps(datetime(2016, 12, 31, 23, 59, 59, tzinfo=timezone.utc), 17),
+             _adjusted_gps(datetime(2017, 1, 1, 4, 0, 0, tzinfo=timezone.utc), 18),       # midnight AST
+             _adjusted_gps(datetime(2015, 9, 19, 11, 5, tzinfo=timezone.utc), 17)]
+    got = [date(1970, 1, 1) + timedelta(days=int(n)) for n in mod.ast_day_numbers(times)]
+    assert got == [mod.ast_day(t) for t in times]
+    assert got == [date(2016, 3, 19), date(2016, 12, 31), date(2017, 1, 1), date(2015, 9, 19)]
+    assert mod.day_counts(times + times[:1], [True, False, True, True, False]) == {
+        "2015-09-19": [1, 1], "2016-03-19": [2, 1], "2016-12-31": [1, 0], "2017-01-01": [1, 1]}
 
 
 def test_tile_ids_and_every_third_tile() -> None:
@@ -63,6 +77,34 @@ def test_tile_ids_and_every_third_tile() -> None:
     assert not mod.every_third("19QHA39006750")       # 3900 // 150 = 26
     picked = [e for e in range(0, 9000, 150) if mod.every_third(f"19QGA{e:04d}0000")]
     assert picked == list(range(0, 9000, 450))
+
+
+def test_read_order_is_core_tiles_then_one_lattice_after_another() -> None:
+    assert mod.lattice_class("19QGA45004500") == (0, 0) and mod.lattice_class("19QGA46504650") == (1, 1)
+    assert mod.lattice_class("19QGA46504500") == (1, 0) and mod.lattice_class("bad") is None
+    tiles = [f"19QGA{e:04d}{n:04d}" for e in range(4500, 5400, 150) for n in range(4500, 5400, 150)]   # 6 x 6
+    order = mod.read_order(tiles, first=["19QGA49504950"])
+    assert order[0] == "19QGA49504950" and sorted(order) == sorted(tiles) and len(order) == len(set(order))
+    ranks = [mod.LATTICE_ORDER.index(mod.lattice_class(t)) for t in order[1:]]
+    assert ranks == sorted(ranks)                                    # every lattice is finished before the next
+    assert order[1:4] == [t for t in sorted(tiles) if mod.every_third(t) and t != order[0]]   # the first is every_third
+    assert set(mod.LATTICE_ORDER) == {(a, b) for a in range(3) for b in range(3)}
+
+
+def test_noaa_keys_give_the_file_day_and_tile() -> None:
+    assert mod.noaa_key("laz/geoid18/8630/20160203_19QGV49001500.copc.laz") == (date(2016, 2, 3), "19QGV49001500")
+    assert mod.noaa_key("20150919_19QGV29501800.copc.laz") == (date(2015, 9, 19), "19QGV29501800")
+    assert mod.noaa_key("laz/geoid18/8630/20160416_20QKF69005100.copc.laz")[1] == "20QKF69005100"
+    for other in ("laz/geoid18/8630/metadata_2015_usgs_puerto_rico.xml", "laz/geoid18/8630/20160203_19QGV49001500.copc.laz.json",
+                  "laz/geoid18/8630/tileindex_8630.gpkg"):
+        assert mod.noaa_key(other) is None
+
+
+def test_geoid18_heights_move_to_geoid12b_at_the_same_ellipsoidal_height() -> None:
+    z18, n18, n12b = np.array([10.0, -2.5]), np.array([-42.10, -41.95]), np.array([-42.07, -42.00])
+    z12b = mod.to_geoid12b(z18, n18, n12b)
+    assert np.allclose(z12b + n12b, z18 + n18)                       # ellipsoidal height kept
+    assert np.allclose(z12b, [9.97, -2.45])
 
 
 def test_lifts_split_on_long_gaps_only() -> None:
@@ -87,12 +129,169 @@ def test_within_group_eta2_removes_place_first() -> None:
     # days differ only because they flew different places: nothing is left inside a place
     vals = [0.0, 0.0, 0.5, 0.5]
     assert mod.within_group_eta2(vals, ["d1", "d1", "d2", "d2"], ["A", "A", "B", "B"]) == {
-        "blocks": 0, "segments": 0, "eta2": None}
+        "blocks": 0, "segments": 0, "eta2": None, "omega2": None}
     # inside each place the second day sits 0.2 m lower
     vals = [0.0, 0.01, -0.2, -0.19, 0.5, 0.51, 0.3, 0.31]
     days = ["d1", "d1", "d2", "d2"] * 2
     out = mod.within_group_eta2(vals, days, ["A"] * 4 + ["B"] * 4)
-    assert out["blocks"] == 2 and out["segments"] == 8 and out["eta2"] > 0.99
+    assert out["blocks"] == 2 and out["segments"] == 8 and out["eta2"] > 0.99 and out["omega2"] > 0.99
+    # by hand: residuals -1.5 -0.5 0.5 1.5 in both blocks, group means -1 and 1; SS 10 = 8 between + 2 within;
+    # 4 block-groups less 2 block means leave 2 df between, 8 - 4 = 4 within: (8 - 2 * 0.5) / (10 + 0.5)
+    out = mod.within_group_eta2([1, 2, 3, 4, 11, 12, 13, 14], ["a", "a", "b", "b"] * 2, ["x"] * 4 + ["y"] * 4)
+    assert (out["eta2"], out["omega2"]) == (0.8, round(7 / 10.5, 3))
+
+
+def test_robust_keep_leaves_out_land_change_only() -> None:
+    v = [-0.08, -0.07, -0.10, -0.05, -0.09, -0.06, -13.0, 1.7]
+    assert mod.robust_keep(v).tolist() == [True] * 6 + [False, False]
+    assert mod.robust_keep([0.1, 0.1, 0.1, 5.0]).tolist() == [True] * 4      # NMAD 0: nothing to scale by
+    assert mod.robust_keep([0.0, 9.0]).tolist() == [True, True]
+    # median 0, MAD 1, so NMAD 1.4826 and the edge at 5 NMAD is 7.413
+    assert mod.robust_keep([-7.42, -1, 0, 1, 7.40], k=5).tolist() == [False, True, True, True, True]
+
+
+def test_segment_factor_shares_leave_out_land_change() -> None:
+    t0 = _adjusted_gps(datetime(2016, 2, 6, 13, 0, tzinfo=timezone.utc), 17)
+    t1 = _adjusted_gps(datetime(2016, 3, 9, 13, 0, tzinfo=timezone.utc), 17)
+    base = [(-0.10, t0), (-0.11, t0), (-0.09, t0), (-0.12, t1), (-0.08, t1), (-0.10, t1)]
+    rows = [{"tile": f"T{i}", "source_id": i, "kept": 500, "median_m": v, "nmad_m": 0.02, "gps_median": g,
+             "gps_min": g, "gps_max": g, "x_median": 120_000.0 + i, "y_median": 230_000.0, "z_median": 10.0}
+            for i, (v, g) in enumerate(base)]
+    rows.append({**rows[0], "tile": "Q", "source_id": 99, "median_m": -13.0, "nmad_m": 13.3})
+    segs = mod.annotate(rows)
+    out = mod.segment_summary(segs, [])
+    vb = out["variance_basis"]
+    assert (vb["segments"], vb["left_out"]) == (6, 1)
+    assert vb["left_out_segments"]["rows"] == [["Q", 99, "2016-02-06", 500, -13.0, 13.3]]
+    clean = mod.segment_summary(segs[:-1], [])
+    assert out["factors"] == clean["factors"] and out["within_10km_cell"] == clean["within_10km_cell"]
+    assert out["factors"]["day"]["groups"] == 2 and out["segments"] == 7     # medians and counts keep every segment
+
+
+def test_scan_bins_split_a_line_by_signed_angle() -> None:
+    n = mod.SCAN_MIN
+    ang = np.r_[np.full(n, -20.0), np.full(n, -10.0), np.full(n, 0.0), np.full(n, 10.0), np.full(3, 20.0)]
+    diff = np.r_[np.full(n, -0.12), np.full(n, -0.11), np.full(n, -0.10), np.full(n, -0.09), np.full(3, -0.08)]
+    assert mod.scan_bins(ang, diff) == [[n, -0.12], [n, -0.11], [n, -0.1], [n, -0.09], [3, None]]
+    # a bin holds its lower edge: -15 is left 5-15, -5 nadir, 5 right 5-15, 15 right over 15; NaN offsets drop
+    out = mod.scan_bins(np.array([-15.0, -5.0, 5.0, 15.0, 0.0]), np.array([0.0, 0.0, 0.0, 0.0, np.nan]))
+    assert [b[0] for b in out] == [0, 1, 1, 1, 1]
+
+
+class _Fmt:
+    def __init__(self, names):
+        self.dimension_names = names
+
+
+class _Pts:
+    def __init__(self, **dims):
+        self.point_format = _Fmt(list(dims))
+        for k, v in dims.items():
+            setattr(self, k, np.asarray(v))
+
+
+def test_scan_angle_is_read_in_degrees() -> None:
+    ok = np.array([True, False, True])
+    assert mod._scan_deg(_Pts(scan_angle=[5000, 1, -2500]), ok).tolist() == pytest.approx([30.0, -15.0])
+    assert mod._scan_deg(_Pts(scan_angle_rank=[12, 3, -7]), ok).tolist() == [12.0, -7.0]
+    assert mod._scan_deg(_Pts(x=[0, 0, 0]), ok) is None
+
+
+def test_scan_angle_test_separates_roll_from_smile() -> None:
+    def seg(left2, left1, nadir, right1, right2):
+        return {"scan": [[100, left2], [100, left1], [100, nadir], [100, right1], [100, right2]]}
+    # a roll: right reads 0.02 m higher per side, left 0.02 m lower, with place scatter of no sign
+    roll = [seg(-0.04 + e, -0.02 + e, 0.0 + e, 0.02 + e, 0.04 + e) for e in (-0.1, 0.0, 0.05, 0.2)]
+    out = mod.scan_angle_test(roll + [{"median_m": 0.0}])
+    assert out["segments_with_scan"] == 4 and out["points_by_bin"] == [400] * 5
+    assert out["right_minus_left_m"]["5_15"]["median_m"] == 0.04 and out["right_minus_left_m"]["over_15"]["median_m"] == 0.08
+    assert out["minus_nadir_m"]["left_5_15"]["median_m"] == -0.02 and out["minus_nadir_m"]["right_over_15"]["median_m"] == 0.04
+    # a smile: both edges 0.03 m high, nothing between right and left
+    smile = [seg(0.03, 0.01, 0.0, 0.01, 0.03) for _ in range(3)]
+    out = mod.scan_angle_test(smile)
+    assert out["right_minus_left_m"]["over_15"]["median_m"] == 0.0 and out["minus_nadir_m"]["left_over_15"]["median_m"] == 0.03
+    # a bin under SCAN_MIN points (None) drops that line from that comparison only
+    out = mod.scan_angle_test([seg(None, -0.02, 0.0, 0.02, 0.04), seg(-0.04, -0.02, 0.0, 0.02, 0.04)])
+    assert out["right_minus_left_m"]["over_15"]["n"] == 1 and out["right_minus_left_m"]["5_15"]["n"] == 2
+
+
+def test_cached_tiles_without_a_new_measurement_are_read_again(tmp_path: Path) -> None:
+    import json
+
+    old, new = tmp_path / "a.json", tmp_path / "b.json"
+    old.write_text(json.dumps({"tile": "a"}))
+    new.write_text(json.dumps({"tile": "b", "scan_bins_deg": list(mod.SCAN_BINS_DEG)}))
+    assert not mod.cached(tmp_path / "missing.json")
+    assert mod.cached(old) and mod.cached(new)
+    assert not mod.cached(old, needs="scan_bins_deg") and mod.cached(new, needs="scan_bins_deg")
+
+
+def test_omega_squared_does_not_reward_many_groups() -> None:
+    # by hand: SS 5 = 4 between + 1 within, 1 df between, 2 within: (4 - 0.5) / (5 + 0.5)
+    assert mod.omega_squared([1, 2, 3, 4], ["a", "a", "b", "b"]) == pytest.approx(3.5 / 5.5)
+    assert mod.eta_squared([1, 2, 3, 4], ["a", "a", "b", "b"]) == pytest.approx(0.8)
+    # noise in 50 arbitrary groups of 4: eta squared near its chance level 49/199, omega squared near 0
+    rng = np.random.default_rng(7)
+    v, g = rng.normal(size=200), np.repeat(np.arange(50), 4)
+    assert mod.eta_squared(v, g) > 0.15 and abs(mod.omega_squared(v, g)) < 0.1
+    # a real 3-level effect keeps most of its share
+    v3 = np.repeat([0.0, 1.0, 2.0], 40) + rng.normal(scale=0.1, size=120)
+    assert mod.omega_squared(v3, np.repeat(["a", "b", "c"], 40)) > 0.95
+    # undefined: constant values, one group, or no residual degrees of freedom
+    assert mod.omega_squared([2, 2, 2, 2], ["a", "a", "b", "b"]) is None
+    assert mod.omega_squared([1, 2, 3], ["a", "a", "a"]) is None
+    assert mod.omega_squared([1, 2, 3], ["a", "b", "c"]) is None
+
+
+def test_spearman_ranks_ties_at_their_mean() -> None:
+    assert mod._ranks([3.0, 1.0, 3.0, 2.0]).tolist() == [2.5, 0.0, 2.5, 1.0]
+    assert mod.spearman([1, 2, 3, 4], [10, 20, 30, 1000]) == pytest.approx(1.0)
+    assert mod.spearman([1, 2, 3, 4], [4, 3, 2, 1]) == pytest.approx(-1.0)
+    # by hand: ranks a 0 1 2 3, b 0.5 0.5 3 2 -> Pearson of the ranks
+    assert mod.spearman([1, 2, 3, 4], [5, 5, 9, 7]) == pytest.approx(np.corrcoef([0, 1, 2, 3], [0.5, 0.5, 3, 2])[0, 1])
+    assert mod.spearman([1, 2, 3], [5, 5, 5]) is None and mod.spearman([1, 2], [3, 4]) is None
+
+
+def _surface_rows(values, xy, geoid=None):
+    return [{"tile": f"t{i}", "kept_n": mod.TILE_MIN, "kept_median_m": v, "x_m": x, "y_m": y,
+             "geoid18_minus_geoid12b_m": (geoid[i] if geoid else None)} for i, (v, (x, y)) in enumerate(zip(values, xy))]
+
+
+def test_tile_offset_surfaces_finds_a_tilt_and_a_geoid_pattern() -> None:
+    xy = [(0, 0), (100_000, 0), (0, 50_000), (100_000, 50_000), (50_000, 25_000)]
+    # a pure tilt of 0.2 m per 100 km east and -0.1 m per 100 km north is all plane
+    tilt = [0.2 * x / 1e5 - 0.1 * y / 1e5 for x, y in xy]
+    out = mod.tile_offset_surfaces(_surface_rows(tilt, xy, geoid=[0.01, 0.02, 0.03, 0.04, 0.05]))
+    assert out["plane"]["east_m_per_100km"] == 0.2 and out["plane"]["north_m_per_100km"] == -0.1
+    assert out["plane"]["std_after_plane_m"] == 0.0 and out["plane"]["share_of_variance"] == 1.0
+    assert out["geoid18_minus_geoid12b"]["range_m"] == [0.01, 0.05] and out["tiles"] == 5
+    # offsets that follow the geoid change rank for rank, with no tilt to speak of
+    g = [0.03, -0.02, 0.05, 0.0, 0.01]
+    out = mod.tile_offset_surfaces(_surface_rows([-v for v in g], xy, geoid=g))
+    assert out["geoid18_minus_geoid12b"]["spearman"] == -1.0
+    # too few tiles, or tiles with too few points, give no fit
+    few = mod.tile_offset_surfaces(_surface_rows([0.1, 0.2], xy[:2]))
+    assert (few["tiles"], few["left_out"], few["plane"], few["geoid18_minus_geoid12b"]) == (2, [], None, None)
+    # a quarry tile metres off is left out of the fit and named
+    xy6 = xy + [(20_000, 40_000)]
+    out = mod.tile_offset_surfaces(_surface_rows(tilt + [-4.0], xy6))
+    assert out["left_out"] == [["t5", -4.0]] and out["tiles"] == 5 and out["plane"]["share_of_variance"] == 1.0
+    thin = [{**r, "kept_n": mod.TILE_MIN - 1} for r in _surface_rows(tilt, xy)]
+    assert mod.tile_offset_surfaces(thin)["tiles"] == 0
+
+
+def test_nearest_cors_test_measures_from_the_closest_station() -> None:
+    x0, y0 = mod.CORS_2016["PRAR"]
+    # due south of PRAR, 2, 12, 22 and 25 km: no other station is nearer (PRGY lies 47 km south-west)
+    rows = [{"x_m": x0, "y_m": y0 - km * 1000, "kept_median_m": v}
+            for km, v in ((2, -0.07), (12, -0.10), (22, -0.13), (25, -0.01))]
+    out = mod.nearest_cors_test(rows)
+    assert out["stations"] == list(mod.CORS_2016) and out["km_range"] == [2.0, 25.0]
+    assert [r["tiles"] for r in out["by_km"]] == [1, 1, 2, 0]
+    assert out["by_km"][2]["median_m"] == -0.07 and out["by_km"][3]["median_m"] is None
+    # the median is -0.085: departures 0.015, 0.015, 0.045, 0.075 rise with distance
+    assert out["spearman_abs_departure"] == pytest.approx(mod.spearman([2, 12, 22, 25], [0.015, 0.015, 0.045, 0.075]), abs=1e-3)
+    assert mod.nearest_cors_test(rows[:2]) is None
 
 
 def test_bootstrap_is_seeded_and_brackets_the_difference() -> None:
@@ -103,6 +302,14 @@ def test_bootstrap_is_seeded_and_brackets_the_difference() -> None:
     assert one["difference_m"] == round(float(np.median(b) - np.median(a)), 3)
     assert one["ci95_m"][0] <= one["difference_m"] <= one["ci95_m"][1] and one["ci95_m"][0] > 0
     assert mod.bootstrap_median_diff([1.0], b) is None
+
+
+def test_bootstrap_median_is_seeded_and_brackets_the_median() -> None:
+    v = np.random.default_rng(2).normal(-0.1, 0.03, 50)
+    one = mod.bootstrap_median(v)
+    assert one == mod.bootstrap_median(v) and one["n"] == 50 and one["seed"] == mod.SEED
+    assert one["median_m"] == round(float(np.median(v)), 3) and one["ci95_m"][0] <= one["median_m"] <= one["ci95_m"][1]
+    assert mod.bootstrap_median([0.1]) is None
 
 
 def test_bilinear_is_exact_on_a_plane_and_nan_off_the_grid() -> None:
@@ -144,17 +351,42 @@ def test_same_place_pairs_compare_only_shared_cells() -> None:
     assert p["same_day_other_line"] == {"pairs": 1, "median_abs_gap_m": 0.01, "p90_abs_gap_m": 0.01}
     assert p["other_day_same_campaign"]["pairs"] == 2 and p["other_day_same_campaign"]["median_abs_gap_m"] == 0.035
     assert p["other_campaign"]["pairs"] == 2 and p["same_line"]["pairs"] == 0
-    assert out["other_campaign_signed_c2_minus_c1_m"] == pytest.approx(-0.215, abs=1e-9)
+    signed = out["other_campaign_signed_m"]
+    assert list(signed) == ["c2_minus_c1"] and signed["c2_minus_c1"]["pairs"] == 2
+    assert signed["c2_minus_c1"]["median_m"] == pytest.approx(-0.215, abs=1e-9)      # 2017 sits lower at the same place
     cells = {"0_0": [-0.30, -0.31], "1_0": [-0.20, -0.21, -0.17], "2_0": [-0.10, -0.07, -0.30]}
     every = np.concatenate([np.array(v) for v in cells.values()])
     between = sum(len(v) * (np.mean(v) - every.mean()) ** 2 for v in cells.values())
     assert out["shared_cells"] == 3
-    assert out["place_share_of_variance_on_shared_cells"] == pytest.approx(between / ((every - every.mean()) ** 2).sum())
+    share = out["place_share_on_shared_cells"]
+    assert share["eta2"] == round(between / ((every - every.mean()) ** 2).sum(), 3)
+    assert (share["cell_medians"], share["left_out"]) == (8, 0)
+    assert share["omega2"] == round(mod.omega_squared(every, [c for c, v in cells.items() for _ in v]), 3)
     spreads = [segs[0]["along_p10_p90_m"], segs[2]["along_p10_p90_m"]]
     assert spreads[0] == 0.16 and segs[1]["along_p10_p90_m"] is None
     assert out["along_line_p10_p90_spread_m"] == {"segments_with_3_cells": 2, "median_m": round(float(np.median(spreads)), 3)}
     stripped = mod.shared_cells_only(segs)
     assert "9_9" not in stripped[2]["cells"] and mod.same_place_pairs(stripped) == out
+    pairs, split = mod.cell_pairs(segs)              # the receipt keeps the pairs, not the cells
+    assert pairs == [[0, 1, 2, 0.01], [0, 2, 2, -0.03], [0, 3, 1, 0.2], [1, 2, 1, -0.04], [2, 3, 1, 0.23]]
+    assert {**mod.pair_summary(segs, pairs), **split} == out
+
+
+def test_signed_gaps_are_the_later_campaign_minus_the_earlier() -> None:
+    segs = [_seg("T", 0, 1, "2015-10-04", {"0_0": -0.10}), _seg("T", 0, 2, "2016-02-06", {"0_0": -0.12}),
+            _seg("U", 0, 3, "2017-01-20", {"0_0": 0.05})]
+    out = mod.pair_summary(segs, mod.cell_pairs(segs)[0])["other_campaign_signed_m"]
+    assert {k: v["median_m"] for k, v in out.items()} == {"c1_minus_c0": -0.02, "c2_minus_c0": 0.15, "c2_minus_c1": 0.17}
+
+
+def test_annotate_gives_day_campaign_lift_and_cell() -> None:
+    t0 = _adjusted_gps(datetime(2015, 10, 4, 12, 0, tzinfo=timezone.utc), 17)
+    t1 = _adjusted_gps(datetime(2016, 2, 6, 13, 0, tzinfo=timezone.utc), 17)
+    segs = mod.annotate([{"gps_median": t0, "x_median": 125_000.0, "y_median": 235_000.0},
+                         {"gps_median": t1, "x_median": 135_000.0, "y_median": 235_000.0, "cells": {"a": [40, 0.1]}}])
+    assert [s["day"] for s in segs] == ["2015-10-04", "2016-02-06"] and [s["campaign"] for s in segs] == [0, 1]
+    assert [s["lift"] for s in segs] == [0, 1] and [s["cell"] for s in segs] == ["12_23", "13_23"]
+    assert "along_p10_p90_m" not in segs[0] and segs[1]["along_p10_p90_m"] is None
 
 
 def test_relation_orders_campaign_then_day_then_line() -> None:
@@ -179,6 +411,16 @@ def test_chunk_size_comes_from_the_laszip_vlr() -> None:
     assert mod._chunk_size(H([])) == 50_000
 
 
+def test_each_host_has_its_own_throttle() -> None:
+    assert mod.THROTTLE.gap_s == mod.REQUEST_GAP_S > 0 and mod.S3_THROTTLE.gap_s == 0.0
+    assert mod.THROTTLE is not mod.S3_THROTTLE
+    usgs, s3 = mod._Throttle(0.0), mod._Throttle(0.0)
+    usgs.pause(0.3)                                   # a 429 from rockyweb does not hold up S3
+    start = time.monotonic()
+    s3.wait()
+    assert time.monotonic() - start < 0.1
+
+
 def test_throttle_spaces_requests_across_threads() -> None:
     t = mod._Throttle(0.02)
     start = time.monotonic()
@@ -189,3 +431,331 @@ def test_throttle_spaces_requests_across_threads() -> None:
     start = time.monotonic()
     t.wait()
     assert time.monotonic() - start >= 0.04
+
+
+# -- receipt helpers -------------------------------------------------------------------------
+
+def _tile(tile, file_day, days, segs=(), **kw):
+    return {"tile": tile, "file_day": file_day, "point_days": days, "segments": list(segs),
+            "kept": {"n": 0, "median_m": None, "nmad_m": None, "mean_m": None}, **kw}
+
+
+def test_collection_days_check_the_file_day_and_count_pre_window_points() -> None:
+    rows = [mod.tile_row(t) for t in (
+        _tile("19QFA28003150", "2015-09-27", {"2015-09-27": [10, 4], "2015-10-04": [30, 9], "2016-02-24": [2, 1]}),
+        _tile("19QGV49001500", "2016-02-03", {"2016-02-03": [5, 2], "2016-02-06": [100, 40]}),
+        _tile("19QHA39006750", "2016-03-18", {"2016-03-19": [7, 3]}),                     # first day after the file day
+        _tile("19QGA09003000", "2017-01-20", {"2017-01-20": [8, 1], "2017-04-01": [1, 0]}))]   # a day outside all
+    out = mod.collection_days(rows)
+    assert out["point_days"] == {"first": "2015-09-27", "last": "2017-04-01", "days": 8,
+                                 "outside_project_window": ["2015-09-27", "2015-10-04", "2017-04-01"],
+                                 "outside_campaigns": ["2017-04-01"]}
+    assert out["collection_days"][0] == {"day": "2015-09-27", "campaign": 0, "tiles": 1, "points": 10, "ground_points": 4}
+    assert out["before_report_window"] == {"report_first_day": "2016-01-26", "tiles": 1, "points": 40, "ground_points": 13,
+                                           "tiles_by_file_day": {"2015-09-27": 1}, "tile_ids": ["19QFA28003150"]}
+    assert out["file_day_check"] == {"tiles": 4, "first_point_day_equals_file_day": 3, "first_point_day_before_file_day": [],
+                                     "first_point_day_after_file_day": ["19QHA39006750"]}
+
+
+def test_tile_rows_are_flat_and_feed_the_tile_summary() -> None:
+    t = _tile("19QGV49001500", "2016-02-03", {"2016-02-03": [5, 2]},
+              segs=[{"gps_min": 5.0, "gps_max": 9.0, "x_median": 100.0, "y_median": 50.0},
+                    {"gps_min": 3.0, "gps_max": 4.0, "x_median": 300.0, "y_median": 70.0}],
+              kept={"n": 900, "median_m": -0.264, "nmad_m": 0.058, "mean_m": -0.265},
+              same_points={"dem2016_minus_2018": {"n": 800, "median_m": -0.267}, "point_minus_dem2016": {"n": 800, "median_m": 0.003}},
+              in_core_box={"n": 700, "median_m": -0.26}, geoid18_minus_geoid12b_m={"median": -0.003}, core_site="guanica")
+    row = mod.tile_row(t)
+    assert list(row) == list(mod.TILE_COLUMNS)
+    assert (row["gps_first"], row["gps_last"], row["same_n"], row["core_n"]) == (3.0, 9.0, 800, 700)
+    assert (row["x_m"], row["y_m"]) == (200, 60)
+    out = mod.tile_summary([row], {"19QGV49001500": -0.25})
+    assert out["tile_offsets"]["median_m"] == -0.264
+    assert out["agreement"]["point_cloud_vs_2016_dem_same_points"]["point_minus_dem2016_tile_median_m"]["within"] == 1
+    assert out["agreement"]["core_tiles_vs_dem_comparison"]["rows"][0]["gap_m"] == -0.01
+
+
+def test_copies_crosscheck_compares_the_same_line_and_cell(tmp_path: Path) -> None:
+    import json
+
+    (tmp_path / "tiles").mkdir()
+    usgs = {"tile": "T1", "url": "https://rockyweb.example/T1.laz", "head": {"etag": "u1", "last_modified": "d"},
+            "same_points": {"point_minus_dem2016": {"median_m": 0.002}},
+            "segments": [{"source_id": 7, "cells": {"1_1": [40, -0.30], "1_2": [40, -0.20]}},
+                         {"source_id": 8, "cells": {"1_1": [40, -0.25]}}]}
+    (tmp_path / "tiles" / "T1.json").write_text(json.dumps(usgs))
+    noaa = {"T1": {"tile": "T1", "key": "k/20160206_T1.copc.laz", "head": {"etag": "n1"},
+                   "same_points": {"point_minus_dem2016": {"median_m": 0.003}},
+                   "segments": [{"source_id": 7, "cells": {"1_1": [60, -0.29], "1_2": [60, -0.21], "9_9": [60, 0.0]}},
+                                {"source_id": 9, "cells": {"1_1": [60, -0.25]}}]}}
+    out = mod.copies_crosscheck(noaa, tmp_path)
+    assert out["cells"] == 2 and out["tiles_in_both"] == 1 and out["signed_noaa_minus_usgs_m"]["median_m"] == 0.0
+    assert out["rows"][0]["usgs_etag"] == "u1" and out["rows"][0]["noaa_etag"] == "n1" and out["agree"]
+    assert mod.copies_crosscheck(noaa, tmp_path / "missing")["run"] is False
+
+
+def test_compact_dump_is_the_same_json() -> None:
+    import json
+
+    obj = {"a": 1, "rows": [[1, "x", None], [2, "y", 0.5]], "empty": [], "nested": {"k": [1, 2]}}
+    text = mod._dump(obj, ["rows", "empty"])
+    assert json.loads(text) == obj and '\n  [1,"x",null],\n  [2,"y",0.5]\n ]' in text
+
+
+def test_range_reads_retry_a_body_cut_off_part_way(monkeypatch) -> None:
+    import http.client
+
+    class Resp:
+        def __init__(self, data, cut):
+            self.data, self.cut = data, cut
+
+        def read(self):
+            if self.cut:
+                raise http.client.IncompleteRead(self.data[:3], len(self.data) - 3)
+            return self.data
+
+    calls = []
+
+    def fake_open(rng, attempts=12):
+        calls.append(rng)
+        return Resp(bytes(range(10))[rng[0]:rng[1] + 1], cut=len(calls) == 1)
+
+    f = mod.RangeFile.__new__(mod.RangeFile)     # no __init__, so no request; object.__new__ is refused for io types on 3.11
+    f.url = "https://example.invalid/x.copc.laz"
+    monkeypatch.setattr(f, "_open", fake_open, raising=False)
+    monkeypatch.setattr(mod.time, "sleep", lambda s: None)
+    assert f._read_range(2, 6) == bytes([2, 3, 4, 5, 6]) and calls == [(2, 6), (2, 6)]
+    calls.clear()
+    monkeypatch.setattr(f, "_open", lambda rng, attempts=12: Resp(b"ab", cut=False), raising=False)
+    with pytest.raises(IOError, match="short range read"):
+        f._read_range(0, 9, attempts=2)
+
+
+def test_offset_by_distance_bins_every_tile_pair() -> None:
+    def row(name, x, y, med, n=900):
+        return {"tile": name, "x_m": x, "y_m": y, "kept_n": n, "kept_median_m": med}
+
+    rows = [row("A", 0, 0, -0.10), row("B", 1500, 0, -0.12), row("C", 0, 30_000, -0.30), row("D", 0, 0, 0.0, n=10)]
+    out = mod.offset_by_distance(rows, bins_km=(0, 2, 40))
+    assert out[0] == {"km": [0, 2], "pairs": 1, "median_abs_diff_m": 0.02, "p90_abs_diff_m": 0.02}
+    assert out[1]["pairs"] == 2 and out[1]["median_abs_diff_m"] == 0.19          # D has too few points to count
+    assert mod.offset_by_distance(rows[:1]) == []
+
+
+def test_rasters_close_the_least_recently_used() -> None:
+    class Src:
+        def __init__(self, url):
+            self.url, self.closed = url, False
+
+        def close(self):
+            self.closed = True
+
+    r = mod._Rasters(keep=2, opener=Src)
+    a, b = r.get("a"), r.get("b")
+    assert r.get("a") is a                      # a is now the most recent
+    c = r.get("c")
+    assert b.closed and not a.closed and not c.closed
+    assert r.get("b") is not b and a.closed     # b reopened, a evicted
+
+
+def test_source_id_blocks_and_height_bands() -> None:
+    assert [mod.source_id_block(i) for i in (272, 999, 1275, 9004)] == ["0-999", "0-999", "1000-1999", "9000-9999"]
+    assert [mod.height_band(z) for z in (-3.0, 49.9, 50.0, 700.0, 1500.0, None)] == [
+        "-50-50", "-50-50", "50-150", "600-1400", None, None]
+    segs = [{"median_m": -0.3, "day": "d1", "tile": "A"}, {"median_m": -0.1, "day": "d2", "tile": "A"},
+            {"median_m": 0.2, "day": "d2", "tile": "B"}]
+    out = mod._groups(segs, ["1000-1999", "1000-1999", "0-999"])
+    assert [g["group"] for g in out] == ["0-999", "1000-1999"]
+    assert out[1] == {"group": "1000-1999", "segments": 2, "days": 2, "tiles": 1, "median_m": -0.2, "p10_p90_m": [-0.28, -0.12]}
+
+
+def test_file_day_level_is_the_first_level_holding_the_day() -> None:
+    levels = [(3, {"2016-02-25": [100, 40]}), (4, {"2016-02-24": [7, 0], "2016-02-25": [90, 30]}),
+              (5, {"2016-02-24": [20, 3]})]
+    assert mod.file_day_level(levels, "2016-02-24") == [4, 7, 0]
+    assert mod.file_day_level(levels, "2015-09-19") is None
+    assert mod.file_day_level([(3, {"2016-02-24": [0, 0]})], "2016-02-24") is None
+
+
+def test_depth_summary_keeps_only_tiles_still_after_their_file_day(tmp_path: Path) -> None:
+    import json
+
+    tiles = [{"tile": "A", "file_day": "2016-02-24", "point_days": {"2016-02-25": [1, 1]}},
+             {"tile": "B", "file_day": "2015-09-19", "point_days": {"2015-09-19": [1, 0], "2016-02-18": [5, 2]}},
+             {"tile": "C", "file_day": "2015-09-19", "point_days": {"2015-10-04": [3, 1]}},
+             {"tile": "D", "file_day": None, "point_days": {"2016-03-01": [3, 1]}}]
+    after = mod.first_day_after_file_day(tiles)
+    assert after == ["A", "C"]
+    assert mod.file_day_depth_summary(after, tmp_path / "missing.json") is None
+    path = tmp_path / "depth.json"
+    path.write_text(json.dumps({"checked": "t", "rule": "r", "tiles": [
+        {"tile": "A", "file_day_level": 3}, {"tile": "Z", "file_day_level": 3}]}))
+    out = mod.file_day_depth_summary(after, path)
+    assert [r["tile"] for r in out["tiles"]] == ["A"]
+    assert out["file_day_found"] == 1 and out["not_checked"] == ["C"] and out["not_found"] == []
+
+
+def test_anova_sums_match_the_per_group_definition() -> None:
+    rng = np.random.default_rng(7)
+    v = rng.normal(size=400)
+    g = rng.integers(0, 60, 400)
+    n, k, total, between = mod._anova(v, g)
+    keys = np.unique(g)
+    want = sum(v[g == key].size * (v[g == key].mean() - v.mean()) ** 2 for key in keys)
+    assert (n, k) == (400, keys.size) and total == pytest.approx(((v - v.mean()) ** 2).sum()) and between == pytest.approx(want)
+    assert mod._anova([], []) == (0, 0, 0.0, 0.0)
+
+
+# -- receipt -------------------------------------------------------------------------------
+
+RECEIPT = REPO_ROOT / "evidence" / "dem_sources" / "lidar_2016_flight_lines_2026-12-13"
+
+
+def _table(name: str, key: str) -> list[dict]:
+    import json
+
+    data = json.loads((RECEIPT / name).read_text())
+    return [dict(zip(data["columns"], row)) for row in data[key]]
+
+
+@pytest.fixture(scope="module")
+def receipt() -> dict:
+    import json
+
+    return json.loads((RECEIPT / "attribution.json").read_text())
+
+
+@pytest.fixture(scope="module")
+def segments() -> list[dict]:
+    import json
+
+    segs = mod.annotate(_table("segments.json", "segments"))
+    for i, *bins in json.loads((RECEIPT / "scan.json").read_text())["scan"]:
+        segs[i]["scan"] = bins
+    return segs
+
+
+@pytest.fixture(scope="module")
+def pairs() -> list[list]:
+    import json
+
+    return json.loads((RECEIPT / "pairs.json").read_text())["pairs"]
+
+
+@pytest.fixture(scope="module")
+def tiles() -> list[dict]:
+    return _table("tiles.json", "tiles")
+
+
+def test_segment_summary_recomputes_from_the_segments_and_pairs(receipt: dict, segments: list[dict], pairs: list[list]) -> None:
+    import json
+
+    got = json.loads(json.dumps(mod.segment_summary(segments, pairs)))
+    for key, value in got.items():
+        assert receipt["summary"][key] == value, key
+
+
+def test_segments_and_pairs_are_well_formed(receipt: dict, segments: list[dict], pairs: list[list]) -> None:
+    assert len(segments) == receipt["summary"]["segments"] and all(s["kept"] >= mod.SEGMENT_MIN for s in segments)
+    assert all(s["median_m"] is not None for s in segments)
+    assert all(0 <= i < j < len(segments) and n >= 1 for i, j, n, _ in pairs)
+    assert len({(i, j) for i, j, _, _ in pairs}) == len(pairs)
+
+
+def test_scan_bins_are_well_formed(receipt: dict, segments: list[dict]) -> None:
+    import json
+
+    scan = json.loads((RECEIPT / "scan.json").read_text())
+    assert scan["bins_deg"] == list(mod.SCAN_BINS_DEG) and scan["labels"] == list(mod.SCAN_LABELS)
+    idx = [r[0] for r in scan["scan"]]
+    assert idx == sorted(set(idx)) and all(0 <= i < len(segments) for i in idx)
+    for _, *bins in scan["scan"]:
+        assert len(bins) == len(mod.SCAN_LABELS)
+        assert all(n >= 0 and ((m is None) == (n < mod.SCAN_MIN)) for n, m in bins)
+    st = receipt["summary"]["scan_angle"]
+    assert st["segments_with_scan"] == len(idx) and sum(st["points_by_bin"]) == sum(n for _, *b in scan["scan"] for n, _ in b)
+
+
+def test_tile_summary_recomputes_from_the_tiles(receipt: dict, tiles: list[dict]) -> None:
+    import json
+
+    got = json.loads(json.dumps(mod.tile_summary(tiles, mod.c_tile_medians())))
+    for key, value in got.items():
+        assert receipt["summary"][key] == value, key
+
+
+def test_every_tile_was_read_from_the_noaa_copy(receipt: dict, tiles: list[dict]) -> None:
+    import json
+
+    prov = json.loads((RECEIPT / "tiles_provenance.json").read_text())
+    rows = {r[0]: dict(zip(prov["noaa_tile_columns"], r)) for r in prov["noaa_tiles"]}
+    assert set(rows) == {t["tile"] for t in tiles} and len(rows) == len(tiles) == receipt["tiles_read"]
+    assert receipt["tiles_read"] + len(receipt["tiles_failed"]) <= receipt["tiles_listed"]
+    assert receipt["bytes_read"] == sum(t["bytes_read"] for t in tiles)
+    assert prov["noaa_url"] == f"{mod.NOAA_BUCKET}/<key>" and prov["noaa_metadata_etag"]
+    for t in tiles:
+        r = rows[t["tile"]]
+        day, tile = mod.noaa_key(r["key"])
+        assert tile == t["tile"] and day.isoformat() == t["file_day"] and r["key"].startswith(mod.NOAA_PREFIX)
+        assert r["etag"] and r["content_length"] > 0
+    common = receipt["tiles_common"]
+    assert common["point_format"] == [6] and common["gps_time_type"] == [1] and common["las_version"] == ["1.4"]
+    assert common["levels_read"] == [f"0-{mod.COPC_LEVELS}"]
+    assert all("NAD83(2011) / UTM zone" in c and "PRVD02" in c for c in common["crs"])
+
+
+def test_every_point_day_falls_in_a_collection_period(receipt: dict) -> None:
+    s = receipt["summary"]
+    assert s["point_days"]["outside_campaigns"] == [] and s["segment_days_outside_campaigns"] == []
+    early = [d for d in s["point_days"]["outside_project_window"] if d < mod.PROJECT_WINDOW[0].isoformat()]
+    assert early and all(mod.campaign_of(date.fromisoformat(d)) == 0 for d in early)
+
+
+def test_each_tiles_file_name_date_is_its_first_point_day(receipt: dict) -> None:
+    check = receipt["summary"]["file_day_check"]
+    after = check["first_point_day_after_file_day"]
+    assert check["first_point_day_before_file_day"] == []
+    assert check["first_point_day_equals_file_day"] + len(after) == check["tiles"] == receipt["tiles_read"]
+    if after:                                   # the sample missed the day; a deeper level holds it
+        depth = receipt["file_day_depth"]
+        assert [r["tile"] for r in depth["tiles"]] == after and depth["file_day_found"] == len(after)
+        assert depth["not_checked"] == depth["not_found"] == []
+        assert all(r["file_day_level"] > mod.COPC_LEVELS and r["file_day_points"] > 0 for r in depth["tiles"])
+
+
+def test_the_copies_and_the_2016_dem_agree(receipt: dict) -> None:
+    copies = receipt["copies"]
+    assert copies["run"] and copies["agree"] and abs(copies["signed_noaa_minus_usgs_m"]["median_m"]) <= mod.COPIES_M
+    assert copies["cells"] == sum(r["cells"] for r in copies["rows"])
+    pm = receipt["summary"]["agreement"]["point_cloud_vs_2016_dem_same_points"]["point_minus_dem2016_tile_median_m"]
+    assert abs(pm["median"]) <= mod.COPIES_M
+    core = receipt["summary"]["agreement"]["core_tiles_vs_dem_comparison"]
+    assert core["tiles"] == core["dem_tiles_with_1ha"] and core["within"] == core["tiles"]
+
+
+def test_receipts_record_no_credentials() -> None:
+    names = ("attribution.json", "segments.json", "pairs.json", "scan.json", "tiles.json", "tiles_provenance.json")
+    text = "".join((RECEIPT / n).read_text() for n in names)
+    for marker in ("API_Key", "Authorization", "Signature", "X-Amz", "token="):
+        assert marker not in text
+
+
+def test_the_documented_findings_hold_in_the_receipt(receipt: dict) -> None:
+    """The claims docs/sources/dem_lidar_comparison.md makes from this receipt, as bounds."""
+    s = receipt["summary"]
+    signed = s["same_place"]["other_campaign_signed_m"]
+    # Collection periods differ overall but not where they overlap: the difference is where each flew.
+    assert abs(s["campaign"]["campaign2_minus_campaign1"]["difference_m"]) >= 0.05
+    assert abs(signed["c2_minus_c1"]["median_m"]) <= 0.01 and abs(signed["c1_minus_c0"]["median_m"]) <= 0.01
+    # Two lines over the same 100 m cells agree whatever separates them.
+    for k in ("same_day_other_line", "other_day_same_campaign", "other_campaign"):
+        assert s["same_place"]["pairs"][k]["median_abs_gap_m"] <= 0.015, k
+    assert s["same_place_cells"]["place_share_on_shared_cells"]["omega2"] >= 0.9
+    # The place pattern is not a tilt, the geoid change or distance from the GNSS base stations.
+    surf = s["tile_offset_surfaces"]
+    assert surf["plane"]["share_of_variance"] <= 0.1 and abs(surf["geoid18_minus_geoid12b"]["spearman"]) <= 0.3
+    assert abs(surf["nearest_cors"]["spearman_abs_departure"]) <= 0.1
+    # Offsets drift apart with distance.
+    gaps = [r["median_abs_diff_m"] for r in s["offset_by_distance"]]
+    assert gaps[0] < gaps[-1]
+    # Line geometry: no roll; right minus left beyond 15 degrees is under a centimetre.
+    assert abs(s["scan_angle"]["right_minus_left_m"]["over_15"]["median_m"]) <= 0.01

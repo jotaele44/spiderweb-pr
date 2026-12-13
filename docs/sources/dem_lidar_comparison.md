@@ -361,10 +361,12 @@ Limits:
 ## 2016 against 2018 on open ground
 
 The 2016 Commonwealth lidar (TNM project `PR_PuertoRico_2015`, catalog
-`usgs_3dep_opr_pr_puertorico_2015`) was flown in two campaigns, 2016-01-26 to
-2016-05-15 and 2016-12-08 to 2017-03-16. Like the 2018 lidar it is PRVD02 through
-GEOID12B, so the two are differenced directly. Hurricane Maria (2017-09-20) falls between
-them. On flat ground that the storm should not have changed, the difference is the
+`usgs_3dep_opr_pr_puertorico_2015`) was flown, its vendor reports, in two campaigns,
+2016-01-26 to 2016-05-15 and 2016-12-08 to 2017-03-16. Its point cloud also holds lines
+flown in September and October 2015 (see
+[2016 offsets: collection or place](#2016-offsets-collection-or-place)). Like the 2018
+lidar it is PRVD02 through GEOID12B, so the two are differenced directly. Hurricane Maria
+(2017-09-20) falls between them. On flat ground that the storm should not have changed, the difference is the
 offset between the surveys.
 
 - Script: `scripts/compare_lidar_2016_2018.py`. `select` records each core's 2016 tiles
@@ -508,7 +510,7 @@ Confidence:
 | Finding | Basis | Confidence |
 |---|---|---|
 | On flat ground, 2016 - 2018 is a level difference between the surveys, not land-cover change | Open, tree-covered and built-up ground agree at each site; inside tiles built-up and open differ by a median absolute 0.018 m over 21 tiles (T1 survey DEMs) | High (Carolina's tree cover excepted) |
-| The level moves with location at the scale of the 1.5 km tiles, and the movement is 2016's | 29 tiles: tile-median standard deviation 0.108 and 0.112 m for the pairs with 2016, 0.039 m for D24 - 2018 | Moderate (tiles cluster at five sites; the 2016 flight blocks are not checked) |
+| The level moves with location at the scale of the 1.5 km tiles, and the movement is 2016's | 29 tiles: tile-median standard deviation 0.108 and 0.112 m for the pairs with 2016, 0.039 m for D24 - 2018 | Moderate (tiles cluster at five sites). Island-wide, the next section finds the same tile-scale movement and ties it to place, not to 2016's collection |
 | Against PRVD02, 2016 at these cores reads -0.23 to +0.15 m | 2016 - D24, with D24 on the NGS leveling (median -0.001 m at 39 marks) | Moderate (two steps; D24 post-dates the 2020 earthquakes) |
 | Across the island, 2016 is as close to surveyed heights as 2018 | 90 D24 checkpoints: 2016 -0.041 m, 2018 +0.026 m, NMAD 0.090 and 0.095 m | Moderate (sparse checkpoints miss the core departures) |
 | After Maria, 2018 ground sits high under flat tree cover | Carolina: 0.40 m over 2016 and 0.88 m over D24 on 144,525 pixels; not seen at six other sites | Moderate at Carolina; not supported elsewhere on flat ground |
@@ -527,11 +529,270 @@ Limits:
 - D24 was flown after the 2020 earthquakes and Hurricane Fiona, so at Guánica the D24
   control is not free of change. The direct 2016 - 2018 difference spans only the 2017
   hurricane season.
-- Which areas each 2016 campaign covered is not checked, so the tile-level departures
-  are not yet tied to flight blocks.
+- The 2016 campaigns, days and flight lines are set against the offsets in the next
+  section, not here. There, the tile-level departures follow place, not collection.
 - The checkpoints near each site are D24's own 2024 QA points, 3 to 8 per site.
 - The 2016 DEM is warped from state plane. On slopes under 2 degrees, a half-pixel shift
   moves heights by under 2 cm.
+
+## 2016 offsets: collection or place
+
+The section above finds that 2016 - 2018 on flat ground changes between sites and between
+1.5 km tiles of one site, and that the change is 2016's. This section asks whether it
+follows how 2016 was collected (collection periods, days, lifts, flight lines) or the
+place. No 2016 tile carries a date, but every point in its point cloud carries its GPS
+time and the number of its flight line (PointSourceId).
+
+- Script: `scripts/attribute_lidar_2016_offsets.py`. `fetch` reads each tile into a
+  resumable cache under `outputs/`. `depth` reads deeper octree levels where a tile's
+  file-name date was not sampled. `analyze` writes the receipt.
+- Receipt: `evidence/dem_sources/lidar_2016_flight_lines_2026-12-13/`.
+  `attribution.json` holds the summary and the checks. `segments.json`, `pairs.json`,
+  `scan.json` and `tiles.json` hold the rows the summary is recomputed from.
+  `tiles_provenance.json` gives the key, ETag and size of every tile read. Run on
+  2026-12-13.
+- **Source.** NOAA Digital Coast dataset 8630 (InPort 54852), on public S3 as
+  cloud-optimized LAZ (COPC), one file per 1.5 km tile. It holds the same points, GPS
+  times and flight-line numbers as USGS's `USGS_LPC_PR_PuertoRico_2015_LAS_2018`
+  (checked below).
+  - All 4,452 tiles were read. Octree levels 0-2 of each were fetched by HTTP byte
+    range, 93.1 GB in all. These levels are a spatially even sample that holds every
+    flight line.
+  - Nothing was kept.
+- **Heights.** NOAA's copy is PRVD02 through GEOID18. Each point is moved to GEOID12B
+  (z + N(GEOID18) - N(GEOID12B), both grids bilinear) to match both DEMs. At the tiles
+  read, N(GEOID18) - N(GEOID12B) runs from -0.14 to +0.12 m, so this step cannot be left
+  out.
+- **Positions.** Every NOAA file is in NAD83(2011) UTM 19N, including the 909 tiles
+  named in zone 20. Positions are reprojected to EPSG:6566.
+- **Ground.** Points count when they are:
+  - class 2, not withheld and not flagged overlap;
+  - on ground where the 2018 slope is under 2 degrees and WorldCover is open or built-up
+    (the mask of the per-tile breakdown above).
+
+  A point's offset is its height minus the 2018 DEM, sampled bilinearly.
+- **Units.**
+  - A segment is one flight line inside one tile, with at least 200 kept points. Its
+    offset is their median.
+  - A flight line is a day and a PointSourceId. 45 of the 835 PointSourceIds recur on
+    more than one day.
+  - Days are local (AST).
+  - A lift is a run of GPS times with no gap over 3 hours. Aircraft flying at the same
+    time fall in one lift.
+  - Collection periods are the vendor's two campaigns, plus period 0 for points dated
+    before the first campaign.
+- **Same place.** Two segments are compared only on the 100 m cells they share, with at
+  least 30 kept points of each in the cell. Their gap is the median, over the shared
+  cells, of one cell median minus the other.
+- **Land change left out.** Shares of variance leave out segments more than 5 NMAD from
+  the median. 109 segments on 60 tiles are left out, with offsets from -13.04 to
+  +3.08 m: quarries, earthworks and fill. The receipt lists them. Medians and the
+  same-cell gaps keep every segment.
+
+### Collection periods
+
+| Collection period | Segments | Tiles | Median (m) | NMAD (m) | Minus period 1, all segments (m, 95% CI) | Minus period 1, same 100 m cells (m, 95% CI) | Same-cell pairs |
+|---|---|---|---|---|---|---|---|
+| 0: before the report (2015-09-19..2016-01-25) | 602 | 208 | -0.115 | 0.035 | -0.039 [-0.042, -0.034] | -0.000 [-0.000, +0.001] | 520 |
+| 1: 2016-01-26..2016-05-15 | 10,575 | 2,713 | -0.076 | 0.076 | - | - | - |
+| 2: 2016-12-08..2017-03-16 | 2,452 | 671 | +0.021 | 0.050 | +0.097 [+0.094, +0.101] | -0.002 [-0.003, +0.000] | 1,135 |
+
+Taken over all their segments, the periods differ. Period 2 reads 0.097 m higher than
+period 1, and period 0 reads 0.039 m lower. Where lines of two periods cover the same
+100 m cells, they agree to within 0.002 m. Each period flew different ground, and the
+difference between periods is the difference between those places.
+
+### Same place
+
+| Same 100 m cells, two segments | Pairs | Median \|gap\| (m) | p90 \|gap\| (m) |
+|---|---|---|---|
+| same day, other line | 11,309 | 0.005 | 0.027 |
+| other day, same period | 6,801 | 0.010 | 0.050 |
+| other period | 1,655 | 0.010 | 0.061 |
+
+Two lines over the same ground agree to about a centimetre, whether they were flown on
+the same day, on another day or in another period.
+
+- On the 189,564 cells covered by two or more segments, place takes 95.5% of the
+  variance of the cell medians (omega squared 0.955). That is over 491,321 cell medians,
+  with 7,582 beyond 5 NMAD left out.
+- Along its own path inside one tile, one line's offset moves by a median of 0.072 m
+  (p10 to p90 of its cell medians).
+
+### Shares of variance
+
+These are shares of the variance of the segment offsets, given as eta squared and as
+omega squared. Eta squared rises with the number of groups even for noise. Omega squared
+corrects for that and is about 0 for a factor that explains no more than chance.
+
+| Factor | Groups | Eta squared | Omega squared |
+|---|---|---|---|
+| collection period | 3 | 0.172 | 0.172 |
+| PointSourceId block (by 1000) | 4 | 0.131 | 0.131 |
+| height band | 5 | 0.027 | 0.027 |
+| day | 81 | 0.434 | 0.430 |
+| lift | 85 | 0.439 | 0.435 |
+| flight line (day and PointSourceId) | 879 | 0.749 | 0.732 |
+| 10 km cell | 128 | 0.465 | 0.460 |
+| 1.5 km tile | 3,122 | 0.864 | 0.823 |
+
+Each day flew one area, so day, lift and flight line carry place with them. The factor
+that is place alone, the 1.5 km tile, takes the most. Inside 10 km cells, day still
+takes 0.41 (omega squared over 114 cells), and collection period and PointSourceId block
+take 0.12 and 0.14. But the same-cell pairs show that two days over the same ground
+agree. The day share inside a cell is the ground each day covered there.
+
+By PointSourceId block and by height (2016 ground height in metres; medians of segment
+offsets):
+
+| PointSourceId block | Segments | Days | Tiles | Median (m) | p10, p90 (m) |
+|---|---|---|---|---|---|
+| 0-999 | 9,335 | 50 | 2,329 | -0.082 | -0.165, +0.029 |
+| 1000-1999 | 3,223 | 36 | 831 | +0.012 | -0.108, +0.089 |
+| 4000-4999 | 831 | 11 | 238 | -0.054 | -0.194, +0.054 |
+| 9000-9999 | 240 | 1 | 84 | -0.098 | -0.277, +0.245 |
+
+| Height (m) | Segments | Days | Tiles | Median (m) | p10, p90 (m) |
+|---|---|---|---|---|---|
+| -50 to 50 | 5,682 | 61 | 1,372 | -0.063 | -0.174, +0.049 |
+| 50 to 150 | 4,052 | 65 | 1,136 | -0.066 | -0.161, +0.045 |
+| 150 to 300 | 2,035 | 59 | 694 | -0.073 | -0.156, +0.054 |
+| 300 to 600 | 1,363 | 55 | 429 | -0.025 | -0.145, +0.130 |
+| 600 to 1400 | 497 | 29 | 182 | -0.002 | -0.111, +0.051 |
+
+- Block 1000-1999 holds every period-2 segment (2,452 of its 3,223), so it reads like
+  period 2.
+- Ground above 300 m reads 0.04 to 0.07 m higher than ground below 300 m. Height takes
+  only 3% of the variance.
+- The vendor split the project into three areas by height above sea level (report,
+  T2). Their bounds are not published, so the height bands stand in for them.
+
+### How far apart tiles must be to differ
+
+| Tiles apart (km) | Pairs | Median \|difference\| (m) | p90 (m) |
+|---|---|---|---|
+| 0-2 | 6,552 | 0.027 | 0.092 |
+| 2-4 | 19,095 | 0.041 | 0.134 |
+| 4-8 | 75,523 | 0.055 | 0.171 |
+| 8-16 | 236,861 | 0.068 | 0.193 |
+| 16-32 | 737,724 | 0.076 | 0.209 |
+| 32-64 | 1,709,268 | 0.079 | 0.207 |
+| 64-250 | 2,133,061 | 0.087 | 0.205 |
+
+Neighbouring tiles differ by a median 0.027 m. The difference grows quickly up to about
+16 km and slowly after that, reaching 0.087 m across the island. The pattern is smooth
+over kilometres, not a step at the edges of flight blocks.
+
+### What the place pattern is not
+
+These tests use 3,113 tile medians. The 24 tiles beyond 5 NMAD are left out.
+
+- **A tilt.** A plane takes 7.6% of the variance (0.047 m per 100 km to the east).
+- **The geoid change.** NOAA's copy had to be moved from GEOID18 to GEOID12B. A slip in
+  that step would follow N(GEOID18) - N(GEOID12B), which runs from -0.138 to +0.121 m at
+  these tiles. The rank correlation is -0.22.
+- **GNSS baselines.** The 2016 trajectories were processed against ten CORS stations,
+  with aircraft kept within 40 km of a station (report Table 2).
+  - A kinematic GNSS error grows with the baseline. But the departure from the island
+    median does not grow with distance from the nearest station (rank correlation
+    -0.03).
+  - The signed offset rises a little with distance (rank correlation +0.12). The 87 tiles
+    beyond 30 km lie on Vieques and Culebra (57, median -0.004 m), on the south coast
+    around Guayama (20, +0.033 m) and on Mona (10, -0.043 m). They read higher, but they
+    stray no further from the median.
+
+| Nearest 2016 base station (km) | Tiles | Median offset (m) | Median \|departure from the island median\| (m) |
+|---|---|---|---|
+| 0-10 | 800 | -0.074 | 0.064 |
+| 10-20 | 1,631 | -0.068 | 0.053 |
+| 20-30 | 595 | -0.042 | 0.055 |
+| 30-80 | 87 | -0.009 | 0.063 |
+
+### Scan angle
+
+Strip adjustment fits overlapping lines together, so a roll or smile in one line's
+geometry is hidden where lines overlap. This test therefore stays inside each line:
+
+- Each line's own points are binned by scan angle, which is negative to the aircraft's
+  left.
+- Each bin is set against the nadir bin of the same line, with at least 50 points per
+  bin.
+- The bins of one line lie a few hundred metres apart across track. Place enters there
+  as scatter with no sign, while a geometry error has one sign everywhere.
+
+| Scan angle | Lines | Minus nadir, median (m, 95% CI) | p10, p90 (m) |
+|---|---|---|---|
+| left, over 15 deg | 5,091 | -0.005 [-0.006, -0.004] | -0.055, +0.047 |
+| left, 5-15 deg | 6,020 | -0.003 [-0.003, -0.002] | -0.036, +0.030 |
+| right, 5-15 deg | 5,945 | +0.000 [-0.000, +0.001] | -0.034, +0.036 |
+| right, over 15 deg | 5,011 | -0.006 [-0.007, -0.005] | -0.059, +0.044 |
+| right minus left, 5-15 deg | 4,789 | +0.004 [+0.003, +0.005] | -0.047, +0.056 |
+| right minus left, over 15 deg | 3,247 | -0.001 [-0.002, +0.001] | -0.074, +0.073 |
+
+There is no roll: right minus left beyond 15 degrees is -0.001 m. Both swath edges read
+5 to 6 mm below nadir. That is a symmetric bend of half a centimetre, an order of
+magnitude under the spread between tiles.
+
+### Lines flown in 2015
+
+The vendor report and WESM date the survey from 2016-01-26. The point cloud also holds
+lines flown on three days in 2015. NOAA InPort and the elevation inventory give
+2015-09-19 as the start, and the points confirm it in both copies.
+
+| Day (AST) | Tiles | Points | Ground points | Lines | PointSourceIds | Segment median (m) |
+|---|---|---|---|---|---|---|
+| 2015-09-19 | 129 | 67,553,623 | 26,783,914 | 11 | 334-4018 | -0.132 |
+| 2015-09-27 | 47 | 21,388,486 | 3,696,689 | 2 | 272-273 | -0.078 |
+| 2015-10-04 | 197 | 221,812,699 | 53,623,068 | 13 | 285-297 | -0.108 |
+
+- 320 tiles carry a 2015 file-name date: 130 on 09-19, 47 on 09-27 and 143 on 10-04.
+  They lie in zones 19QFA, 19QFV, 19QGA and 19QGV, in the west.
+- The lines are single-channel, with scans of ±30 degrees, flown in the early morning.
+- Their segments read 0.039 m lower than period 1 overall. Where both periods cover the
+  same cells, they read the same as period 1 (-0.000 m over 520 pairs).
+
+The report does not mention them. The catalog window of both 2016 entries now starts on
+2015-09-19.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| NOAA copy against the USGS copy (37 tiles read from USGS earlier) | -0.001 m [-0.002, +0.001] over 387 shared cells of the same line; median \|diff\| 0.007 m |
+| Point cloud against the 2016 DEM at the same points | tile medians +0.001 m (p10 -0.002, p90 +0.003); 3,090 of 3,120 tiles within 0.01 m |
+| Offset from 2018: point cloud against the 2016 DEM, per tile | median \|gap\| 0.002 m; 3,115 of 3,120 within 0.03 m |
+| Core-box points against the per-tile medians of the section above | 29 of 29 tiles within 0.03 m (median \|gap\| 0.004 m) |
+| NOAA file-name date against each tile's first point day | equal on 4,448 of 4,452; before on 0; after on 4, where level 3 holds the file-name day (1 to 7 points, none ground) |
+| Every point day inside a collection period | 82 days, 2015-09-19 to 2017-02-27; outside every period: none |
+
+Confidence:
+
+| Finding | Basis | Confidence |
+|---|---|---|
+| The 2016 offset from 2018 follows place, not 2016's collection periods, days or flight lines | 19,765 same-cell pairs: median \|gap\| 0.005-0.010 m whatever separates the lines; place takes 95.5% of the variance on 189,564 shared cells (T1 point times and line numbers, 2018 DEM) | High |
+| The difference between collection periods is the ground each covered | Overall +0.097 and -0.039 m against period 1; same cells -0.002 and -0.000 m over 1,135 and 520 pairs | High |
+| The place pattern is smooth over kilometres and is not a tilt, the geoid change or distance from the GNSS base stations | 0.027 m between neighbouring tiles, 0.087 m across the island; plane 7.6%; geoid rank correlation -0.22; departure against base-station distance -0.03 (3,113 tiles) | Moderate (three causes are excluded; none is identified) |
+| Line geometry adds about half a centimetre | Right minus left beyond 15 degrees -0.001 m over 3,247 lines; both edges 5-6 mm below nadir | Moderate (after strip adjustment; levels 0-2 sample) |
+| Higher ground reads higher | Above 300 m: -0.025 and -0.002 m, against -0.063 to -0.073 m below; 3% of the variance | Low (the vendor's height areas are not published) |
+| The 2016 point cloud holds lines flown on 2015-09-19, 09-27 and 10-04 | Point GPS times in both copies (T1); NOAA metadata begin date and file-name dates (T2) | High |
+
+Limits:
+
+- COPC levels 0-2 are a sample. They hold every flight line, but thin lines carry few
+  points, and segments under 200 kept points are not counted.
+- Shared cells lie where lines overlap, which is where strip adjustment forced them
+  together. Same-cell agreement shows that no line, day or period was left offset
+  against its neighbours. It cannot exclude an error spread smoothly over a whole
+  block; the distance and scan-angle tests bound that.
+- 2018 is the reference. Its own line and block structure is not separated here. The
+  section above found D24 - 2018 steady between tiles (0.039 m), but only at 29 tiles.
+- WorldCover is from 2021. Open ground that changed between 2016 and 2021 enters until
+  the 5 NMAD rule removes it.
+- The aircraft and sensor of each line are not published. The report names two Cessna
+  172s with Riegl 680i scanners and a Piper Navajo with a Riegl 780 (T2). The
+  PointSourceId blocks stand in for them, untested.
+- The cause of the place pattern remains open. The candidates are ground motion between
+  2016 and 2018, and 2016's vertical control.
 
 ## Cerro de Punta summit
 
@@ -553,8 +814,9 @@ narrow peaks; the summit is the cell where that shows most.
 
 - Surface models against bare earth: the DEM minus lidar difference is mostly canopy
   and buildings, not error in the ground.
-- Epochs differ: 2000 (SRTM), 2006-2011 (AW3D30), 2011-2015 (COP30), 2016-2017 (2016
-  lidar, compared only on flat ground), 2018-2019 (lidar), 2023-2025 (D24). The 2018 lidar was flown after Hurricane Maria stripped much of the
+- Epochs differ: 2000 (SRTM), 2006-2011 (AW3D30), 2011-2015 (COP30), 2015-2017 (2016
+  lidar: two campaigns in 2016-2017 and lines flown in September-October 2015; compared
+  only on flat ground), 2018-2019 (lidar), 2023-2025 (D24). The 2018 lidar was flown after Hurricane Maria stripped much of the
   canopy. That changes a bare-earth surface only through ground classification (see
   the D24 section), but the older surface models saw the canopy before the storm.
 - Horizontal: the lidar is NAD83(2011) and the global DEMs WGS 84 / ITRF; the 1-2 m
@@ -572,9 +834,21 @@ narrow peaks; the summit is the cell where that shows most.
 - The 2018 offset against PRVD02: about 3 cm at the checkpoints, about 7 cm at the
   bench marks. Map it over the island, using checkpoints and bench marks outside the
   eight site boxes.
-- The 2016 survey against D24 on stable flat ground across the island, tile by tile,
-  set against the 2016 campaigns' flight blocks: where its -0.23 to +0.15 m departures
-  begin and end.
+- The cause of the 2016 place pattern. It is smooth over kilometres, 0.03 m between
+  neighbouring tiles and 0.09 m across the island, and follows neither 2016's collection
+  nor a tilt, the geoid change or the GNSS baselines. Next steps:
+  - Set the 3,137 tile medians against D24 - 2018 island-wide, to see whether the
+    pattern is 2016's everywhere.
+  - Set them against InSAR ground motion for 2016-2018.
+  - Set them against GEOID12A - GEOID12B, in case 2016 was processed with the older
+    model. GEOID12B replaced GEOID12A over Puerto Rico and the Virgin Islands. NGS's
+    GEOID12A grid for Puerto Rico was not reachable, and the PROJ CDN carries only
+    GEOID12B.
+- Who flew the 2016 point cloud's lines of 2015-09-19, 09-27 and 10-04, and why the
+  vendor report leaves them out. Check the report's GPS-processing appendices and the
+  lineage in InPort 54852.
+- Why ground above 300 m reads 0.04 to 0.07 m higher in 2016 - 2018. Check whether it
+  follows the vendor's three height areas.
 - Carolina's flat tree cover, where 2018 reads 0.88 m above D24: what the cover is, and
   whether D24's vegetated checkpoints show the same.
 - The vendor's 0.35 m at tile 19QFA23503900 on its vegetated ground, measured with all
