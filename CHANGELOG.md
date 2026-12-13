@@ -10,6 +10,9 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Added
+- **Back and Forward move between modules.** Switching module now adds a
+  browser history entry (`useModuleRoute.ts`); the Spatial map's own URL updates
+  still replace the current entry, so panning does not fill the history.
 - **Visualization engine HTTP API and Spatial panel (off by default).** `/v1/viz/*`
   (`server/backend/viz_api.py`) renders a registered snapshot and serves the image with
   its receipt; it is mounted only when `SPIDERWEB_VIZ_ENABLED=1`. Snapshots are named by
