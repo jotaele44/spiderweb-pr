@@ -36,14 +36,18 @@ Method
 
   Tests (reported whatever they show):
     campaign   -- segment offsets by campaign (0 and 2 against 1), with bootstrap CIs;
-    eta2       -- the share of segment-offset variance between days, lifts, flight lines,
-                  campaigns, 10 km cells and tiles; and between days and campaigns inside
-                  10 km cells (place removed at 10 km);
+    factors    -- the share of segment-offset variance between campaigns, PointSourceId blocks,
+                  height bands, days, lifts, flight lines, 10 km cells and tiles, as eta squared
+                  and as omega squared (corrected for the number of groups, which eta squared
+                  rewards: about 0 for a factor that explains no more than chance); and between
+                  days, campaigns and PointSourceId blocks inside 10 km cells (place removed);
     same place -- two segments compared only on the 100 m cells they share, by whether they
                   are the same line, the same day, another day or another campaign; signed
                   gaps between campaigns; the share of cell-median variance that is place;
                   how far one line moves along its path;
-    agreement  -- point cloud against the 2016 DEM at the same points; core-box points against
+    place      -- tile offsets against separation (how far apart tiles must be to differ), an
+                  island-wide plane, and the GEOID18 - GEOID12B change at each tile;
+    agreement  --point cloud against the 2016 DEM at the same points; core-box points against
                   the DEM-based tile medians; the NOAA copy against the USGS copy on the tiles
                   read from USGS earlier (``fetch --source usgs``); NOAA's file-name date
                   against the tile's earliest point day; every date against the campaigns.
@@ -251,20 +255,44 @@ def lifts(times: Sequence[float], gap_h: float = LIFT_GAP_H) -> list[int]:
     return out
 
 
+def _anova(values: Sequence[float], groups: Sequence) -> tuple[int, int, float, float]:
+    """(n, groups, total sum of squares, between-group sum of squares) of a one-way layout."""
+    v = np.asarray(values, dtype="float64")
+    g = np.asarray([str(x) for x in groups])
+    total = float(((v - v.mean()) ** 2).sum()) if v.size else 0.0
+    keys = np.unique(g)
+    between = sum(float((v[g == key].size) * (v[g == key].mean() - v.mean()) ** 2) for key in keys)
+    return int(v.size), int(keys.size), total, between
+
+
 def eta_squared(values: Sequence[float], groups: Sequence) -> float | None:
     """Share of the variance of ``values`` between the means of ``groups`` (one-way ANOVA eta squared)."""
-    v = np.asarray(values, dtype="float64")
-    if v.size < 2:
+    n, _, total, between = _anova(values, groups)
+    if n < 2 or total == 0.0:
         return None
-    total = float(((v - v.mean()) ** 2).sum())
-    if total == 0.0:
-        return None
-    between = 0.0
-    g = np.asarray([str(x) for x in groups])
-    for key in np.unique(g):
-        sel = v[g == key]
-        between += sel.size * float((sel.mean() - v.mean()) ** 2)
     return between / total
+
+
+def _r3(x: float | None) -> float | None:
+    return round(x, 3) if x is not None else None
+
+
+def omega_squared(values: Sequence[float], groups: Sequence, df_removed: int = 0) -> float | None:
+    """eta squared corrected for the number of groups (one-way ANOVA omega squared).
+
+    (SS_between - df_between * MS_within) / (SS_total + MS_within). eta squared grows with the
+    number of groups even when they explain nothing (by (k-1)/(n-1) on average), so factors with
+    3 levels and with 500 cannot be compared on it; omega squared is about 0 for a factor that
+    explains no more than chance, whatever its levels, and below 0 when it explains less.
+    ``df_removed`` is the degrees of freedom already spent on ``values`` (block means removed
+    before the call); they come out of the between-group term.
+    """
+    n, k, total, between = _anova(values, groups)
+    df_between, df_within = k - 1 - df_removed, n - k
+    if n < 2 or total == 0.0 or df_between < 1 or df_within < 1:
+        return None
+    ms_within = (total - between) / df_within
+    return (between - df_between * ms_within) / (total + ms_within)
 
 
 def _resampled_medians(rng, v: np.ndarray, n: int, block: int = 100) -> np.ndarray:
@@ -935,7 +963,7 @@ def shared_cells_only(segs: Sequence[Mapping]) -> list[dict]:
 
 
 def within_group_eta2(values: Sequence[float], groups: Sequence, within: Sequence) -> dict:
-    """eta squared of ``groups`` after removing the mean of each ``within`` block, over blocks holding 2+ groups."""
+    """eta and omega squared of ``groups`` after removing the mean of each ``within`` block, over blocks holding 2+ groups."""
     v, g, w = np.asarray(values, dtype="float64"), np.asarray([str(x) for x in groups]), np.asarray([str(x) for x in within])
     keep = np.zeros(v.size, dtype=bool)
     resid = np.zeros(v.size)
@@ -947,8 +975,11 @@ def within_group_eta2(values: Sequence[float], groups: Sequence, within: Sequenc
             resid[sel] = v[sel] - v[sel].mean()
             blocks += 1
     if blocks == 0:
-        return {"blocks": 0, "segments": 0, "eta2": None}
-    return {"blocks": blocks, "segments": int(keep.sum()), "eta2": eta_squared(resid[keep], [f"{a}|{b}" for a, b in zip(w[keep], g[keep])])}
+        return {"blocks": 0, "segments": 0, "eta2": None, "omega2": None}
+    pooled = [f"{a}|{b}" for a, b in zip(w[keep], g[keep])]
+    eta, omega = eta_squared(resid[keep], pooled), omega_squared(resid[keep], pooled, df_removed=blocks - 1)
+    return {"blocks": blocks, "segments": int(keep.sum()),
+            "eta2": round(eta, 3) if eta is not None else None, "omega2": round(omega, 3) if omega is not None else None}
 
 
 def relation(a: Mapping, b: Mapping) -> str:
@@ -1066,6 +1097,10 @@ def segment_summary(segs: Sequence[Mapping], pairs: Sequence[Sequence]) -> dict:
     cells = [s["cell"] for s in segs]
     blocks = [source_id_block(s["source_id"]) for s in segs]
     bands = [height_band(s.get("z_median")) for s in segs]
+    factors = {"campaign": [s["campaign"] for s in segs], "source_id_block": blocks, "height_band": bands,
+               "day": [s["day"] for s in segs], "lift": [s["lift"] for s in segs],
+               "flight_line": [f"{s['day']}|{s['source_id']}" for s in segs],
+               "cell_10km": cells, "tile": [s["tile"] for s in segs]}
     return {
         "segments": len(segs), "tiles_with_segments": len({s["tile"] for s in segs}),
         "segment_offsets": {"median_m": _q(vals, 50), "p10_m": _q(vals, 10), "p90_m": _q(vals, 90)},
@@ -1075,15 +1110,8 @@ def segment_summary(segs: Sequence[Mapping], pairs: Sequence[Sequence]) -> dict:
                      "nmad_m": {str(k): (summarize(np.asarray(v)).get("nmad_m") if v else None) for k, v in by_campaign.items()},
                      "campaign0_minus_campaign1": bootstrap_median_diff(by_campaign[1], by_campaign[0]),
                      "campaign2_minus_campaign1": bootstrap_median_diff(by_campaign[1], by_campaign[2])},
-        "eta2": {k: (round(e, 3) if e is not None else None) for k, e in {
-                     "day": eta_squared(vals, [s["day"] for s in segs]),
-                     "lift": eta_squared(vals, [s["lift"] for s in segs]),
-                     "flight_line": eta_squared(vals, [f"{s['day']}|{s['source_id']}" for s in segs]),
-                     "campaign": eta_squared(vals, [s["campaign"] for s in segs]),
-                     "source_id_block": eta_squared(vals, blocks),
-                     "height_band": eta_squared(vals, bands),
-                     "cell_10km": eta_squared(vals, cells),
-                     "tile": eta_squared(vals, [s["tile"] for s in segs])}.items()},
+        "factors": {k: {"groups": len(set(map(str, g))), "eta2": _r3(eta_squared(vals, g)), "omega2": _r3(omega_squared(vals, g))}
+                    for k, g in factors.items()},
         "within_10km_cell": {"day": within_group_eta2(vals, [s["day"] for s in segs], cells),
                              "campaign": within_group_eta2(vals, [s["campaign"] for s in segs], cells),
                              "source_id_block": within_group_eta2(vals, blocks, cells)},
@@ -1118,6 +1146,7 @@ def tile_summary(tiles: Sequence[Mapping], c_tiles: Mapping[str, float]) -> dict
         "tile_offsets": {"tiles": len(tile_vals), "median_m": _q(tile_vals, 50), "p10_m": _q(tile_vals, 10),
                          "p90_m": _q(tile_vals, 90), "std_m": round(float(np.std(tile_vals)), 3) if tile_vals else None},
         "offset_by_distance": offset_by_distance(tiles),
+        "tile_offset_surfaces": tile_offset_surfaces(tiles),
         **collection_days(tiles),
         "agreement": {
             "point_cloud_vs_2016_dem_same_points": {
@@ -1133,6 +1162,53 @@ def tile_summary(tiles: Sequence[Mapping], c_tiles: Mapping[str, float]) -> dict
                                              "within": sum(g <= AGREE_M for g in core_gaps),
                                              "median_abs_gap_m": _q(core_gaps, 50), "rows": core_rows}},
     }
+
+
+def _ranks(a: Sequence[float]) -> np.ndarray:
+    """Ranks from 0, ties given their mean rank."""
+    a = np.asarray(a, dtype="float64")
+    r = np.empty(a.size)
+    r[np.argsort(a, kind="mergesort")] = np.arange(a.size)
+    _, inv, counts = np.unique(a, return_inverse=True, return_counts=True)
+    return (np.bincount(inv, weights=r) / counts)[inv]
+
+
+def spearman(a: Sequence[float], b: Sequence[float]) -> float | None:
+    """Spearman rank correlation (ties at mean rank); None when either side is constant or under 3 values."""
+    if len(a) < 3:
+        return None
+    ra, rb = _ranks(a), _ranks(b)
+    if ra.std() == 0 or rb.std() == 0:
+        return None
+    return float(np.corrcoef(ra, rb)[0, 1])
+
+
+def tile_offset_surfaces(tiles: Sequence[Mapping]) -> dict:
+    """Two processing surfaces the place pattern could be, tested on the tile offsets.
+
+    An island-wide tilt (a plane in x and y, least squares; how much of the variance it takes) and
+    the GEOID18 - GEOID12B change at each tile (rank correlation), which a heights conversion slip
+    would follow.
+    """
+    use = [t for t in tiles if (t["kept_n"] or 0) >= TILE_MIN and t["kept_median_m"] is not None and t["x_m"] is not None]
+    out: dict = {"tiles": len(use), "plane": None, "geoid18_minus_geoid12b": None}
+    if len(use) >= 4:
+        x = np.array([t["x_m"] for t in use], dtype="float64")
+        y = np.array([t["y_m"] for t in use], dtype="float64")
+        v = np.array([t["kept_median_m"] for t in use], dtype="float64")
+        a = np.c_[np.ones_like(x), (x - x.mean()) / 1e5, (y - y.mean()) / 1e5]
+        coef = np.linalg.lstsq(a, v, rcond=None)[0]
+        resid = v - a @ coef
+        out["plane"] = {"east_m_per_100km": round(float(coef[1]), 3), "north_m_per_100km": round(float(coef[2]), 3),
+                        "std_m": round(float(v.std()), 3), "std_after_plane_m": round(float(resid.std()), 3),
+                        "share_of_variance": round(1.0 - float(resid.var() / v.var()), 3) if v.var() > 0 else None}
+    geo = [(t["geoid18_minus_geoid12b_m"], t["kept_median_m"]) for t in use if t.get("geoid18_minus_geoid12b_m") is not None]
+    if len(geo) >= 3:
+        g = [a for a, _ in geo]
+        rho = spearman(g, [b for _, b in geo])
+        out["geoid18_minus_geoid12b"] = {"tiles": len(geo), "range_m": [round(min(g), 3), round(max(g), 3)],
+                                         "spearman": round(rho, 3) if rho is not None else None}
+    return out
 
 
 DISTANCE_BINS_KM = (0, 2, 4, 8, 16, 32, 64, 250)
@@ -1300,7 +1376,7 @@ def analyze(args) -> int:
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     out = Path(args.out) if args.out else REPO_ROOT / "evidence" / "dem_sources" / f"lidar_2016_flight_lines_{day}"
     out.mkdir(parents=True, exist_ok=True)
-    crs_read = sorted({t["crs"] for t in rows if t.get("crs")})
+    crs_read = sorted({t["crs"] for t in tiles if t.get("crs")})
     receipt = {
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "question": "Do the 2016 lidar's offsets from the 2018 lidar on flat open and built-up ground follow its campaigns, collection days or flight lines?",
@@ -1308,7 +1384,8 @@ def analyze(args) -> int:
                              "noaa_inport": NOAA_INPORT, "dem": "USGS_OPR_PR_PuertoRico_2015_<tile>.tif",
                              "crs_read": crs_read, "geoid_grids": GEOID_GRIDS,
                              "crs_used": "EPSG:6566 + PRVD02 height (GEOID12B): z12b = z18 + N(GEOID18) - N(GEOID12B)",
-                             "work_unit": "PR_PuertoRico_2015 (WESM and the project report: collected 2016-01-26..2017-03-16)"},
+                             "work_unit": "PR_PuertoRico_2015 (WESM and the project report: collected 2016-01-26..2017-03-16; "
+                                          "the points' own GPS times start 2015-09-19, see summary.point_days)"},
                     "2018": {"product": "usgs_3dep_1m_pr_prvi_2018", "heights": "PRVD02 (GEOID12B)"}},
         "context_t2": {
             "report": REPORT_2016, "statements": [

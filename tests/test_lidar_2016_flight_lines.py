@@ -129,12 +129,66 @@ def test_within_group_eta2_removes_place_first() -> None:
     # days differ only because they flew different places: nothing is left inside a place
     vals = [0.0, 0.0, 0.5, 0.5]
     assert mod.within_group_eta2(vals, ["d1", "d1", "d2", "d2"], ["A", "A", "B", "B"]) == {
-        "blocks": 0, "segments": 0, "eta2": None}
+        "blocks": 0, "segments": 0, "eta2": None, "omega2": None}
     # inside each place the second day sits 0.2 m lower
     vals = [0.0, 0.01, -0.2, -0.19, 0.5, 0.51, 0.3, 0.31]
     days = ["d1", "d1", "d2", "d2"] * 2
     out = mod.within_group_eta2(vals, days, ["A"] * 4 + ["B"] * 4)
-    assert out["blocks"] == 2 and out["segments"] == 8 and out["eta2"] > 0.99
+    assert out["blocks"] == 2 and out["segments"] == 8 and out["eta2"] > 0.99 and out["omega2"] > 0.99
+    # by hand: residuals -1.5 -0.5 0.5 1.5 in both blocks, group means -1 and 1; SS 10 = 8 between + 2 within;
+    # 4 block-groups less 2 block means leave 2 df between, 8 - 4 = 4 within: (8 - 2 * 0.5) / (10 + 0.5)
+    out = mod.within_group_eta2([1, 2, 3, 4, 11, 12, 13, 14], ["a", "a", "b", "b"] * 2, ["x"] * 4 + ["y"] * 4)
+    assert (out["eta2"], out["omega2"]) == (0.8, round(7 / 10.5, 3))
+
+
+def test_omega_squared_does_not_reward_many_groups() -> None:
+    # by hand: SS 5 = 4 between + 1 within, 1 df between, 2 within: (4 - 0.5) / (5 + 0.5)
+    assert mod.omega_squared([1, 2, 3, 4], ["a", "a", "b", "b"]) == pytest.approx(3.5 / 5.5)
+    assert mod.eta_squared([1, 2, 3, 4], ["a", "a", "b", "b"]) == pytest.approx(0.8)
+    # noise in 50 arbitrary groups of 4: eta squared near its chance level 49/199, omega squared near 0
+    rng = np.random.default_rng(7)
+    v, g = rng.normal(size=200), np.repeat(np.arange(50), 4)
+    assert mod.eta_squared(v, g) > 0.15 and abs(mod.omega_squared(v, g)) < 0.1
+    # a real 3-level effect keeps most of its share
+    v3 = np.repeat([0.0, 1.0, 2.0], 40) + rng.normal(scale=0.1, size=120)
+    assert mod.omega_squared(v3, np.repeat(["a", "b", "c"], 40)) > 0.95
+    # undefined: constant values, one group, or no residual degrees of freedom
+    assert mod.omega_squared([2, 2, 2, 2], ["a", "a", "b", "b"]) is None
+    assert mod.omega_squared([1, 2, 3], ["a", "a", "a"]) is None
+    assert mod.omega_squared([1, 2, 3], ["a", "b", "c"]) is None
+
+
+def test_spearman_ranks_ties_at_their_mean() -> None:
+    assert mod._ranks([3.0, 1.0, 3.0, 2.0]).tolist() == [2.5, 0.0, 2.5, 1.0]
+    assert mod.spearman([1, 2, 3, 4], [10, 20, 30, 1000]) == pytest.approx(1.0)
+    assert mod.spearman([1, 2, 3, 4], [4, 3, 2, 1]) == pytest.approx(-1.0)
+    # by hand: ranks a 0 1 2 3, b 0.5 0.5 3 2 -> Pearson of the ranks
+    assert mod.spearman([1, 2, 3, 4], [5, 5, 9, 7]) == pytest.approx(np.corrcoef([0, 1, 2, 3], [0.5, 0.5, 3, 2])[0, 1])
+    assert mod.spearman([1, 2, 3], [5, 5, 5]) is None and mod.spearman([1, 2], [3, 4]) is None
+
+
+def _surface_rows(values, xy, geoid=None):
+    return [{"tile": f"t{i}", "kept_n": mod.TILE_MIN, "kept_median_m": v, "x_m": x, "y_m": y,
+             "geoid18_minus_geoid12b_m": (geoid[i] if geoid else None)} for i, (v, (x, y)) in enumerate(zip(values, xy))]
+
+
+def test_tile_offset_surfaces_finds_a_tilt_and_a_geoid_pattern() -> None:
+    xy = [(0, 0), (100_000, 0), (0, 50_000), (100_000, 50_000), (50_000, 25_000)]
+    # a pure tilt of 0.2 m per 100 km east and -0.1 m per 100 km north is all plane
+    tilt = [0.2 * x / 1e5 - 0.1 * y / 1e5 for x, y in xy]
+    out = mod.tile_offset_surfaces(_surface_rows(tilt, xy, geoid=[0.01, 0.02, 0.03, 0.04, 0.05]))
+    assert out["plane"]["east_m_per_100km"] == 0.2 and out["plane"]["north_m_per_100km"] == -0.1
+    assert out["plane"]["std_after_plane_m"] == 0.0 and out["plane"]["share_of_variance"] == 1.0
+    assert out["geoid18_minus_geoid12b"]["range_m"] == [0.01, 0.05] and out["tiles"] == 5
+    # offsets that follow the geoid change rank for rank, with no tilt to speak of
+    g = [0.03, -0.02, 0.05, 0.0, 0.01]
+    out = mod.tile_offset_surfaces(_surface_rows([-v for v in g], xy, geoid=g))
+    assert out["geoid18_minus_geoid12b"]["spearman"] == -1.0
+    # too few tiles, or tiles with too few points, give no fit
+    few = mod.tile_offset_surfaces(_surface_rows([0.1, 0.2], xy[:2]))
+    assert few == {"tiles": 2, "plane": None, "geoid18_minus_geoid12b": None}
+    thin = [{**r, "kept_n": mod.TILE_MIN - 1} for r in _surface_rows(tilt, xy)]
+    assert mod.tile_offset_surfaces(thin)["tiles"] == 0
 
 
 def test_bootstrap_is_seeded_and_brackets_the_difference() -> None:
