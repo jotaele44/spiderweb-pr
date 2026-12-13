@@ -299,11 +299,14 @@ def robust_keep(values: Sequence[float], k: float = OUTLIER_NMAD) -> np.ndarray:
 def _anova(values: Sequence[float], groups: Sequence) -> tuple[int, int, float, float]:
     """(n, groups, total sum of squares, between-group sum of squares) of a one-way layout."""
     v = np.asarray(values, dtype="float64")
-    g = np.asarray([str(x) for x in groups])
-    total = float(((v - v.mean()) ** 2).sum()) if v.size else 0.0
-    keys = np.unique(g)
-    between = sum(float((v[g == key].size) * (v[g == key].mean() - v.mean()) ** 2) for key in keys)
-    return int(v.size), int(keys.size), total, between
+    if v.size == 0:
+        return 0, 0, 0.0, 0.0
+    _, idx = np.unique(np.asarray([str(x) for x in groups]), return_inverse=True)   # one pass, not one per group
+    counts, sums = np.bincount(idx), np.bincount(idx, weights=v)
+    mean = v.mean()
+    total = float(((v - mean) ** 2).sum())
+    between = float((counts * (sums / counts - mean) ** 2).sum())
+    return int(v.size), int(counts.size), total, between
 
 
 def eta_squared(values: Sequence[float], groups: Sequence) -> float | None:

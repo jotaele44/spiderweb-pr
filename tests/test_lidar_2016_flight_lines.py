@@ -592,3 +592,14 @@ def test_depth_summary_keeps_only_tiles_still_after_their_file_day(tmp_path: Pat
     out = mod.file_day_depth_summary(after, path)
     assert [r["tile"] for r in out["tiles"]] == ["A"]
     assert out["file_day_found"] == 1 and out["not_checked"] == ["C"] and out["not_found"] == []
+
+
+def test_anova_sums_match_the_per_group_definition() -> None:
+    rng = np.random.default_rng(7)
+    v = rng.normal(size=400)
+    g = rng.integers(0, 60, 400)
+    n, k, total, between = mod._anova(v, g)
+    keys = np.unique(g)
+    want = sum(v[g == key].size * (v[g == key].mean() - v.mean()) ** 2 for key in keys)
+    assert (n, k) == (400, keys.size) and total == pytest.approx(((v - v.mean()) ** 2).sum()) and between == pytest.approx(want)
+    assert mod._anova([], []) == (0, 0, 0.0, 0.0)
