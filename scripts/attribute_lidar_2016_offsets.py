@@ -938,7 +938,7 @@ def _run(todo: Sequence[str], entries: Mapping[str, Mapping], reader, dem: Seque
     with ThreadPoolExecutor(max_workers=workers) as pool:
         futs = {pool.submit(timed, {**entries[t], "core": cores.get(t)}): t for t in todo}
         for fut in as_completed(futs):
-            t = futs[fut]
+            t = futs.pop(fut)                               # a finished tile's record is not held to the end
             done += 1
             try:
                 rec = fut.result()

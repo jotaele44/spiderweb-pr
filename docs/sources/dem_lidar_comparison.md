@@ -361,9 +361,10 @@ Limits:
 ## 2016 against 2018 on open ground
 
 The 2016 Commonwealth lidar (TNM project `PR_PuertoRico_2015`, catalog
-`usgs_3dep_opr_pr_puertorico_2015`) was flown in two campaigns, 2016-01-26 to
-2016-05-15 and 2016-12-08 to 2017-03-16. Like the 2018 lidar it is PRVD02 through
-GEOID12B, so the two are differenced directly. Hurricane Maria (2017-09-20) falls between
+`usgs_3dep_opr_pr_puertorico_2015`) was flown, its vendor reports, in two campaigns,
+2016-01-26 to 2016-05-15 and 2016-12-08 to 2017-03-16. Its point cloud also holds lines
+flown in September and October 2015 (catalog note on `pr_commonwealth_lidar_2016`). Like
+the 2018 lidar it is PRVD02 through GEOID12B, so the two are differenced directly. Hurricane Maria (2017-09-20) falls between
 them. On flat ground that the storm should not have changed, the difference is the
 offset between the surveys.
 
