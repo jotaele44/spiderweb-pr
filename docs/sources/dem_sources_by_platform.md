@@ -175,7 +175,7 @@ checks that each observation still holds; when one is fixed, mark the conflict
     different surfaces. Overlapping windows join one epoch, and a bare year spans the
     whole year. A product with no window is its own `undated` layer, which cannot be
     placed in time. The 2016 Commonwealth and 2018 Maria point clouds are this case
-    (2016-01-26..2017-03-16 and 2018-04-17..2019-04-19), and so are their bare-earth DEMs
+    (2015-09-19..2017-03-16 and 2018-04-17..2019-04-19), and so are their bare-earth DEMs
     (`usgs_3dep_opr_pr_puertorico_2015` and `usgs_3dep_1m_pr_prvi_2018`). On flat open
     ground those two DEMs differ by +0.06 to -0.28 m from site to site, and by up to
     0.33 m between 1.5 km tiles of one site, so no single correction joins them

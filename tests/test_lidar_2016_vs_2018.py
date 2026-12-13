@@ -256,7 +256,10 @@ def test_tile_breakdown_covers_open_and_built_up_flat_ground(receipt: dict, conf
 
 
 def test_receipt_policy_is_the_catalog_policy(receipt: dict) -> None:
-    assert receipt["merge_policy"] == json.loads(json.dumps(mod.merge_policy()))
+    # The one change since this receipt: the 2016 window now starts 2015-09-19, the first day in the point
+    # cloud's GPS times (evidence/dem_sources/lidar_2016_flight_lines_2026-12-13); anything else is drift.
+    then = json.loads(json.dumps(receipt["merge_policy"]).replace("2016-01-26..2017-03-16", "2015-09-19..2017-03-16"))
+    assert then == json.loads(json.dumps(mod.merge_policy()))
 
 
 def test_nearby_checkpoints_match_the_receipt_points(receipt: dict, config: dict) -> None:

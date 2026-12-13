@@ -2,7 +2,7 @@
 """Compare the 2016 and 2018 3DEP lidar DEMs on flat, open, stable ground.
 
 The 2016 Commonwealth of Puerto Rico lidar (TNM project PR_PuertoRico_2015, flown
-2016-01-26 to 2017-03-16) and the 2018 Hurricane Maria lidar (PR_PRVI_A..H_2018) are
+2015-09-19 to 2017-03-16) and the 2018 Hurricane Maria lidar (PR_PRVI_A..H_2018) are
 both PRVD02 heights through GEOID12B, so their difference needs no geoid shift.
 They bracket Hurricane Maria. On ground that neither vegetation nor the storm should
 have changed, the difference is the offset between the surveys; under canopy it also

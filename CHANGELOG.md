@@ -10,6 +10,14 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Added
+- **Visualization engine HTTP API and Spatial panel (off by default).** `/v1/viz/*`
+  (`server/backend/viz_api.py`) renders a registered snapshot and serves the image with
+  its receipt; it is mounted only when `SPIDERWEB_VIZ_ENABLED=1`. Snapshots are named by
+  id from one allow-listed directory, a failed validation is shown watermarked but never
+  exportable, and the artifact is served sandboxed. A panel in the Spatial module's 2D
+  mode (`server/frontend/src/spatial/viz/`) drives it and shows the receipt; it hides
+  itself when the routes are off. Fixture-only; no snapshot is registered by default. See
+  `docs/GEOSPATIAL_VISUALIZATION_ENGINE.md`.
 - **Visualization engine adapters (`viz_engine/adapters/`).** Read-only adapters turn a
   frozen copy of AguaYLuz's aquifer-band registry (wells, with caller-supplied
   coordinates) and ILAP cluster records into pinned snapshots. Nothing is invented:
@@ -135,6 +143,30 @@ GitHub Release using the matching section below (T6-53).
   - Only Carolina's flat tree cover shows 2018 ground sitting high after Maria (0.88 m
     above D24).
   - The policy keeps the two DEMs as separate epoch layers.
+- The 2016 lidar's offsets set against how it was collected
+  (`scripts/attribute_lidar_2016_offsets.py`, receipt
+  `evidence/dem_sources/lidar_2016_flight_lines_2026-12-13/`).
+  - Method: every tile of NOAA's COPC copy of the 2016 point cloud (Digital Coast 8630,
+    4,452 tiles, 93.1 GB of octree levels 0-2) is read by byte range. Points are moved
+    from GEOID18 to GEOID12B and compared with the 2018 DEM on flat open and built-up
+    ground. Each point's GPS time and flight-line number give its day, lift and
+    collection period. `docs/sources/dem_lidar_comparison.md` gains a section.
+  - The offset follows place. Two lines over the same 100 m cells agree to 0.005-0.010 m
+    (medians over 19,765 pairs), whatever separates them: line, day or period. Place
+    takes 95.5% of the variance on the shared cells. The collection periods differ
+    overall (+0.097 m) only because each flew different ground: on the same cells they
+    differ by 0.002 m.
+  - The place pattern grows smoothly with distance, from 0.027 m between neighbouring
+    tiles to 0.087 m across the island. It is not a tilt, the geoid change or distance
+    from the 2016 GNSS base stations. Line geometry adds about half a centimetre.
+  - The point cloud holds lines flown on 2015-09-19, 09-27 and 10-04, before the
+    vendor's first campaign, in both the NOAA and USGS copies (320 tiles). Both 2016
+    catalog entries now start on 2015-09-19.
+  - Checks:
+    - The NOAA and USGS copies agree (-0.001 m).
+    - The point cloud agrees with the 2016 DEM (+0.001 m).
+    - The earlier per-tile medians agree on 29 of 29 tiles, within 0.03 m.
+    - NOAA's file-name date is each tile's first point day.
 - DEM sources broken down by acquisition platform
   (`docs/sources/dem_sources_by_platform.md`). The catalog
   `data_sources/elevation/dem_platform_catalog.yml` holds 30 products in four

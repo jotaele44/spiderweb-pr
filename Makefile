@@ -36,7 +36,7 @@ test-prii:
 
 test-viz:  ## Visualization engine contract, determinism and negative gates
 	python -m pytest tests/test_viz_engine.py tests/test_viz_engine_negative.py \
-	  tests/test_viz_engine_adapters.py -v
+	  tests/test_viz_engine_adapters.py tests/test_viz_api.py -v
 
 test-phase1:
 	python -m pytest tests/test_hardening_layer.py tests/test_operational_intelligence.py \
