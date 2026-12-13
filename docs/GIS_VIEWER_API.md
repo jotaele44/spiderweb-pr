@@ -89,11 +89,14 @@ Integrity rules carried by every response:
 | Save view to URL hash and named bookmarks | `src/spatial/gis/mapState.ts` |
 | Print to PNG (with scale bar, north, extent and attribution) plus a JSON sidecar recording extent, zoom, layers and time | `src/spatial/gis/printMap.ts` |
 | Identify, with Google Maps / Street View hand-off | `src/modules/SpatialToolsPanel.tsx`, `src/spatial/gis/externalLinks.ts` |
-| Polygon query with GeoJSON/CSV export | `SpatialToolsPanel.tsx`, `src/spatial/gis/gisApi.ts` |
+| Area query (drawn polygon, current map view, or radius around a clicked point) with GeoJSON/CSV export | `SpatialToolsPanel.tsx`, `src/spatial/gis/gisApi.ts` |
 | Area measurement (spherical-excess ring area) | `SpatialToolsPanel.tsx`, `src/spatial/gis/measure.ts` |
 
-Identify and polygon query run against exactly the catalog layers switched on
-in the layer control. These tools are not available in the Cesium 3D mode,
+Identify and area query run against exactly the catalog layers switched on
+in the layer control. The three query areas are the `polygon`, `bbox` and
+`radius` geometries of `gis-query/1.0`; "current view" sends the map bounds at
+the moment the query is run, and an export always covers the area of the query
+whose counts are on screen, even if the map has moved since. These tools are not available in the Cesium 3D mode,
 the same as the existing measure, buffer and nearest tools.
 
 ## Tests

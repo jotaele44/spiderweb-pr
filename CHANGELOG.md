@@ -10,6 +10,11 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Added
+- **Area query by current view or radius.** The Spatial tools' backend query
+  (renamed from "Polygon query" to "Area query") can now take its area from the
+  map as framed or from a radius around a clicked point, as well as a drawn
+  polygon. It uses the `bbox` and `radius` geometries `POST /gis/query` and
+  `/gis/export` already accepted; the backend is unchanged.
 - **Back and Forward move between modules.** Switching module now adds a
   browser history entry (`useModuleRoute.ts`); the Spatial map's own URL updates
   still replace the current entry, so panning does not fill the history.

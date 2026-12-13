@@ -76,10 +76,18 @@ export interface QueryResponse {
   evidence_state: "COMPUTED";
 }
 
+/** The area forms of gis-query/1.0 (schemas/gis_query_v1.schema.json). */
+export type QueryGeometry =
+  | { type: "radius"; lat: number; lon: number; radius_m: number }
+  | { type: "bbox"; west: number; south: number; east: number; north: number }
+  | { type: "polygon"; geojson: Polygon };
+
 export interface GisClient {
   catalog(signal?: AbortSignal): Promise<GisCatalog>;
   identify(lon: number, lat: number, layers: string[], toleranceM?: number): Promise<IdentifyResponse>;
   search(query: string, signal?: AbortSignal): Promise<SearchHit[]>;
+  query(geometry: QueryGeometry, layers: string[]): Promise<QueryResponse>;
+  exportQuery(geometry: QueryGeometry, layers: string[], format: "geojson" | "csv"): Promise<Blob>;
   queryPolygon(polygon: Feature<Polygon>, layers: string[]): Promise<QueryResponse>;
   exportPolygon(polygon: Feature<Polygon>, layers: string[], format: "geojson" | "csv"): Promise<Blob>;
 }
@@ -96,12 +104,22 @@ async function readJson<T>(response: Response): Promise<T> {
   return (await response.json()) as T;
 }
 
+export function queryBody(geometry: QueryGeometry, layers: string[]) {
+  return { contract_version: "gis-query/1.0", geometry, layers };
+}
+
 export function polygonQueryBody(polygon: Feature<Polygon>, layers: string[]) {
-  return {
-    contract_version: "gis-query/1.0",
-    geometry: { type: "polygon", geojson: polygon.geometry },
-    layers,
-  };
+  return queryBody({ type: "polygon", geojson: polygon.geometry }, layers);
+}
+
+/**
+ * A map view as a bbox query. Returns null when the view cannot be one box in
+ * the contract's range: it spans the antimeridian or is not finite.
+ */
+export function bboxGeometry(west: number, south: number, east: number, north: number): QueryGeometry | null {
+  if (![west, south, east, north].every(Number.isFinite)) return null;
+  if (west < -180 || east > 180 || west >= east || south >= north) return null;
+  return { type: "bbox", west, south: Math.max(-90, south), east, north: Math.min(90, north) };
 }
 
 export function createGisClient(apiBase: string, fetchImpl: typeof fetch = fetch): GisClient {
@@ -125,13 +143,19 @@ export function createGisClient(apiBase: string, fetchImpl: typeof fetch = fetch
       const body = await readJson<{ hits: SearchHit[] }>(await fetchImpl(`${apiBase}/gis/search?${params.toString()}`, { signal }));
       return body.hits;
     },
-    async queryPolygon(polygon, layers) {
-      return readJson<QueryResponse>(await post("/gis/query", polygonQueryBody(polygon, layers)));
+    async query(geometry, layers) {
+      return readJson<QueryResponse>(await post("/gis/query", queryBody(geometry, layers)));
     },
-    async exportPolygon(polygon, layers, format) {
-      const response = await post("/gis/export", { ...polygonQueryBody(polygon, layers), format });
+    async exportQuery(geometry, layers, format) {
+      const response = await post("/gis/export", { ...queryBody(geometry, layers), format });
       if (!response.ok) await readJson<never>(response);
       return response.blob();
+    },
+    queryPolygon(polygon, layers) {
+      return this.query({ type: "polygon", geojson: polygon.geometry }, layers);
+    },
+    exportPolygon(polygon, layers, format) {
+      return this.exportQuery({ type: "polygon", geojson: polygon.geometry }, layers, format);
     },
   };
 }
