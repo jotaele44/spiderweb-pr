@@ -11,8 +11,9 @@ never evidence of a connection.**
 only against the synthetic snapshot in `tests/fixtures/viz/pilot_snapshot/`
 (invented data; it says nothing about real Puerto Rico hydrology) and against tiny
 fixture copies of the AguaYLuz and ILAP sources. Two adapters exist (below) but they
-are read-only helpers that nothing calls in production; nothing is wired into the
-desktop app or API. Real-data wiring (NHD flowlines, 3DEP/GEBCO DEM, real well
+are read-only helpers that nothing calls in production. An HTTP API and a Spatial-map
+panel exist (below) but are off by default and have no snapshot to show until an
+operator points them at one. Real-data wiring (NHD flowlines, 3DEP/GEBCO DEM, real well
 coordinates and ILAP cluster geometry) is a later change; the NHD/NID acquisition gates in
 `docs/PR_HYDROGRAPHY_MAX_VECTOR_STATUS_v0_1.md` are still open.
 
@@ -127,6 +128,33 @@ works, section and 3D report `NO_RASTER` until a DEM is added. A well without
 When `layers` is not given, the top-down map draws every layer kind present, and the
 terrain only if the snapshot has a DEM.
 
+## HTTP API and Spatial panel
+
+`server/backend/viz_api.py` exposes the engine at `/v1/viz/*`. It is **off by default**:
+`server/backend/main.py` mounts it only when `SPIDERWEB_VIZ_ENABLED=1`. Snapshots are
+the immediate children of `SPIDERWEB_VIZ_SNAPSHOTS` (default `registry/viz_snapshots/`,
+nothing committed there); renders are written under `SPIDERWEB_VIZ_OUTPUTS` (default
+`outputs/viz/`).
+
+| Route | Does |
+|---|---|
+| `GET /v1/viz/snapshots` | Lists the snapshots (id, version, CRS, datum, extent, layer kinds). |
+| `POST /v1/viz/render` | Body `{snapshot, view, config}`; `config` is checked against `schemas/viz_scene_v1.schema.json`. Returns the receipt and URLs for the artifact, receipt and export. `404` unknown snapshot, `409` a layer no longer matches its pinned hash, `422` bad id, config or exaggeration, or a section without a transect. |
+| `GET /v1/viz/renders/{render_id}/artifact`, `/receipt` | The stored files. The artifact is served with `Content-Security-Policy: sandbox` and `nosniff`. |
+| `GET /v1/viz/renders/{render_id}/export` | The artifact as a download, or `409` unless the receipt is PASS and the files on disk still match it. |
+
+Clients name a snapshot by id (`^[a-z0-9_-]+$`); no client-supplied path is opened. A
+render is stored under its `render_id`, so the same request always gives the same files.
+A failed validation still returns the watermarked image and receipt, but never an export.
+
+`server/frontend/src/spatial/viz/` holds the panel (`VizPanel`, `ReceiptSummary`,
+`vizApi`), shown in the Spatial module's 2D mode below the control cross-section. It hides
+itself when the routes are off or no snapshot is registered. Controls: snapshot, view,
+layers, measurement date, vertical exaggeration, an extent and a typed two-point
+transect. The image is shown as an `<img>`; 3D is a download link. Export is disabled
+unless the receipt is PASS. Drawing the transect on the map and an in-browser 3D view are
+not built.
+
 ## Contracts and fixtures
 
 - `schemas/viz_snapshot_v1.schema.json`, `viz_scene_v1.schema.json`,
@@ -138,13 +166,15 @@ terrain only if the snapshot has a DEM.
   receipt, a synthetic well-locations file (coordinates are invented, evidence
   `unknown`) and synthetic ILAP clusters.
 - Tests: `tests/test_viz_engine.py`, `tests/test_viz_engine_negative.py`,
-  `tests/test_viz_engine_adapters.py` (`make test-viz`).
+  `tests/test_viz_engine_adapters.py`, `tests/test_viz_api.py` (`make test-viz`); the panel
+  is covered by `server/frontend/src/spatial/viz/viz.test.tsx` (`npm test`).
 
 ## Not built yet
 
 PNG/GeoTIFF/GeoJSON/3D Tiles export, temporal wet/dry comparison, hydrostratigraphic
-layers and volumes, real well coordinates and ILAP cluster geometry for the adapters, composing an adapter snapshot with a DEM, and the interactive MapLibre/Cesium
-front end (the existing `server/frontend/src/spatial/runtime/` runtimes are the
-intended consumers of the same scene and receipt JSON). Promoting any of this as a
+layers and volumes, real well coordinates and ILAP cluster geometry for the adapters, composing an adapter snapshot with a DEM, and the map-based
+controls (drawing a transect or extent on the MapLibre map, an in-browser Cesium 3D view;
+the existing `server/frontend/src/spatial/runtime/` runtimes are the intended consumers
+of the same scene and receipt JSON). Promoting any of this as a
 shared federation contract needs a `federation-spatial-impact/1.0` report and hub
 coordination (`thehub-pr` owns correlation authority).

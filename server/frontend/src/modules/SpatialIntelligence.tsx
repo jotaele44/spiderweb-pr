@@ -22,6 +22,7 @@ import { useImageryController } from "../spatial/imagery/useImageryController";
 import { AccessPointsPanel } from "../spatial/accessPoints/AccessPointsPanel";
 import { useAccessPointsController } from "../spatial/accessPoints/useAccessPointsController";
 import { ControlCrossSection } from "../spatial/transect/ControlCrossSection";
+import { VizPanel } from "../spatial/viz/VizPanel";
 import type { SpatialRuntimeMode } from "../spatial/runtime/RuntimeFactory";
 import { useSpatialTools, SpatialToolsPanel } from "./SpatialToolsPanel";
 import { GisViewerControls, useGisViewer } from "./GisViewerControls";
@@ -966,6 +967,7 @@ export function SpatialIntelligence({
               <AccessPointsPanel controller={accessPoints} />
               <div className="hr" />
               <ControlCrossSection />
+              <VizPanel />
             </>
           )}
           {activeMode !== "maplibre" && (
