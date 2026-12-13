@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Protocol
 
 from .epoch import parse_acquired_at
 from .models import PROVIDER_SCENE, SceneRecord, Site
@@ -46,14 +46,48 @@ class Series:
         }
 
 
+class Admissible(Protocol):
+    """The fields the admission rule reads, and nothing else.
+
+    ``SceneRecord`` satisfies it, and so does a metadata-only catalog scene
+    (``inventory.CatalogScene``), so one rule decides admission for both and the two
+    cannot drift. Properties, so a frozen dataclass qualifies.
+    """
+
+    @property
+    def scene_id(self) -> str:
+        """The scene identifier; a repeated one is excluded as a duplicate."""
+
+    @property
+    def provider(self) -> str:
+        """The provider name; an unknown or blank one excludes the scene."""
+
+    @property
+    def acquired_at(self) -> str | None:
+        """The acquisition time as an ISO string, or None when undated."""
+
+    @property
+    def cloud_cover_pct(self) -> float | None:
+        """Cloud cover in percent, or None when the source gives none."""
+
+    @property
+    def bbox(self) -> tuple[float, float, float, float]:
+        """The scene footprint as west, south, east, north."""
+
+    @property
+    def capture_kind(self) -> str:
+        """The provider-scene marker; any other value is the exclusion class itself."""
+
+
 def _contains(bbox: tuple[float, float, float, float], lat: float, lon: float) -> bool:
     west, south, east, north = bbox
     return west <= lon <= east and south <= lat <= north
 
 
-def _exclusion_reason(
-    scene: SceneRecord, site: Site, seen: set[str], cloud_cutoff_pct: float
+def exclusion_reason(
+    scene: Admissible, site: Site, seen: set[str], cloud_cutoff_pct: float
 ) -> str | None:
+    """Why ``scene`` may not enter ``site``'s series, or ``None`` when it may."""
     if scene.capture_kind != PROVIDER_SCENE:
         return scene.capture_kind
     if parse_acquired_at(scene.acquired_at) is None:
@@ -82,7 +116,7 @@ def build_series(
     considered = 0
     for scene in scenes:
         considered += 1
-        reason = _exclusion_reason(scene, site, seen, cloud_cutoff_pct)
+        reason = exclusion_reason(scene, site, seen, cloud_cutoff_pct)
         if reason:
             exclusions.append(Exclusion(scene.scene_id, reason))
             continue

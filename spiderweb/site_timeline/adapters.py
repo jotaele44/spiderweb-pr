@@ -1,9 +1,10 @@
-"""The single acquisition seam.
+"""The single acquisition seam for pixels.
 
-Everything that would touch an imagery provider lives behind this protocol, so
-replacing spiderweb-side acquisition with hub-brokered artifacts later (hub ADR 0006
+Everything that would fetch pixels from an imagery provider lives behind this protocol,
+so replacing spiderweb-side acquisition with hub-brokered artifacts later (hub ADR 0006
 moves provider access, credentials and caching into the hub) means replacing this
-module and nothing else.
+module. The metadata-only catalog reader in ``catalog_stac.py`` lists scenes, fetches no
+pixel, and is replaced or retired with it.
 
 Nothing here imports an HTTP client, an imaging library or a provider.
 """
