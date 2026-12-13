@@ -141,6 +141,91 @@ def test_within_group_eta2_removes_place_first() -> None:
     assert (out["eta2"], out["omega2"]) == (0.8, round(7 / 10.5, 3))
 
 
+def test_robust_keep_leaves_out_land_change_only() -> None:
+    v = [-0.08, -0.07, -0.10, -0.05, -0.09, -0.06, -13.0, 1.7]
+    assert mod.robust_keep(v).tolist() == [True] * 6 + [False, False]
+    assert mod.robust_keep([0.1, 0.1, 0.1, 5.0]).tolist() == [True] * 4      # NMAD 0: nothing to scale by
+    assert mod.robust_keep([0.0, 9.0]).tolist() == [True, True]
+    # median 0, MAD 1, so NMAD 1.4826 and the edge at 5 NMAD is 7.413
+    assert mod.robust_keep([-7.42, -1, 0, 1, 7.40], k=5).tolist() == [False, True, True, True, True]
+
+
+def test_segment_factor_shares_leave_out_land_change() -> None:
+    t0 = _adjusted_gps(datetime(2016, 2, 6, 13, 0, tzinfo=timezone.utc), 17)
+    t1 = _adjusted_gps(datetime(2016, 3, 9, 13, 0, tzinfo=timezone.utc), 17)
+    base = [(-0.10, t0), (-0.11, t0), (-0.09, t0), (-0.12, t1), (-0.08, t1), (-0.10, t1)]
+    rows = [{"tile": f"T{i}", "source_id": i, "kept": 500, "median_m": v, "nmad_m": 0.02, "gps_median": g,
+             "gps_min": g, "gps_max": g, "x_median": 120_000.0 + i, "y_median": 230_000.0, "z_median": 10.0}
+            for i, (v, g) in enumerate(base)]
+    rows.append({**rows[0], "tile": "Q", "source_id": 99, "median_m": -13.0, "nmad_m": 13.3})
+    segs = mod.annotate(rows)
+    out = mod.segment_summary(segs, [])
+    vb = out["variance_basis"]
+    assert (vb["segments"], vb["left_out"]) == (6, 1)
+    assert vb["left_out_segments"]["rows"] == [["Q", 99, "2016-02-06", 500, -13.0, 13.3]]
+    clean = mod.segment_summary(segs[:-1], [])
+    assert out["factors"] == clean["factors"] and out["within_10km_cell"] == clean["within_10km_cell"]
+    assert out["factors"]["day"]["groups"] == 2 and out["segments"] == 7     # medians and counts keep every segment
+
+
+def test_scan_bins_split_a_line_by_signed_angle() -> None:
+    n = mod.SCAN_MIN
+    ang = np.r_[np.full(n, -20.0), np.full(n, -10.0), np.full(n, 0.0), np.full(n, 10.0), np.full(3, 20.0)]
+    diff = np.r_[np.full(n, -0.12), np.full(n, -0.11), np.full(n, -0.10), np.full(n, -0.09), np.full(3, -0.08)]
+    assert mod.scan_bins(ang, diff) == [[n, -0.12], [n, -0.11], [n, -0.1], [n, -0.09], [3, None]]
+    # a bin holds its lower edge: -15 is left 5-15, -5 nadir, 5 right 5-15, 15 right over 15; NaN offsets drop
+    out = mod.scan_bins(np.array([-15.0, -5.0, 5.0, 15.0, 0.0]), np.array([0.0, 0.0, 0.0, 0.0, np.nan]))
+    assert [b[0] for b in out] == [0, 1, 1, 1, 1]
+
+
+class _Fmt:
+    def __init__(self, names):
+        self.dimension_names = names
+
+
+class _Pts:
+    def __init__(self, **dims):
+        self.point_format = _Fmt(list(dims))
+        for k, v in dims.items():
+            setattr(self, k, np.asarray(v))
+
+
+def test_scan_angle_is_read_in_degrees() -> None:
+    ok = np.array([True, False, True])
+    assert mod._scan_deg(_Pts(scan_angle=[5000, 1, -2500]), ok).tolist() == pytest.approx([30.0, -15.0])
+    assert mod._scan_deg(_Pts(scan_angle_rank=[12, 3, -7]), ok).tolist() == [12.0, -7.0]
+    assert mod._scan_deg(_Pts(x=[0, 0, 0]), ok) is None
+
+
+def test_scan_angle_test_separates_roll_from_smile() -> None:
+    def seg(left2, left1, nadir, right1, right2):
+        return {"scan": [[100, left2], [100, left1], [100, nadir], [100, right1], [100, right2]]}
+    # a roll: right reads 0.02 m higher per side, left 0.02 m lower, with place scatter of no sign
+    roll = [seg(-0.04 + e, -0.02 + e, 0.0 + e, 0.02 + e, 0.04 + e) for e in (-0.1, 0.0, 0.05, 0.2)]
+    out = mod.scan_angle_test(roll + [{"median_m": 0.0}])
+    assert out["segments_with_scan"] == 4 and out["points_by_bin"] == [400] * 5
+    assert out["right_minus_left_m"]["5_15"]["median_m"] == 0.04 and out["right_minus_left_m"]["over_15"]["median_m"] == 0.08
+    assert out["minus_nadir_m"]["left_5_15"]["median_m"] == -0.02 and out["minus_nadir_m"]["right_over_15"]["median_m"] == 0.04
+    # a smile: both edges 0.03 m high, nothing between right and left
+    smile = [seg(0.03, 0.01, 0.0, 0.01, 0.03) for _ in range(3)]
+    out = mod.scan_angle_test(smile)
+    assert out["right_minus_left_m"]["over_15"]["median_m"] == 0.0 and out["minus_nadir_m"]["left_over_15"]["median_m"] == 0.03
+    # a bin under SCAN_MIN points (None) drops that line from that comparison only
+    out = mod.scan_angle_test([seg(None, -0.02, 0.0, 0.02, 0.04), seg(-0.04, -0.02, 0.0, 0.02, 0.04)])
+    assert out["right_minus_left_m"]["over_15"]["n"] == 1 and out["right_minus_left_m"]["5_15"]["n"] == 2
+
+
+def test_cached_tiles_without_a_new_measurement_are_read_again(tmp_path: Path) -> None:
+    import json
+
+    old, new = tmp_path / "a.json", tmp_path / "b.json"
+    old.write_text(json.dumps({"tile": "a"}))
+    new.write_text(json.dumps({"tile": "b", "scan_bins_deg": list(mod.SCAN_BINS_DEG)}))
+    assert not mod.cached(tmp_path / "missing.json")
+    assert mod.cached(old) and mod.cached(new)
+    assert not mod.cached(old, needs="scan_bins_deg") and mod.cached(new, needs="scan_bins_deg")
+
+
 def test_omega_squared_does_not_reward_many_groups() -> None:
     # by hand: SS 5 = 4 between + 1 within, 1 df between, 2 within: (4 - 0.5) / (5 + 0.5)
     assert mod.omega_squared([1, 2, 3, 4], ["a", "a", "b", "b"]) == pytest.approx(3.5 / 5.5)
@@ -186,7 +271,11 @@ def test_tile_offset_surfaces_finds_a_tilt_and_a_geoid_pattern() -> None:
     assert out["geoid18_minus_geoid12b"]["spearman"] == -1.0
     # too few tiles, or tiles with too few points, give no fit
     few = mod.tile_offset_surfaces(_surface_rows([0.1, 0.2], xy[:2]))
-    assert few == {"tiles": 2, "plane": None, "geoid18_minus_geoid12b": None}
+    assert (few["tiles"], few["left_out"], few["plane"], few["geoid18_minus_geoid12b"]) == (2, [], None, None)
+    # a quarry tile metres off is left out of the fit and named
+    xy6 = xy + [(20_000, 40_000)]
+    out = mod.tile_offset_surfaces(_surface_rows(tilt + [-4.0], xy6))
+    assert out["left_out"] == [["t5", -4.0]] and out["tiles"] == 5 and out["plane"]["share_of_variance"] == 1.0
     thin = [{**r, "kept_n": mod.TILE_MIN - 1} for r in _surface_rows(tilt, xy)]
     assert mod.tile_offset_surfaces(thin)["tiles"] == 0
 
@@ -255,7 +344,10 @@ def test_same_place_pairs_compare_only_shared_cells() -> None:
     every = np.concatenate([np.array(v) for v in cells.values()])
     between = sum(len(v) * (np.mean(v) - every.mean()) ** 2 for v in cells.values())
     assert out["shared_cells"] == 3
-    assert out["place_share_of_variance_on_shared_cells"] == pytest.approx(between / ((every - every.mean()) ** 2).sum())
+    share = out["place_share_on_shared_cells"]
+    assert share["eta2"] == round(between / ((every - every.mean()) ** 2).sum(), 3)
+    assert (share["cell_medians"], share["left_out"]) == (8, 0)
+    assert share["omega2"] == round(mod.omega_squared(every, [c for c, v in cells.items() for _ in v]), 3)
     spreads = [segs[0]["along_p10_p90_m"], segs[2]["along_p10_p90_m"]]
     assert spreads[0] == 0.16 and segs[1]["along_p10_p90_m"] is None
     assert out["along_line_p10_p90_spread_m"] == {"segments_with_3_cells": 2, "median_m": round(float(np.median(spreads)), 3)}

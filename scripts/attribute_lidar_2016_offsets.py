@@ -45,6 +45,9 @@ Method
                   are the same line, the same day, another day or another campaign; signed
                   gaps between campaigns; the share of cell-median variance that is place;
                   how far one line moves along its path;
+    scan angle -- each line's offset by signed scan-angle bin, against its nadir bin and right
+                  against left (a roll or smile in the line geometry, which strip adjustment
+                  can hide where lines overlap, would show here with one sign);
     place      -- tile offsets against separation (how far apart tiles must be to differ), an
                   island-wide plane, and the GEOID18 - GEOID12B change at each tile;
     agreement  --point cloud against the 2016 DEM at the same points; core-box points against
@@ -156,7 +159,11 @@ AGREE_M = 0.03
 COPIES_M = 0.01             # the NOAA and USGS copies must agree to this (signed median over shared cells)
 BOOT = 2000
 HEIGHT_BANDS_M = (-50, 50, 150, 300, 600, 1400)   # terrain height of a segment, PRVD02
-RASTERS_KEEP = 40           # open rasters per thread (a tile touches at most a few 2018 tiles, one WorldCover, two geoids)
+RASTERS_KEEP = 12           # open rasters per thread (a tile touches at most a few 2018 tiles, one WorldCover, two geoids)
+SCAN_UNIT_DEG = 0.006       # LAS 1.4 point formats 6-10 store the scan angle in 0.006 degree steps
+SCAN_BINS_DEG = (-90.0, -15.0, -5.0, 5.0, 15.0, 90.0)   # signed, negative to the left of the aircraft (LAS 1.4)
+SCAN_LABELS = ("left_over_15", "left_5_15", "nadir_5", "right_5_15", "right_over_15")
+SCAN_MIN = 50               # kept points for a scan-angle bin's median to count
 SEED = 20161
 _TILE = re.compile(r"(\d{2}Q[A-Z]{2})(\d{4})(\d{4})")
 _NOAA_KEY = re.compile(r"(?:^|/)(\d{4})(\d{2})(\d{2})_(\d{2}Q[A-Z]{2}\d{8})\.copc\.laz$")
@@ -253,6 +260,26 @@ def lifts(times: Sequence[float], gap_h: float = LIFT_GAP_H) -> list[int]:
         out[i] = k
         prev = t
     return out
+
+
+OUTLIER_NMAD = 5.0   # variance-based statistics leave out values this many NMAD from the median
+
+
+def robust_keep(values: Sequence[float], k: float = OUTLIER_NMAD) -> np.ndarray:
+    """True where a value lies within ``k`` NMAD of the median; all True under 3 values or at NMAD 0.
+
+    Shares of variance and least-squares fits are moved by a few values: a quarry or an earthwork
+    on flat bare ground changes by metres between the surveys, which is land change, not survey
+    offset, and one such segment outweighs hundreds of others. Medians need no such rule.
+    """
+    v = np.asarray(values, dtype="float64")
+    if v.size < 3:
+        return np.ones(v.size, dtype=bool)
+    med = float(np.median(v))
+    nmad = 1.4826 * float(np.median(np.abs(v - med)))
+    if nmad == 0.0:
+        return np.ones(v.size, dtype=bool)
+    return np.abs(v - med) <= k * nmad
 
 
 def _anova(values: Sequence[float], groups: Sequence) -> tuple[int, int, float, float]:
@@ -696,7 +723,7 @@ def cell_medians(x: np.ndarray, y: np.ndarray, d: np.ndarray, size: float = PAIR
 
 
 def _measure(rec: dict, pooled: dict, x: np.ndarray, y: np.ndarray, z: np.ndarray, gt: np.ndarray, src: np.ndarray,
-             dem_tiles: Sequence[Mapping], dem16, core: Mapping | None, tag: Mapping) -> None:
+             dem_tiles: Sequence[Mapping], dem16, core: Mapping | None, tag: Mapping, scan: np.ndarray | None = None) -> None:
     """Compare one batch of 2016 ground points (EPSG:6566, PRVD02 through GEOID12B) with the 2018 DEM and the 2016 DEM.
 
     Adds the batch's points to ``pooled`` and one segment per PointSourceId (flight line) to ``rec``; ``tag`` says
@@ -730,11 +757,35 @@ def _measure(rec: dict, pooled: dict, x: np.ndarray, y: np.ndarray, z: np.ndarra
             "x_median": round(float(np.median(x[sel])), 1), "y_median": round(float(np.median(y[sel])), 1),
             "z_median": round(float(np.median(z[sel])), 2),
             "median_m": st["median_m"], "nmad_m": st["nmad_m"], "mean_m": st["mean_m"],
-            "cells": cell_medians(x[k], y[k], diff[k])})
+            "cells": cell_medians(x[k], y[k], diff[k]),
+            **({"scan": scan_bins(scan[k], diff[k])} if scan is not None else {})})
+
+
+def scan_bins(angle_deg: np.ndarray, diff: np.ndarray) -> list[list]:
+    """[points, median offset or None] of one line's kept points in each signed scan-angle bin (SCAN_BINS_DEG)."""
+    a, d = np.asarray(angle_deg, dtype="float64"), np.asarray(diff, dtype="float64")
+    ok = np.isfinite(a) & np.isfinite(d)
+    idx = np.digitize(a[ok], SCAN_BINS_DEG[1:-1])
+    out = []
+    for b in range(len(SCAN_BINS_DEG) - 1):
+        v = d[ok][idx == b]
+        out.append([int(v.size), round(float(np.median(v)), 4) if v.size >= SCAN_MIN else None])
+    return out
+
+
+def _scan_deg(p, ok: np.ndarray) -> np.ndarray | None:
+    """Signed scan angle in degrees of the points ``ok`` (LAS 1.4 scan_angle, or the older whole-degree rank)."""
+    names = set(p.point_format.dimension_names)
+    if "scan_angle" in names:
+        return np.asarray(p.scan_angle, dtype="float64")[ok] * SCAN_UNIT_DEG
+    if "scan_angle_rank" in names:
+        return np.asarray(p.scan_angle_rank, dtype="float64")[ok]
+    return None
 
 
 def _new_record(entry: Mapping, f: RangeFile) -> tuple[dict, dict]:
-    rec = {"tile": entry["tile"], "url": entry["url"], "head": f.head, "segments": [], "rasters": []}
+    rec = {"tile": entry["tile"], "url": entry["url"], "head": f.head, "segments": [], "rasters": [],
+           "scan_bins_deg": list(SCAN_BINS_DEG)}
     pooled = {"point_minus_2018": [], "dem2016_minus_2018": [], "point_minus_dem2016": [], "in_core": []}
     return rec, pooled
 
@@ -792,7 +843,7 @@ def fetch_tile_laz(entry: Mapping, dem_tiles: Sequence[Mapping]) -> dict:
                 if ok.any():
                     _measure(rec, pooled, np.asarray(p.x)[ok], np.asarray(p.y)[ok], np.asarray(p.z)[ok],
                              np.asarray(p.gps_time)[ok], np.asarray(p.point_source_id)[ok], dem_tiles, dem16, core,
-                             {"chunk": int(ch)})
+                             {"chunk": int(ch)}, scan=_scan_deg(p, ok))
     finally:
         if dem16 is not None:
             dem16.close()
@@ -841,7 +892,7 @@ def fetch_tile_copc(entry: Mapping, dem_tiles: Sequence[Mapping]) -> dict:
                                                "max": round(float(np.max(n18 - n12)), 4)}
             _measure(rec, pooled, np.asarray(x), np.asarray(y), to_geoid12b(np.asarray(p.z)[ok], n18, n12),
                      np.asarray(p.gps_time)[ok], np.asarray(p.point_source_id)[ok], dem_tiles, dem16, core,
-                     {"levels": f"0-{COPC_LEVELS}"})
+                     {"levels": f"0-{COPC_LEVELS}"}, scan=_scan_deg(p, ok))
     finally:
         if dem16 is not None:
             dem16.close()
@@ -889,6 +940,14 @@ def _run(todo: Sequence[str], entries: Mapping[str, Mapping], reader, dem: Seque
                 print(f"[{done}/{len(todo)}] {t} FAILED {type(exc).__name__}: {exc}", flush=True)
 
 
+def cached(path: Path, needs: str | None = None) -> bool:
+    """A tile file is done when it exists and, if ``needs`` is given, its record holds that key
+    (tiles read before a measurement was added are read again)."""
+    if not path.exists():
+        return False
+    return needs is None or needs in json.loads(path.read_text())
+
+
 def fetch(args) -> int:
     _gdal_env()
     config = json.loads(CONFIG_PATH.read_text())
@@ -920,7 +979,9 @@ def fetch(args) -> int:
     (work / "catalogue.json").write_text(json.dumps({
         "fetched": now, "source": args.source, **meta, "dem_2018_query": dem_query, "dem_2018_tiles": dem,
         "core_tiles": cores, "chosen": full}, indent=1))
-    todo = [t for t in chosen if not (cache / f"{t}.json").exists()]
+    needs = "scan_bins_deg" if args.source == "noaa" else None
+    todo = ([t for t in chosen if not (cache / f"{t}.json").exists()]          # tiles never read come first,
+            + [t for t in chosen if (cache / f"{t}.json").exists() and not cached(cache / f"{t}.json", needs)])  # re-reads last
     print(f"{args.source}: {len(entries)} tiles, {len(dem)} 2018 DEM tiles; {len(full)} in order, "
           f"{len(chosen)} selected, {len(todo)} to fetch", flush=True)
     _run(todo, entries, reader, dem, cores, cache, args.workers or (6 if args.source == "noaa" else 3))
@@ -1015,8 +1076,13 @@ def cell_pairs(segs: Sequence[Mapping]) -> tuple[list[list], dict]:
                 (i, mi), (j, mj) = sorted((rows[x], rows[y]))
                 diffs.setdefault((i, j), []).append(mi - mj)
     pairs = [[i, j, len(d), round(float(np.median(d)), 4)] for (i, j), d in sorted(diffs.items())]
+    keep = robust_keep(shared_vals)
+    vals = [v for v, k in zip(shared_vals, keep) if k]
+    cells = [c for c, k in zip(shared_cells, keep) if k]
     return pairs, {"shared_cells": len(set(shared_cells)),
-                   "place_share_of_variance_on_shared_cells": eta_squared(shared_vals, shared_cells)}
+                   "place_share_on_shared_cells": {"cell_medians": len(shared_vals), "left_out": int((~keep).sum()),
+                                                   "rule": f"cell medians within {OUTLIER_NMAD:g} NMAD of their median",
+                                                   "eta2": _r3(eta_squared(vals, cells)), "omega2": _r3(omega_squared(vals, cells))}}
 
 
 def pair_summary(segs: Sequence[Mapping], pairs: Sequence[Sequence]) -> dict:
@@ -1094,13 +1160,19 @@ def segment_summary(segs: Sequence[Mapping], pairs: Sequence[Sequence]) -> dict:
     line_days: dict[int, set] = {}
     for s in segs:
         line_days.setdefault(s["source_id"], set()).add(s["day"])
-    cells = [s["cell"] for s in segs]
     blocks = [source_id_block(s["source_id"]) for s in segs]
     bands = [height_band(s.get("z_median")) for s in segs]
-    factors = {"campaign": [s["campaign"] for s in segs], "source_id_block": blocks, "height_band": bands,
-               "day": [s["day"] for s in segs], "lift": [s["lift"] for s in segs],
-               "flight_line": [f"{s['day']}|{s['source_id']}" for s in segs],
-               "cell_10km": cells, "tile": [s["tile"] for s in segs]}
+    keep = robust_keep(vals)
+    core = [s for s, k in zip(segs, keep) if k]
+    cvals = [s["median_m"] for s in core]
+    ccells = [s["cell"] for s in core]
+    cblocks = [source_id_block(s["source_id"]) for s in core]
+    factors = {"campaign": [s["campaign"] for s in core], "source_id_block": cblocks,
+               "height_band": [height_band(s.get("z_median")) for s in core],
+               "day": [s["day"] for s in core], "lift": [s["lift"] for s in core],
+               "flight_line": [f"{s['day']}|{s['source_id']}" for s in core],
+               "cell_10km": ccells, "tile": [s["tile"] for s in core]}
+    left_out = sorted((s for s, k in zip(segs, keep) if not k), key=lambda s: (-abs(s["median_m"]), s["tile"], s["source_id"]))
     return {
         "segments": len(segs), "tiles_with_segments": len({s["tile"] for s in segs}),
         "segment_offsets": {"median_m": _q(vals, 50), "p10_m": _q(vals, 10), "p90_m": _q(vals, 90)},
@@ -1110,18 +1182,52 @@ def segment_summary(segs: Sequence[Mapping], pairs: Sequence[Sequence]) -> dict:
                      "nmad_m": {str(k): (summarize(np.asarray(v)).get("nmad_m") if v else None) for k, v in by_campaign.items()},
                      "campaign0_minus_campaign1": bootstrap_median_diff(by_campaign[1], by_campaign[0]),
                      "campaign2_minus_campaign1": bootstrap_median_diff(by_campaign[1], by_campaign[2])},
-        "factors": {k: {"groups": len(set(map(str, g))), "eta2": _r3(eta_squared(vals, g)), "omega2": _r3(omega_squared(vals, g))}
+        "variance_basis": {"rule": f"segments within {OUTLIER_NMAD:g} NMAD of the median segment offset",
+                           "segments": len(core), "left_out": len(left_out),
+                           "left_out_segments": {"columns": ["tile", "source_id", "day", "kept", "median_m", "nmad_m"],
+                                                 "rows": [[s["tile"], s["source_id"], s["day"], s["kept"], s["median_m"], s["nmad_m"]]
+                                                          for s in left_out]}},
+        "factors": {k: {"groups": len(set(map(str, g))), "eta2": _r3(eta_squared(cvals, g)), "omega2": _r3(omega_squared(cvals, g))}
                     for k, g in factors.items()},
-        "within_10km_cell": {"day": within_group_eta2(vals, [s["day"] for s in segs], cells),
-                             "campaign": within_group_eta2(vals, [s["campaign"] for s in segs], cells),
-                             "source_id_block": within_group_eta2(vals, blocks, cells)},
+        "within_10km_cell": {"day": within_group_eta2(cvals, factors["day"], ccells),
+                             "campaign": within_group_eta2(cvals, factors["campaign"], ccells),
+                             "source_id_block": within_group_eta2(cvals, cblocks, ccells)},
         "by_source_id_block": _groups(segs, blocks),
         "by_height_band_m": _groups(segs, bands),
         "same_place": pair_summary(segs, pairs),
+        "scan_angle": scan_angle_test(segs),
         "days": day_rows,
         "flight_lines": {"count": len(line_days), "ids_on_more_than_one_day": sorted(k for k, v in line_days.items() if len(v) > 1)},
         "segment_days_outside_campaigns": sorted({s["day"] for s in segs if s["campaign"] is None}),
     }
+
+
+def scan_angle_test(segs: Sequence[Mapping]) -> dict:
+    """Does a line's offset move with scan angle (a roll or a smile in its geometry) rather than with the ground?
+
+    Per line, each scan-angle bin's median minus its nadir bin's; and right minus left in the same angle band
+    (a roll bias flips sign across nadir, a smile does not). The bins of one line lie a few hundred metres apart
+    across track, so place differences enter as scatter with no sign; a geometry error has one sign everywhere.
+    """
+    use = [s for s in segs if s.get("scan")]
+    nadir = SCAN_LABELS.index("nadir_5")
+
+    def stats(d: list[float]) -> dict:
+        b = bootstrap_median(d) or {"median_m": _q(d, 50), "ci95_m": None, "n": len(d)}
+        return {**b, "p10_p90_m": [_q(d, 10), _q(d, 90)]}
+
+    minus_nadir = {}
+    for b, lab in enumerate(SCAN_LABELS):
+        if b != nadir:
+            minus_nadir[lab] = stats([s["scan"][b][1] - s["scan"][nadir][1] for s in use
+                                      if s["scan"][b][1] is not None and s["scan"][nadir][1] is not None])
+    right_minus_left = {}
+    for lo, hi, lab in ((1, 3, "5_15"), (0, 4, "over_15")):
+        right_minus_left[lab] = stats([s["scan"][hi][1] - s["scan"][lo][1] for s in use
+                                       if s["scan"][hi][1] is not None and s["scan"][lo][1] is not None])
+    return {"bins_deg": list(SCAN_BINS_DEG), "labels": list(SCAN_LABELS), "bin_min_points": SCAN_MIN,
+            "segments_with_scan": len(use), "points_by_bin": [sum(s["scan"][b][0] for s in use) for b in range(len(SCAN_LABELS))],
+            "minus_nadir_m": minus_nadir, "right_minus_left_m": right_minus_left}
 
 
 def tile_summary(tiles: Sequence[Mapping], c_tiles: Mapping[str, float]) -> dict:
@@ -1144,7 +1250,8 @@ def tile_summary(tiles: Sequence[Mapping], c_tiles: Mapping[str, float]) -> dict
     core_short = sorted(t for t in c_tiles if t in read and t not in {r["tile"] for r in core_rows})
     return {
         "tile_offsets": {"tiles": len(tile_vals), "median_m": _q(tile_vals, 50), "p10_m": _q(tile_vals, 10),
-                         "p90_m": _q(tile_vals, 90), "std_m": round(float(np.std(tile_vals)), 3) if tile_vals else None},
+                         "p90_m": _q(tile_vals, 90), "std_m": round(float(np.std(tile_vals)), 3) if tile_vals else None,
+                         "nmad_m": summarize(np.asarray(tile_vals)).get("nmad_m") if tile_vals else None},
         "offset_by_distance": offset_by_distance(tiles),
         "tile_offset_surfaces": tile_offset_surfaces(tiles),
         **collection_days(tiles),
@@ -1191,7 +1298,11 @@ def tile_offset_surfaces(tiles: Sequence[Mapping]) -> dict:
     would follow.
     """
     use = [t for t in tiles if (t["kept_n"] or 0) >= TILE_MIN and t["kept_median_m"] is not None and t["x_m"] is not None]
-    out: dict = {"tiles": len(use), "plane": None, "geoid18_minus_geoid12b": None}
+    keep = robust_keep([t["kept_median_m"] for t in use])
+    left_out = sorted(([t["tile"], t["kept_median_m"]] for t, k in zip(use, keep) if not k), key=lambda r: (-abs(r[1]), r[0]))
+    use = [t for t, k in zip(use, keep) if k]
+    out: dict = {"rule": f"tile offsets within {OUTLIER_NMAD:g} NMAD of their median", "tiles": len(use),
+                 "left_out": left_out, "plane": None, "geoid18_minus_geoid12b": None}
     if len(use) >= 4:
         x = np.array([t["x_m"] for t in use], dtype="float64")
         y = np.array([t["y_m"] for t in use], dtype="float64")
@@ -1432,13 +1543,16 @@ def analyze(args) -> int:
         "copies": copies,
         "files": {"segments.json": f"the {len(segs)} segments, columns {list(SEGMENT_COLUMNS)} (day, campaign, lift and cell are recomputed with annotate)",
                   "pairs.json": "same-place pairs [a, b, shared cells, gap_m]: a and b index segments.json, gap = median(cell median a - b)",
+                  "scan.json": f"per segment with scan-angle bins: [segment index, then [points, median_m] per bin {list(SCAN_LABELS)}]",
                   "tiles.json": f"one row per tile read, columns {list(TILE_COLUMNS)}",
                   "tiles_provenance.json": "the NOAA key, ETag, Last-Modified and size of every tile read; USGS tiles of the copies check; rasters read"},
-        "recomputable": "summary minus same_place_cells, from segments.json, pairs.json and tiles.json (segment_summary, tile_summary)",
+        "recomputable": "summary minus same_place_cells, from segments.json (with scan.json), pairs.json and tiles.json (segment_summary, tile_summary)",
     }
     (out / "segments.json").write_text(_dump({"columns": list(SEGMENT_COLUMNS),
                                               "segments": [[s.get(k) for k in SEGMENT_COLUMNS] for s in segs]}, ["segments"]))
     (out / "pairs.json").write_text(_dump({"columns": ["a", "b", "cells", "gap_m"], "pairs": pairs}, ["pairs"]))
+    (out / "scan.json").write_text(_dump({"bins_deg": list(SCAN_BINS_DEG), "labels": list(SCAN_LABELS),
+                                          "scan": [[i, *s["scan"]] for i, s in enumerate(segs) if s.get("scan")]}, ["scan"]))
     (out / "tiles.json").write_text(_dump({"columns": list(TILE_COLUMNS),
                                            "tiles": [[r[k] for k in TILE_COLUMNS] for r in rows]}, ["tiles"]))
     (out / "attribution.json").write_text(_dump(receipt, []))
