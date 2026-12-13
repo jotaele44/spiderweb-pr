@@ -55,22 +55,28 @@ class Admissible(Protocol):
     """
 
     @property
-    def scene_id(self) -> str: ...
+    def scene_id(self) -> str:
+        """The scene identifier; a repeated one is excluded as a duplicate."""
 
     @property
-    def provider(self) -> str: ...
+    def provider(self) -> str:
+        """The provider name; an unknown or blank one excludes the scene."""
 
     @property
-    def acquired_at(self) -> str | None: ...
+    def acquired_at(self) -> str | None:
+        """The acquisition time as an ISO string, or None when undated."""
 
     @property
-    def cloud_cover_pct(self) -> float | None: ...
+    def cloud_cover_pct(self) -> float | None:
+        """Cloud cover in percent, or None when the source gives none."""
 
     @property
-    def bbox(self) -> tuple[float, float, float, float]: ...
+    def bbox(self) -> tuple[float, float, float, float]:
+        """The scene footprint as west, south, east, north."""
 
     @property
-    def capture_kind(self) -> str: ...
+    def capture_kind(self) -> str:
+        """The provider-scene marker; any other value is the exclusion class itself."""
 
 
 def _contains(bbox: tuple[float, float, float, float], lat: float, lon: float) -> bool:
