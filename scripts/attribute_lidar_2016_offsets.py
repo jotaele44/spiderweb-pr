@@ -9,50 +9,63 @@ height-based areas, but no tile carries a date. Only the point cloud does: every
 its GPS time and the number of its flight line (PointSourceId).
 
 Method
-  Tiles: the 2016 point-cloud tiles (LPC ``USGS_LPC_PR_PuertoRico_2015_LAS_2018``) under the
-  72 core tiles of the 2016-vs-2018 comparison, plus every third 1.5 km tile in each
-  direction island-wide (by the tile name's easting and northing).
-  Per tile, four LAZ chunks (the first, at one third, at two thirds and the last) are read
-  over HTTP byte ranges; nothing else of the tile is downloaded. Ground points (class 2),
-  not withheld and not flagged overlap, are kept.
-  Each point is put on the 2018 1 m DEM's grid (EPSG:6566 to NAD83(2011) UTM, a change of
-  projection only) and the 2018 DEM is sampled bilinearly. Both surveys are PRVD02 heights
-  through GEOID12B, so no geoid shift applies. Points count where the 2018 Horn slope is
-  under 2 degrees and ESA WorldCover 2021 is open (30, 40, 60) or built-up (50), eroded by
-  one 10 m cell -- the open + built-up mask of the 2016-vs-2018 per-tile breakdown.
+  Source: NOAA Digital Coast dataset 8630, the same point cloud as USGS
+  ``USGS_LPC_PR_PuertoRico_2015_LAS_2018`` (same points, GPS times and PointSourceIds) as
+  cloud-optimized LAZ (COPC) on public S3, one file per 1.5 km tile, named
+  ``<YYYYMMDD>_<tile>.copc.laz``. Its horizontal grid is NAD83(2011) UTM 19N or 20N and its
+  heights are PRVD02 through GEOID18; the USGS copy and both DEMs are PRVD02 through GEOID12B.
+  Every tile is read, in a fixed order (the comparison's core tiles, then every third tile
+  in each direction, then the other eight interleaved lattices) so a run cut short is still
+  island-wide. Per tile, COPC octree levels 0..COPC_LEVELS (a spatially even subsample with
+  every flight line) are read over HTTP byte ranges; nothing else is downloaded. Ground
+  points (class 2), not withheld and not flagged overlap, are kept.
+  Each point goes to EPSG:6566 (a change of projection only) and to GEOID12B heights:
+  z12b = z18 + N(GEOID18) - N(GEOID12B), both grids sampled bilinearly. It is then put on the
+  2018 1 m DEM's grid and the 2018 DEM is sampled bilinearly. Points count where the 2018 Horn
+  slope is under 2 degrees and ESA WorldCover 2021 is open (30, 40, 60) or built-up (50),
+  eroded by one 10 m cell -- the open + built-up mask of the 2016-vs-2018 per-tile breakdown.
   The same points are also compared with the 2016 DEM itself (OPR tile of the same name), and, on
   the comparison's core tiles, the points inside its 3 km core box with its per-tile medians.
 
-  A segment is one flight line (PointSourceId) inside one chunk of one tile; its offset is the
-  median of 2016 ground minus 2018 DEM over its kept points, and it also keeps the median of
-  each 100 m cell it covers. Days are local (AST, UTC-4). A lift is a run of sampled GPS
-  times with no gap over LIFT_GAP_H hours (simultaneous aircraft fall in one lift).
+  A segment is one flight line (PointSourceId) inside one tile; its offset is the median of
+  2016 ground minus 2018 DEM over its kept points, and it also keeps the median of each 100 m
+  cell it covers. Days are local (AST, UTC-4). A lift is a run of sampled GPS times with no
+  gap over LIFT_GAP_H hours (simultaneous aircraft fall in one lift). Collection periods are
+  the report's two campaigns plus campaign 0: points dated before the report's first day,
+  from 2015-09-19 (the start NOAA InPort and the elevation inventory give).
 
   Tests (reported whatever they show):
-    campaign   -- segment offsets in campaign 1 against campaign 2, with a bootstrap CI;
+    campaign   -- segment offsets by campaign (0 and 2 against 1), with bootstrap CIs;
     eta2       -- the share of segment-offset variance between days, lifts, flight lines,
                   campaigns, 10 km cells and tiles; and between days and campaigns inside
                   10 km cells (place removed at 10 km);
     same place -- two segments compared only on the 100 m cells they share, by whether they
-                  are the same line, the same day, another day or another campaign; the share
-                  of cell-median variance that is place; how far one line moves along its path;
+                  are the same line, the same day, another day or another campaign; signed
+                  gaps between campaigns; the share of cell-median variance that is place;
+                  how far one line moves along its path;
     agreement  -- point cloud against the 2016 DEM at the same points; core-box points against
-                  the DEM-based tile medians; every date inside the project window.
+                  the DEM-based tile medians; the NOAA copy against the USGS copy on the tiles
+                  read from USGS earlier (``fetch --source usgs``); NOAA's file-name date
+                  against the tile's earliest point day; every date against the campaigns.
 
 Usage
-    python scripts/attribute_lidar_2016_offsets.py fetch [--workers 3] [--limit N] [--only TILE,...]
+    python scripts/attribute_lidar_2016_offsets.py fetch [--workers 6] [--limit N] [--only TILE,...]
+    python scripts/attribute_lidar_2016_offsets.py fetch --source usgs [--workers 3] ...
     python scripts/attribute_lidar_2016_offsets.py analyze
 
-``fetch`` caches one JSON per tile under ``outputs/lidar_2016_flight_lines/`` (git-ignored)
-and can be rerun to resume. ``analyze`` writes ``attribution.json``, ``segments.json`` and
-``tiles_provenance.json`` under ``evidence/dem_sources/lidar_2016_flight_lines_<date>/``.
-No point cloud or raster is kept.
-Needs ``laspy`` with the ``lazrs`` backend (``pip install "laspy[lazrs]"``) for ``fetch`` only.
+``fetch`` caches one JSON per tile under ``outputs/lidar_2016_flight_lines_noaa/`` (git-ignored)
+and can be rerun to resume. ``--source usgs`` reads four LAZ chunks per tile of the USGS copy
+(rockyweb, rate-limited) into ``outputs/lidar_2016_flight_lines/`` instead; ``analyze`` uses
+those tiles only to check the two copies agree. ``analyze`` writes ``attribution.json``,
+``segments.json`` and ``tiles_provenance.json`` under
+``evidence/dem_sources/lidar_2016_flight_lines_<date>/``. No point cloud or raster is kept.
+Needs ``laspy`` with the ``lazrs`` backend (the ``lidar`` extra) for ``fetch`` only.
 """
 
 from __future__ import annotations
 
 import argparse
+import http.client
 import io
 import json
 import math
@@ -64,6 +77,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -75,7 +89,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from scripts.check_3dep_vertical_realization import CA_BUNDLE, TNM_API, _gdal_env, get  # noqa: E402
+from scripts.check_3dep_vertical_realization import CA_BUNDLE, GEOID_GRIDS, TNM_API, _gdal_env, etag, get  # noqa: E402
 from scripts.compare_lidar_2016_2018 import (  # noqa: E402
     CORE_CRS,
     CONFIG_PATH,
@@ -89,7 +103,8 @@ from scripts.compare_lidar_2016_2018 import (  # noqa: E402
 )
 from scripts.run_dem_vs_3dep_lidar import summarize  # noqa: E402
 
-WORK_DIR = REPO_ROOT / "outputs" / "lidar_2016_flight_lines"
+WORK_DIR = REPO_ROOT / "outputs" / "lidar_2016_flight_lines_noaa"     # NOAA COPC tiles (the analysis)
+USGS_DIR = REPO_ROOT / "outputs" / "lidar_2016_flight_lines"          # USGS LAZ chunk tiles (copies check)
 COMPARISON_C = REPO_ROOT / "evidence" / "dem_sources" / "lidar_2016_vs_2018_2026-12-03" / "comparison.json"
 
 LPC_DATASET = "Lidar Point Cloud (LPC)"
@@ -98,32 +113,49 @@ DEM_2018_DATASET = "Digital Elevation Model (DEM) 1 meter"
 PR_BBOX = (-67.95, 17.85, -65.20, 18.55)
 SOURCE_CRS = "EPSG:6566"   # NAD83(2011) / Puerto Rico and Virgin Is., metres; heights PRVD02 (GEOID12B)
 USER_AGENT = "spiderweb-pr-lidar-2016-flight-lines/1.0"
-REQUEST_GAP_S = 0.5         # minimum gap between point-cloud requests, across all threads
+REQUEST_GAP_S = 0.5         # minimum gap between USGS rockyweb requests, across all threads
+NOAA_BUCKET = "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com"
+NOAA_PREFIX = "laz/geoid18/8630/"
+NOAA_INPORT = "https://www.fisheries.noaa.gov/inport/item/54852"
+NOAA_METADATA = f"{NOAA_BUCKET}/{NOAA_PREFIX}metadata_2015_usgs_puerto_rico.xml"
+COPC_LEVELS = 2             # octree levels 0..2 of each COPC tile
+NOAA_BLOCK = 1 << 20        # 1 MiB range reads from S3
 OPR_2016 = ("https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/"
             "TIFF/USGS_OPR_PR_PuertoRico_2015_{tile}.tif")
 REPORT_2016 = ("https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/"
                "reports/USGS_PuertoRico_QL2_Lidar_Project_Report_Final_Delivery_20171228_rev1.pdf")
 
-CAMPAIGNS = {1: (date(2016, 1, 26), date(2016, 5, 15)), 2: (date(2016, 12, 8), date(2017, 3, 16))}
+# 1 and 2: the project report's campaigns. 0: points dated before the report's first day; it starts on
+# 2015-09-19, the begin date NOAA InPort 54852 and the elevation inventory give for this survey.
+CAMPAIGNS = {0: (date(2015, 9, 19), date(2016, 1, 25)), 1: (date(2016, 1, 26), date(2016, 5, 15)),
+             2: (date(2016, 12, 8), date(2017, 3, 16))}
 PROJECT_WINDOW = (date(2016, 1, 26), date(2017, 3, 16))
 GPS_EPOCH = datetime(1980, 1, 6, tzinfo=timezone.utc)
 LEAP_2017 = datetime(2017, 1, 1, tzinfo=timezone.utc)   # GPS - UTC: 17 s before, 18 s from here
 CHUNK_FRACTIONS = (0.0, 1 / 3, 2 / 3, 1.0)
 TILE_STEP = 150             # tile names count in 10 m units; tiles are 1.5 km apart
 EVERY = 3
+# the nine interleaved every-third lattices, by (easting // TILE_STEP % 3, northing // TILE_STEP % 3), in read order
+LATTICE_ORDER = ((0, 0), (1, 1), (2, 2), (0, 1), (1, 2), (2, 0), (0, 2), (1, 0), (2, 1))
 KEEP_CLASSES = (*OPEN_CLASSES, 50)
 WC_ERODE_CELLS = 1          # one 10 m WorldCover cell, the 10 m erosion of the per-tile breakdown
 LIFT_GAP_H = 3.0
 SEGMENT_MIN = 200           # kept points for a segment to count
+SEGMENT_COLUMNS = ("tile", "source_id", "ground", "kept", "gps_min", "gps_max", "gps_median", "x_median", "y_median",
+                   "z_median", "median_m", "nmad_m", "along_p10_p90_m")
 TILE_MIN = 500              # kept points for a tile median to count
 CELL_M = 10_000.0           # place cells for the variance split
 PAIR_CELL_M = 100.0         # cells on which two flight lines are compared at the same place
 PAIR_CELL_MIN = 30          # kept points of one segment in a cell for the cell to count
 AST = timezone(timedelta(hours=-4))   # Atlantic Standard Time; Puerto Rico keeps no daylight saving
 AGREE_M = 0.03
+COPIES_M = 0.01             # the NOAA and USGS copies must agree to this (signed median over shared cells)
 BOOT = 2000
+HEIGHT_BANDS_M = (-50, 50, 150, 300, 600, 1400)   # terrain height of a segment, PRVD02
+RASTERS_KEEP = 40           # open rasters per thread (a tile touches at most a few 2018 tiles, one WorldCover, two geoids)
 SEED = 20161
 _TILE = re.compile(r"(\d{2}Q[A-Z]{2})(\d{4})(\d{4})")
+_NOAA_KEY = re.compile(r"(?:^|/)(\d{4})(\d{2})(\d{2})_(\d{2}Q[A-Z]{2}\d{8})\.copc\.laz$")
 
 
 # -- pure helpers (unit-tested) ---------------------------------------------------
@@ -133,6 +165,24 @@ def gps_to_utc(adjusted_gps_seconds: float) -> datetime:
     t = GPS_EPOCH + timedelta(seconds=float(adjusted_gps_seconds) + 1e9)
     leap = 18 if t - timedelta(seconds=18) >= LEAP_2017 else 17
     return t - timedelta(seconds=leap)
+
+
+def ast_day_numbers(adjusted_gps_seconds) -> np.ndarray:
+    """AST (UTC-4) day of each adjusted GPS time as days since 1970-01-01: ``ast_day`` for many times at once."""
+    unix = np.asarray(adjusted_gps_seconds, dtype="float64") + 1e9 + GPS_EPOCH.timestamp()
+    unix = unix - np.where(unix - 18.0 >= LEAP_2017.timestamp(), 18.0, 17.0)
+    return np.floor((unix - 4 * 3600.0) / 86400.0).astype(np.int64)
+
+
+def day_counts(adjusted_gps_seconds, mask=None) -> dict[str, list[int]]:
+    """{AST day: [points, points where ``mask``]} for a batch of GPS times."""
+    d = ast_day_numbers(adjusted_gps_seconds)
+    m = np.ones(d.shape, dtype=bool) if mask is None else np.asarray(mask, dtype=bool)
+    out = {}
+    for k in np.unique(d):
+        sel = d == k
+        out[(date(1970, 1, 1) + timedelta(days=int(k))).isoformat()] = [int(sel.sum()), int((sel & m).sum())]
+    return out
 
 
 def campaign_of(day: date) -> int | None:
@@ -154,6 +204,37 @@ def every_third(tile: str, every: int = EVERY) -> bool:
         return False
     e, n = int(m.group(2)), int(m.group(3))
     return (e // TILE_STEP) % every == 0 and (n // TILE_STEP) % every == 0
+
+
+def lattice_class(tile: str) -> tuple[int, int] | None:
+    """Which of the nine interleaved every-third lattices a tile is on: (easting, northing) // TILE_STEP % 3."""
+    m = _TILE.fullmatch(tile)
+    if not m:
+        return None
+    return (int(m.group(2)) // TILE_STEP) % EVERY, (int(m.group(3)) // TILE_STEP) % EVERY
+
+
+def read_order(tiles: Iterable[str], first: Iterable[str] = ()) -> list[str]:
+    """Tiles in read order: ``first`` (the core tiles), then each lattice of LATTICE_ORDER, each by name.
+
+    The first lattice is ``every_third``; each later one fills between those before it, so a run cut
+    short still covers the whole island evenly.
+    """
+    first, rank = set(first), {c: i for i, c in enumerate(LATTICE_ORDER)}
+    return sorted(set(tiles), key=lambda t: (t not in first, rank.get(lattice_class(t), len(rank)), t))
+
+
+def noaa_key(key: str) -> tuple[date, str] | None:
+    """(file-name date, tile) of a NOAA 8630 COPC key, e.g. ``laz/geoid18/8630/20160203_19QGV49001500.copc.laz``."""
+    m = _NOAA_KEY.search(key)
+    if not m:
+        return None
+    return date(int(m.group(1)), int(m.group(2)), int(m.group(3))), m.group(4)
+
+
+def to_geoid12b(z18, n18, n12b) -> np.ndarray:
+    """PRVD02 heights through GEOID18 to PRVD02 through GEOID12B at the same points (h = H18 + N18 = H12B + N12B)."""
+    return np.asarray(z18, dtype="float64") + np.asarray(n18, dtype="float64") - np.asarray(n12b, dtype="float64")
 
 
 def lifts(times: Sequence[float], gap_h: float = LIFT_GAP_H) -> list[int]:
@@ -186,16 +267,32 @@ def eta_squared(values: Sequence[float], groups: Sequence) -> float | None:
     return between / total
 
 
+def _resampled_medians(rng, v: np.ndarray, n: int, block: int = 100) -> np.ndarray:
+    """Medians of ``n`` resamples (with replacement) of ``v``, drawn ``block`` at a time to bound memory."""
+    return np.concatenate([np.median(rng.choice(v, (min(block, n - i), v.size)), axis=1) for i in range(0, n, block)])
+
+
 def bootstrap_median_diff(a: Sequence[float], b: Sequence[float], n: int = BOOT, seed: int = SEED) -> dict | None:
     """Median(b) - median(a) with a percentile bootstrap 95% interval."""
     a, b = np.asarray(a, dtype="float64"), np.asarray(b, dtype="float64")
     if a.size < 2 or b.size < 2:
         return None
     rng = np.random.default_rng(seed)
-    diffs = np.median(rng.choice(b, (n, b.size)), axis=1) - np.median(rng.choice(a, (n, a.size)), axis=1)
+    diffs = _resampled_medians(rng, b, n) - _resampled_medians(rng, a, n)
     return {"difference_m": round(float(np.median(b) - np.median(a)), 3),
             "ci95_m": [round(float(np.percentile(diffs, 2.5)), 3), round(float(np.percentile(diffs, 97.5)), 3)],
             "n": [int(a.size), int(b.size)], "resamples": n, "seed": seed}
+
+
+def bootstrap_median(v: Sequence[float], n: int = BOOT, seed: int = SEED) -> dict | None:
+    """Median of ``v`` with a percentile bootstrap 95% interval."""
+    v = np.asarray(v, dtype="float64")
+    if v.size < 2:
+        return None
+    meds = _resampled_medians(np.random.default_rng(seed), v, n)
+    return {"median_m": round(float(np.median(v)), 3),
+            "ci95_m": [round(float(np.percentile(meds, 2.5)), 3), round(float(np.percentile(meds, 97.5)), 3)],
+            "n": int(v.size), "resamples": n, "seed": seed}
 
 
 def bilinear_many(z: np.ndarray, rows: np.ndarray, cols: np.ndarray) -> np.ndarray:
@@ -245,18 +342,28 @@ class _Throttle:
             self.pause_until = max(self.pause_until, time.monotonic() + seconds)
 
 
-THROTTLE = _Throttle(REQUEST_GAP_S)
+THROTTLE = _Throttle(REQUEST_GAP_S)      # USGS rockyweb: rate-limited, so paced
+S3_THROTTLE = _Throttle(0.0)             # NOAA on S3: no gap, but the same shared pause after a 429 or 503
 
 
 class RangeFile(io.RawIOBase):
     """A read-only, seekable view of a remote file that fetches fixed blocks by HTTP Range and counts bytes."""
 
-    def __init__(self, url: str, block: int = 1 << 18):
+    def __init__(self, url: str, block: int = 1 << 18, throttle: _Throttle | None = None):
         super().__init__()
         self.url, self.block, self.pos, self.cache = url, block, 0, {}
+        self.throttle = THROTTLE if throttle is None else throttle
         # The first block's response also gives the file's size, ETag and date: no separate HEAD request.
-        resp = self._open((0, block - 1))
-        data, h = resp.read(), resp.headers
+        for k in range(5):                      # a body cut off part-way is read again
+            resp = self._open((0, block - 1))
+            h = resp.headers
+            try:
+                data = resp.read()
+                break
+            except (http.client.IncompleteRead, ConnectionError, TimeoutError):
+                if k == 4:
+                    raise
+                time.sleep(2.0 ** (k + 1))
         self.bytes_read, self.requests = len(data), 1
         rng = h.get("Content-Range") or ""
         if resp.status == 206 and "/" in rng:
@@ -276,7 +383,7 @@ class RangeFile(io.RawIOBase):
             headers["Range"] = f"bytes={rng[0]}-{rng[1]}"
         for k in range(attempts):
             req = urllib.request.Request(self.url, headers=headers)
-            THROTTLE.wait()
+            self.throttle.wait()
             try:
                 return urllib.request.urlopen(req, context=_ssl(), timeout=180)
             except urllib.error.HTTPError as e:
@@ -284,8 +391,8 @@ class RangeFile(io.RawIOBase):
                     raise
                 wait = e.headers.get("Retry-After")
                 pause = min(float(wait) if wait and wait.isdigit() else 2.0 ** (k + 2), 300.0)
-                if e.code == 429:
-                    THROTTLE.pause(pause)
+                if e.code in (429, 503):
+                    self.throttle.pause(pause)
                 else:
                     time.sleep(pause)
             except (urllib.error.URLError, TimeoutError, ConnectionError):
@@ -307,13 +414,24 @@ class RangeFile(io.RawIOBase):
         self.pos = off if whence == 0 else (self.pos + off if whence == 1 else self.size + off)
         return self.pos
 
+    def _read_range(self, lo: int, hi: int, attempts: int = 5) -> bytes:
+        """Bytes lo..hi, read again when the connection drops part-way through the body."""
+        for k in range(attempts):
+            try:
+                data = self._open((lo, hi)).read()
+            except (http.client.IncompleteRead, urllib.error.URLError, TimeoutError, ConnectionError):
+                data = b""
+            if len(data) == hi - lo + 1:
+                return data
+            if k < attempts - 1:
+                time.sleep(2.0 ** (k + 1))
+        raise IOError(f"short range read from {self.url} ({lo}-{hi}) after {attempts} attempts")
+
     def _blk(self, i: int) -> bytes:
         if i not in self.cache:
             lo = i * self.block
             hi = min(self.size, lo + self.block) - 1
-            data = self._open((lo, hi)).read()
-            if len(data) != hi - lo + 1:
-                raise IOError(f"short range read from {self.url}")
+            data = self._read_range(lo, hi)
             self.bytes_read += len(data)
             self.requests += 1
             self.cache[i] = data
@@ -371,6 +489,36 @@ def lpc_tiles() -> dict[str, dict]:
     return out
 
 
+def noaa_tiles() -> dict[str, dict]:
+    """NOAA 8630 COPC tiles from an anonymous S3 listing: {tile: {tile, key, url, size_bytes, file_day}}."""
+    import xml.etree.ElementTree as ET
+
+    out, token = {}, None
+    while True:
+        q = {"list-type": "2", "prefix": NOAA_PREFIX, "max-keys": "1000"}
+        if token:
+            q["continuation-token"] = token
+        root = ET.fromstring(get(f"{NOAA_BUCKET}/?{urllib.parse.urlencode(q)}"))
+        ns = {"s3": root.tag[1:].split("}")[0]} if root.tag.startswith("{") else {}
+        pre = "s3:" if ns else ""
+        for c in root.findall(f"{pre}Contents", ns):
+            key = c.findtext(f"{pre}Key", default="", namespaces=ns)
+            parsed = noaa_key(key)
+            if parsed is None:
+                continue
+            day, tile = parsed
+            if tile in out:
+                raise ValueError(f"tile {tile} listed twice: {out[tile]['key']} and {key}")
+            out[tile] = {"tile": tile, "key": key, "url": f"{NOAA_BUCKET}/{key}", "file_day": day.isoformat(),
+                         "size_bytes": int(c.findtext(f"{pre}Size", default="0", namespaces=ns)),
+                         "etag_listed": (c.findtext(f"{pre}ETag", default="", namespaces=ns) or "").strip('"') or None}
+        if (root.findtext(f"{pre}IsTruncated", default="false", namespaces=ns) or "").lower() != "true":
+            return out
+        token = root.findtext(f"{pre}NextContinuationToken", default="", namespaces=ns)
+        if not token:
+            raise ValueError("truncated S3 listing without a continuation token")
+
+
 def dem_2018_tiles() -> list[dict]:
     out = []
     for it in _tnm_items(DEM_2018_DATASET, PR_BBOX):
@@ -393,20 +541,28 @@ def core_tiles(config: Mapping) -> dict[str, str]:
 # -- per-tile work ----------------------------------------------------------------
 
 class _Rasters:
-    """Per-thread open 2018 and WorldCover datasets."""
+    """Per-thread open rasters (2018 DEM, WorldCover, geoid grids); the least recently used are closed past ``keep``."""
 
-    def __init__(self):
-        self.local = threading.local()
+    def __init__(self, keep: int = RASTERS_KEEP, opener=None):
+        self.local, self.keep, self.opener = threading.local(), keep, opener
 
     def get(self, url: str):
-        import rasterio
-
         cache = getattr(self.local, "cache", None)
         if cache is None:
-            cache = self.local.cache = {}
-        if url not in cache:
-            cache[url] = rasterio.open("/vsicurl/" + url)
-        return cache[url]
+            cache = self.local.cache = OrderedDict()
+        if url in cache:
+            cache.move_to_end(url)
+            return cache[url]
+        if self.opener is None:
+            import rasterio
+
+            src = rasterio.open("/vsicurl/" + url)
+        else:
+            src = self.opener(url)
+        cache[url] = src
+        while len(cache) > self.keep:
+            cache.popitem(last=False)[1].close()
+        return src
 
 
 RASTERS = _Rasters()
@@ -511,22 +667,85 @@ def cell_medians(x: np.ndarray, y: np.ndarray, d: np.ndarray, size: float = PAIR
     return out
 
 
-def fetch_tile(entry: Mapping, dem_tiles: Sequence[Mapping]) -> dict:
-    """Read four LAZ chunks of one 2016 tile and compare its ground points with the 2018 DEM (and the 2016 DEM)."""
-    import laspy
-    import rasterio
+def _measure(rec: dict, pooled: dict, x: np.ndarray, y: np.ndarray, z: np.ndarray, gt: np.ndarray, src: np.ndarray,
+             dem_tiles: Sequence[Mapping], dem16, core: Mapping | None, tag: Mapping) -> None:
+    """Compare one batch of 2016 ground points (EPSG:6566, PRVD02 through GEOID12B) with the 2018 DEM and the 2016 DEM.
+
+    Adds the batch's points to ``pooled`` and one segment per PointSourceId (flight line) to ``rec``; ``tag`` says
+    which part of the tile the batch is (a LAZ chunk, or the COPC levels read).
+    """
     from pyproj import Transformer
 
-    f = RangeFile(entry["url"])
+    z18, slope, cover_ok, used = _reference(x, y, dem_tiles)
+    rec["rasters"].extend(u for u in used if u not in rec["rasters"])
+    keep = np.isfinite(z18) & (slope < MAX_SLOPE_DEG) & cover_ok
+    diff = z - z18
+    z16 = _sample_native(dem16, x, y) if dem16 is not None else np.full(x.shape, np.nan)
+    z16[z16 < -1.0e4] = np.nan                    # the 2016 DEM's nodata is -999999
+    both = keep & np.isfinite(z16)
+    pooled["point_minus_2018"].append(diff[keep])
+    pooled["dem2016_minus_2018"].append((z16 - z18)[both])
+    pooled["point_minus_dem2016"].append((z - z16)[both])
+    if core:
+        ux, uy = Transformer.from_crs(SOURCE_CRS, core["crs"], always_xy=True).transform(x[keep], y[keep])
+        bx0, by0, bx1, by1 = core["bounds"]
+        inside = (ux >= bx0) & (ux < bx1) & (uy > by0) & (uy <= by1)
+        pooled["in_core"].append(diff[keep][inside])
+    for sid in np.unique(src):
+        sel = src == sid
+        k = sel & keep
+        st = segment_stats(diff[k])
+        rec["segments"].append({
+            **tag, "source_id": int(sid), "ground": int(sel.sum()), "kept": int(k.sum()),
+            "gps_min": round(float(gt[sel].min()), 3), "gps_max": round(float(gt[sel].max()), 3),
+            "gps_median": round(float(np.median(gt[sel])), 3),
+            "x_median": round(float(np.median(x[sel])), 1), "y_median": round(float(np.median(y[sel])), 1),
+            "z_median": round(float(np.median(z[sel])), 2),
+            "median_m": st["median_m"], "nmad_m": st["nmad_m"], "mean_m": st["mean_m"],
+            "cells": cell_medians(x[k], y[k], diff[k])})
+
+
+def _new_record(entry: Mapping, f: RangeFile) -> tuple[dict, dict]:
     rec = {"tile": entry["tile"], "url": entry["url"], "head": f.head, "segments": [], "rasters": []}
-    core = entry.get("core")
     pooled = {"point_minus_2018": [], "dem2016_minus_2018": [], "point_minus_dem2016": [], "in_core": []}
-    dem16_url = OPR_2016.format(tile=entry["tile"])
+    return rec, pooled
+
+
+def _open_dem16(tile: str):
+    """The 2016 OPR DEM tile of the same name, open over HTTP, or None where the project published none."""
+    import rasterio
+
+    url = OPR_2016.format(tile=tile)
     try:
-        dem16 = rasterio.open("/vsicurl/" + dem16_url)
+        return url, rasterio.open("/vsicurl/" + url)
     except rasterio.errors.RasterioIOError:
-        dem16 = None
-    rec["dem_2016_url"] = dem16_url if dem16 is not None else None
+        return None, None
+
+
+def _finish(rec: dict, pooled: Mapping, core: Mapping | None, f: RangeFile) -> dict:
+    cat = {k: (np.concatenate(v) if v else np.array([])) for k, v in pooled.items()}
+    rec["kept"] = segment_stats(cat["point_minus_2018"])
+    rec["same_points"] = {k: segment_stats(cat[k]) for k in ("dem2016_minus_2018", "point_minus_dem2016")}
+    if core:
+        rec["in_core_box"] = segment_stats(cat["in_core"])
+    rec["bytes_read"], rec["requests"] = f.bytes_read, f.requests
+    return rec
+
+
+def _ground(p) -> np.ndarray:
+    """Ground points (class 2), not withheld and not flagged overlap."""
+    return ((np.asarray(p.classification) == 2) & ~np.asarray(p.withheld, dtype=bool)
+            & ~np.asarray(p.overlap, dtype=bool))
+
+
+def fetch_tile_laz(entry: Mapping, dem_tiles: Sequence[Mapping]) -> dict:
+    """USGS copy: read four LAZ chunks of one 2016 tile from rockyweb and measure their ground points."""
+    import laspy
+
+    f = RangeFile(entry["url"])
+    rec, pooled = _new_record(entry, f)
+    core = entry.get("core")
+    rec["dem_2016_url"], dem16 = _open_dem16(entry["tile"])
     try:
         with laspy.open(io.BufferedReader(f, buffer_size=1 << 16)) as r:
             h = r.header
@@ -541,48 +760,64 @@ def fetch_tile(entry: Mapping, dem_tiles: Sequence[Mapping]) -> dict:
             for ch in chunks:
                 r.seek(ch * size)
                 p = r.read_points(size)
-                cls = np.asarray(p.classification)
-                ok = (cls == 2) & ~np.asarray(p.withheld, dtype=bool) & ~np.asarray(p.overlap, dtype=bool)
-                if not ok.any():
-                    continue
-                x, y, z = np.asarray(p.x)[ok], np.asarray(p.y)[ok], np.asarray(p.z)[ok]
-                gt, src = np.asarray(p.gps_time)[ok], np.asarray(p.point_source_id)[ok]
-                z18, slope, cover_ok, used = _reference(x, y, dem_tiles)
-                rec["rasters"].extend(u for u in used if u not in rec["rasters"])
-                keep = np.isfinite(z18) & (slope < MAX_SLOPE_DEG) & cover_ok
-                diff = z - z18
-                z16 = _sample_native(dem16, x, y) if dem16 is not None else np.full(x.shape, np.nan)
-                both = keep & np.isfinite(z16)
-                pooled["point_minus_2018"].append(diff[keep])
-                pooled["dem2016_minus_2018"].append((z16 - z18)[both])
-                pooled["point_minus_dem2016"].append((z - z16)[both])
-                if core:
-                    ux, uy = Transformer.from_crs(SOURCE_CRS, core["crs"], always_xy=True).transform(x[keep], y[keep])
-                    bx0, by0, bx1, by1 = core["bounds"]
-                    inside = (ux >= bx0) & (ux < bx1) & (uy > by0) & (uy <= by1)
-                    pooled["in_core"].append(diff[keep][inside])
-                for sid in np.unique(src):
-                    sel = src == sid
-                    k = sel & keep
-                    st = segment_stats(diff[k])
-                    rec["segments"].append({
-                        "chunk": int(ch), "source_id": int(sid), "ground": int(sel.sum()), "kept": int(k.sum()),
-                        "gps_min": round(float(gt[sel].min()), 3), "gps_max": round(float(gt[sel].max()), 3),
-                        "gps_median": round(float(np.median(gt[sel])), 3),
-                        "x_median": round(float(np.median(x[sel])), 1), "y_median": round(float(np.median(y[sel])), 1),
-                        "z_median": round(float(np.median(z[sel])), 2),
-                        "median_m": st["median_m"], "nmad_m": st["nmad_m"], "mean_m": st["mean_m"],
-                        "cells": cell_medians(x[k], y[k], diff[k])})
+                ok = _ground(p)
+                if ok.any():
+                    _measure(rec, pooled, np.asarray(p.x)[ok], np.asarray(p.y)[ok], np.asarray(p.z)[ok],
+                             np.asarray(p.gps_time)[ok], np.asarray(p.point_source_id)[ok], dem_tiles, dem16, core,
+                             {"chunk": int(ch)})
     finally:
         if dem16 is not None:
             dem16.close()
-    cat = {k: (np.concatenate(v) if v else np.array([])) for k, v in pooled.items()}
-    rec["kept"] = segment_stats(cat["point_minus_2018"])
-    rec["same_points"] = {k: segment_stats(cat[k]) for k in ("dem2016_minus_2018", "point_minus_dem2016")}
-    if core:
-        rec["in_core_box"] = segment_stats(cat["in_core"])
-    rec["bytes_read"], rec["requests"] = f.bytes_read, f.requests
-    return rec
+    return _finish(rec, pooled, core, f)
+
+
+def fetch_tile_copc(entry: Mapping, dem_tiles: Sequence[Mapping]) -> dict:
+    """NOAA copy: read COPC levels 0..COPC_LEVELS of one tile from S3, move heights to GEOID12B and measure them."""
+    import laspy
+    from pyproj import Transformer
+
+    f = RangeFile(entry["url"], block=NOAA_BLOCK, throttle=S3_THROTTLE)
+    rec, pooled = _new_record(entry, f)
+    rec.update({"key": entry["key"], "file_day": entry["file_day"], "levels_read": f"0-{COPC_LEVELS}"})
+    core = entry.get("core")
+    rec["dem_2016_url"], dem16 = _open_dem16(entry["tile"])
+    try:
+        r = laspy.CopcReader(f)
+        h = r.header
+        crs = h.parse_crs()
+        if crs is None:
+            raise ValueError(f"{entry['key']}: no CRS in the header")
+        horiz = crs.sub_crs_list[0] if crs.is_compound else crs
+        rec.update({"las_version": str(h.version), "point_format": h.point_format.id,
+                    "point_count": int(h.point_count), "gps_time_type": int(h.global_encoding.gps_time_type),
+                    "crs": crs.name, "horizontal_epsg": horiz.to_epsg()})
+        p = r.query(level=range(0, COPC_LEVELS + 1))
+        rec["points_read"] = int(len(p))
+        ok = _ground(p)
+        rec["ground_read"] = int(ok.sum())
+        gt_all = np.asarray(p.gps_time)
+        if gt_all.size:
+            rec["gps_all_min"], rec["gps_all_max"] = round(float(gt_all.min()), 3), round(float(gt_all.max()), 3)
+            rec["point_days"] = day_counts(gt_all, ok)        # every point read, and its ground points, by AST day
+        if ok.any():
+            ux, uy = np.asarray(p.x)[ok], np.asarray(p.y)[ok]
+            x, y = Transformer.from_crs(horiz, SOURCE_CRS, always_xy=True).transform(ux, uy)
+            lon, lat = Transformer.from_crs(horiz, "EPSG:6318", always_xy=True).transform(ux, uy)
+            lon, lat = np.asarray(lon) % 360.0, np.asarray(lat)      # the PROJ geoid grids run 0..360 east
+            n18 = _sample_native(RASTERS.get(GEOID_GRIDS["GEOID18"]), lon, lat)
+            n12 = _sample_native(RASTERS.get(GEOID_GRIDS["GEOID12B"]), lon, lat)
+            if not (np.isfinite(n18).all() and np.isfinite(n12).all()):
+                raise ValueError(f"{entry['key']}: points outside the geoid grids")
+            rec["geoid18_minus_geoid12b_m"] = {"median": round(float(np.median(n18 - n12)), 4),
+                                               "min": round(float(np.min(n18 - n12)), 4),
+                                               "max": round(float(np.max(n18 - n12)), 4)}
+            _measure(rec, pooled, np.asarray(x), np.asarray(y), to_geoid12b(np.asarray(p.z)[ok], n18, n12),
+                     np.asarray(p.gps_time)[ok], np.asarray(p.point_source_id)[ok], dem_tiles, dem16, core,
+                     {"levels": f"0-{COPC_LEVELS}"})
+    finally:
+        if dem16 is not None:
+            dem16.close()
+    return _finish(rec, pooled, core, f)
 
 
 def core_boxes(config: Mapping) -> dict[str, dict]:
@@ -597,43 +832,70 @@ def core_boxes(config: Mapping) -> dict[str, dict]:
     return out
 
 
-def fetch(args) -> int:
-    _gdal_env()
-    config = json.loads(CONFIG_PATH.read_text())
-    cores = core_boxes(config)
-    lpc = lpc_tiles()
-    dem = dem_2018_tiles()
-    chosen = sorted(t for t in lpc if t in cores or every_third(t))
-    if args.only:
-        chosen = [t for t in chosen if t in set(args.only.split(","))]
-    if args.limit:
-        chosen = chosen[: args.limit]
-    cache = WORK_DIR / "tiles"
-    cache.mkdir(parents=True, exist_ok=True)
-    (WORK_DIR / "catalogue.json").write_text(json.dumps({
-        "fetched": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "lpc_query": f"{TNM_API}?datasets={LPC_DATASET}&bbox={','.join(map(str, PR_BBOX))} (title {LPC_TITLE!r})",
-        "dem_2018_query": f"{TNM_API}?datasets={DEM_2018_DATASET}&bbox={','.join(map(str, PR_BBOX))} (_PR_PRVI_*_2018.tif)",
-        "lpc_tiles": len(lpc), "dem_2018_tiles": dem, "core_tiles": cores,
-        "chosen": sorted(t for t in lpc if t in cores or every_third(t))}, indent=1))
-    todo = [t for t in chosen if not (cache / f"{t}.json").exists()]
-    print(f"{len(lpc)} LPC tiles, {len(dem)} 2018 DEM tiles; {len(chosen)} chosen, {len(todo)} to fetch", flush=True)
+def _run(todo: Sequence[str], entries: Mapping[str, Mapping], reader, dem: Sequence[Mapping], cores: Mapping,
+         cache: Path, workers: int) -> None:
+    """Read ``todo`` tiles with ``reader`` on ``workers`` threads; one JSON (or .error) per tile in ``cache``."""
+    def timed(entry: Mapping) -> dict:
+        t0 = time.monotonic()
+        rec = reader(entry, dem)
+        rec["seconds"] = round(time.monotonic() - t0, 1)
+        return rec
+
     done = 0
-    with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        futs = {pool.submit(fetch_tile, {**lpc[t], "core": cores.get(t)}, dem): t for t in todo}
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futs = {pool.submit(timed, {**entries[t], "core": cores.get(t)}): t for t in todo}
         for fut in as_completed(futs):
             t = futs[fut]
             done += 1
             try:
                 rec = fut.result()
                 rec["core_site"] = (cores.get(t) or {}).get("site")
-                (cache / f"{t}.json").write_text(json.dumps(rec))
+                tmp = cache / f"{t}.json.part"
+                tmp.write_text(json.dumps(rec))
+                tmp.replace(cache / f"{t}.json")          # a tile file is whole or absent
                 (cache / f"{t}.error").unlink(missing_ok=True)
                 print(f"[{done}/{len(todo)}] {t} kept {rec['kept']['n']} median {rec['kept']['median_m']} "
-                      f"{rec['bytes_read'] / 1e6:.1f} MB", flush=True)
+                      f"{rec['bytes_read'] / 1e6:.1f} MB {rec['requests']} req {rec['seconds']} s", flush=True)
             except Exception as exc:  # noqa: BLE001 - one tile's failure is recorded and the run goes on
                 (cache / f"{t}.error").write_text(f"{type(exc).__name__}: {exc}")
                 print(f"[{done}/{len(todo)}] {t} FAILED {type(exc).__name__}: {exc}", flush=True)
+
+
+def fetch(args) -> int:
+    _gdal_env()
+    config = json.loads(CONFIG_PATH.read_text())
+    cores = core_boxes(config)
+    dem = dem_2018_tiles()
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    dem_query = f"{TNM_API}?datasets={DEM_2018_DATASET}&bbox={','.join(map(str, PR_BBOX))} (_PR_PRVI_*_2018.tif)"
+    if args.source == "usgs":
+        work, entries, reader = USGS_DIR, lpc_tiles(), fetch_tile_laz
+        chosen = sorted(t for t in entries if t in cores or every_third(t))
+        meta = {"lpc_query": f"{TNM_API}?datasets={LPC_DATASET}&bbox={','.join(map(str, PR_BBOX))} (title {LPC_TITLE!r})",
+                "lpc_tiles": len(entries)}
+    else:
+        work, entries, reader = WORK_DIR, noaa_tiles(), fetch_tile_copc
+        chosen = read_order(entries, first=cores)
+        meta = {"noaa_query": f"{NOAA_BUCKET}/?list-type=2&prefix={NOAA_PREFIX} (keys <YYYYMMDD>_<tile>.copc.laz)",
+                "noaa_inport": NOAA_INPORT, "noaa_metadata": NOAA_METADATA, "noaa_metadata_etag": etag(NOAA_METADATA),
+                "copc_levels_read": f"0-{COPC_LEVELS}",
+                "noaa_tiles": len(entries),
+                "file_day": {t: e["file_day"] for t, e in sorted(entries.items())}}
+    full = list(chosen)
+    if args.only:
+        only = set(args.only.split(","))
+        chosen = [t for t in chosen if t in only]
+    if args.limit:
+        chosen = chosen[: args.limit]
+    cache = work / "tiles"
+    cache.mkdir(parents=True, exist_ok=True)
+    (work / "catalogue.json").write_text(json.dumps({
+        "fetched": now, "source": args.source, **meta, "dem_2018_query": dem_query, "dem_2018_tiles": dem,
+        "core_tiles": cores, "chosen": full}, indent=1))
+    todo = [t for t in chosen if not (cache / f"{t}.json").exists()]
+    print(f"{args.source}: {len(entries)} tiles, {len(dem)} 2018 DEM tiles; {len(full)} in order, "
+          f"{len(chosen)} selected, {len(todo)} to fetch", flush=True)
+    _run(todo, entries, reader, dem, cores, cache, args.workers or (6 if args.source == "noaa" else 3))
     return 0
 
 
@@ -644,22 +906,23 @@ def ast_day(adjusted_gps_seconds: float) -> date:
     return gps_to_utc(adjusted_gps_seconds).astimezone(AST).date()
 
 
-def flatten_segments(tiles: Iterable[Mapping]) -> list[dict]:
-    """Segments with enough kept points, with local day, campaign, lift and 10 km cell attached."""
-    segs = []
-    for t in tiles:
-        for s in t.get("segments", []):
-            if s["kept"] >= SEGMENT_MIN and s["median_m"] is not None:
-                segs.append({**s, "tile": t["tile"]})
+def annotate(segs: list[dict]) -> list[dict]:
+    """Attach local day, campaign, lift and 10 km cell to each segment (and its along-line spread, from its cells)."""
     lift = lifts([s["gps_median"] for s in segs])
     for s, m in zip(segs, lift):
         day = ast_day(s["gps_median"])
-        meds = [v[1] for v in (s.get("cells") or {}).values()]
-        s.update({"day": day.isoformat(), "campaign": campaign_of(day), "lift": m,
-                  "cell": cell_of(s["x_median"], s["y_median"]),
-                  "along_p10_p90_m": (round(float(np.percentile(meds, 90) - np.percentile(meds, 10)), 3)
-                                      if len(meds) >= 3 else None)})
+        s.update({"day": day.isoformat(), "campaign": campaign_of(day), "lift": m, "cell": cell_of(s["x_median"], s["y_median"])})
+        if "cells" in s:
+            meds = [v[1] for v in (s.get("cells") or {}).values()]
+            s["along_p10_p90_m"] = (round(float(np.percentile(meds, 90) - np.percentile(meds, 10)), 3)
+                                    if len(meds) >= 3 else None)
     return segs
+
+
+def flatten_segments(tiles: Iterable[Mapping]) -> list[dict]:
+    """Segments with enough kept points, with local day, campaign, lift and 10 km cell attached."""
+    return annotate([{**s, "tile": t["tile"]} for t in tiles for s in t.get("segments", [])
+                     if s["kept"] >= SEGMENT_MIN and s["median_m"] is not None])
 
 
 def shared_cells_only(segs: Sequence[Mapping]) -> list[dict]:
@@ -698,11 +961,11 @@ def relation(a: Mapping, b: Mapping) -> str:
     return "same_line"
 
 
-def same_place_pairs(segs: Sequence[Mapping]) -> dict:
-    """Compare segments only on the 100 m cells they share; the gap of a pair is the median of their cell differences.
+def cell_pairs(segs: Sequence[Mapping]) -> tuple[list[list], dict]:
+    """Segments compared only on the 100 m cells they share.
 
-    Also splits the variance of all cell medians on shared cells into place (between cells) and the rest, and gives
-    the spread of each segment's own cells (how much one line's offset moves along its path inside a chunk).
+    Returns the pairs, ``[i, j, cells, gap_m]`` with i < j and the gap the median of (cell median of i - of j), and
+    the split of the variance of all cell medians on shared cells into place (between cells) and the rest.
     """
     index: dict[str, list[tuple[int, float]]] = {}
     for i, s in enumerate(segs):
@@ -713,31 +976,70 @@ def same_place_pairs(segs: Sequence[Mapping]) -> dict:
     for cell, rows in index.items():
         if len(rows) < 2:
             continue
-        for i, med in rows:
+        for _, med in rows:
             shared_vals.append(med)
             shared_cells.append(cell)
         for x in range(len(rows)):
             for y in range(x + 1, len(rows)):
                 (i, mi), (j, mj) = sorted((rows[x], rows[y]))
                 diffs.setdefault((i, j), []).append(mi - mj)
+    pairs = [[i, j, len(d), round(float(np.median(d)), 4)] for (i, j), d in sorted(diffs.items())]
+    return pairs, {"shared_cells": len(set(shared_cells)),
+                   "place_share_of_variance_on_shared_cells": eta_squared(shared_vals, shared_cells)}
+
+
+def pair_summary(segs: Sequence[Mapping], pairs: Sequence[Sequence]) -> dict:
+    """Pair gaps by whether the two segments are the same line, the same day, another day or another campaign.
+
+    Pairs from two campaigns also give a signed gap, the later campaign minus the earlier, per campaign pair; and
+    each segment's own cells give how much one line's offset moves along its path inside a tile.
+    """
     cats: dict[str, list[float]] = {"same_line": [], "same_day_other_line": [], "other_day_same_campaign": [],
                                     "other_campaign": []}
-    signed_c2_minus_c1 = []
-    for (i, j), d in diffs.items():
-        gap = float(np.median(d))
+    signed: dict[str, list[float]] = {}
+    for i, j, _, gap in pairs:
         rel = relation(segs[i], segs[j])
         cats[rel].append(abs(gap))
-        if rel == "other_campaign":
-            signed_c2_minus_c1.append(gap if segs[i]["campaign"] == 2 else -gap)
+        ci, cj = segs[i]["campaign"], segs[j]["campaign"]
+        if rel == "other_campaign" and ci is not None and cj is not None:
+            signed.setdefault(f"c{max(ci, cj)}_minus_c{min(ci, cj)}", []).append(gap if ci > cj else -gap)
     along = [s["along_p10_p90_m"] for s in segs if s.get("along_p10_p90_m") is not None]
-    out = {"cell_m": PAIR_CELL_M, "cell_min_points": PAIR_CELL_MIN,
-           "pairs": {k: {"pairs": len(v), "median_abs_gap_m": (round(float(np.median(v)), 3) if v else None),
-                         "p90_abs_gap_m": (round(float(np.percentile(v, 90)), 3) if v else None)} for k, v in cats.items()},
-           "other_campaign_signed_c2_minus_c1_m": (round(float(np.median(signed_c2_minus_c1)), 3) if signed_c2_minus_c1 else None),
-           "shared_cells": len({c for c in shared_cells}),
-           "place_share_of_variance_on_shared_cells": eta_squared(shared_vals, shared_cells),
-           "along_line_p10_p90_spread_m": {"segments_with_3_cells": len(along),
-                                           "median_m": (round(float(np.median(along)), 3) if along else None)}}
+    return {"cell_m": PAIR_CELL_M, "cell_min_points": PAIR_CELL_MIN,
+            "pairs": {k: {"pairs": len(v), "median_abs_gap_m": _q(v, 50), "p90_abs_gap_m": _q(v, 90)} for k, v in cats.items()},
+            "other_campaign_signed_m": {k: {"pairs": len(signed[k]), "median_m": _q(signed[k], 50),
+                                            **(bootstrap_median(signed[k]) or {"ci95_m": None})} for k in sorted(signed)},
+            "along_line_p10_p90_spread_m": {"segments_with_3_cells": len(along), "median_m": _q(along, 50)}}
+
+
+def same_place_pairs(segs: Sequence[Mapping]) -> dict:
+    """``pair_summary`` and the cell-level place split, straight from segments that carry their cells."""
+    pairs, cells = cell_pairs(segs)
+    return {**pair_summary(segs, pairs), **cells}
+
+
+def source_id_block(source_id: int) -> str:
+    """PointSourceIds come in series (272-372, 1275-1294, 4004, 9000-9004 ...): the thousand they fall in."""
+    return f"{int(source_id) // 1000 * 1000}-{int(source_id) // 1000 * 1000 + 999}"
+
+
+def height_band(z: float | None, edges: Sequence[float] = HEIGHT_BANDS_M) -> str | None:
+    """The terrain-height band of a segment (its median ground height, PRVD02), for the report's height-based areas."""
+    if z is None:
+        return None
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        if lo <= z < hi:
+            return f"{lo:g}-{hi:g}"
+    return None
+
+
+def _groups(segs: Sequence[Mapping], keys: Sequence) -> list[dict]:
+    """Segment offsets per group: count, days, tiles, median and 10-90% range."""
+    out = []
+    for k in sorted({k for k in keys if k is not None}, key=lambda k: float(str(k).split("-")[0] or 0)):
+        g = [s for s, kk in zip(segs, keys) if kk == k]
+        v = [s["median_m"] for s in g]
+        out.append({"group": k, "segments": len(g), "days": len({s["day"] for s in g}), "tiles": len({s["tile"] for s in g}),
+                    "median_m": _q(v, 50), "p10_p90_m": [_q(v, 10), _q(v, 90)]})
     return out
 
 
@@ -745,8 +1047,9 @@ def _q(v: Sequence[float], p: float) -> float | None:
     return round(float(np.percentile(v, p)), 3) if len(v) else None
 
 
-def segment_summary(segs: Sequence[Mapping]) -> dict:
-    """Everything the receipt says about segments, from the segments alone (as ``segments.json`` holds them)."""
+def segment_summary(segs: Sequence[Mapping], pairs: Sequence[Sequence]) -> dict:
+    """Everything the receipt says about segments, from the segments and their same-place pairs alone
+    (as ``segments.json`` and ``pairs.json`` hold them)."""
     vals = [s["median_m"] for s in segs]
     by_campaign = {k: [s["median_m"] for s in segs if s["campaign"] == k] for k in CAMPAIGNS}
     day_rows = []
@@ -761,6 +1064,8 @@ def segment_summary(segs: Sequence[Mapping]) -> dict:
     for s in segs:
         line_days.setdefault(s["source_id"], set()).add(s["day"])
     cells = [s["cell"] for s in segs]
+    blocks = [source_id_block(s["source_id"]) for s in segs]
+    bands = [height_band(s.get("z_median")) for s in segs]
     return {
         "segments": len(segs), "tiles_with_segments": len({s["tile"] for s in segs}),
         "segment_offsets": {"median_m": _q(vals, 50), "p10_m": _q(vals, 10), "p90_m": _q(vals, 90)},
@@ -768,17 +1073,23 @@ def segment_summary(segs: Sequence[Mapping]) -> dict:
                      "tiles": {str(k): len({s["tile"] for s in segs if s["campaign"] == k}) for k in CAMPAIGNS},
                      "median_m": {str(k): _q(v, 50) for k, v in by_campaign.items()},
                      "nmad_m": {str(k): (summarize(np.asarray(v)).get("nmad_m") if v else None) for k, v in by_campaign.items()},
+                     "campaign0_minus_campaign1": bootstrap_median_diff(by_campaign[1], by_campaign[0]),
                      "campaign2_minus_campaign1": bootstrap_median_diff(by_campaign[1], by_campaign[2])},
         "eta2": {k: (round(e, 3) if e is not None else None) for k, e in {
                      "day": eta_squared(vals, [s["day"] for s in segs]),
                      "lift": eta_squared(vals, [s["lift"] for s in segs]),
                      "flight_line": eta_squared(vals, [f"{s['day']}|{s['source_id']}" for s in segs]),
                      "campaign": eta_squared(vals, [s["campaign"] for s in segs]),
+                     "source_id_block": eta_squared(vals, blocks),
+                     "height_band": eta_squared(vals, bands),
                      "cell_10km": eta_squared(vals, cells),
                      "tile": eta_squared(vals, [s["tile"] for s in segs])}.items()},
         "within_10km_cell": {"day": within_group_eta2(vals, [s["day"] for s in segs], cells),
-                             "campaign": within_group_eta2(vals, [s["campaign"] for s in segs], cells)},
-        "same_place": same_place_pairs(segs),
+                             "campaign": within_group_eta2(vals, [s["campaign"] for s in segs], cells),
+                             "source_id_block": within_group_eta2(vals, blocks, cells)},
+        "by_source_id_block": _groups(segs, blocks),
+        "by_height_band_m": _groups(segs, bands),
+        "same_place": pair_summary(segs, pairs),
         "days": day_rows,
         "flight_lines": {"count": len(line_days), "ids_on_more_than_one_day": sorted(k for k, v in line_days.items() if len(v) > 1)},
         "segment_days_outside_campaigns": sorted({s["day"] for s in segs if s["campaign"] is None}),
@@ -786,33 +1097,33 @@ def segment_summary(segs: Sequence[Mapping]) -> dict:
 
 
 def tile_summary(tiles: Sequence[Mapping], c_tiles: Mapping[str, float]) -> dict:
-    """Tile offsets, the agreement tests and the date window, from the receipt's tile rows."""
-    counted = [t for t in tiles if t["kept"]["n"] >= TILE_MIN and t["kept"]["median_m"] is not None]
-    tile_vals = [t["kept"]["median_m"] for t in counted]
-    same = [t for t in tiles if (t.get("same_points") or {}).get("point_minus_dem2016", {}).get("n", 0) >= TILE_MIN]
-    pm = [t["same_points"]["point_minus_dem2016"]["median_m"] for t in same]
-    gap_dem = [round(t["kept"]["median_m"] - t["same_points"]["dem2016_minus_2018"]["median_m"], 3) for t in same
-               if t["same_points"]["dem2016_minus_2018"]["median_m"] is not None and t["kept"]["median_m"] is not None]
+    """Tile offsets, the agreement tests and the collection days, from the receipt's tile rows (``tile_row``)."""
+    counted = [t for t in tiles if (t["kept_n"] or 0) >= TILE_MIN and t["kept_median_m"] is not None]
+    tile_vals = [t["kept_median_m"] for t in counted]
+    same = [t for t in tiles if (t["same_n"] or 0) >= TILE_MIN and t["point_minus_dem2016_m"] is not None]
+    pm = [t["point_minus_dem2016_m"] for t in same]
+    gap_dem = [round(t["kept_median_m"] - t["dem2016_minus_2018_m"], 3) for t in same
+               if t["dem2016_minus_2018_m"] is not None and t["kept_median_m"] is not None]
     core_rows = []
     for t in tiles:
-        tid, box = t["tile"], t.get("in_core_box") or {}
-        if tid in c_tiles and box.get("n", 0) >= TILE_MIN:
-            core_rows.append({"tile": tid, "site": t.get("core_site"), "point_cloud_in_core_median_m": box["median_m"],
-                              "point_cloud_whole_sample_median_m": t["kept"]["median_m"], "points_in_core": box["n"],
-                              "dem_median_m": c_tiles[tid], "gap_m": round(box["median_m"] - c_tiles[tid], 3)})
+        tid = t["tile"]
+        if tid in c_tiles and (t["core_n"] or 0) >= TILE_MIN:
+            core_rows.append({"tile": tid, "site": t.get("core_site"), "point_cloud_in_core_median_m": t["core_median_m"],
+                              "point_cloud_whole_sample_median_m": t["kept_median_m"], "points_in_core": t["core_n"],
+                              "dem_median_m": c_tiles[tid], "gap_m": round(t["core_median_m"] - c_tiles[tid], 3)})
     core_gaps = [abs(r["gap_m"]) for r in core_rows]
     read = {t["tile"] for t in tiles}
     core_short = sorted(t for t in c_tiles if t in read and t not in {r["tile"] for r in core_rows})
-    days = [ast_day(t[k]) for t in tiles for k in ("gps_first", "gps_last") if t.get(k) is not None]
     return {
         "tile_offsets": {"tiles": len(tile_vals), "median_m": _q(tile_vals, 50), "p10_m": _q(tile_vals, 10),
                          "p90_m": _q(tile_vals, 90), "std_m": round(float(np.std(tile_vals)), 3) if tile_vals else None},
-        "point_days": {"first": min(days).isoformat() if days else None, "last": max(days).isoformat() if days else None,
-                       "outside_project_window": sorted({d.isoformat() for d in days
-                                                         if not (PROJECT_WINDOW[0] <= d <= PROJECT_WINDOW[1])})},
+        "offset_by_distance": offset_by_distance(tiles),
+        **collection_days(tiles),
         "agreement": {
             "point_cloud_vs_2016_dem_same_points": {
-                "tiles": len(same), "point_minus_dem2016_tile_median_m": {"median": _q(pm, 50), "p10": _q(pm, 10), "p90": _q(pm, 90)},
+                "tiles": len(same), "point_minus_dem2016_tile_median_m": {"median": _q(pm, 50), "p10": _q(pm, 10), "p90": _q(pm, 90),
+                                                                          "within": sum(abs(v) <= COPIES_M for v in pm),
+                                                                          "within_m": COPIES_M},
                 "tile_gap_point_vs_dem_offset_from_2018_m": {"median_abs": _q([abs(g) for g in gap_dem], 50),
                                                              "p90_abs": _q([abs(g) for g in gap_dem], 90),
                                                              "within": sum(abs(g) <= AGREE_M for g in gap_dem),
@@ -824,15 +1135,133 @@ def tile_summary(tiles: Sequence[Mapping], c_tiles: Mapping[str, float]) -> dict
     }
 
 
+DISTANCE_BINS_KM = (0, 2, 4, 8, 16, 32, 64, 250)
+
+
+def offset_by_distance(tiles: Sequence[Mapping], bins_km: Sequence[float] = DISTANCE_BINS_KM) -> list[dict]:
+    """How far apart two tiles must be for their offsets to differ: |tile median a - b| by separation, every pair."""
+    use = [t for t in tiles if (t["kept_n"] or 0) >= TILE_MIN and t["kept_median_m"] is not None and t["x_m"] is not None]
+    if len(use) < 2:
+        return []
+    xy = np.array([[t["x_m"], t["y_m"]] for t in use], dtype="float64")
+    v = np.array([t["kept_median_m"] for t in use], dtype="float64")
+    i, j = np.triu_indices(len(use), k=1)
+    dist = np.hypot(xy[i, 0] - xy[j, 0], xy[i, 1] - xy[j, 1]) / 1000.0
+    gap = np.abs(v[i] - v[j])
+    out = []
+    for lo, hi in zip(bins_km[:-1], bins_km[1:]):
+        sel = (dist >= lo) & (dist < hi)
+        g = gap[sel]
+        out.append({"km": [lo, hi], "pairs": int(sel.sum()), "median_abs_diff_m": _q(g, 50), "p90_abs_diff_m": _q(g, 90)})
+    return out
+
+
+def collection_days(tiles: Sequence[Mapping]) -> dict:
+    """Every AST day in the points read, island-wide and per tile, and NOAA's file-name date against each tile's first day.
+
+    Reads each tile row's ``point_days`` ({day: [points, ground points]}, over every point read) and ``file_day``.
+    """
+    per_day: dict[str, list[int]] = {}
+    first_days = {}
+    for t in tiles:
+        days = t.get("point_days") or {}
+        for d, (n_all, n_ground) in days.items():
+            row = per_day.setdefault(d, [0, 0, 0])
+            row[0], row[1], row[2] = row[0] + 1, row[1] + n_all, row[2] + n_ground
+        if days:
+            first_days[t["tile"]] = min(days)
+    day_rows = [{"day": d, "campaign": campaign_of(date.fromisoformat(d)), "tiles": v[0], "points": v[1],
+                 "ground_points": v[2]} for d, v in sorted(per_day.items())]
+    dated = [t for t in tiles if t.get("file_day") and t["tile"] in first_days]
+    before = sorted(t["tile"] for t in dated if first_days[t["tile"]] < t["file_day"])
+    after = sorted(t["tile"] for t in dated if first_days[t["tile"]] > t["file_day"])
+    window_start = CAMPAIGNS[1][0].isoformat()
+    early = sorted(t for t, d in first_days.items() if d < window_start)
+    by_file_day: dict[str, int] = {}
+    for t in tiles:
+        if t["tile"] in early:
+            by_file_day[t.get("file_day") or "none"] = by_file_day.get(t.get("file_day") or "none", 0) + 1
+    all_days = sorted(per_day)
+    return {
+        "point_days": {"first": all_days[0] if all_days else None, "last": all_days[-1] if all_days else None,
+                       "days": len(all_days),
+                       "outside_project_window": [d for d in all_days
+                                                  if not (PROJECT_WINDOW[0].isoformat() <= d <= PROJECT_WINDOW[1].isoformat())],
+                       "outside_campaigns": [d for d in all_days if campaign_of(date.fromisoformat(d)) is None]},
+        "collection_days": day_rows,
+        "before_report_window": {"report_first_day": window_start, "tiles": len(early),
+                                 "points": sum(r["points"] for r in day_rows if r["day"] < window_start),
+                                 "ground_points": sum(r["ground_points"] for r in day_rows if r["day"] < window_start),
+                                 "tiles_by_file_day": dict(sorted(by_file_day.items())), "tile_ids": early},
+        "file_day_check": {"tiles": len(dated), "first_point_day_equals_file_day": len(dated) - len(before) - len(after),
+                           "first_point_day_before_file_day": before, "first_point_day_after_file_day": after},
+    }
+
+
+TILE_COLUMNS = ("tile", "core_site", "file_day", "horizontal_epsg", "x_m", "y_m", "points_read", "ground_read", "kept_n", "kept_median_m",
+                "kept_nmad_m", "same_n", "dem2016_minus_2018_m", "point_minus_dem2016_m", "core_n", "core_median_m",
+                "geoid18_minus_geoid12b_m", "gps_first", "gps_last", "point_days", "bytes_read", "requests", "seconds")
+TILE_COMMON = ("crs", "las_version", "point_format", "gps_time_type", "levels_read")
+
+
 def tile_row(t: Mapping) -> dict:
-    """The receipt's record of one tile: what was read, its pooled offsets and the span of its GPS times."""
+    """The receipt's record of one tile (``TILE_COLUMNS``): what was read, its pooled offsets, the days of its points."""
     segs = t.get("segments", [])
-    row = {k: t.get(k) for k in ("tile", "core_site", "point_count", "chunk_size", "chunk_count", "chunks_read",
-                                 "kept", "same_points", "in_core_box", "bytes_read", "requests", "gps_time_type",
-                                 "crs", "las_version", "point_format")}
-    row["gps_first"] = min((s["gps_min"] for s in segs), default=None)
-    row["gps_last"] = max((s["gps_max"] for s in segs), default=None)
-    return row
+    same = t.get("same_points") or {}
+    core = t.get("in_core_box") or {}
+    return {"tile": t["tile"], "core_site": t.get("core_site"), "file_day": t.get("file_day"),
+            "horizontal_epsg": t.get("horizontal_epsg"),
+            "x_m": round(float(np.median([s["x_median"] for s in segs]))) if segs else None,     # EPSG:6566, from its segments
+            "y_m": round(float(np.median([s["y_median"] for s in segs]))) if segs else None,
+            "points_read": t.get("points_read"), "ground_read": t.get("ground_read"),
+            "kept_n": t["kept"]["n"], "kept_median_m": t["kept"]["median_m"], "kept_nmad_m": t["kept"]["nmad_m"],
+            "same_n": (same.get("point_minus_dem2016") or {}).get("n"),
+            "dem2016_minus_2018_m": (same.get("dem2016_minus_2018") or {}).get("median_m"),
+            "point_minus_dem2016_m": (same.get("point_minus_dem2016") or {}).get("median_m"),
+            "core_n": core.get("n"), "core_median_m": core.get("median_m"),
+            "geoid18_minus_geoid12b_m": (t.get("geoid18_minus_geoid12b_m") or {}).get("median"),
+            "gps_first": min((s["gps_min"] for s in segs), default=None),
+            "gps_last": max((s["gps_max"] for s in segs), default=None),
+            "point_days": t.get("point_days"), "bytes_read": t.get("bytes_read"), "requests": t.get("requests"),
+            "seconds": t.get("seconds")}
+
+
+def copies_crosscheck(noaa: Mapping[str, Mapping], usgs_dir: Path = USGS_DIR) -> dict:
+    """NOAA copy minus USGS copy of the same 2016 survey, per (tile, flight line, 100 m cell) median offset.
+
+    Uses the tiles read earlier from USGS rockyweb (``fetch --source usgs``); both medians are of 2016 ground
+    minus the same 2018 DEM, from different subsets of the same points (COPC levels against LAZ chunks).
+    """
+    tile_dir = usgs_dir / "tiles"
+    paths = sorted(tile_dir.glob("*.json")) if tile_dir.is_dir() else []
+    if not paths:
+        shown = usgs_dir.relative_to(REPO_ROOT) if usgs_dir.is_relative_to(REPO_ROOT) else usgs_dir
+        return {"run": False, "reason": f"no USGS tiles under {shown}/tiles"}
+
+    def pm(r: Mapping):
+        return ((r.get("same_points") or {}).get("point_minus_dem2016") or {}).get("median_m")
+
+    rows, alld = [], []
+    for path in paths:
+        u = json.loads(path.read_text())
+        n = noaa.get(u["tile"])
+        if n is None:
+            continue
+        ncell = {(sg["source_id"], c): v[1] for sg in n.get("segments", []) for c, v in (sg.get("cells") or {}).items()}
+        d = [ncell[(sg["source_id"], c)] - v[1] for sg in u.get("segments", []) for c, v in (sg.get("cells") or {}).items()
+             if (sg["source_id"], c) in ncell]
+        alld += d
+        rows.append({"tile": u["tile"], "usgs_url": u["url"], "usgs_etag": (u.get("head") or {}).get("etag"),
+                     "usgs_last_modified": (u.get("head") or {}).get("last_modified"),
+                     "noaa_key": n.get("key"), "noaa_etag": (n.get("head") or {}).get("etag"),
+                     "cells": len(d), "signed_median_m": _q(d, 50), "median_abs_m": _q([abs(v) for v in d], 50),
+                     "point_minus_dem2016_median_m": {"noaa": pm(n), "usgs": pm(u)}})
+    signed = bootstrap_median(alld)
+    return {"run": True, "usgs_tiles": len(paths), "tiles_in_both": len(rows),
+            "tiles_with_shared_cells": sum(r["cells"] > 0 for r in rows), "cells": len(alld),
+            "signed_noaa_minus_usgs_m": signed, "median_abs_m": _q([abs(v) for v in alld], 50),
+            "p90_abs_m": _q([abs(v) for v in alld], 90), "within_m": COPIES_M,
+            "agree": bool(signed and abs(signed["median_m"]) <= COPIES_M), "rows": rows}
 
 
 def c_tile_medians(path: Path = COMPARISON_C) -> dict[str, float]:
@@ -845,6 +1274,16 @@ def c_tile_medians(path: Path = COMPARISON_C) -> dict[str, float]:
     return out
 
 
+def _dump(obj: Mapping, compact: Sequence[str]) -> str:
+    """JSON with one space of indent, except the lists named in ``compact``, which get one item per line."""
+    marks = {k: f"@@{k}@@" for k in compact if k in obj}
+    text = json.dumps({k: (marks[k] if k in marks else v) for k, v in obj.items()}, indent=1)
+    for k, m in marks.items():
+        items = ",\n  ".join(json.dumps(v, separators=(",", ":")) for v in obj[k])
+        text = text.replace(json.dumps(m), "[\n  " + items + "\n ]" if obj[k] else "[]")
+    return text + "\n"
+
+
 def analyze(args) -> int:
     cat = json.loads((WORK_DIR / "catalogue.json").read_text())
     tiles = []
@@ -852,58 +1291,95 @@ def analyze(args) -> int:
         p = WORK_DIR / "tiles" / f"{t}.json"
         if p.exists():
             tiles.append(json.loads(p.read_text()))
-    failed = sorted(p.stem for p in (WORK_DIR / "tiles").glob("*.error"))
+    failed = sorted(p.stem for p in (WORK_DIR / "tiles").glob("*.error") if not p.with_suffix(".json").exists())
     segs = flatten_segments(tiles)
+    pairs, cell_split = cell_pairs(segs)
     rows = [tile_row(t) for t in tiles]
-    result = {**segment_summary(segs), **tile_summary(rows, c_tile_medians())}
+    result = {**segment_summary(segs, pairs), "same_place_cells": cell_split, **tile_summary(rows, c_tile_medians())}
+    copies = copies_crosscheck({t["tile"]: t for t in tiles})
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     out = Path(args.out) if args.out else REPO_ROOT / "evidence" / "dem_sources" / f"lidar_2016_flight_lines_{day}"
     out.mkdir(parents=True, exist_ok=True)
+    crs_read = sorted({t["crs"] for t in rows if t.get("crs")})
     receipt = {
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "question": "Do the 2016 lidar's offsets from the 2018 lidar on flat open and built-up ground follow its campaigns, collection days or flight lines?",
-        "surveys": {"2016": {"point_cloud": "USGS_LPC_PR_PuertoRico_2015_LAS_2018", "dem": "USGS_OPR_PR_PuertoRico_2015_<tile>.tif",
-                             "crs": "EPSG:6566 + PRVD02 height (GEOID12B)",
-                             "work_unit": "PR_PuertoRico_2015 (WESM: one work unit, collected 2016-01-26..2017-03-16)"},
+        "surveys": {"2016": {"point_cloud": "NOAA Digital Coast dataset 8630 (COPC on public S3), the same survey and points as USGS_LPC_PR_PuertoRico_2015_LAS_2018",
+                             "noaa_inport": NOAA_INPORT, "dem": "USGS_OPR_PR_PuertoRico_2015_<tile>.tif",
+                             "crs_read": crs_read, "geoid_grids": GEOID_GRIDS,
+                             "crs_used": "EPSG:6566 + PRVD02 height (GEOID12B): z12b = z18 + N(GEOID18) - N(GEOID12B)",
+                             "work_unit": "PR_PuertoRico_2015 (WESM and the project report: collected 2016-01-26..2017-03-16)"},
                     "2018": {"product": "usgs_3dep_1m_pr_prvi_2018", "heights": "PRVD02 (GEOID12B)"}},
-        "context_t2": {"report": REPORT_2016, "statements": [
-            "The initial lidar aerial acquisition was conducted from January 26, 2016 through May 15, 2016.",
-            "only eighty percent (80%) of the project areas was surveyed during this acquisition period due to persistent, low lying cloud cover in the southeast region",
-            "The subsequent lidar survey commenced on December 8, 2016 and was completed on March 16, 2017.",
-            "Leading Edge Geomatics operated two Cessna 172 (C-FMNB, C-FCAU) and a Piper Navajo (C-GKCN). Each of the Cessna's carried a Riegl 680i scanner and the Navajo carried a Riegl 780.",
-            "the project area was broken down into three areas based on height above sea level"]},
+        "context_t2": {
+            "report": REPORT_2016, "statements": [
+                "The initial lidar aerial acquisition was conducted from January 26, 2016 through May 15, 2016.",
+                "only eighty percent (80%) of the project areas was surveyed during this acquisition period due to persistent, low lying cloud cover in the southeast region",
+                "The subsequent lidar survey commenced on December 8, 2016 and was completed on March 16, 2017.",
+                "Leading Edge Geomatics operated two Cessna 172 (C-FMNB, C-FCAU) and a Piper Navajo (C-GKCN). Each of the Cessna's carried a Riegl 680i scanner and the Navajo carried a Riegl 780.",
+                "the project area was broken down into three areas based on height above sea level"],
+            "noaa_metadata": NOAA_METADATA, "noaa_metadata_etag": cat.get("noaa_metadata_etag"),
+            "noaa_metadata_statements": [
+                "gml:TimePeriod (description '| Currentness: Ground Condition'): beginPosition 2015-09-19, endPosition 2017-03-16",
+                "The lidar data were acquired over two different acquisition campaigns. The first campaign occurred from January 26, 2016 through May 15, 2016 [...]. The second campaign occurred from December 8, 2016 through March 16, 2017 [...]"]},
         "method": {
-            "tiles": f"2016 LPC tiles under the 2016-vs-2018 comparison's core tiles, plus every {EVERY}rd tile in each direction (tile-name easting and northing // {TILE_STEP} divisible by {EVERY})",
-            "reads": f"HTTP byte ranges: header, chunk table and the LAZ chunks at fractions {list(round(f, 3) for f in CHUNK_FRACTIONS)} of each tile",
+            "tiles": (f"every tile of NOAA 8630 ({len(cat['chosen'])}), read in a fixed order: the comparison's core tiles, then the nine "
+                      f"interleaved every-{EVERY}rd-tile lattices (tile-name easting and northing // {TILE_STEP} mod {EVERY}) in the order "
+                      f"{[list(c) for c in LATTICE_ORDER]}, each by name"),
+            "reads": f"HTTP byte ranges of each COPC file: header, hierarchy pages and the octree nodes of levels 0..{COPC_LEVELS}",
             "points": "class 2 (ground), not withheld, not flagged overlap",
-            "reference": "2018 1 m DEM sampled bilinearly at each point after EPSG:6566 -> NAD83(2011) UTM (projection only); both PRVD02 via GEOID12B, no geoid shift",
+            "horizontal": "header CRS (NAD83(2011) UTM) -> EPSG:6566, a change of projection only",
+            "heights": ("z12b = z18 + N(GEOID18) - N(GEOID12B), the two PROJ grids sampled bilinearly at each point's NAD83(2011) "
+                        "longitude (mod 360) and latitude"),
+            "reference": "2018 1 m DEM sampled bilinearly at each point after EPSG:6566 -> NAD83(2011) UTM (projection only); both PRVD02 via GEOID12B",
             "mask": f"2018 Horn slope < {MAX_SLOPE_DEG} deg and ESA WorldCover 2021 class in {list(KEEP_CLASSES)} eroded by {WC_ERODE_CELLS} cell (10 m)",
-            "segment": f"one PointSourceId (flight line) inside one chunk of one tile, with >= {SEGMENT_MIN} kept points; its offset is the median of 2016 ground minus 2018 DEM",
+            "segment": f"one PointSourceId (flight line) inside one tile, over the levels read, with >= {SEGMENT_MIN} kept points; its offset is the median of 2016 ground minus 2018 DEM",
             "time": "adjusted standard GPS time (LAS global encoding bit 0); UTC = GPS - 17 s before 2017-01-01, - 18 s after; days are AST (UTC-4)",
+            "collection_periods": ("campaigns 1 and 2 as the project report gives them; campaign 0 = "
+                                   f"{CAMPAIGNS[0][0]}..{CAMPAIGNS[0][1]}, points before the report's first day, from the NOAA metadata's begin date"),
             "lift": f"sampled GPS times split where more than {LIFT_GAP_H} h pass without a sample (aircraft flying at the same time share a lift)",
-            "same_place": f"segments compared on shared {PAIR_CELL_M:.0f} m cells (EPSG:6566) with >= {PAIR_CELL_MIN} kept points each; a pair's gap is the median of its cell differences",
+            "same_place": (f"segments compared on shared {PAIR_CELL_M:.0f} m cells (EPSG:6566) with >= {PAIR_CELL_MIN} kept points each; "
+                           "a pair's gap is the median of its cell differences; pairs from two campaigns give a signed gap, later minus earlier"),
             "within_10km_cell": f"segment offsets minus their {CELL_M / 1000:.0f} km cell mean, over cells holding two or more days (or campaigns)",
             "tile_median": f"median over all kept points of a tile, counted with >= {TILE_MIN} points",
-            "agreement": (f"(a) the same kept points against the 2016 OPR DEM tile of the same name, sampled bilinearly; "
+            "agreement": (f"(a) the same kept points against the 2016 OPR DEM tile of the same name, sampled bilinearly (tile medians within {COPIES_M} m); "
                           f"(b) core-tile points inside the comparison's 3 km core box against the DEM-based per-tile medians "
-                          f"of lidar_2016_vs_2018_2026-12-03 (tiles with >= 1 ha); both within {AGREE_M} m"),
+                          f"of lidar_2016_vs_2018_2026-12-03 (tiles with >= 1 ha), within {AGREE_M} m; "
+                          f"(c) NOAA copy minus USGS copy per (tile, flight line, 100 m cell), signed median within {COPIES_M} m; "
+                          "(d) NOAA's file-name date against the tile's first point day"),
             "bootstrap": f"{BOOT} resamples, seed {SEED}, percentile 95% interval",
         },
-        "tiles_chosen": len(cat["chosen"]), "tiles_read": len(tiles), "tiles_failed": failed,
+        "tiles_listed": len(cat["chosen"]), "tiles_read": len(tiles), "tiles_failed": failed,
         "bytes_read": int(sum(t.get("bytes_read", 0) for t in tiles)),
+        "tiles_common": {k: sorted({t.get(k) for t in tiles}, key=str) for k in TILE_COMMON},
         "summary": result,
-        "tiles": rows,
+        "copies": copies,
+        "files": {"segments.json": f"the {len(segs)} segments, columns {list(SEGMENT_COLUMNS)} (day, campaign, lift and cell are recomputed with annotate)",
+                  "pairs.json": "same-place pairs [a, b, shared cells, gap_m]: a and b index segments.json, gap = median(cell median a - b)",
+                  "tiles.json": f"one row per tile read, columns {list(TILE_COLUMNS)}",
+                  "tiles_provenance.json": "the NOAA key, ETag, Last-Modified and size of every tile read; USGS tiles of the copies check; rasters read"},
+        "recomputable": "summary minus same_place_cells, from segments.json, pairs.json and tiles.json (segment_summary, tile_summary)",
     }
-    with (out / "segments.json").open("w") as fh:
-        fh.write("[\n" + ",\n".join(json.dumps(s, separators=(",", ":")) for s in shared_cells_only(segs)) + "\n]\n")
-    (out / "attribution.json").write_text(json.dumps(receipt, indent=1) + "\n")
+    (out / "segments.json").write_text(_dump({"columns": list(SEGMENT_COLUMNS),
+                                              "segments": [[s.get(k) for k in SEGMENT_COLUMNS] for s in segs]}, ["segments"]))
+    (out / "pairs.json").write_text(_dump({"columns": ["a", "b", "cells", "gap_m"], "pairs": pairs}, ["pairs"]))
+    (out / "tiles.json").write_text(_dump({"columns": list(TILE_COLUMNS),
+                                           "tiles": [[r[k] for k in TILE_COLUMNS] for r in rows]}, ["tiles"]))
+    (out / "attribution.json").write_text(_dump(receipt, []))
     raster_urls = sorted({u for t in tiles for u in t.get("rasters", [])})
-    prov = {"generated": receipt["generated"], "lpc_query": cat["lpc_query"], "dem_2018_query": cat["dem_2018_query"],
-            "lpc_tiles": [{"tile": t["tile"], "url": t["url"], **t["head"], "bytes_read": t["bytes_read"],
-                           "chunks_read": t["chunks_read"]} for t in tiles],
+    prov = {"generated": receipt["generated"], "noaa_query": cat.get("noaa_query"), "noaa_metadata": NOAA_METADATA,
+            "noaa_metadata_etag": cat.get("noaa_metadata_etag"), "dem_2018_query": cat["dem_2018_query"],
+            "noaa_url": f"{NOAA_BUCKET}/<key>",
+            "noaa_tile_columns": ["tile", "key", "etag", "last_modified", "content_length"],
+            "noaa_tiles": [[t["tile"], t.get("key"), t["head"]["etag"], t["head"]["last_modified"], t["head"]["content_length"]]
+                           for t in tiles],
+            "usgs_tiles_for_copies_check": [{"tile": r["tile"], "url": r["usgs_url"], "etag": r["usgs_etag"],
+                                             "last_modified": r["usgs_last_modified"]} for r in copies.get("rows", [])],
             "rasters_read": raster_urls}
-    (out / "tiles_provenance.json").write_text(json.dumps(prov, indent=1) + "\n")
-    print(json.dumps({k: v for k, v in result.items() if k not in ("days", "agreement")}, indent=1)[:8000])
+    (out / "tiles_provenance.json").write_text(_dump(prov, ["noaa_tiles", "usgs_tiles_for_copies_check", "rasters_read"]))
+    brief = {k: v for k, v in result.items() if k not in ("days", "agreement", "collection_days", "before_report_window")}
+    brief["before_report_window"] = {k: v for k, v in result["before_report_window"].items() if k != "tile_ids"}
+    print(json.dumps(brief, indent=1)[:8000])
+    print(json.dumps({k: v for k, v in copies.items() if k != "rows"}))
     print(json.dumps({k: v for k, v in result["agreement"]["core_tiles_vs_dem_comparison"].items() if k != "rows"}))
     print("receipt:", out)
     return 0
@@ -912,8 +1388,10 @@ def analyze(args) -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    f = sub.add_parser("fetch", help="read the sampled chunks of each chosen 2016 tile (resumable)")
-    f.add_argument("--workers", type=int, default=3)
+    f = sub.add_parser("fetch", help="read the sampled points of each 2016 tile (resumable)")
+    f.add_argument("--source", choices=("noaa", "usgs"), default="noaa",
+                   help="noaa: COPC levels from NOAA S3 (the analysis); usgs: LAZ chunks from rockyweb (copies check)")
+    f.add_argument("--workers", type=int, default=0, help="threads (default 6 for noaa, 3 for usgs)")
     f.add_argument("--limit", type=int, default=0)
     f.add_argument("--only", default="", help="comma-separated tile ids to fetch (of the chosen ones)")
     a = sub.add_parser("analyze", help="write the receipt from the cached tiles")

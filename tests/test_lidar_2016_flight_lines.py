@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -48,11 +48,25 @@ def test_days_are_local_so_an_evening_flight_keeps_its_date() -> None:
 
 
 @pytest.mark.parametrize("day, campaign", [
-    (date(2016, 1, 25), None), (date(2016, 1, 26), 1), (date(2016, 5, 15), 1), (date(2016, 5, 16), None),
+    (date(2015, 9, 18), None), (date(2015, 9, 19), 0), (date(2015, 10, 4), 0), (date(2016, 1, 25), 0),
+    (date(2016, 1, 26), 1), (date(2016, 5, 15), 1), (date(2016, 5, 16), None),
     (date(2016, 12, 7), None), (date(2016, 12, 8), 2), (date(2017, 3, 16), 2), (date(2017, 3, 17), None),
 ])
-def test_campaigns_follow_the_project_report(day, campaign) -> None:
+def test_campaigns_follow_the_project_report_after_a_pre_window_period(day, campaign) -> None:
+    # 1 and 2 are the report's campaigns; 0 runs from the NOAA metadata's begin date to the day before campaign 1
     assert mod.campaign_of(day) == campaign
+
+
+def test_vectorized_days_match_ast_day() -> None:
+    times = [_adjusted_gps(datetime(2016, 3, 20, 1, 30, tzinfo=timezone.utc), 17),     # 21:30 AST on the 19th
+             _adjusted_gps(datetime(2016, 12, 31, 23, 59, 59, tzinfo=timezone.utc), 17),
+             _adjusted_gps(datetime(2017, 1, 1, 4, 0, 0, tzinfo=timezone.utc), 18),       # midnight AST
+             _adjusted_gps(datetime(2015, 9, 19, 11, 5, tzinfo=timezone.utc), 17)]
+    got = [date(1970, 1, 1) + timedelta(days=int(n)) for n in mod.ast_day_numbers(times)]
+    assert got == [mod.ast_day(t) for t in times]
+    assert got == [date(2016, 3, 19), date(2016, 12, 31), date(2017, 1, 1), date(2015, 9, 19)]
+    assert mod.day_counts(times + times[:1], [True, False, True, True, False]) == {
+        "2015-09-19": [1, 1], "2016-03-19": [2, 1], "2016-12-31": [1, 0], "2017-01-01": [1, 1]}
 
 
 def test_tile_ids_and_every_third_tile() -> None:
@@ -63,6 +77,34 @@ def test_tile_ids_and_every_third_tile() -> None:
     assert not mod.every_third("19QHA39006750")       # 3900 // 150 = 26
     picked = [e for e in range(0, 9000, 150) if mod.every_third(f"19QGA{e:04d}0000")]
     assert picked == list(range(0, 9000, 450))
+
+
+def test_read_order_is_core_tiles_then_one_lattice_after_another() -> None:
+    assert mod.lattice_class("19QGA45004500") == (0, 0) and mod.lattice_class("19QGA46504650") == (1, 1)
+    assert mod.lattice_class("19QGA46504500") == (1, 0) and mod.lattice_class("bad") is None
+    tiles = [f"19QGA{e:04d}{n:04d}" for e in range(4500, 5400, 150) for n in range(4500, 5400, 150)]   # 6 x 6
+    order = mod.read_order(tiles, first=["19QGA49504950"])
+    assert order[0] == "19QGA49504950" and sorted(order) == sorted(tiles) and len(order) == len(set(order))
+    ranks = [mod.LATTICE_ORDER.index(mod.lattice_class(t)) for t in order[1:]]
+    assert ranks == sorted(ranks)                                    # every lattice is finished before the next
+    assert order[1:4] == [t for t in sorted(tiles) if mod.every_third(t) and t != order[0]]   # the first is every_third
+    assert set(mod.LATTICE_ORDER) == {(a, b) for a in range(3) for b in range(3)}
+
+
+def test_noaa_keys_give_the_file_day_and_tile() -> None:
+    assert mod.noaa_key("laz/geoid18/8630/20160203_19QGV49001500.copc.laz") == (date(2016, 2, 3), "19QGV49001500")
+    assert mod.noaa_key("20150919_19QGV29501800.copc.laz") == (date(2015, 9, 19), "19QGV29501800")
+    assert mod.noaa_key("laz/geoid18/8630/20160416_20QKF69005100.copc.laz")[1] == "20QKF69005100"
+    for other in ("laz/geoid18/8630/metadata_2015_usgs_puerto_rico.xml", "laz/geoid18/8630/20160203_19QGV49001500.copc.laz.json",
+                  "laz/geoid18/8630/tileindex_8630.gpkg"):
+        assert mod.noaa_key(other) is None
+
+
+def test_geoid18_heights_move_to_geoid12b_at_the_same_ellipsoidal_height() -> None:
+    z18, n18, n12b = np.array([10.0, -2.5]), np.array([-42.10, -41.95]), np.array([-42.07, -42.00])
+    z12b = mod.to_geoid12b(z18, n18, n12b)
+    assert np.allclose(z12b + n12b, z18 + n18)                       # ellipsoidal height kept
+    assert np.allclose(z12b, [9.97, -2.45])
 
 
 def test_lifts_split_on_long_gaps_only() -> None:
@@ -105,6 +147,14 @@ def test_bootstrap_is_seeded_and_brackets_the_difference() -> None:
     assert mod.bootstrap_median_diff([1.0], b) is None
 
 
+def test_bootstrap_median_is_seeded_and_brackets_the_median() -> None:
+    v = np.random.default_rng(2).normal(-0.1, 0.03, 50)
+    one = mod.bootstrap_median(v)
+    assert one == mod.bootstrap_median(v) and one["n"] == 50 and one["seed"] == mod.SEED
+    assert one["median_m"] == round(float(np.median(v)), 3) and one["ci95_m"][0] <= one["median_m"] <= one["ci95_m"][1]
+    assert mod.bootstrap_median([0.1]) is None
+
+
 def test_bilinear_is_exact_on_a_plane_and_nan_off_the_grid() -> None:
     z = np.add.outer(np.arange(5.0) * 2.0, np.arange(6.0) * 0.5)
     rows, cols = np.array([0.0, 1.25, 3.5, 3.99, -0.1, 2.0]), np.array([0.0, 2.5, 4.75, 4.99, 1.0, 5.0])
@@ -144,7 +194,9 @@ def test_same_place_pairs_compare_only_shared_cells() -> None:
     assert p["same_day_other_line"] == {"pairs": 1, "median_abs_gap_m": 0.01, "p90_abs_gap_m": 0.01}
     assert p["other_day_same_campaign"]["pairs"] == 2 and p["other_day_same_campaign"]["median_abs_gap_m"] == 0.035
     assert p["other_campaign"]["pairs"] == 2 and p["same_line"]["pairs"] == 0
-    assert out["other_campaign_signed_c2_minus_c1_m"] == pytest.approx(-0.215, abs=1e-9)
+    signed = out["other_campaign_signed_m"]
+    assert list(signed) == ["c2_minus_c1"] and signed["c2_minus_c1"]["pairs"] == 2
+    assert signed["c2_minus_c1"]["median_m"] == pytest.approx(-0.215, abs=1e-9)      # 2017 sits lower at the same place
     cells = {"0_0": [-0.30, -0.31], "1_0": [-0.20, -0.21, -0.17], "2_0": [-0.10, -0.07, -0.30]}
     every = np.concatenate([np.array(v) for v in cells.values()])
     between = sum(len(v) * (np.mean(v) - every.mean()) ** 2 for v in cells.values())
@@ -155,6 +207,26 @@ def test_same_place_pairs_compare_only_shared_cells() -> None:
     assert out["along_line_p10_p90_spread_m"] == {"segments_with_3_cells": 2, "median_m": round(float(np.median(spreads)), 3)}
     stripped = mod.shared_cells_only(segs)
     assert "9_9" not in stripped[2]["cells"] and mod.same_place_pairs(stripped) == out
+    pairs, split = mod.cell_pairs(segs)              # the receipt keeps the pairs, not the cells
+    assert pairs == [[0, 1, 2, 0.01], [0, 2, 2, -0.03], [0, 3, 1, 0.2], [1, 2, 1, -0.04], [2, 3, 1, 0.23]]
+    assert {**mod.pair_summary(segs, pairs), **split} == out
+
+
+def test_signed_gaps_are_the_later_campaign_minus_the_earlier() -> None:
+    segs = [_seg("T", 0, 1, "2015-10-04", {"0_0": -0.10}), _seg("T", 0, 2, "2016-02-06", {"0_0": -0.12}),
+            _seg("U", 0, 3, "2017-01-20", {"0_0": 0.05})]
+    out = mod.pair_summary(segs, mod.cell_pairs(segs)[0])["other_campaign_signed_m"]
+    assert {k: v["median_m"] for k, v in out.items()} == {"c1_minus_c0": -0.02, "c2_minus_c0": 0.15, "c2_minus_c1": 0.17}
+
+
+def test_annotate_gives_day_campaign_lift_and_cell() -> None:
+    t0 = _adjusted_gps(datetime(2015, 10, 4, 12, 0, tzinfo=timezone.utc), 17)
+    t1 = _adjusted_gps(datetime(2016, 2, 6, 13, 0, tzinfo=timezone.utc), 17)
+    segs = mod.annotate([{"gps_median": t0, "x_median": 125_000.0, "y_median": 235_000.0},
+                         {"gps_median": t1, "x_median": 135_000.0, "y_median": 235_000.0, "cells": {"a": [40, 0.1]}}])
+    assert [s["day"] for s in segs] == ["2015-10-04", "2016-02-06"] and [s["campaign"] for s in segs] == [0, 1]
+    assert [s["lift"] for s in segs] == [0, 1] and [s["cell"] for s in segs] == ["12_23", "13_23"]
+    assert "along_p10_p90_m" not in segs[0] and segs[1]["along_p10_p90_m"] is None
 
 
 def test_relation_orders_campaign_then_day_then_line() -> None:
@@ -179,6 +251,16 @@ def test_chunk_size_comes_from_the_laszip_vlr() -> None:
     assert mod._chunk_size(H([])) == 50_000
 
 
+def test_each_host_has_its_own_throttle() -> None:
+    assert mod.THROTTLE.gap_s == mod.REQUEST_GAP_S > 0 and mod.S3_THROTTLE.gap_s == 0.0
+    assert mod.THROTTLE is not mod.S3_THROTTLE
+    usgs, s3 = mod._Throttle(0.0), mod._Throttle(0.0)
+    usgs.pause(0.3)                                   # a 429 from rockyweb does not hold up S3
+    start = time.monotonic()
+    s3.wait()
+    assert time.monotonic() - start < 0.1
+
+
 def test_throttle_spaces_requests_across_threads() -> None:
     t = mod._Throttle(0.02)
     start = time.monotonic()
@@ -189,3 +271,138 @@ def test_throttle_spaces_requests_across_threads() -> None:
     start = time.monotonic()
     t.wait()
     assert time.monotonic() - start >= 0.04
+
+
+# -- receipt helpers -------------------------------------------------------------------------
+
+def _tile(tile, file_day, days, segs=(), **kw):
+    return {"tile": tile, "file_day": file_day, "point_days": days, "segments": list(segs),
+            "kept": {"n": 0, "median_m": None, "nmad_m": None, "mean_m": None}, **kw}
+
+
+def test_collection_days_check_the_file_day_and_count_pre_window_points() -> None:
+    rows = [mod.tile_row(t) for t in (
+        _tile("19QFA28003150", "2015-09-27", {"2015-09-27": [10, 4], "2015-10-04": [30, 9], "2016-02-24": [2, 1]}),
+        _tile("19QGV49001500", "2016-02-03", {"2016-02-03": [5, 2], "2016-02-06": [100, 40]}),
+        _tile("19QHA39006750", "2016-03-18", {"2016-03-19": [7, 3]}),                     # first day after the file day
+        _tile("19QGA09003000", "2017-01-20", {"2017-01-20": [8, 1], "2017-04-01": [1, 0]}))]   # a day outside all
+    out = mod.collection_days(rows)
+    assert out["point_days"] == {"first": "2015-09-27", "last": "2017-04-01", "days": 8,
+                                 "outside_project_window": ["2015-09-27", "2015-10-04", "2017-04-01"],
+                                 "outside_campaigns": ["2017-04-01"]}
+    assert out["collection_days"][0] == {"day": "2015-09-27", "campaign": 0, "tiles": 1, "points": 10, "ground_points": 4}
+    assert out["before_report_window"] == {"report_first_day": "2016-01-26", "tiles": 1, "points": 40, "ground_points": 13,
+                                           "tiles_by_file_day": {"2015-09-27": 1}, "tile_ids": ["19QFA28003150"]}
+    assert out["file_day_check"] == {"tiles": 4, "first_point_day_equals_file_day": 3, "first_point_day_before_file_day": [],
+                                     "first_point_day_after_file_day": ["19QHA39006750"]}
+
+
+def test_tile_rows_are_flat_and_feed_the_tile_summary() -> None:
+    t = _tile("19QGV49001500", "2016-02-03", {"2016-02-03": [5, 2]},
+              segs=[{"gps_min": 5.0, "gps_max": 9.0, "x_median": 100.0, "y_median": 50.0},
+                    {"gps_min": 3.0, "gps_max": 4.0, "x_median": 300.0, "y_median": 70.0}],
+              kept={"n": 900, "median_m": -0.264, "nmad_m": 0.058, "mean_m": -0.265},
+              same_points={"dem2016_minus_2018": {"n": 800, "median_m": -0.267}, "point_minus_dem2016": {"n": 800, "median_m": 0.003}},
+              in_core_box={"n": 700, "median_m": -0.26}, geoid18_minus_geoid12b_m={"median": -0.003}, core_site="guanica")
+    row = mod.tile_row(t)
+    assert list(row) == list(mod.TILE_COLUMNS)
+    assert (row["gps_first"], row["gps_last"], row["same_n"], row["core_n"]) == (3.0, 9.0, 800, 700)
+    assert (row["x_m"], row["y_m"]) == (200, 60)
+    out = mod.tile_summary([row], {"19QGV49001500": -0.25})
+    assert out["tile_offsets"]["median_m"] == -0.264
+    assert out["agreement"]["point_cloud_vs_2016_dem_same_points"]["point_minus_dem2016_tile_median_m"]["within"] == 1
+    assert out["agreement"]["core_tiles_vs_dem_comparison"]["rows"][0]["gap_m"] == -0.01
+
+
+def test_copies_crosscheck_compares_the_same_line_and_cell(tmp_path: Path) -> None:
+    import json
+
+    (tmp_path / "tiles").mkdir()
+    usgs = {"tile": "T1", "url": "https://rockyweb.example/T1.laz", "head": {"etag": "u1", "last_modified": "d"},
+            "same_points": {"point_minus_dem2016": {"median_m": 0.002}},
+            "segments": [{"source_id": 7, "cells": {"1_1": [40, -0.30], "1_2": [40, -0.20]}},
+                         {"source_id": 8, "cells": {"1_1": [40, -0.25]}}]}
+    (tmp_path / "tiles" / "T1.json").write_text(json.dumps(usgs))
+    noaa = {"T1": {"tile": "T1", "key": "k/20160206_T1.copc.laz", "head": {"etag": "n1"},
+                   "same_points": {"point_minus_dem2016": {"median_m": 0.003}},
+                   "segments": [{"source_id": 7, "cells": {"1_1": [60, -0.29], "1_2": [60, -0.21], "9_9": [60, 0.0]}},
+                                {"source_id": 9, "cells": {"1_1": [60, -0.25]}}]}}
+    out = mod.copies_crosscheck(noaa, tmp_path)
+    assert out["cells"] == 2 and out["tiles_in_both"] == 1 and out["signed_noaa_minus_usgs_m"]["median_m"] == 0.0
+    assert out["rows"][0]["usgs_etag"] == "u1" and out["rows"][0]["noaa_etag"] == "n1" and out["agree"]
+    assert mod.copies_crosscheck(noaa, tmp_path / "missing")["run"] is False
+
+
+def test_compact_dump_is_the_same_json() -> None:
+    import json
+
+    obj = {"a": 1, "rows": [[1, "x", None], [2, "y", 0.5]], "empty": [], "nested": {"k": [1, 2]}}
+    text = mod._dump(obj, ["rows", "empty"])
+    assert json.loads(text) == obj and '\n  [1,"x",null],\n  [2,"y",0.5]\n ]' in text
+
+
+def test_range_reads_retry_a_body_cut_off_part_way(monkeypatch) -> None:
+    import http.client
+
+    class Resp:
+        def __init__(self, data, cut):
+            self.data, self.cut = data, cut
+
+        def read(self):
+            if self.cut:
+                raise http.client.IncompleteRead(self.data[:3], len(self.data) - 3)
+            return self.data
+
+    calls = []
+
+    def fake_open(rng, attempts=12):
+        calls.append(rng)
+        return Resp(bytes(range(10))[rng[0]:rng[1] + 1], cut=len(calls) == 1)
+
+    f = object.__new__(mod.RangeFile)
+    f.url = "https://example.invalid/x.copc.laz"
+    monkeypatch.setattr(f, "_open", fake_open, raising=False)
+    monkeypatch.setattr(mod.time, "sleep", lambda s: None)
+    assert f._read_range(2, 6) == bytes([2, 3, 4, 5, 6]) and calls == [(2, 6), (2, 6)]
+    calls.clear()
+    monkeypatch.setattr(f, "_open", lambda rng, attempts=12: Resp(b"ab", cut=False), raising=False)
+    with pytest.raises(IOError, match="short range read"):
+        f._read_range(0, 9, attempts=2)
+
+
+def test_offset_by_distance_bins_every_tile_pair() -> None:
+    def row(name, x, y, med, n=900):
+        return {"tile": name, "x_m": x, "y_m": y, "kept_n": n, "kept_median_m": med}
+
+    rows = [row("A", 0, 0, -0.10), row("B", 1500, 0, -0.12), row("C", 0, 30_000, -0.30), row("D", 0, 0, 0.0, n=10)]
+    out = mod.offset_by_distance(rows, bins_km=(0, 2, 40))
+    assert out[0] == {"km": [0, 2], "pairs": 1, "median_abs_diff_m": 0.02, "p90_abs_diff_m": 0.02}
+    assert out[1]["pairs"] == 2 and out[1]["median_abs_diff_m"] == 0.19          # D has too few points to count
+    assert mod.offset_by_distance(rows[:1]) == []
+
+
+def test_rasters_close_the_least_recently_used() -> None:
+    class Src:
+        def __init__(self, url):
+            self.url, self.closed = url, False
+
+        def close(self):
+            self.closed = True
+
+    r = mod._Rasters(keep=2, opener=Src)
+    a, b = r.get("a"), r.get("b")
+    assert r.get("a") is a                      # a is now the most recent
+    c = r.get("c")
+    assert b.closed and not a.closed and not c.closed
+    assert r.get("b") is not b and a.closed     # b reopened, a evicted
+
+
+def test_source_id_blocks_and_height_bands() -> None:
+    assert [mod.source_id_block(i) for i in (272, 999, 1275, 9004)] == ["0-999", "0-999", "1000-1999", "9000-9999"]
+    assert [mod.height_band(z) for z in (-3.0, 49.9, 50.0, 700.0, 1500.0, None)] == [
+        "-50-50", "-50-50", "50-150", "600-1400", None, None]
+    segs = [{"median_m": -0.3, "day": "d1", "tile": "A"}, {"median_m": -0.1, "day": "d2", "tile": "A"},
+            {"median_m": 0.2, "day": "d2", "tile": "B"}]
+    out = mod._groups(segs, ["1000-1999", "1000-1999", "0-999"])
+    assert [g["group"] for g in out] == ["0-999", "1000-1999"]
+    assert out[1] == {"group": "1000-1999", "segments": 2, "days": 2, "tiles": 1, "median_m": -0.2, "p10_p90_m": [-0.28, -0.12]}

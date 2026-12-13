@@ -82,9 +82,9 @@ def test_2016_and_2018_point_clouds_separate_by_epoch_naming_maria(products: dic
     assert (result.merge_policy, result.review_status) == ("same_group_separate_layers", "pass")
     assert result.geoid_models == ("GEOID12B",)
     assert result.separated_by == ("acquisition_window",)
-    assert result.epochs == ("2016-01-26..2017-03-16", "2018-04-17..2019-04-19")
+    assert result.epochs == ("2015-09-19..2017-03-16", "2018-04-17..2019-04-19")
     assert result.notes == (
-        "collection windows 2016-01-26..2017-03-16 and 2018-04-17..2019-04-19 do not overlap; "
+        "collection windows 2015-09-19..2017-03-16 and 2018-04-17..2019-04-19 do not overlap; "
         "Hurricane Maria (2017-09-20) falls between them: keep one layer per collection epoch "
         "and difference them before any merge",)
 
@@ -172,7 +172,7 @@ def test_layer_groups_split_by_geoid_and_epoch(products: dict) -> None:
         ("GEOID12B", "2018-04-17..2019-04-19"): ("usgs_3dep_1m_pr_prvi_2018",),
         ("GEOID18", "2023-12-27..2025-03-20"): ("usgs_3dep_1m_pr_puertoricousvi_d24",)}
     assert groups[("airborne", "point_cloud", "PRVD02")] == {
-        ("GEOID12B", "2016-01-26..2017-03-16"): ("pr_commonwealth_lidar_2016",),
+        ("GEOID12B", "2015-09-19..2017-03-16"): ("pr_commonwealth_lidar_2016",),
         ("GEOID12B", "2018-04-17..2019-04-19"): ("usgs_lidar_2018_hurricane_maria",)}
     assert groups[("spaceborne", "radar_scattering_surface", "EGM96")] == {
         ("undeclared", "2000-02-11..2000-02-21"): ("nasa_srtmgl1_v003",)}
