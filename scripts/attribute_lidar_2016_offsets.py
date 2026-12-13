@@ -51,7 +51,7 @@ Method
     place      -- tile offsets against separation (how far apart tiles must be to differ), an
                   island-wide plane, the GEOID18 - GEOID12B change at each tile, and distance
                   from the 2016 GNSS base stations;
-    agreement  --point cloud against the 2016 DEM at the same points; core-box points against
+    agreement  -- point cloud against the 2016 DEM at the same points; core-box points against
                   the DEM-based tile medians; the NOAA copy against the USGS copy on the tiles
                   read from USGS earlier (``fetch --source usgs``); NOAA's file-name date
                   against the tile's earliest point day; every date against the campaigns.
@@ -59,13 +59,16 @@ Method
 Usage
     python scripts/attribute_lidar_2016_offsets.py fetch [--workers 6] [--limit N] [--only TILE,...]
     python scripts/attribute_lidar_2016_offsets.py fetch --source usgs [--workers 3] ...
+    python scripts/attribute_lidar_2016_offsets.py depth [--only TILE,...]
     python scripts/attribute_lidar_2016_offsets.py analyze
 
 ``fetch`` caches one JSON per tile under ``outputs/lidar_2016_flight_lines_noaa/`` (git-ignored)
 and can be rerun to resume. ``--source usgs`` reads four LAZ chunks per tile of the USGS copy
 (rockyweb, rate-limited) into ``outputs/lidar_2016_flight_lines/`` instead; ``analyze`` uses
-those tiles only to check the two copies agree. ``analyze`` writes ``attribution.json``,
-``segments.json`` and ``tiles_provenance.json`` under
+those tiles only to check the two copies agree. ``depth`` reads deeper COPC levels of the tiles whose
+sampled points start after NOAA's file-name day, until that day shows (``file_day_depth.json`` in the
+cache, which ``analyze`` adds to the receipt). ``analyze`` writes ``attribution.json``,
+``segments.json``, ``pairs.json``, ``scan.json``, ``tiles.json`` and ``tiles_provenance.json`` under
 ``evidence/dem_sources/lidar_2016_flight_lines_<date>/``. No point cloud or raster is kept.
 Needs ``laspy`` with the ``lazrs`` backend (the ``lidar`` extra) for ``fetch`` only.
 """
@@ -127,6 +130,7 @@ NOAA_PREFIX = "laz/geoid18/8630/"
 NOAA_INPORT = "https://www.fisheries.noaa.gov/inport/item/54852"
 NOAA_METADATA = f"{NOAA_BUCKET}/{NOAA_PREFIX}metadata_2015_usgs_puerto_rico.xml"
 COPC_LEVELS = 2             # octree levels 0..2 of each COPC tile
+DEPTH_MAX_LEVEL = 10        # ``depth`` reads levels COPC_LEVELS + 1 up to this, until a tile's file-name day shows
 NOAA_BLOCK = 1 << 20        # 1 MiB range reads from S3
 OPR_2016 = ("https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/PR_PuertoRico_2015/PR_PuertoRico_2015/"
             "TIFF/USGS_OPR_PR_PuertoRico_2015_{tile}.tif")
@@ -998,6 +1002,72 @@ def fetch(args) -> int:
     return 0
 
 
+def file_day_level(levels: Sequence[tuple[int, Mapping]], file_day: str) -> list | None:
+    """The first octree level whose points include ``file_day``: [level, points, ground points], or None.
+
+    ``levels`` is [(level, day_counts)] in the order read, day_counts as ``day_counts`` gives them.
+    """
+    for level, days in levels:
+        n = days.get(file_day)
+        if n and n[0] > 0:
+            return [level, n[0], n[1]]
+    return None
+
+
+def first_day_after_file_day(tiles: Iterable[Mapping]) -> list[str]:
+    """Tiles whose earliest sampled point day is later than NOAA's file-name day."""
+    return sorted(t["tile"] for t in tiles if t.get("file_day") and t.get("point_days")
+                  and min(t["point_days"]) > t["file_day"])
+
+
+def depth(args) -> int:
+    """Read deeper COPC levels of the tiles whose sampled points start after their file-name day, until it shows."""
+    import laspy
+
+    cache = WORK_DIR / "tiles"
+    tiles = [json.loads(q.read_text()) for q in sorted(cache.glob("*.json"))]
+    todo = args.only.split(",") if args.only else first_day_after_file_day(tiles)
+    by_id = {t["tile"]: t for t in tiles}
+    rows = []
+    for tid in todo:
+        rec = by_id[tid]
+        f = RangeFile(rec["url"], block=NOAA_BLOCK, throttle=S3_THROTTLE)
+        r = laspy.CopcReader(f)
+        levels = []
+        for level in range(COPC_LEVELS + 1, DEPTH_MAX_LEVEL + 1):
+            pts = r.query(level=level)
+            if len(pts) == 0:
+                break
+            levels.append((level, day_counts(np.asarray(pts.gps_time), _ground(pts))))
+            if file_day_level(levels[-1:], rec["file_day"]):
+                break
+        hit = file_day_level(levels, rec["file_day"])
+        rows.append({"tile": tid, "key": rec.get("key"), "etag": f.head["etag"], "file_day": rec["file_day"],
+                     "sampled_first_day": min(rec["point_days"]), "levels_read": [lv for lv, _ in levels],
+                     "file_day_level": hit[0] if hit else None, "file_day_points": hit[1] if hit else 0,
+                     "file_day_ground_points": hit[2] if hit else 0, "bytes_read": f.bytes_read})
+        print(json.dumps(rows[-1]), flush=True)
+    out = WORK_DIR / "file_day_depth.json"
+    out.write_text(json.dumps({"checked": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                               "rule": (f"COPC levels {COPC_LEVELS + 1}..{DEPTH_MAX_LEVEL} read in turn until the "
+                                        "tile's file-name day appears among all points"),
+                               "tiles": rows}, indent=1))
+    print("wrote", out)
+    return 0
+
+
+def file_day_depth_summary(after: Sequence[str], path: Path) -> dict | None:
+    """The ``depth`` results for the tiles whose sampled points start after the file-name day (None if not run)."""
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text())
+    rows = [r for r in data["tiles"] if r["tile"] in set(after)]
+    return {"checked": data["checked"], "rule": data["rule"], "tiles": rows,
+            "file_day_found": sum(r["file_day_level"] is not None for r in rows),
+            "not_checked": sorted(set(after) - {r["tile"] for r in rows}),
+            "not_found": sorted(r["tile"] for r in rows if r["file_day_level"] is None)}
+
+
 # -- analysis ---------------------------------------------------------------------
 
 def ast_day(adjusted_gps_seconds: float) -> date:
@@ -1545,7 +1615,7 @@ def analyze(args) -> int:
                 "Roll, pitch and scanner scale are optimized during the calibration process until the relative accuracy is met.",
                 "Relative Swath Accuracy <= 6 cm and <= 8 cm RMSDz within swath overlap.",
                 "Actual NVA accuracy was found to be RMSEz = 9.7 cm, equating to +/- 19.0 cm at 95% confidence level. "
-                "[Table 3, raw swaths at 125 non-vegetated checkpoints: mean -0.011, median -0.023, std dev 0.097, min -0.254, max 0.467 m]"],
+                + "[Table 3, raw swaths at 125 non-vegetated checkpoints: mean -0.011, median -0.023, std dev 0.097, min -0.254, max 0.467 m]"],
             "noaa_metadata": NOAA_METADATA, "noaa_metadata_etag": cat.get("noaa_metadata_etag"),
             "noaa_metadata_statements": [
                 "gml:TimePeriod (description '| Currentness: Ground Condition'): beginPosition 2015-09-19, endPosition 2017-03-16",
@@ -1582,6 +1652,8 @@ def analyze(args) -> int:
         "tiles_common": {k: sorted({t.get(k) for t in tiles}, key=str) for k in TILE_COMMON},
         "summary": result,
         "copies": copies,
+        "file_day_depth": file_day_depth_summary(result["file_day_check"]["first_point_day_after_file_day"],
+                                                 WORK_DIR / "file_day_depth.json"),
         "files": {"segments.json": f"the {len(segs)} segments, columns {list(SEGMENT_COLUMNS)} (day, campaign, lift and cell are recomputed with annotate)",
                   "pairs.json": "same-place pairs [a, b, shared cells, gap_m]: a and b index segments.json, gap = median(cell median a - b)",
                   "scan.json": f"per segment with scan-angle bins: [segment index, then [points, median_m] per bin {list(SCAN_LABELS)}]",
@@ -1626,10 +1698,12 @@ def main(argv=None) -> int:
     f.add_argument("--workers", type=int, default=0, help="threads (default 6 for noaa, 3 for usgs)")
     f.add_argument("--limit", type=int, default=0)
     f.add_argument("--only", default="", help="comma-separated tile ids to fetch (of the chosen ones)")
+    d = sub.add_parser("depth", help="read deeper COPC levels of tiles whose sampled points start after their file-name day")
+    d.add_argument("--only", default="", help="comma-separated tile ids (default: every such tile in the cache)")
     a = sub.add_parser("analyze", help="write the receipt from the cached tiles")
     a.add_argument("--out", default="")
     args = ap.parse_args(argv)
-    return fetch(args) if args.cmd == "fetch" else analyze(args)
+    return {"fetch": fetch, "depth": depth, "analyze": analyze}[args.cmd](args)
 
 
 if __name__ == "__main__":

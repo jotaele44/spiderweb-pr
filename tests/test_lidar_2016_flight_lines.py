@@ -519,7 +519,7 @@ def test_range_reads_retry_a_body_cut_off_part_way(monkeypatch) -> None:
         calls.append(rng)
         return Resp(bytes(range(10))[rng[0]:rng[1] + 1], cut=len(calls) == 1)
 
-    f = object.__new__(mod.RangeFile)
+    f = mod.RangeFile.__new__(mod.RangeFile)     # no __init__, so no request; object.__new__ is refused for io types on 3.11
     f.url = "https://example.invalid/x.copc.laz"
     monkeypatch.setattr(f, "_open", fake_open, raising=False)
     monkeypatch.setattr(mod.time, "sleep", lambda s: None)
@@ -566,3 +566,29 @@ def test_source_id_blocks_and_height_bands() -> None:
     out = mod._groups(segs, ["1000-1999", "1000-1999", "0-999"])
     assert [g["group"] for g in out] == ["0-999", "1000-1999"]
     assert out[1] == {"group": "1000-1999", "segments": 2, "days": 2, "tiles": 1, "median_m": -0.2, "p10_p90_m": [-0.28, -0.12]}
+
+
+def test_file_day_level_is_the_first_level_holding_the_day() -> None:
+    levels = [(3, {"2016-02-25": [100, 40]}), (4, {"2016-02-24": [7, 0], "2016-02-25": [90, 30]}),
+              (5, {"2016-02-24": [20, 3]})]
+    assert mod.file_day_level(levels, "2016-02-24") == [4, 7, 0]
+    assert mod.file_day_level(levels, "2015-09-19") is None
+    assert mod.file_day_level([(3, {"2016-02-24": [0, 0]})], "2016-02-24") is None
+
+
+def test_depth_summary_keeps_only_tiles_still_after_their_file_day(tmp_path: Path) -> None:
+    import json
+
+    tiles = [{"tile": "A", "file_day": "2016-02-24", "point_days": {"2016-02-25": [1, 1]}},
+             {"tile": "B", "file_day": "2015-09-19", "point_days": {"2015-09-19": [1, 0], "2016-02-18": [5, 2]}},
+             {"tile": "C", "file_day": "2015-09-19", "point_days": {"2015-10-04": [3, 1]}},
+             {"tile": "D", "file_day": None, "point_days": {"2016-03-01": [3, 1]}}]
+    after = mod.first_day_after_file_day(tiles)
+    assert after == ["A", "C"]
+    assert mod.file_day_depth_summary(after, tmp_path / "missing.json") is None
+    path = tmp_path / "depth.json"
+    path.write_text(json.dumps({"checked": "t", "rule": "r", "tiles": [
+        {"tile": "A", "file_day_level": 3}, {"tile": "Z", "file_day_level": 3}]}))
+    out = mod.file_day_depth_summary(after, path)
+    assert [r["tile"] for r in out["tiles"]] == ["A"]
+    assert out["file_day_found"] == 1 and out["not_checked"] == ["C"] and out["not_found"] == []
