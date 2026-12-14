@@ -97,6 +97,17 @@ try:
 except Exception as exc:  # noqa: BLE001 — log and keep serving
     log.warning("ERI imagery routes unavailable: %s", exc)
 
+# Base-map tiles through a disk cache (/basemap/{z}/{x}/{y}.png), so a desktop
+# install can show areas it has already viewed with no network. Only the
+# desktop build points the map at it (desktop/config.py); elsewhere the route
+# is simply unused.
+try:
+    from server.backend.basemap_tiles import router as _basemap_router
+
+    app.include_router(_basemap_router)
+except Exception as exc:  # noqa: BLE001 — log and keep serving
+    log.warning("Base-map tile routes unavailable: %s", exc)
+
 # Inland and Off-Shore Access Point registries (/v1/access-points/*), read-only.
 # Guarded the same way: these routes must never take the rest of the API down.
 try:

@@ -348,7 +348,11 @@ is a defect today — each is documented as intentional in
   was defined in `config.ts` but unused until `spatial/config/regionalScene.ts`
   was wired to it alongside the NOAA imagery work. The default remains
   `tile.openstreetmap.org`. Fonts were self-hosted during the offline hardening;
-  tiles were not. Bundling or caching tiles is the remaining offline gap. The
+  tiles were not. The desktop build now sets `VITE_TILE_URL` to the backend's
+  `/basemap/{z}/{x}/{y}.png` (`server/backend/basemap_tiles.py`), which keeps
+  every tile it fetches on disk, so areas already viewed draw offline. Dev and
+  server builds still load OpenStreetMap directly, and no tiles are bundled or
+  pre-fetched: an area never viewed online is still blank offline. The
   NOAA aerial imagery layer has the same dependency and more: a tile not yet in
   the backend's disk cache is rendered from GeoTIFFs in the public
   `noaa-eri-pds` bucket, so it needs both the backend and the network. Tiles

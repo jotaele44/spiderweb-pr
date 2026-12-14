@@ -10,6 +10,13 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Added
+- **Offline base map in the desktop app.** `GET /basemap/{z}/{x}/{y}.png`
+  (`server/backend/basemap_tiles.py`) serves base-map tiles from a disk cache
+  and fetches each from OpenStreetMap once on a miss; the desktop build points
+  the map at it, so areas viewed online are drawn again offline. Budget
+  `BASEMAP_TILE_CACHE_MAX_BYTES` (default 300 MiB). Zooms 0-6 worldwide, 7-19
+  for the Puerto Rico / USVI region only; no bulk pre-fetch. Dev and server
+  builds are unchanged. `DiskTileCache` now also holds a non-ERI namespace.
 - **Layer tree driven by the layer catalog.** The Spatial module's layer
   control lists every layer `GET /gis/catalog` serves as GeoJSON, grouped by
   category, instead of five hard-coded ones (`server/frontend/src/spatial/layers/`).
