@@ -113,6 +113,21 @@ def tile_allowed(z: int, x: int, y: int) -> bool:
     return west < r_east and east > r_west and south < r_north and north > r_south
 
 
+def upstream_url(template: str, z: int, x: int, y: int) -> str:
+    """The upstream URL of one tile, from the fixed template and three numbers.
+
+    Checked here as well as in the route, so no caller can build a request for
+    a tile this module does not serve. The numbers are written as plain decimal
+    digits: nothing from a request can reach the host or add a path segment.
+    """
+    if not tile_allowed(z, x, y):
+        raise ValueError("tile outside the served zoom range or region")
+    digits = [str(int(value)) for value in (z, x, y)]
+    if not all(part.isdecimal() for part in digits):
+        raise ValueError("tile coordinates must be non-negative integers")
+    return template.format(z=digits[0], x=digits[1], y=digits[2])
+
+
 def fetch_upstream(url: str, user_agent: str = DEFAULT_USER_AGENT) -> bytes:
     """One tile from the upstream. Raises on anything but a PNG of sane size."""
     request = Request(
@@ -162,7 +177,7 @@ class BasemapTileService:
                 if cached is not None:
                     return cached, True
                 try:
-                    data = self._fetch(self.template.format(z=z, x=x, y=y))
+                    data = self._fetch(upstream_url(self.template, z, x, y))
                 except Exception as exc:  # noqa: BLE001 - offline, refused, not a tile
                     # Coordinates are not logged: they come from the request.
                     log.info("base-map upstream unavailable (%s)", type(exc).__name__)

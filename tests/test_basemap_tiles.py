@@ -126,6 +126,20 @@ def test_tiles_outside_the_zoom_range_or_region_never_reach_upstream(tmp_path, z
     assert upstream.urls == []
 
 
+def test_the_service_itself_refuses_to_build_a_url_for_an_unserved_tile(tmp_path):
+    upstream = Upstream()
+    _, service = make_client(tmp_path, upstream)
+    with pytest.raises(bm.UpstreamUnavailable):
+        service.tile(10, 512, 340)  # over Europe, reached without the route's check
+    assert upstream.urls == []
+    with pytest.raises(ValueError):
+        bm.upstream_url(bm.DEFAULT_UPSTREAM, 3, -1, 0)
+    assert (
+        bm.upstream_url(bm.DEFAULT_UPSTREAM, *SAN_JUAN)
+        == "https://tile.openstreetmap.org/10/323/458.png"
+    )
+
+
 def test_low_zooms_are_served_worldwide(tmp_path):
     upstream = Upstream()
     client, _ = make_client(tmp_path, upstream)
