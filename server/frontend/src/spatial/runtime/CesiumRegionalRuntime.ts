@@ -286,6 +286,13 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     };
   }
 
+  setInsets(): void {
+    // Accepted for interface parity and ignored: the regional 3D camera frames
+    // a ground point by pitch and height, and has no screen-space offset to
+    // apply. A 3D flight therefore centres on the whole viewport, not on the
+    // area left uncovered by overlays.
+  }
+
   resize(): void {
     this.viewer?.resize();
   }
