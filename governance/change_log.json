@@ -243,6 +243,17 @@
         "CHANGELOG.md",
         "evidence/access_points/real_survey/2026-12-09-gmrt/"
       ]
+    },
+    {
+      "date": "2026-12-14",
+      "summary": "Added two entity types (infrastructure_facility, infrastructure_component) to schemas/federation_entity.schema.json and one relationship type (located_at) to schemas/federation_relationship.schema.json, at aguayluz-pr's request for a place to bind its PR-IOM component registry to facilities. Additive: the golden package still validates and no exporter emits the new types. No export lane, no federation.json or export_canonical change, so no compatibility receipt is needed; the hub's schemas leave entity_type free and are unchanged. Rules for a future lane (a foreign id kept verbatim, located_at as CANDIDATE_NOT_IDENTITY, a name match is not identity) are in docs/ARCHITECTURE.md.",
+      "files": [
+        "schemas/federation_entity.schema.json",
+        "schemas/federation_relationship.schema.json",
+        "tests/test_federation_infrastructure_types.py",
+        "docs/ARCHITECTURE.md",
+        "governance/change_log.json"
+      ]
     }
   ]
 }

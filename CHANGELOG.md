@@ -10,6 +10,11 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Added
+- **Infrastructure types in the producer federation schemas.** Entity types
+  `infrastructure_facility` and `infrastructure_component`, and relationship
+  type `located_at`, at aguayluz-pr's request. Additive: nothing emits them
+  yet, and the golden package and hub schemas are unchanged. Rules for a future
+  lane are in `docs/ARCHITECTURE.md`.
 - **Site markers and municipio outlines in the 3D view.** The Cesium regional
   view showed only its base. It now draws the sites the marker toggles allow
   and, while Municipios is on, the municipio outlines
