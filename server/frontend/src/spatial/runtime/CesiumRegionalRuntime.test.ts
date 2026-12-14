@@ -61,7 +61,20 @@ const h = vi.hoisted(() => {
       render: vi.fn(),
     };
     readonly imageryLayers = { addImageryProvider: vi.fn() };
-    readonly entities = { add: vi.fn() };
+    /** Entities currently in the scene, as the option objects they were added with. */
+    readonly entityList: Record<string, unknown>[] = [];
+    readonly entities = {
+      add: vi.fn((options: Record<string, unknown>) => {
+        this.entityList.push(options);
+        return options;
+      }),
+      remove: vi.fn((entity: Record<string, unknown>) => {
+        const index = this.entityList.indexOf(entity);
+        if (index < 0) return false;
+        this.entityList.splice(index, 1);
+        return true;
+      }),
+    };
     readonly camera = { setView: vi.fn(), flyTo: vi.fn(), position: { fake: "camera-position" } };
     readonly canvas = { clientWidth: 390, clientHeight: 499 };
     readonly resize = vi.fn();
@@ -109,7 +122,15 @@ vi.mock("cesium", () => {
     GridImageryProvider: class {},
     Rectangle: { fromDegrees: () => ({}) },
     Cartesian2: class {},
-    Cartesian3: { fromDegrees: () => ({}) },
+    Cartesian3: {
+      fromDegrees: (lng: number, lat: number) => ({ lng, lat }),
+      fromDegreesArray: (values: number[]) => values,
+      fromDegreesArrayHeights: (values: number[]) => values,
+    },
+    DistanceDisplayCondition: class {
+      constructor(readonly near: number, readonly far: number) {}
+    },
+    HeightReference: { CLAMP_TO_GROUND: 1 },
     Cartographic: { fromCartesian: () => ({ longitude: 0, latitude: 0, height: 450_000 }) },
     LabelStyle: { FILL_AND_OUTLINE: 0 },
     Math: { toRadians: (degrees: number) => degrees, toDegrees: (radians: number) => radians },
@@ -522,5 +543,81 @@ describe("CesiumRegionalRuntime camera framing", () => {
     expect(h.viewCenterOnGround).toHaveBeenCalledWith(expect.anything(), 390, 499);
     expect(view.center).toEqual([-66.1, 18.3]);
     expect(view.zoom).toBeCloseTo(Math.log2(40_000_000 / 450_000), 5);
+  });
+});
+
+describe("CesiumRegionalRuntime overlays", () => {
+  const sites = [
+    { id: "s1", name: "Site One", lng: -66.1, lat: 18.4, tone: "anomaly" as const },
+    { id: "s2", name: "Site Two", lng: -66.6, lat: 18.0, tone: "default" as const },
+  ];
+  const boundaries: [number, number][][] = [[[-66, 18], [-65, 18], [-65, 19], [-66, 18]]];
+  const overlayEntities = (viewer: InstanceType<typeof h.FakeViewer>) =>
+    viewer.entityList.filter((entity) => "polyline" in entity || String(entity.id).startsWith("site:"));
+
+  it("draws a clamped marker with a label per site and a ground line per boundary", async () => {
+    const { runtime, viewer } = await start();
+    const before = viewer.entityList.length;
+    runtime.setOverlays({ sites, boundaries });
+    expect(viewer.entityList.length).toBe(before + 3);
+    const marker1 = viewer.entityList.find((entity) => entity.id === "site:s1");
+    expect(marker1).toMatchObject({
+      name: "Site One",
+      position: { lng: -66.1, lat: 18.4 },
+      point: { heightReference: 1, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+      label: { text: "Site One" },
+    });
+    // Google tiles are the ground here (the globe is hidden), so the line is draped on them.
+    expect(viewer.scene.globe.show).toBe(false);
+    const line = viewer.entityList.find((entity) => "polyline" in entity);
+    expect(line).toMatchObject({ polyline: { positions: [-66, 18, -65, 18, -65, 19, -66, 18], clampToGround: true } });
+    expect(viewer.scene.requestRender).toHaveBeenCalled();
+  });
+
+  it("draws boundaries as flat lines above the grid globe, and redraws them when Google falls back to it", async () => {
+    h.state.token = "";
+    const grid = await start();
+    grid.runtime.setOverlays({ sites: [], boundaries });
+    expect(grid.viewer.entityList.find((entity) => "polyline" in entity)).toMatchObject({
+      polyline: { positions: [-66, 18, 60, -65, 18, 60, -65, 19, 60, -66, 18, 60], clampToGround: false },
+    });
+
+    h.state.token = "test-token";
+    h.createGoogle.mockRejectedValue(new Error("no tiles"));
+    const google = await start();
+    google.runtime.setOverlays({ sites, boundaries });
+    await vi.advanceTimersByTimeAsync(TIMEOUT_MS);
+    expect(marker(google.container)).toBe("grid-fallback");
+    const lines = google.viewer.entityList.filter((entity) => "polyline" in entity);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({ polyline: { clampToGround: false } });
+    expect(google.viewer.entityList.filter((entity) => String(entity.id).startsWith("site:"))).toHaveLength(2);
+  });
+
+  it("replaces the previous overlays instead of adding to them, and leaves the scene's own entities", async () => {
+    const { runtime, viewer } = await start();
+    const own = [...viewer.entityList];
+    runtime.setOverlays({ sites, boundaries });
+    runtime.setOverlays({ sites: [sites[1]], boundaries: [] });
+    expect(overlayEntities(viewer).map((entity) => entity.id)).toEqual(["site:s2"]);
+    runtime.setOverlays({ sites: [], boundaries: [] });
+    expect(viewer.entityList).toEqual(own);
+  });
+
+  it("draws overlays handed over before the viewer exists, and again after a re-initialize", async () => {
+    const { CesiumRegionalRuntime } = await import("./CesiumRegionalRuntime");
+    const runtime = new CesiumRegionalRuntime();
+    runtime.setOverlays({ sites, boundaries: [] });
+    await runtime.initialize(document.createElement("div"), CONFIG);
+    const first = h.state.viewers[h.state.viewers.length - 1];
+    expect(overlayEntities(first)).toHaveLength(2);
+
+    runtime.destroy();
+    runtime.setOverlays({ sites: [sites[0]], boundaries: [] }); // no viewer: must not throw
+    await runtime.initialize(document.createElement("div"), CONFIG);
+    const second = h.state.viewers[h.state.viewers.length - 1];
+    expect(second).not.toBe(first);
+    expect(overlayEntities(second).map((entity) => entity.id)).toEqual(["site:s1"]);
+    expect(second.entities.remove).not.toHaveBeenCalled(); // nothing stale carried over from the destroyed viewer
   });
 });

@@ -32,13 +32,15 @@ import type { SpatialRuntimeMode } from "../spatial/runtime/RuntimeFactory";
 import { useSpatialTools, SpatialToolsPanel } from "./SpatialToolsPanel";
 import { GisViewerControls, useGisViewer } from "./GisViewerControls";
 import { createGisClient } from "../spatial/gis/gisApi";
+import { BUILTIN_LAYER_DEFS, addPaintLayers, groupLayers, layerDefs, removePaintLayers, sourceIdFor, type LayerDef } from "../spatial/layers/layerAdapter";
+import { LayerTree, layerStatusText, type LayerStatus } from "../spatial/layers/LayerTree";
 
-type PolygonLayerKey = "municipios" | "tracts" | "places" | "barrios";
-type PointLayerKey = "gazetteer_pr_domestic_names";
+import { boundaryLines, type SceneLine, type SceneSite } from "../spatial/runtime/sceneOverlays";
+
+export { layerStatusText };
+export type { LayerStatus };
+
 type MarkerLayerKey = "contracts" | "infrastructure" | "sensitive" | "anomaly";
-type BackendLayerKey = PolygonLayerKey | PointLayerKey;
-type LayerKey = MarkerLayerKey | BackendLayerKey;
-export type LayerStatus = "idle" | "loading" | "source-ready" | "loaded" | "error";
 
 interface DensityEnvelope {
   byGeoid: Record<string, number>;
@@ -102,40 +104,6 @@ export function densityStatusText(enabled: boolean, state: DensityLoadState) {
   return "empty source";
 }
 
-interface PolygonLayerConfig {
-  fillOpacity: number;
-  lineColor: string;
-  fillColor: string;
-  defaultOn: boolean;
-  label: string;
-}
-
-const POLYGON_LAYERS: Record<PolygonLayerKey, PolygonLayerConfig> = {
-  municipios: { fillOpacity: 0.08, fillColor: "#4dc4d6", lineColor: "#4dc4d6", defaultOn: true, label: "Municipios" },
-  tracts:     { fillOpacity: 0.04, fillColor: "#f4b740", lineColor: "#f4b740", defaultOn: false, label: "Census tracts" },
-  places:     { fillOpacity: 0.05, fillColor: "#a07cff", lineColor: "#a07cff", defaultOn: false, label: "Places" },
-  barrios:    { fillOpacity: 0.04, fillColor: "#6f7782", lineColor: "#6f7782", defaultOn: false, label: "Barrios" },
-};
-
-const POLYGON_LAYER_KEYS = Object.keys(POLYGON_LAYERS) as PolygonLayerKey[];
-
-interface PointLayerConfig {
-  color: string;
-  radius: number;
-  defaultOn: boolean;
-  label: string;
-}
-
-// Rendered as a native GL circle layer, not maplibregl.Marker DOM elements
-// (the pattern MarkerLayerKey/site markers below use): at ~2,000 features,
-// one DOM node per point would be a real rendering-performance regression.
-const POINT_LAYERS: Record<PointLayerKey, PointLayerConfig> = {
-  gazetteer_pr_domestic_names: { color: "#5eead4", radius: 2.5, defaultOn: false, label: "Natural features" },
-};
-
-const POINT_LAYER_KEYS = Object.keys(POINT_LAYERS) as PointLayerKey[];
-const BACKEND_LAYER_KEYS: BackendLayerKey[] = [...POLYGON_LAYER_KEYS, ...POINT_LAYER_KEYS];
-
 // AWS's free public Terrarium elevation tiles — no API key, same free-public-tile
 // precedent as the OSM basemap and already proven in aguayluz-pr/ovnis-pr/skywatcher-pr.
 // This is MapLibre-side raster-dem hillshade only; Cesium's real GEBCO-based terrain
@@ -151,77 +119,8 @@ const MARKER_LABELS: Record<MarkerLayerKey, string> = {
   anomaly: "Anomalies",
 };
 
-function isPolygonKey(key: LayerKey): key is PolygonLayerKey {
-  return key in POLYGON_LAYERS;
-}
-function isPointKey(key: LayerKey): key is PointLayerKey {
-  return key in POINT_LAYERS;
-}
-function isBackendKey(key: LayerKey): key is BackendLayerKey {
-  return (BACKEND_LAYER_KEYS as string[]).includes(key);
-}
-function layerLabel(key: LayerKey): string {
-  if (isPolygonKey(key)) return POLYGON_LAYERS[key].label;
-  if (isPointKey(key)) return POINT_LAYERS[key].label;
-  return MARKER_LABELS[key];
-}
-
-export function layerStatusText(enabled: boolean, status?: LayerStatus): string {
-  if (!enabled) return "off";
-  if (status === "loading") return "loading…";
-  if (status === "source-ready") return "source ready";
-  if (status === "loaded") return "rendered";
-  if (status === "error") return "error";
-  return "on";
-}
-
-function addPolygonPaintLayers(
-  map: maplibregl.Map,
-  key: PolygonLayerKey,
-  sourceId: string,
-  sourceLayer?: string,
-) {
-  const cfg = POLYGON_LAYERS[key];
-  const common = sourceLayer ? { source: sourceId, "source-layer": sourceLayer } : { source: sourceId };
-  map.addLayer({
-    id: `${sourceId}-fill`,
-    type: "fill",
-    ...common,
-    paint: { "fill-color": cfg.fillColor, "fill-opacity": cfg.fillOpacity },
-  });
-  map.addLayer({
-    id: `${sourceId}-line`,
-    type: "line",
-    ...common,
-    layout: { "line-join": "round", "line-cap": "round" },
-    paint: { "line-color": cfg.lineColor, "line-width": 0.8, "line-opacity": 0.6 },
-  });
-}
-
-function removePolygonPaintLayers(map: maplibregl.Map, sourceId: string) {
-  if (map.getLayer(`${sourceId}-line`)) map.removeLayer(`${sourceId}-line`);
-  if (map.getLayer(`${sourceId}-fill`)) map.removeLayer(`${sourceId}-fill`);
-}
-
-function addCirclePaintLayer(map: maplibregl.Map, key: PointLayerKey, sourceId: string) {
-  const cfg = POINT_LAYERS[key];
-  map.addLayer({
-    id: `${sourceId}-circle`,
-    type: "circle",
-    source: sourceId,
-    paint: {
-      "circle-radius": cfg.radius,
-      "circle-color": cfg.color,
-      "circle-opacity": 0.75,
-      "circle-stroke-color": "#0b1220",
-      "circle-stroke-width": 0.5,
-    },
-  });
-}
-
-function removeCirclePaintLayer(map: maplibregl.Map, sourceId: string) {
-  if (map.getLayer(`${sourceId}-circle`)) map.removeLayer(`${sourceId}-circle`);
-}
+const MARKER_LAYER_KEYS = Object.keys(MARKER_LABELS) as MarkerLayerKey[];
+const MUNICIPIOS = BUILTIN_LAYER_DEFS[0];
 
 function useGeoJsonLayer(opts: {
   mapRef: React.MutableRefObject<maplibregl.Map | null>;
@@ -375,46 +274,35 @@ function useVectorTileLayer(opts: {
   }, [mapRef, ready, sourceId, martinSourceId, sourceLayer, isOn, promoteId]);
 }
 
-function usePolygonLayer(
-  mapRef: React.MutableRefObject<maplibregl.Map | null>,
-  ready: boolean,
-  key: PolygonLayerKey,
-  isOn: boolean,
-  onStatus: (status: LayerStatus) => void,
-  promoteId?: string,
-) {
-  const sourceId = `geo-${key}`;
+/**
+ * One catalog layer on the 2D map, mounted only while it is switched on. Any
+ * number of these can be on at once, which a fixed list of hooks could not do.
+ * Rendered as native GL layers, not DOM markers: a point layer of a few
+ * thousand features would be a real rendering cost as one element each.
+ */
+function GeoJsonMapLayer({
+  mapRef,
+  ready,
+  def,
+  onStatus,
+}: {
+  mapRef: React.MutableRefObject<maplibregl.Map | null>;
+  ready: boolean;
+  def: LayerDef;
+  onStatus: (layerId: string, status: LayerStatus) => void;
+}) {
+  const sourceId = sourceIdFor(def.id);
   useGeoJsonLayer({
     mapRef,
     ready,
     sourceId,
-    url: `${API_BASE}/geo/${key}.geojson`,
-    isOn,
-    onStatus,
-    promoteId,
-    addLayers: (map: maplibregl.Map, id: string) => addPolygonPaintLayers(map, key, id),
-    removeLayers: (map: maplibregl.Map) => removePolygonPaintLayers(map, sourceId),
+    url: `${API_BASE}${def.path}`,
+    isOn: true,
+    onStatus: (status) => onStatus(def.id, status),
+    addLayers: (map, id) => addPaintLayers(map, def, id),
+    removeLayers: (map) => removePaintLayers(map, sourceId),
   });
-}
-
-function usePointLayer(
-  mapRef: React.MutableRefObject<maplibregl.Map | null>,
-  ready: boolean,
-  key: PointLayerKey,
-  isOn: boolean,
-  onStatus: (status: LayerStatus) => void,
-) {
-  const sourceId = `geo-${key}`;
-  useGeoJsonLayer({
-    mapRef,
-    ready,
-    sourceId,
-    url: `${API_BASE}/geo/${key}.geojson`,
-    isOn,
-    onStatus,
-    addLayers: (map: maplibregl.Map, id: string) => addCirclePaintLayer(map, key, id),
-    removeLayers: (map: maplibregl.Map) => removeCirclePaintLayer(map, sourceId),
-  });
+  return null;
 }
 
 /**
@@ -496,7 +384,7 @@ export function SpatialIntelligence({
     ready: mapReady && activeMode === "maplibre",
   });
   const densityGeoidsRef = useRef<Set<string>>(new Set());
-  const [layerStatus, setLayerStatus] = useState<Partial<Record<BackendLayerKey, LayerStatus>>>({});
+  const [layerStatus, setLayerStatus] = useState<Record<string, LayerStatus | undefined>>({});
   const panels = useOverlayLayout("spiderweb_overlay_panels", SPATIAL_PANEL_IDS, {
     exclusive: compact,
     legacyCollapsedKeys: LEGACY_PANEL_KEYS,
@@ -505,23 +393,30 @@ export function SpatialIntelligence({
   const dockRef = useRef<HTMLDivElement>(null);
   // What the launcher and the dock cover, on top of the workbench chrome.
   const [toolInsets, setToolInsets] = useState({ top: 0, right: 0, bottom: 0 });
-  const [layers, setLayers] = useState<Record<LayerKey, boolean>>(() => ({
+  const [markerLayers, setMarkerLayers] = useState<Record<MarkerLayerKey, boolean>>({
     contracts: true,
     infrastructure: true,
     sensitive: true,
     anomaly: true,
-    ...(Object.fromEntries(
-      POLYGON_LAYER_KEYS.map((k) => [k, POLYGON_LAYERS[k].defaultOn]),
-    ) as Record<PolygonLayerKey, boolean>),
-    ...(Object.fromEntries(
-      POINT_LAYER_KEYS.map((k) => [k, POINT_LAYERS[k].defaultOn]),
-    ) as Record<PointLayerKey, boolean>),
-  }));
+  });
+  // Catalog layers by id. Only the built-in ones have an entry until toggled;
+  // a missing entry is off.
+  const [layers, setLayers] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(BUILTIN_LAYER_DEFS.map((def) => [def.id, def.defaultOn])),
+  );
 
-  const setStatus = (key: BackendLayerKey) => (status: LayerStatus) =>
-    setLayerStatus((prev) => (prev[key] === status ? prev : { ...prev, [key]: status }));
+  const setStatus = useCallback(
+    (key: string, status: LayerStatus) =>
+      setLayerStatus((prev) => (prev[key] === status ? prev : { ...prev, [key]: status })),
+    [],
+  );
+  const setMunicipiosStatus = (status: LayerStatus) => setStatus("municipios", status);
 
+  // Municipios is the one layer with two deliveries (Martin vector tiles or
+  // GeoJSON) and a GEOID feature-state key for the density overlay, so it
+  // keeps its own wiring; every other layer goes through GeoJsonMapLayer.
   const municipiosViaMartin = MUNICIPIOS_DELIVERY === "martin";
+  const municipiosOn = layers.municipios ?? false;
 
   useVectorTileLayer({
     mapRef,
@@ -529,31 +424,24 @@ export function SpatialIntelligence({
     sourceId: "mvt-municipios",
     martinSourceId: "municipios",
     sourceLayer: "municipios",
-    isOn: layers.municipios && municipiosViaMartin,
-    onStatus: setStatus("municipios"),
+    isOn: municipiosOn && municipiosViaMartin,
+    onStatus: setMunicipiosStatus,
     promoteId: "GEOID",
-    addLayers: (map, sourceId, sourceLayer) => addPolygonPaintLayers(map, "municipios", sourceId, sourceLayer),
-    removeLayers: (map) => removePolygonPaintLayers(map, "mvt-municipios"),
+    addLayers: (map, sourceId, sourceLayer) => addPaintLayers(map, MUNICIPIOS, sourceId, sourceLayer),
+    removeLayers: (map) => removePaintLayers(map, "mvt-municipios"),
   });
-  usePolygonLayer(
+  useGeoJsonLayer({
     mapRef,
-    mapReady,
-    "municipios",
-    layers.municipios && !municipiosViaMartin,
-    setStatus("municipios"),
-    "GEOID",
-  );
+    ready: mapReady,
+    sourceId: "geo-municipios",
+    url: `${API_BASE}${MUNICIPIOS.path}`,
+    isOn: municipiosOn && !municipiosViaMartin,
+    onStatus: setMunicipiosStatus,
+    promoteId: "GEOID",
+    addLayers: (map, id) => addPaintLayers(map, MUNICIPIOS, id),
+    removeLayers: (map) => removePaintLayers(map, "geo-municipios"),
+  });
   const municipiosSourceId = municipiosViaMartin ? "mvt-municipios" : "geo-municipios";
-  usePolygonLayer(mapRef, mapReady, "tracts", layers.tracts, setStatus("tracts"));
-  usePolygonLayer(mapRef, mapReady, "places", layers.places, setStatus("places"));
-  usePolygonLayer(mapRef, mapReady, "barrios", layers.barrios, setStatus("barrios"));
-  usePointLayer(
-    mapRef,
-    mapReady,
-    "gazetteer_pr_domestic_names",
-    layers.gazetteer_pr_domestic_names,
-    setStatus("gazetteer_pr_domestic_names"),
-  );
 
   // Map lifecycle (init/destroy/basemap-error) lives in useSpatialRuntime; this
   // effect owns the markers, including their teardown. `mapReady` is in the
@@ -572,10 +460,10 @@ export function SpatialIntelligence({
         .reduce((sum, c) => sum + c.amount, 0);
       const anomaly = data.anomalies.find((a) => a.siteId === site.id);
       const visible =
-        (layers.sensitive && (site.sensitive ?? false)) ||
-        (layers.infrastructure && !!site.infrastructure_class) ||
-        (layers.contracts && contractTotal > 0) ||
-        (layers.anomaly && !!anomaly);
+        (markerLayers.sensitive && (site.sensitive ?? false)) ||
+        (markerLayers.infrastructure && !!site.infrastructure_class) ||
+        (markerLayers.contracts && contractTotal > 0) ||
+        (markerLayers.anomaly && !!anomaly);
       if (!visible) return;
       const el = document.createElement("button");
       el.type = "button";
@@ -595,8 +483,8 @@ export function SpatialIntelligence({
       el.onclick = () => {
         if (spatialToolActiveRef.current) return;
         setSelection({
-          kind: anomaly && layers.anomaly ? "anomaly" : "site",
-          id: anomaly && layers.anomaly ? anomaly.id : site.id,
+          kind: anomaly && markerLayers.anomaly ? "anomaly" : "site",
+          id: anomaly && markerLayers.anomaly ? anomaly.id : site.id,
         });
       };
       const marker = new maplibregl.Marker({ element: el })
@@ -609,7 +497,56 @@ export function SpatialIntelligence({
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];
     };
-  }, [data, layers, setSelection, mapRef, mapReady]);
+  }, [data, markerLayers, setSelection, mapRef, mapReady]);
+
+  // 3D view: the Cesium runtime has no raw map to draw on, so it is handed the
+  // same sites the 2D markers show (by the same marker toggles) and, while the
+  // Municipios layer is on, the municipio outlines.
+  const sceneSites = useMemo<SceneSite[]>(() => {
+    const sites: SceneSite[] = [];
+    for (const site of data.sites) {
+      const hasContracts = data.contracts.some((c) => c.site === site.id && c.amount > 0);
+      const anomaly = data.anomalies.some((a) => a.siteId === site.id);
+      const visible =
+        (markerLayers.sensitive && (site.sensitive ?? false)) ||
+        (markerLayers.infrastructure && !!site.infrastructure_class) ||
+        (markerLayers.contracts && hasContracts) ||
+        (markerLayers.anomaly && anomaly);
+      if (!visible) continue;
+      sites.push({
+        id: site.id,
+        name: site.name,
+        lng: site.lng,
+        lat: site.lat,
+        tone: anomaly ? "anomaly" : site.sensitive ? "sensitive" : "default",
+      });
+    }
+    return sites;
+  }, [data, markerLayers]);
+  const wantSceneBoundaries = activeMode === "cesium" && mapReady && municipiosOn;
+  const [sceneBoundaries, setSceneBoundaries] = useState<SceneLine[]>([]);
+  useEffect(() => {
+    if (!wantSceneBoundaries) return;
+    const controller = new AbortController();
+    fetch(`${API_BASE}${MUNICIPIOS.path}`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .then((geojson: unknown) => {
+        setSceneBoundaries(boundaryLines(geojson));
+        // Replaces whatever the 2D delivery last reported for this layer.
+        setStatus("municipios", "loaded");
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        // No boundaries is a degraded 3D view, not a broken one: markers still draw.
+        setSceneBoundaries([]);
+        setStatus("municipios", "error");
+      });
+    return () => controller.abort();
+  }, [wantSceneBoundaries, setStatus]);
+  useEffect(() => {
+    if (activeMode !== "cesium" || !mapReady) return;
+    runtimeRef.current?.setOverlays?.({ sites: sceneSites, boundaries: wantSceneBoundaries ? sceneBoundaries : [] });
+  }, [activeMode, mapReady, runtimeRef, sceneSites, sceneBoundaries, wantSceneBoundaries]);
 
   useEffect(() => {
     const runtime = runtimeRef.current;
@@ -640,19 +577,20 @@ export function SpatialIntelligence({
   // Backend GIS API (/gis/*): identify, search, polygon query/export, catalog.
   // Queries run against exactly the catalog layers switched on above.
   const gisClient = useMemo(() => createGisClient(API_BASE), []);
-  const activeBackendLayers = useMemo(
-    () => BACKEND_LAYER_KEYS.filter((key) => layers[key]),
-    [layers],
-  );
+  // Ids switched on, whether or not the catalog (which arrives through the
+  // viewer below) lists them yet.
+  const switchedOnLayers = useMemo(() => Object.keys(layers).filter((id) => layers[id]), [layers]);
   const gisSourceIdFor = useCallback(
-    (layerId: string) => (layerId === "municipios" ? municipiosSourceId : isBackendKey(layerId as LayerKey) ? `geo-${layerId}` : null),
+    (layerId: string) => (layerId === "municipios" ? municipiosSourceId : sourceIdFor(layerId)),
     [municipiosSourceId],
   );
+  // A saved view can name layers before the catalog has loaded, so ids are
+  // kept as given; an id the catalog never lists is simply never drawn.
   const applyGisLayerVisibility = useCallback((visible: Record<string, boolean>) => {
     setLayers((current) => {
       const next = { ...current };
       for (const [layerId, on] of Object.entries(visible)) {
-        if (isBackendKey(layerId as LayerKey)) next[layerId as BackendLayerKey] = on;
+        if (/^[A-Za-z0-9_]+$/.test(layerId)) next[layerId] = on;
       }
       return next;
     });
@@ -663,11 +601,28 @@ export function SpatialIntelligence({
     client: gisClient,
     producerRepo: "spiderweb-pr",
     homeView: DEFAULT_REGIONAL_SCENE_CONFIG.initialView,
-    activeLayers: activeBackendLayers,
+    activeLayers: switchedOnLayers,
     sourceIdFor: gisSourceIdFor,
     applyLayerVisibility: applyGisLayerVisibility,
   });
   const gisCatalog = gisViewer.catalog;
+  // The catalog drives the layer list once it arrives; until then, or if the
+  // backend cannot be reached, the built-in layers are all there is.
+  const catalogDefs = useMemo(() => layerDefs(gisCatalog), [gisCatalog]);
+  // Queries name only layers the catalog knows: a saved view may have switched
+  // on an id this backend does not serve, and the API rejects unknown layers.
+  const activeBackendLayers = useMemo(
+    () => catalogDefs.filter((def) => layers[def.id]).map((def) => def.id),
+    [catalogDefs, layers],
+  );
+  const layerGroups = useMemo(() => groupLayers(catalogDefs), [catalogDefs]);
+  const toggleLayer = useCallback(
+    (layerId: string) => {
+      setLayers((current) => ({ ...current, [layerId]: !current[layerId] }));
+      setLayerStatus((current) => (current[layerId] === undefined ? current : { ...current, [layerId]: undefined }));
+    },
+    [],
+  );
   const spatialToolsGis = useMemo(() => ({
     client: gisClient,
     activeLayers: () => activeBackendLayers,
@@ -911,7 +866,7 @@ export function SpatialIntelligence({
     "--map-inset-left": `${insets.left}px`,
   } as CSSProperties;
 
-  const failedLayers = BACKEND_LAYER_KEYS.filter((k) => layers[k] && layerStatus[k] === "error");
+  const failedLayers = catalogDefs.filter((def) => layers[def.id] && layerStatus[def.id] === "error");
 
   const flat = activeMode === "maplibre";
   const full = mode === "full";
@@ -921,22 +876,25 @@ export function SpatialIntelligence({
     layers: (
       <>
         <h2>Layer control</h2>
-        {(Object.entries(layers) as [LayerKey, boolean][]).map(([key, value]) => {
-          const status = isBackendKey(key) && value ? layerStatus[key] : undefined;
-          return (
-            <button
-              key={key}
-              className="navbtn"
-              data-active={value}
-              data-status={status}
-              aria-pressed={value}
-              onClick={() => setLayers((cur) => ({ ...cur, [key]: !cur[key] }))}
-            >
-              <span>{layerLabel(key)}</span>
-              <span>{layerStatusText(value, status)}</span>
-            </button>
-          );
-        })}
+        {MARKER_LAYER_KEYS.map((key) => (
+          <button
+            key={key}
+            className="navbtn"
+            data-active={markerLayers[key]}
+            aria-pressed={markerLayers[key]}
+            onClick={() => setMarkerLayers((cur) => ({ ...cur, [key]: !cur[key] }))}
+          >
+            <span>{MARKER_LABELS[key]}</span>
+            <span>{layerStatusText(markerLayers[key])}</span>
+          </button>
+        ))}
+        <LayerTree
+          groups={layerGroups}
+          layers={layers}
+          status={layerStatus}
+          drawable={flat}
+          onToggle={toggleLayer}
+        />
         {flat && layers.municipios && (
           <button
             className="navbtn"
@@ -1026,6 +984,13 @@ export function SpatialIntelligence({
             leftLabel={imagery.dataset.label}
           />
         )}
+        {/* Catalog layers draw on the map whether or not the Layers panel is open. */}
+        {flat &&
+          catalogDefs
+            .filter((def) => def.id !== "municipios" && layers[def.id])
+            .map((def) => (
+              <GeoJsonMapLayer key={def.id} mapRef={mapRef} ready={mapReady} def={def} onStatus={setStatus} />
+            ))}
         {flat && <CoordinateReadout mapRef={mapRef} ready={mapReady} />}
         {graphicsUnavailableReason && (
           <div className="map-error" role="alert">
@@ -1034,7 +999,7 @@ export function SpatialIntelligence({
         )}
         {flat && !graphicsUnavailableReason && failedLayers.length > 0 && (
           <div className="map-error" role="alert">
-            <span>Layer data unavailable — backend offline: {failedLayers.map(layerLabel).join(", ")}</span>
+            <span>Layer data unavailable — backend offline: {failedLayers.map((def) => def.title).join(", ")}</span>
           </div>
         )}
         {fallbackReason && (

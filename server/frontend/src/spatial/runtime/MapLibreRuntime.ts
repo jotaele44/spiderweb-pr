@@ -134,9 +134,10 @@ export class MapLibreRuntime implements SpatialRuntime {
 
   /**
    * MapLibreRuntime-specific escape hatch, not part of SpatialRuntime. Lets
-   * existing layer/marker code in SpatialIntelligence.tsx keep operating on
-   * the raw maplibregl.Map until it moves onto a generic layer adapter
-   * (Phase 3, alongside PMTiles delivery).
+   * the marker code in SpatialIntelligence.tsx and the layer adapter
+   * (src/spatial/layers/layerAdapter.ts) operate on the raw maplibregl.Map.
+   * The adapter draws catalog layers from GeoJSON; it is MapLibre-only, and
+   * PMTiles delivery is not part of it.
    */
   getMapLibreInstance(): maplibregl.Map | null {
     return this.map;

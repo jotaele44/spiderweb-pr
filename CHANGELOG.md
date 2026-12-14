@@ -10,6 +10,33 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Added
+- **Site markers and municipio outlines in the 3D view.** The Cesium regional
+  view showed only its base. It now draws the sites the marker toggles allow
+  and, while Municipios is on, the municipio outlines
+  (`SpatialRuntime.setOverlays`, `src/spatial/runtime/sceneOverlays.ts`). These
+  are overlays handed to the scene, not catalog bindings: every binding stays
+  `cesium_enabled: false`. No terrain, and no other catalog layers in 3D.
+- **Offline base map in the desktop app.** `GET /basemap/{z}/{x}/{y}.png`
+  (`server/backend/basemap_tiles.py`) serves base-map tiles from a disk cache
+  and fetches each from OpenStreetMap once on a miss; the desktop build points
+  the map at it, so areas viewed online are drawn again offline. Budget
+  `BASEMAP_TILE_CACHE_MAX_BYTES` (default 300 MiB). Zooms 0-6 worldwide, 7-19
+  for the Puerto Rico / USVI region only; no bulk pre-fetch. Dev and server
+  builds are unchanged. `DiskTileCache` now also holds a non-ERI namespace.
+- **Layer tree driven by the layer catalog.** The Spatial module's layer
+  control lists every layer `GET /gis/catalog` serves as GeoJSON, grouped by
+  category, instead of five hard-coded ones (`server/frontend/src/spatial/layers/`).
+  A layer with no data file on the deployment is marked "no data"; layers
+  switched on are the ones Identify and Area query use. With the backend
+  unreachable the five original layers remain. No new tile sources.
+- **Area query by current view or radius.** The Spatial tools' backend query
+  (renamed from "Polygon query" to "Area query") can now take its area from the
+  map as framed or from a radius around a clicked point, as well as a drawn
+  polygon. It uses the `bbox` and `radius` geometries `POST /gis/query` and
+  `/gis/export` already accepted; the backend is unchanged.
+- **Back and Forward move between modules.** Switching module now adds a
+  browser history entry (`useModuleRoute.ts`); the Spatial map's own URL updates
+  still replace the current entry, so panning does not fill the history.
 - **Visualization engine HTTP API and Spatial panel (off by default).** `/v1/viz/*`
   (`server/backend/viz_api.py`) renders a registered snapshot and serves the image with
   its receipt; it is mounted only when `SPIDERWEB_VIZ_ENABLED=1`. Snapshots are named by

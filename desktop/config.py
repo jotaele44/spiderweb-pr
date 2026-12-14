@@ -66,9 +66,14 @@ DEFAULT_DB = (
 # Martin server process in a desktop install, so the municipios layer must
 # use the GeoJSON delivery path (served by main.app's own /geo/*.geojson
 # route) rather than the Martin-only default used by server deployments.
+#
+# The base map goes through the app's own backend (/basemap, see
+# server/backend/basemap_tiles.py), which keeps every tile it fetches in the
+# workspace. Areas viewed once while online are then drawn with no network.
 EXTRA_BUILD_ENV = {
     "VITE_API_BASE": "",
     "VITE_MUNICIPIOS_DELIVERY": "geojson",
+    "VITE_TILE_URL": "/basemap/{z}/{x}/{y}.png",
 }
 
 # Health endpoint used to detect that the server is up.

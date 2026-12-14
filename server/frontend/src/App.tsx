@@ -12,7 +12,7 @@ import { useIsMobile, useRailOpacity } from "./lib/glassRail";
 import { Inspector } from "./components/Inspector";
 import { Timeline } from "./components/Timeline";
 import { saveLocalDataset } from './api/localDataset';
-import { formatModuleHash, parseModuleHash } from "./moduleHash";
+import { useModuleRoute } from "./useModuleRoute";
 import { NO_INSETS } from "./spatial/runtime/SpatialRuntime";
 import type { ViewInsets } from "./spatial/runtime/SpatialRuntime";
 
@@ -84,23 +84,7 @@ export default function App() {
   const [saveStatus, setSaveStatus] = useState('');
   const [saving, setSaving] = useState(false);
 
-  // A link can open a module: #mod=spatial (see moduleHash.ts). A map link
-  // without `mod` still opens the map.
-  const [moduleId, setModule] = useState<ModuleId>(
-    () => parseModuleHash(window.location.hash) ?? "command",
-  );
-  // Keep the address bar naming the open module, so it is always a shareable
-  // link. replaceState: switching tabs must not flood the back history.
-  useEffect(() => {
-    const hash = formatModuleHash(moduleId, window.location.hash);
-    if (hash !== window.location.hash) {
-      window.history.replaceState(
-        window.history.state,
-        "",
-        `${window.location.pathname}${window.location.search}${hash}`,
-      );
-    }
-  }, [moduleId]);
+  const [moduleId, setModule] = useModuleRoute();
   // Seeded defaults used to be fixture ids (anomaly A-014, INV-007, cursor
   // 2024-08-14). Against live data none of them resolve, so the app opened on
   // "Missing record", blanked the Anomaly detail pane, and parked the temporal

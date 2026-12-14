@@ -45,8 +45,20 @@ export function martinTileUrlTemplate(sourceId: string): string {
  * a packaged desktop build at a local or self-hosted tile source — fonts and the app shell can be bundled for offline use. Remote map tiles
  * and server-backed capabilities remain independent network dependencies.
  */
-export const TILE_URL: string =
-  import.meta.env.VITE_TILE_URL ?? "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+export const TILE_URL: string = absoluteTileUrl(
+  import.meta.env.VITE_TILE_URL ?? "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  typeof window === "undefined" ? "" : window.location.origin,
+);
+
+/**
+ * A tile template the map can load. The desktop build sets a same-origin path
+ * (`/basemap/{z}/{x}/{y}.png`, the backend's disk-cached base map); MapLibre
+ * wants an absolute URL, so a path is put on the page's origin. The `{z}`
+ * placeholders are kept as written, which `new URL()` would not do.
+ */
+export function absoluteTileUrl(template: string, origin: string): string {
+  return template.startsWith("/") && !template.startsWith("//") ? `${origin}${template}` : template;
+}
 
 /** Attribution shown on the base map. Override alongside `VITE_TILE_URL`. */
 export const TILE_ATTRIBUTION: string =
