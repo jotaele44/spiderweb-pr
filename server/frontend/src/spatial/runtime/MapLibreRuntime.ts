@@ -1,7 +1,8 @@
 import * as maplibregl from "maplibre-gl";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { REGIONAL_CAMERA_CONSTRAINTS } from "../config/regionalScene";
-import type { CameraView, SpatialRuntime, SpatialSceneConfig, Unsubscribe } from "./SpatialRuntime";
+import { NO_INSETS, insetOffset } from "./SpatialRuntime";
+import type { CameraView, SpatialRuntime, SpatialSceneConfig, Unsubscribe, ViewInsets } from "./SpatialRuntime";
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
@@ -11,6 +12,7 @@ export class MapLibreRuntime implements SpatialRuntime {
   private initialized = false;
   private initialView: CameraView | null = null;
   private basemapSourceId = "";
+  private insets: ViewInsets = NO_INSETS;
   private readonly basemapErrorListeners = new Set<() => void>();
 
   initialize(container: HTMLElement, config: SpatialSceneConfig): Promise<void> {
@@ -92,11 +94,26 @@ export class MapLibreRuntime implements SpatialRuntime {
 
   setView(view: CameraView, options?: { animate?: boolean; speed?: number }): void {
     if (!this.map) return;
+    // Overlays cover part of the map, so aim the target at the middle of the
+    // uncovered area. `offset` applies to this move only; unlike `padding` it
+    // leaves no state behind, so opening or closing a panel later never shifts
+    // the camera.
+    const offset = insetOffset(this.insets);
     if (options?.animate === false) {
-      this.map.jumpTo({ center: view.center, zoom: view.zoom });
+      if (offset) this.map.easeTo({ center: view.center, zoom: view.zoom, offset, duration: 0 });
+      else this.map.jumpTo({ center: view.center, zoom: view.zoom });
     } else {
-      this.map.flyTo({ center: view.center, zoom: view.zoom, speed: options?.speed ?? 1.2 });
+      this.map.flyTo({
+        center: view.center,
+        zoom: view.zoom,
+        speed: options?.speed ?? 1.2,
+        ...(offset ? { offset } : {}),
+      });
     }
+  }
+
+  setInsets(insets: ViewInsets): void {
+    this.insets = insets;
   }
 
   getView(): CameraView {

@@ -15,6 +15,30 @@ export interface SpatialSceneConfig {
 export type Unsubscribe = () => void;
 
 /**
+ * How much of each edge of the map is covered by overlay chrome, in CSS pixels.
+ * The map itself always fills the viewport (spatial-first profile, federation
+ * GUI standard 4.1); insets only tell camera moves where the uncovered area is.
+ */
+export interface ViewInsets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+export const NO_INSETS: ViewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+
+/**
+ * Pixel offset from the middle of the map container to the middle of the area
+ * the insets leave uncovered, as [x, y]; null when the two coincide.
+ */
+export function insetOffset(insets: ViewInsets): [number, number] | null {
+  const x = (insets.left - insets.right) / 2;
+  const y = (insets.top - insets.bottom) / 2;
+  return x === 0 && y === 0 ? null : [x, y];
+}
+
+/**
  * Minimal lifecycle contract shared by map runtimes (MapLibre today, a future
  * regional Cesium mode later). Deliberately narrow: only what
  * SpatialIntelligence.tsx actually uses today. Layer/selection APIs are
@@ -27,6 +51,11 @@ export interface SpatialRuntime {
   resetView(options?: { animate?: boolean }): void;
   setView(view: CameraView, options?: { animate?: boolean; speed?: number }): void;
   getView(): CameraView;
+  /**
+   * Record the area covered by overlays. Must not move the camera: it only
+   * changes where the next resetView/setView centres its target.
+   */
+  setInsets(insets: ViewInsets): void;
   resize(): void;
   onBasemapError(listener: () => void): Unsubscribe;
 }

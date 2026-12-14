@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import type { ModuleId, PriisData, Selection } from "./types/priis";
 import { priisData as mockData } from "./data/mockData";
 import type { PipelineStream } from "./api/client";
@@ -12,6 +13,8 @@ import { Inspector } from "./components/Inspector";
 import { Timeline } from "./components/Timeline";
 import { saveLocalDataset } from './api/localDataset';
 import { formatModuleHash, parseModuleHash } from "./moduleHash";
+import { NO_INSETS } from "./spatial/runtime/SpatialRuntime";
+import type { ViewInsets } from "./spatial/runtime/SpatialRuntime";
 
 // Route-split the modules so heavy dependencies (MapLibre for Spatial, TanStack
 // Table for Finance) load only when their tab is first opened.
@@ -32,6 +35,33 @@ const tabs: { id: ModuleId; label: string }[] = [
   { id: "query", label: "Query" },
   { id: "geo-sar", label: "Geo-SAR" },
 ];
+
+/**
+ * Layout profile per module (federation GUI standard 4.1, ADR 0020).
+ *
+ * A module is spatial-first only if its records are drawn on the Spatial map:
+ * then the map is the backdrop and the module floats over it. Everything else
+ * is data-first and keeps the conventional opaque page.
+ *
+ * - spatial: the map itself.
+ * - anomaly: every anomaly belongs to a site, and sites are the map's markers.
+ * - command, finance, graph, query: tables, cards and graphs, not map features.
+ * - geo-sar: has two comparison maps of its own, so it stays a page.
+ */
+const SPATIAL_FIRST: ReadonlySet<ModuleId> = new Set<ModuleId>(["spatial", "anomaly"]);
+
+/** Height of the classification banner the map sits under. */
+const BANNER_PX = 18;
+/** Gap around floating panels (--fd-layout-overlay-gap, 0.75rem). */
+const OVERLAY_GAP_PX = 12;
+
+const sameInsets = (a: ViewInsets, b: ViewInsets): boolean =>
+  a.top === b.top && a.right === b.right && a.bottom === b.bottom && a.left === b.left;
+
+const isTyping = (target: EventTarget | null): boolean => {
+  const el = target as HTMLElement | null;
+  return Boolean(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable));
+};
 
 type RunState = "idle" | "running" | "done" | "error";
 
@@ -126,6 +156,69 @@ export default function App() {
     () => localStorage.getItem("priis_right_collapsed") === "true",
   );
 
+  // Spatial-first profile: the map is the backdrop and the chrome floats on it.
+  const profile = SPATIAL_FIRST.has(moduleId) ? "spatial" : "data";
+  const spatialFirst = profile === "spatial";
+  // Mount the map the first time a spatial-first module opens (it is a heavy,
+  // lazy chunk), then keep it mounted so its camera, layers and tool state
+  // survive every later module change.
+  const [mapMounted, setMapMounted] = useState(spatialFirst);
+  if (spatialFirst && !mapMounted) setMapMounted(true);
+  // A module shown over the map can be put away to see the whole map.
+  const overlayModule = spatialFirst && moduleId !== "spatial";
+  const [modulePanelHidden, setModulePanelHidden] = useState(false);
+  const [timelineCollapsed, setTimelineCollapsed] = useState(
+    () => localStorage.getItem("spiderweb_timeline_collapsed") === "true",
+  );
+  useEffect(() => {
+    localStorage.setItem("spiderweb_timeline_collapsed", String(timelineCollapsed));
+  }, [timelineCollapsed]);
+  // Immersive: one action hides every overlay, one visible control (or Esc)
+  // brings them back. Only meaningful where there is a map behind the chrome.
+  const [immersiveOn, setImmersiveOn] = useState(false);
+  const immersive = immersiveOn && spatialFirst;
+  const immersiveToggleRef = useRef<HTMLButtonElement>(null);
+  const immersiveRestoreRef = useRef<HTMLButtonElement>(null);
+  const wasImmersive = useRef(immersive);
+  useEffect(() => {
+    if (wasImmersive.current === immersive) return;
+    wasImmersive.current = immersive;
+    // Focus follows the control that is on screen.
+    (immersive ? immersiveRestoreRef : immersiveToggleRef).current?.focus();
+  }, [immersive]);
+
+  // How much of the map the chrome covers. The map never resizes; these
+  // numbers only tell it where its controls and camera targets should go.
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const moduleSurfaceRef = useRef<HTMLDivElement>(null);
+  const [chromeInsets, setChromeInsets] = useState<ViewInsets>(NO_INSETS);
+  useLayoutEffect(() => {
+    function measure() {
+      const workspace = workspaceRef.current;
+      if (!workspace || !spatialFirst) return;
+      let next = NO_INSETS;
+      if (!immersive) {
+        const box = workspace.getBoundingClientRect();
+        const rail = document.getElementById("app-rail");
+        const inspector = workspace.closest(".workbench")?.querySelector<HTMLElement>(".inspector");
+        const surface = overlayModule && !modulePanelHidden ? moduleSurfaceRef.current : null;
+        // offsetWidth/offsetLeft ignore the rail's slide transform, so the
+        // figure is the settled one even while it is still animating.
+        const railInset = !mobile && railOpen && rail ? rail.offsetLeft * 2 + rail.offsetWidth : 0;
+        next = {
+          top: Math.max(0, Math.round(box.top) - BANNER_PX),
+          bottom: Math.max(0, Math.round(window.innerHeight - box.bottom)) + (mobile && surface ? surface.offsetHeight : 0),
+          left: railInset + (!mobile && surface ? surface.offsetWidth + OVERLAY_GAP_PX : 0),
+          right: !mobile && !rightCollapsed && inspector ? inspector.offsetWidth : 0,
+        };
+      }
+      setChromeInsets((current) => (sameInsets(current, next) ? current : next));
+    }
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [spatialFirst, immersive, mobile, railOpen, rightCollapsed, timelineCollapsed, overlayModule, modulePanelHidden, loading, mapMounted]);
+
   // Theme — initialized in main.tsx from storage/prefers-color-scheme; mirror it
   // here so the toggle and persistence live in React.
   const [theme, setTheme] = useState<Theme>(
@@ -196,8 +289,14 @@ export default function App() {
         closeMobileRail();
         return;
       }
-      const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+      if (event.key === "Escape" && immersive) {
+        setImmersiveOn(false);
+        return;
+      }
+      if (isTyping(event.target)) return;
+      if ((event.key === "h" || event.key === "H") && spatialFirst && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        setImmersiveOn((value) => !value);
         return;
       }
       if (event.key === "[") {
@@ -211,7 +310,7 @@ export default function App() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- toggleRail/closeMobileRail close over the same state listed here
-  }, [mobile, mobileOpen]);
+  }, [mobile, mobileOpen, immersive, spatialFirst]);
 
   async function handlePipelineRun() {
     if (runState === "running" && jobId) {
@@ -271,7 +370,8 @@ export default function App() {
       case "geo-sar": return <GeographicResearchWorkbench />;
       case "command":  return <CommandCenter data={data} setSelection={setSelection} setModule={setModule} />;
       case "finance":  return <FinanceIntelligence data={data} selection={selection} setSelection={setSelection} />;
-      case "spatial":  return <SpatialIntelligence data={data} selection={selection} setSelection={setSelection} leftCollapsed={!railOpen} rightCollapsed={rightCollapsed} />;
+      // The Spatial module is the persistent backdrop rendered below, not a page.
+      case "spatial":  return null;
       case "anomaly":  return <AnomalyWorkbench data={data} selection={selection} setSelection={setSelection} />;
       case "graph":    return <InvestigationGraph data={data} setSelection={setSelection} />;
       case "query":    return <QueryLayer data={data} setSelection={setSelection} pipelineLog={pipelineLog} incomingQuery={query} runSignal={querySubmitCount} />;
@@ -285,7 +385,16 @@ export default function App() {
   return (
     <>
       <div className="classif">UNCLASSIFIED · DEMO · NOT FOR DISTRIBUTION · PR INTEGRATED INTELLIGENCE SYSTEM V1</div>
-      <div className="workbench" data-left-collapsed={!railOpen} data-right-collapsed={rightCollapsed} data-instant={instant}>
+      <div
+        className="workbench"
+        data-profile={profile}
+        data-immersive={immersive}
+        data-timeline-collapsed={spatialFirst && timelineCollapsed}
+        data-left-collapsed={!railOpen}
+        data-right-collapsed={rightCollapsed}
+        data-instant={instant}
+        style={{ "--chrome-top": `${chromeInsets.top}px` } as CSSProperties}
+      >
         <div style={{ display: "contents" }} inert={covered || undefined}>
         <CommandBar
           query={query}
@@ -353,6 +462,40 @@ export default function App() {
             <div className="tab-meta">
               CURSOR <b>{cursor || "—"}</b> · SEL <b>{selection ? `${selection.kind}/${selection.id}` : "—"}</b>
             </div>
+            {overlayModule && (
+              <button
+                className="tab chrome-toggle chrome-toggle-text"
+                data-active={modulePanelHidden}
+                onClick={() => setModulePanelHidden((value) => !value)}
+                title="Show or hide the module panel over the map"
+                aria-pressed={!modulePanelHidden}
+                aria-controls="module-surface"
+              >
+                Panel
+              </button>
+            )}
+            {spatialFirst && (
+              <>
+                <button
+                  className="tab chrome-toggle chrome-toggle-text"
+                  data-active={timelineCollapsed}
+                  onClick={() => setTimelineCollapsed((value) => !value)}
+                  title="Show or hide the timeline"
+                  aria-pressed={!timelineCollapsed}
+                >
+                  Timeline
+                </button>
+                <button
+                  className="tab chrome-toggle chrome-toggle-text"
+                  ref={immersiveToggleRef}
+                  onClick={() => setImmersiveOn(true)}
+                  title="Hide all controls and show only the map (H)"
+                  aria-keyshortcuts="H"
+                >
+                  Map only
+                </button>
+              </>
+            )}
             <button
               className="tab chrome-toggle"
               data-active={rightCollapsed}
@@ -364,19 +507,58 @@ export default function App() {
               {rightCollapsed ? "«" : "»"}
             </button>
           </div>
-          <div className="workspace" id="module-panel" role="tabpanel" aria-labelledby={`tab-${moduleId}`}>
-            {/* Keyed on the module so switching tabs clears a caught error and
-                one broken module never takes the rest of the workbench down. */}
-            <ErrorBoundary key={moduleId}>
-              <Suspense fallback={<div className="empty-state">Loading module…</div>}>
-                {renderModule()}
-              </Suspense>
-            </ErrorBoundary>
+          <div className="workspace" id="module-panel" role="tabpanel" aria-labelledby={`tab-${moduleId}`} ref={workspaceRef}>
+            {/* The map backdrop. Outside the keyed boundary below on purpose:
+                it must survive module changes. Its own boundary keeps a map
+                failure from taking the modules down with it. */}
+            {mapMounted && !loading && (
+              <div className="spatial-backdrop" data-mode={moduleId === "spatial" ? "full" : spatialFirst ? "backdrop" : "hidden"}>
+                <ErrorBoundary>
+                  <Suspense fallback={<div className="empty-state">Loading module…</div>}>
+                    <SpatialIntelligence
+                      data={data}
+                      selection={selection}
+                      setSelection={setSelection}
+                      mode={moduleId === "spatial" ? "full" : spatialFirst ? "backdrop" : "hidden"}
+                      chromeInsets={chromeInsets}
+                      compact={mobile}
+                    />
+                  </Suspense>
+                </ErrorBoundary>
+              </div>
+            )}
+            <div
+              className="module-surface"
+              id="module-surface"
+              ref={moduleSurfaceRef}
+              data-overlay={overlayModule}
+              hidden={(overlayModule && modulePanelHidden) || (moduleId === "spatial" && !loading)}
+            >
+              {/* Keyed on the module so switching tabs clears a caught error and
+                  one broken module never takes the rest of the workbench down. */}
+              <ErrorBoundary key={moduleId}>
+                <Suspense fallback={<div className="empty-state">Loading module…</div>}>
+                  {renderModule()}
+                </Suspense>
+              </ErrorBoundary>
+            </div>
           </div>
         </main>
         <Inspector data={data} selection={selection} setSelection={setSelection} />
         <Timeline events={data.events} cursor={cursor} setCursor={setCursor} setSelection={setSelection} />
       </div>
+      {immersive && (
+        <button
+          type="button"
+          className="act immersive-restore"
+          ref={immersiveRestoreRef}
+          onClick={() => setImmersiveOn(false)}
+          title="Show the controls again (Esc)"
+          aria-keyshortcuts="Escape"
+        >
+          Show controls
+        </button>
+      )}
     </>
   );
 }

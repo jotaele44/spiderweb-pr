@@ -30,7 +30,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   color: var(--surface-2);
   font: 10px var(--font-mono);
   letter-spacing: .12em;
-  z-index: 1000;
+  z-index: var(--fd-layer-critical);
 }
 
 .workbench {
@@ -177,7 +177,13 @@ button.source-row { width: 100%; border: 0; background: transparent; color: inhe
 .hr { height: 1px; background: var(--line); margin: 10px 0; }
 .empty-state { display: grid; place-items: center; height: 100%; min-height: 120px; padding: 24px; color: var(--muted); font-size: 13px; text-align: center; }
 .empty-state[data-tone="error"] { color: var(--alert); }
-.map-col { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+/* Spatial-first profile (federation GUI standard 4.1): the map is the backdrop.
+   It fills the window under the classification banner and nothing in the
+   layout resizes it; chrome and panels float above it (overlay-shell.css). */
+.map-col {
+  position: fixed; inset: 18px 0 0 0; z-index: var(--fd-layer-base);
+  min-width: 0; min-height: 0; overflow: hidden;
+}
 .map-host { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* MapLibre ships its attribution links at rgba(0,0,0,.75) on black surrounding
    text — 2.02:1, an axe link-in-text-block failure in both themes. Attribution
@@ -192,19 +198,20 @@ button.source-row { width: 100%; border: 0; background: transparent; color: inhe
   display: flex; align-items: center; gap: 10px;
   max-width: calc(100% - 20px);
   background: var(--surface); border: 1px solid var(--alert); color: var(--alert);
-  padding: 6px 10px; font-size: 12px; z-index: 5;
+  padding: 6px 10px; font-size: 12px; z-index: var(--fd-layer-map-control);
 }
 .map-note {
   position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
   display: flex; align-items: center; gap: 8px;
   max-width: calc(100% - 20px);
   background: var(--surface-2); border: 1px solid var(--line); color: var(--muted);
-  padding: 4px 10px; font-size: 11px; z-index: 5;
+  padding: 4px 10px; font-size: 11px; z-index: var(--fd-layer-map-control);
 }
 /* Cursor position + zoom, under the zoom buttons. The bottom edge belongs to
    MapLibre's attribution and scale bar, which grow with the active sources. */
 .map-readout {
-  position: absolute; left: 10px; top: 84px; z-index: 4;
+  position: absolute; left: calc(var(--map-inset-left, 0px) + 10px); top: calc(var(--map-inset-top, 0px) + 84px);
+  z-index: var(--fd-layer-map-control);
   display: flex; gap: 10px; pointer-events: none;
   background: var(--surface-2); border: 1px solid var(--line); color: var(--ink);
   padding: 3px 8px; font: 11px var(--font-mono);
@@ -258,7 +265,6 @@ button.source-row { width: 100%; border: 0; background: transparent; color: inhe
 .linklike { border: 0; background: transparent; color: inherit; text-decoration: underline; padding: 0; font: inherit; }
 .navbtn[data-status="error"] > span:last-child { color: var(--alert); }
 .navbtn[data-status="loading"] > span:last-child { color: var(--muted); font-style: italic; }
-.map-shell { display: grid; grid-template-columns: minmax(0, 1fr) 280px; min-height: 0; height: 100%; overflow: hidden; transition: grid-template-columns .3s ease; }
 .density-legend { margin-top: 6px; padding: 4px 2px 0; }
 .density-legend-bar {
   height: 8px; border-radius: 2px; border: 1px solid var(--line);
@@ -269,7 +275,6 @@ button.source-row { width: 100%; border: 0; background: transparent; color: inhe
   font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
 }
 .layer-panel { border-left: 1px solid var(--line); background: var(--surface); padding: 12px; overflow: auto; }
-.map-shell[data-layer-collapsed="true"] .layer-panel { overflow: hidden; padding: 0; border-left: 0; }
 .graph-surface { position: relative; height: 100%; min-height: 420px; background: radial-gradient(circle at 50% 50%, var(--surface-3), var(--bg)); overflow: hidden; }
 .graph-node { position: absolute; transform: translate(-50%, -50%); border: 1px solid var(--line-hard); background: var(--surface-2); color: var(--ink); padding: 8px 10px; min-width: 120px; text-align: center; font: 11px var(--font-mono); }
 .query-box { display: grid; gap: 6px; align-content: start; }
