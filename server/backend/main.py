@@ -618,11 +618,14 @@ async def spatial_capabilities():
     """What the spatial runtime can actually do right now — not aspirational.
 
     cesium is True as of Phase 2: server/frontend ships a lazily-loaded
-    CesiumRegionalRuntime behind the SpatialRuntime seam. It is a regional
-    *shell* only — ellipsoid globe with no imagery and no terrain (terrain is
-    Phase 4, gated on the GEBCO vertical-datum work), and it falls back to
-    MapLibre when WebGL is unavailable. Note this flag describes the frontend
-    build, not this backend process.
+    CesiumRegionalRuntime behind the SpatialRuntime seam. Its base is Google's
+    photorealistic 3D tiles when the build has a Cesium ion token, otherwise a
+    grid globe with no imagery. Over that base it draws the site markers and,
+    while the Municipios layer is on, the municipio outlines; no catalog layer
+    is bound to it (every binding stays cesium_enabled: false). There is no
+    terrain of its own (Phase 4, gated on the GEBCO vertical-datum work), and
+    it falls back to MapLibre when WebGL is unavailable. Note this flag
+    describes the frontend build, not this backend process.
     """
     return {
         "runtimes": {"maplibre": True, "cesium": True},

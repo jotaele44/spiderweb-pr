@@ -30,6 +30,8 @@ import { createGisClient } from "../spatial/gis/gisApi";
 import { BUILTIN_LAYER_DEFS, addPaintLayers, groupLayers, layerDefs, removePaintLayers, sourceIdFor, type LayerDef } from "../spatial/layers/layerAdapter";
 import { LayerTree, layerStatusText, type LayerStatus } from "../spatial/layers/LayerTree";
 
+import { boundaryLines, type SceneLine, type SceneSite } from "../spatial/runtime/sceneOverlays";
+
 export { layerStatusText };
 export type { LayerStatus };
 
@@ -449,6 +451,55 @@ export function SpatialIntelligence({
       markersRef.current = [];
     };
   }, [data, markerLayers, setSelection, mapRef, mapReady]);
+
+  // 3D view: the Cesium runtime has no raw map to draw on, so it is handed the
+  // same sites the 2D markers show (by the same marker toggles) and, while the
+  // Municipios layer is on, the municipio outlines.
+  const sceneSites = useMemo<SceneSite[]>(() => {
+    const sites: SceneSite[] = [];
+    for (const site of data.sites) {
+      const hasContracts = data.contracts.some((c) => c.site === site.id && c.amount > 0);
+      const anomaly = data.anomalies.some((a) => a.siteId === site.id);
+      const visible =
+        (markerLayers.sensitive && (site.sensitive ?? false)) ||
+        (markerLayers.infrastructure && !!site.infrastructure_class) ||
+        (markerLayers.contracts && hasContracts) ||
+        (markerLayers.anomaly && anomaly);
+      if (!visible) continue;
+      sites.push({
+        id: site.id,
+        name: site.name,
+        lng: site.lng,
+        lat: site.lat,
+        tone: anomaly ? "anomaly" : site.sensitive ? "sensitive" : "default",
+      });
+    }
+    return sites;
+  }, [data, markerLayers]);
+  const wantSceneBoundaries = activeMode === "cesium" && mapReady && municipiosOn;
+  const [sceneBoundaries, setSceneBoundaries] = useState<SceneLine[]>([]);
+  useEffect(() => {
+    if (!wantSceneBoundaries) return;
+    const controller = new AbortController();
+    fetch(`${API_BASE}${MUNICIPIOS.path}`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .then((geojson: unknown) => {
+        setSceneBoundaries(boundaryLines(geojson));
+        // Replaces whatever the 2D delivery last reported for this layer.
+        setStatus("municipios", "loaded");
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        // No boundaries is a degraded 3D view, not a broken one: markers still draw.
+        setSceneBoundaries([]);
+        setStatus("municipios", "error");
+      });
+    return () => controller.abort();
+  }, [wantSceneBoundaries, setStatus]);
+  useEffect(() => {
+    if (activeMode !== "cesium" || !mapReady) return;
+    runtimeRef.current?.setOverlays?.({ sites: sceneSites, boundaries: wantSceneBoundaries ? sceneBoundaries : [] });
+  }, [activeMode, mapReady, runtimeRef, sceneSites, sceneBoundaries, wantSceneBoundaries]);
 
   useEffect(() => {
     const runtime = runtimeRef.current;

@@ -10,6 +10,12 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Added
+- **Site markers and municipio outlines in the 3D view.** The Cesium regional
+  view showed only its base. It now draws the sites the marker toggles allow
+  and, while Municipios is on, the municipio outlines
+  (`SpatialRuntime.setOverlays`, `src/spatial/runtime/sceneOverlays.ts`). These
+  are overlays handed to the scene, not catalog bindings: every binding stays
+  `cesium_enabled: false`. No terrain, and no other catalog layers in 3D.
 - **Offline base map in the desktop app.** `GET /basemap/{z}/{x}/{y}.png`
   (`server/backend/basemap_tiles.py`) serves base-map tiles from a disk cache
   and fetches each from OpenStreetMap once on a miss; the desktop build points

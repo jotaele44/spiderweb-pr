@@ -1,5 +1,7 @@
 import type * as maplibregl from "maplibre-gl";
 
+import type { SceneOverlays } from "./sceneOverlays";
+
 export interface CameraView {
   center: [number, number];
   zoom: number;
@@ -20,6 +22,10 @@ export type Unsubscribe = () => void;
  * SpatialIntelligence.tsx actually uses today. Layer/selection APIs are
  * added once a second runtime implementation needs a shared contract for
  * them.
+ *
+ * `setOverlays` is optional: the MapLibre runtime leaves it out, because the
+ * 2D module draws its own markers and layers on the raw map. The Cesium
+ * runtime has no such escape hatch, so the module hands it what to draw.
  */
 export interface SpatialRuntime {
   initialize(container: HTMLElement, config: SpatialSceneConfig): Promise<void>;
@@ -29,4 +35,6 @@ export interface SpatialRuntime {
   getView(): CameraView;
   resize(): void;
   onBasemapError(listener: () => void): Unsubscribe;
+  /** Replace the site markers and boundary outlines drawn over the scene. */
+  setOverlays?(overlays: SceneOverlays): void;
 }
