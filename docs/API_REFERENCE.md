@@ -49,6 +49,33 @@ refused unless `--force` is given. A run succeeds only if every tile of the area
 is in the cache at the end; a tile that could not be saved, or was evicted,
 makes it exit 1.
 
+
+## Base-map tiles (`/basemap`)
+
+Served by `server/backend/basemap_tiles.py`. Only the desktop build points the
+map at it (`VITE_TILE_URL=/basemap/{z}/{x}/{y}.png` in `desktop/config.py`).
+
+| Route | Returns |
+|---|---|
+| `GET /basemap/{z}/{x}/{y}.png` | The base-map tile, from the disk cache when it is there (`X-Basemap-Cache: hit`), otherwise fetched once from the upstream and stored (`miss`). `404` for a tile outside the served range; `502` when the tile is not cached and the upstream cannot be reached. |
+| `GET /basemap/cache` | Entry count, bytes and budget of the cache, and the served zoom range and region. |
+
+It is a cache, not a proxy for arbitrary requests: the upstream is a fixed
+template, and the only request values are three integers. Zooms 0-6 are served
+worldwide; zooms 7-19 only for tiles touching the Puerto Rico / USVI region
+(`-70, 15.5, -62, 21`). There is no pre-fetch command, because the OpenStreetMap
+tile usage policy forbids bulk downloading; tiles are stored as the map is
+viewed and are not refreshed afterwards.
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `BASEMAP_TILE_UPSTREAM` | `https://` template with `{z}`, `{x}`, `{y}` | OpenStreetMap |
+| `BASEMAP_TILE_CACHE_MAX_BYTES` | Disk budget; `0` disables, `unlimited` never evicts | 300 MiB |
+| `BASEMAP_TILE_USER_AGENT` | `User-Agent` sent to the upstream | `spiderweb-pr-basemap-cache/1.0` |
+
+The cache is `$SPIDERWEB_DATA_HOME/cache/basemap/` in the desktop app and
+`cache/basemap/` in a checkout. A different upstream gets its own folder.
+
 ## Key public entry points
 
 | Module | Purpose |
