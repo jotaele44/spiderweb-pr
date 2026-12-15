@@ -751,14 +751,38 @@ What this does and does not settle:
   datum. A constant datum offset cannot make or remove a closed basin, nor
   explain a 5 m difference confined to the floors while the rims agree. Absence
   in GMRT is therefore evidence against the depressions, not proof of absence.
-- The identical, flat floors of three separate W00247 basins fit an artefact of
-  that survey's gridding at least as well as three real basins. [INFERENCE]
+- The identical, flat floors of three separate W00247 basins were read on
+  2026-12-09 as fitting a gridding artefact at least as well as three real
+  basins. The check below does not support that reading.
 - The method script is kept beside the evidence as
   `gmrt_analysis.py.txt`; its result is `gmrt_comparison.json`.
 
 No registry record, status or detection changed. Replication is no longer merely
 BLOCKED: the one independent processed source found does not show the
 depressions.
+
+**The flat-floor check (2026-12-15): no sign of a gridding artefact.** At the
+owner's request, the reading above was tested on W00247's own data. The BAG is
+no longer held in this environment, so the test used the subsets committed from
+it: the 8 m elevation and uncertainty grid, and the spacing of the BAG's finer
+grids. The rule and its thresholds were written down before any number was
+computed (`evidence/access_points/real_survey/2026-12-15-flat-floor-check/`):
+
+| Test | Result | Flag |
+|---|---|---|
+| T1: are the floors flat at 8 m? | No. Only 0.6 to 6 percent of each basin's cells below its spill lie within 0.25 m of the 64 m floor; the 8 m minima are −78.76 and −79.69 m in the two shelf basins. The flat floors seen at 64 m are a property of that resampling, not of the soundings | reported |
+| T2: is there a spike at the common floor level? | No. The 0.1 m bin at −78.25 m holds 190 cells against a neighbour median of 225.5 (ratio 0.84; the rule needed 3) | not flagged |
+| T3: is the common level one connected flat surface? | No component links two basins, but 72.5 percent of the cells within 0.25 m of −78.44 m lie outside the basins: that depth is simply common across the shelf, which the rule did not anticipate | flagged by the outside-fraction clause |
+| T4: are the floors sounded more sparsely than their surroundings? | No. Median finer-grid spacing 4.2, 5.2 and 5.5 m on the floors against 4.0, 5.5 and 5.6 m around them | not flagged |
+| T5: is uncertainty higher on the floors? | Not in the two shelf basins (0.31 against 0.34 m; 0.41 against 0.41 m). The 4.8 m basin's box reaches the shelf edge, so its floor statistic includes slope cells and is not meaningful | not flagged (1 of 3) |
+
+**Verdict under the declared rule: UNDECIDED**, because T3 fired on its
+outside-fraction clause while T2 did not. In substance, nothing points to an
+artefact: the floors are as densely sounded and as certain as their
+surroundings, no flat plane at the shared depth links them, and at 8 m they are
+not flat. The shared floor depth is best read as the shelf's common depth.
+[INFERENCE] The conflict with GMRT, which is about 5 m shallower at the floors,
+stays unexplained. No registry record, status or detection changed.
 
 ## Reference maps and the comparison with them
 
