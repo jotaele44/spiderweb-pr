@@ -74,6 +74,31 @@ Location precision does not always come from the record type:
 - A location taken from a LineString's first vertex is always declared `REPRESENTATIVE_POINT` / `FIRST_VERTEX`, whatever the record type.
 - Undocumented types, such as screenshot-derived airspace records, are left undeclared, so thehub-pr fails closed for them.
 
+### Infrastructure component types (reserved, nothing emits them yet)
+
+The producer schemas accept two entity types and one relationship type for physical
+infrastructure. They were added on 2026-12-14 at aguayluz-pr's request
+(`research/pr_iom_v0_1/spatial_binding_request.json` in that repository).
+
+| Type | Kind | Meaning |
+|---|---|---|
+| `infrastructure_facility` | entity | A plant, substation or pump station that Spiderweb-PR can place |
+| `infrastructure_component` | entity | One component in a facility, as recorded in another repository's registry |
+| `located_at` | relationship | From a component to the facility it sits in |
+
+Rules for any producer that emits them:
+
+- **Keep the foreign id verbatim.** A component's id comes from the repository that owns
+  the record, for example aguayluz-pr's `AYL_IOM_*` ids. It goes in `attributes` as a
+  foreign reference and is never re-minted.
+- **`located_at` is a candidate, not an identity.** It is declared `CANDIDATE_NOT_IDENTITY`
+  until the facility's identity is verified.
+- **A name match alone is not identity.** Matching a facility label to a Spiderweb feature by
+  name gives a candidate only.
+
+No export lane emits these types yet, so `federation.json`, the golden package and the hub
+schemas are unchanged. The hub schemas leave `entity_type` free.
+
 Tests: `tests/test_federation_evidence_state.py`.
 
 ### Monitored sources
