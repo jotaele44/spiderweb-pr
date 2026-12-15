@@ -1,0 +1,1170 @@
+{
+ "generated": "2026-12-15",
+ "vector": "F",
+ "g0": {
+  "points": 127,
+  "pixel": {
+   "samples": 126,
+   "mean_m": -0.022,
+   "median_m": -0.026,
+   "std_m": 0.092,
+   "rmse_m": 0.094,
+   "min_m": -0.264,
+   "max_m": 0.224
+  },
+  "bilinear": {
+   "samples": 126,
+   "mean_m": -0.023,
+   "median_m": -0.037,
+   "std_m": 0.09,
+   "rmse_m": 0.093,
+   "min_m": -0.265,
+   "max_m": 0.219
+  },
+  "report": {
+   "page": 58,
+   "table": 14,
+   "n": 127,
+   "rmse_m": 0.094,
+   "mean_m": -0.022,
+   "median_m": -0.026,
+   "std_m": 0.092,
+   "min_m": -0.264,
+   "max_m": 0.224,
+   "method": "the elevation of the pixel that contains the x/y coordinates of the checkpoint (Esri ArcMap), p57"
+  },
+  "gate": {
+   "passed": true,
+   "checks": {
+    "n": true,
+    "mean": true,
+    "rmse": true
+   },
+   "rule": {
+    "n": 127,
+    "n_tol": 3,
+    "mean_m": -0.022,
+    "mean_tol_m": 0.01,
+    "rmse_m": 0.094,
+    "rmse_tol_m": 0.01,
+    "points": "NVA of Table 5 (every workbook NVA but NVA-85)",
+    "sampling": "containing pixel"
+   }
+  },
+  "vva_pixel": {
+   "samples": 84,
+   "mean_m": 0.015,
+   "median_m": 0.01,
+   "std_m": 0.136,
+   "rmse_m": 0.136,
+   "min_m": -0.336,
+   "max_m": 0.541
+  },
+  "vva_report": {
+   "page": 58,
+   "table": 14,
+   "n": 85,
+   "p95_m": 0.231,
+   "mean_m": 0.016,
+   "median_m": 0.016
+  }
+ },
+ "f1": {
+  "rule": {
+   "min_rho": 0.4,
+   "min_ci_low": 0.2,
+   "max_abs_other": 0.2,
+   "points": "G0's NVA points whose 2016 tile is in the 2026-12-15 receipt"
+  },
+  "points": 113,
+  "e16_vs_tile": {
+   "n": 113,
+   "rho": 0.73,
+   "ci95": [
+    0.608,
+    0.824
+   ],
+   "resamples": 2000,
+   "seed": 20161
+  },
+  "minus_e18_vs_tile": {
+   "n": 113,
+   "rho": -0.069,
+   "ci95": [
+    -0.249,
+    0.119
+   ],
+   "resamples": 2000,
+   "seed": 20161
+  },
+  "verdict": "2016's",
+  "bilinear": {
+   "e16_vs_tile": {
+    "n": 113,
+    "rho": 0.728,
+    "ci95": [
+     0.61,
+     0.818
+    ],
+    "resamples": 2000,
+    "seed": 20161
+   }
+  }
+ },
+ "f2": {
+  "rule": {
+   "tolerance_m": 0.02,
+   "target_m": -0.062,
+   "target": "median 2016 - 2018 of the 2026-12-15 tiles"
+  },
+  "points": 126,
+  "e16": {
+   "median_m": -0.026,
+   "ci95_m": [
+    -0.051,
+    -0.008
+   ],
+   "n": 126,
+   "resamples": 2000,
+   "seed": 20161
+  },
+  "e18": {
+   "median_m": 0.046,
+   "ci95_m": [
+    0.036,
+    0.06
+   ],
+   "n": 126,
+   "resamples": 2000,
+   "seed": 20161
+  },
+  "e24_on_geoid12b": {
+   "median_m": 0.007,
+   "ci95_m": [
+    -0.013,
+    0.019
+   ],
+   "n": 126,
+   "resamples": 2000,
+   "seed": 20161
+  },
+  "median_e16_minus_median_e18_m": -0.072,
+  "paired_median_2016_minus_2018_m": {
+   "median_m": -0.075,
+   "ci95_m": [
+    -0.093,
+    -0.05
+   ],
+   "n": 126,
+   "resamples": 2000,
+   "seed": 20161
+  },
+  "closes": true,
+  "share_of_offset_from_2016": 0.419
+ },
+ "f3": {
+  "rule": {
+   "min_share": 0.2,
+   "margin": 0.1,
+   "height_edges_m": [
+    300.0,
+    600.0
+   ],
+   "groupings": {
+    "cors": "nearest of the 10 base stations (identity)",
+    "height_band": "terrain height band (checkpoint elevation; tile 2018 median)",
+    "campaign": "2016 campaign of the tile's dominant day (2026-12-13 receipt)",
+    "block": "PointSourceId thousand-block with the most kept points in the tile"
+   },
+   "surface": "plane + quadratic in x and y; adjusted R2 (chance-corrected, like omega2)"
+  },
+  "checkpoints_e16": {
+   "n": 113,
+   "left_out": 0,
+   "omega2": {
+    "cors": 0.185,
+    "height_band": 0.035,
+    "campaign": 0.147,
+    "block": 0.202
+   },
+   "levels": {
+    "cors": 9,
+    "height_band": 3,
+    "campaign": 3,
+    "block": 4
+   },
+   "surface": {
+    "n": 113,
+    "parameters": 6,
+    "r2": 0.192,
+    "adj_r2": 0.154
+   },
+   "best": "block",
+   "verdict": "undetermined",
+   "omega2_of_surface_residuals": {
+    "cors": 0.067,
+    "height_band": 0.033,
+    "campaign": 0.036,
+    "block": 0.033
+   }
+  },
+  "tiles_2016_minus_2018": {
+   "n": 3070,
+   "left_out": 24,
+   "omega2": {
+    "cors": 0.145,
+    "height_band": 0.016,
+    "campaign": 0.148,
+    "block": 0.114
+   },
+   "levels": {
+    "cors": 9,
+    "height_band": 3,
+    "campaign": 3,
+    "block": 4
+   },
+   "surface": {
+    "n": 3070,
+    "parameters": 6,
+    "r2": 0.116,
+    "adj_r2": 0.115
+   },
+   "best": "campaign",
+   "verdict": "undetermined",
+   "omega2_of_surface_residuals": {
+    "cors": 0.061,
+    "height_band": 0.009,
+    "campaign": 0.067,
+    "block": 0.043
+   }
+  }
+ },
+ "f4": {
+  "figures": {
+   "leg_internal_check": {
+    "page": 14,
+    "points": 837,
+    "average_dz_m": 0.062,
+    "rms_m": 0.083,
+    "std_m": 0.055,
+    "accuracy_95_m": 0.163,
+    "text": "A preliminary RMSEz error check is performed by Leading Edge Geomatics at this stage of the project life cycle in the raw lidar dataset against GPS static and kinematic data ... compared to 837 GPS static check points."
+   },
+   "swath_nva": {
+    "page": 15,
+    "table": 3,
+    "n": 125,
+    "rmse_m": 0.097,
+    "mean_m": -0.011,
+    "median_m": -0.023,
+    "std_m": 0.097,
+    "min_m": -0.254,
+    "max_m": 0.467,
+    "removed": [
+     "NVA-27",
+     "NVA-41",
+     "NVA-85"
+    ],
+    "removed_page": 15,
+    "table4_note": "Table 4 gives NVA-85 as easting 228041.671, northing 235139.849: the two the other way round from the workbook and the checkpoint report, whose position is in the void"
+   },
+   "classified_nva": {
+    "page": 43,
+    "table": 9,
+    "n": 127,
+    "rmse_m": 0.093,
+    "mean_m": -0.023,
+    "median_m": -0.034,
+    "std_m": 0.09,
+    "min_m": -0.274,
+    "max_m": 0.229,
+    "removed": [
+     "NVA-85"
+    ],
+    "removed_page": 40
+   },
+   "dem_nva": {
+    "page": 58,
+    "table": 14,
+    "n": 127,
+    "rmse_m": 0.094,
+    "mean_m": -0.022,
+    "median_m": -0.026,
+    "std_m": 0.092,
+    "min_m": -0.264,
+    "max_m": 0.224,
+    "method": "the elevation of the pixel that contains the x/y coordinates of the checkpoint (Esri ArcMap), p57"
+   }
+  },
+  "identity_rms_from_mean_and_std_m": 0.0829,
+  "readings": [
+   {
+    "reading": "signed, lidar minus LEG control (TerraScan's dz), checked after the final adjustment",
+    "leg_control_minus_dewberry_checkpoints_m": -0.073
+   },
+   {
+    "reading": "signed, LEG control minus lidar",
+    "leg_control_minus_dewberry_checkpoints_m": 0.051
+   },
+   {
+    "reading": "signed, lidar minus LEG control, checked before a final (mean) adjustment that removed it",
+    "leg_control_minus_dewberry_checkpoints_m": null,
+    "note": "consistent with Dewberry's swath mean; the adjustment the lineage describes would take it out"
+   },
+   {
+    "reading": "mean of |dz|",
+    "leg_control_minus_dewberry_checkpoints_m": null,
+    "zero_mean_normal_with_this_rms": {
+     "mean_abs_m": 0.066,
+     "std_abs_m": 0.05
+    }
+   }
+  ]
+ },
+ "f5": {
+  "monuments": [
+   {
+    "name": "B 1018",
+    "pid": "DN8632",
+    "northing_m": 253301.934,
+    "easting_m": 320807.744,
+    "observed_m": 0.956,
+    "data_sheet_m": 1.013,
+    "reported_dz_m": -0.057,
+    "nde_vertical": [
+     "PRVD02",
+     "ADJUSTED",
+     "1"
+    ],
+    "setting": "35 = SET IN A MAT FOUNDATION OR CONCRETE SLAB OTHER THAN PAVEMENT",
+    "stability": "C",
+    "condition": "GOOD",
+    "last_recovered": "2016-04-05",
+    "leveled_prvd02_m": 1.013,
+    "ellipsoid_height_m": null,
+    "vrs_minus_leveled_m": -0.057,
+    "vrs_ellipsoid_minus_ngs_m": null,
+    "geoid12b_misfit_m": null
+   },
+   {
+    "name": "L 1017",
+    "pid": "DO1063",
+    "northing_m": 255455.798,
+    "easting_m": 284113.274,
+    "observed_m": 3.433,
+    "data_sheet_m": 3.392,
+    "reported_dz_m": 0.041,
+    "nde_vertical": [
+     "PRVD02",
+     "ADJUSTED",
+     "1"
+    ],
+    "setting": "7 = SET IN TOP OF CONCRETE MONUMENT",
+    "stability": "C",
+    "condition": "GOOD",
+    "last_recovered": "2016-04-05",
+    "leveled_prvd02_m": 3.392,
+    "ellipsoid_height_m": null,
+    "vrs_minus_leveled_m": 0.041,
+    "vrs_ellipsoid_minus_ngs_m": null,
+    "geoid12b_misfit_m": null
+   },
+   {
+    "name": "HUMACAO 2",
+    "pid": "AB9846",
+    "northing_m": 233305.105,
+    "easting_m": 264562.753,
+    "observed_m": 33.204,
+    "data_sheet_m": 33.252,
+    "reported_dz_m": -0.048,
+    "nde_vertical": [
+     "PRVD02",
+     "ADJUSTED",
+     "1"
+    ],
+    "setting": "49 = STAINLESS STEEL ROD W/O SLEEVE (10 FT.+)",
+    "stability": "A",
+    "condition": "GOOD",
+    "last_recovered": "2016-04-05",
+    "leveled_prvd02_m": 33.252,
+    "ellipsoid_height_m": -6.792,
+    "vrs_minus_leveled_m": -0.048,
+    "vrs_ellipsoid_minus_ngs_m": -0.091,
+    "geoid12b_misfit_m": -0.043
+   },
+   {
+    "name": "BERRIOS",
+    "pid": "DE5485",
+    "northing_m": 267123.114,
+    "easting_m": 201085.701,
+    "observed_m": 43.256,
+    "data_sheet_m": 43.368,
+    "reported_dz_m": null,
+    "nde_vertical": [
+     "PRVD02",
+     "ADJUSTED",
+     "1"
+    ],
+    "setting": "66 = SET IN ROCK OUTCROP",
+    "stability": "A",
+    "condition": "GOOD",
+    "last_recovered": "2016-04-05",
+    "leveled_prvd02_m": 43.368,
+    "ellipsoid_height_m": 0.649,
+    "vrs_minus_leveled_m": -0.112,
+    "vrs_ellipsoid_minus_ngs_m": -0.116,
+    "geoid12b_misfit_m": -0.004
+   },
+   {
+    "name": "UTUADO",
+    "pid": "AB9838",
+    "northing_m": 248478.171,
+    "easting_m": 170061.955,
+    "observed_m": 166.508,
+    "data_sheet_m": 166.476,
+    "reported_dz_m": 0.032,
+    "nde_vertical": [
+     "PRVD02",
+     "ADJUSTED",
+     "1"
+    ],
+    "setting": "49 = STAINLESS STEEL ROD W/O SLEEVE (10 FT.+)",
+    "stability": "A",
+    "condition": "GOOD",
+    "last_recovered": "2016-04-05",
+    "leveled_prvd02_m": 166.476,
+    "ellipsoid_height_m": 126.392,
+    "vrs_minus_leveled_m": 0.032,
+    "vrs_ellipsoid_minus_ngs_m": 0.031,
+    "geoid12b_misfit_m": -0.001
+   },
+   {
+    "name": "SANABRIA",
+    "pid": "DE5470",
+    "northing_m": 265276.028,
+    "easting_m": 230024.22,
+    "observed_m": 3.929,
+    "data_sheet_m": 3.927,
+    "reported_dz_m": 0.002,
+    "nde_vertical": [
+     "PRVD02",
+     "ADJUSTED",
+     "1"
+    ],
+    "setting": "59 = STAINLESS STEEL ROD IN SLEEVE (10 FT.+)",
+    "stability": "B",
+    "condition": "GOOD",
+    "last_recovered": "2016-04-05",
+    "leveled_prvd02_m": 3.927,
+    "ellipsoid_height_m": -38.305,
+    "vrs_minus_leveled_m": 0.002,
+    "vrs_ellipsoid_minus_ngs_m": 0.005,
+    "geoid12b_misfit_m": 0.003
+   },
+   {
+    "name": "MAGAS",
+    "pid": "AB9842",
+    "northing_m": 220084.464,
+    "easting_m": 164710.331,
+    "observed_m": 8.414,
+    "data_sheet_m": 8.45,
+    "reported_dz_m": -0.036,
+    "nde_vertical": [
+     "PRVD02",
+     "ADJUSTED",
+     "1"
+    ],
+    "setting": "49 = STAINLESS STEEL ROD W/O SLEEVE (10 FT.+)",
+    "stability": "B",
+    "condition": "GOOD",
+    "last_recovered": "2016-02-05",
+    "leveled_prvd02_m": 8.45,
+    "ellipsoid_height_m": -31.138,
+    "vrs_minus_leveled_m": -0.036,
+    "vrs_ellipsoid_minus_ngs_m": -0.003,
+    "geoid12b_misfit_m": 0.032
+   },
+   {
+    "name": "COCO",
+    "pid": "AB9844",
+    "northing_m": 218681.54,
+    "easting_m": 219613.401,
+    "observed_m": 45.296,
+    "data_sheet_m": 45.41,
+    "reported_dz_m": null,
+    "nde_vertical": [
+     "PRVD02",
+     "ADJUSTED",
+     "1"
+    ],
+    "setting": "49 = STAINLESS STEEL ROD W/O SLEEVE (10 FT.+)",
+    "stability": "A",
+    "condition": "GOOD",
+    "last_recovered": "2017-11-29",
+    "leveled_prvd02_m": 45.41,
+    "ellipsoid_height_m": 6.525,
+    "vrs_minus_leveled_m": -0.114,
+    "vrs_ellipsoid_minus_ngs_m": -0.007,
+    "geoid12b_misfit_m": 0.107
+   },
+   {
+    "name": "GPS 62",
+    "pid": "DI1789",
+    "northing_m": 246946.524,
+    "easting_m": 123063.992,
+    "observed_m": 3.976,
+    "data_sheet_m": 3.988,
+    "reported_dz_m": -0.012,
+    "nde_vertical": [
+     "PRVD02",
+     "ADJUSTED",
+     "1"
+    ],
+    "setting": "0 = UNSPECIFIED SETTING",
+    "stability": "D",
+    "condition": "GOOD",
+    "last_recovered": "2016-02-05",
+    "leveled_prvd02_m": 3.988,
+    "ellipsoid_height_m": -37.237,
+    "vrs_minus_leveled_m": -0.012,
+    "vrs_ellipsoid_minus_ngs_m": -0.025,
+    "geoid12b_misfit_m": -0.013
+   },
+   {
+    "name": "M 1005",
+    "pid": "DE5532",
+    "northing_m": 270891.014,
+    "easting_m": 140261.255,
+    "observed_m": 108.166,
+    "data_sheet_m": 108.204,
+    "reported_dz_m": -0.038,
+    "nde_vertical": [
+     "PRVD02",
+     "ADJUSTED",
+     "1"
+    ],
+    "setting": "59 = STAINLESS STEEL ROD IN SLEEVE (10 FT.+)",
+    "stability": "B",
+    "condition": "GOOD",
+    "last_recovered": "2016-02-05",
+    "leveled_prvd02_m": 108.204,
+    "ellipsoid_height_m": 64.074,
+    "vrs_minus_leveled_m": -0.038,
+    "vrs_ellipsoid_minus_ngs_m": -0.034,
+    "geoid12b_misfit_m": 0.004
+   },
+   {
+    "name": "LAJAS 2",
+    "pid": "AB9841",
+    "northing_m": 226494.729,
+    "easting_m": 144332.157,
+    "observed_m": 87.879,
+    "data_sheet_m": 87.909,
+    "reported_dz_m": -0.03,
+    "nde_vertical": [
+     "PRVD02",
+     "ADJUSTED",
+     "1"
+    ],
+    "setting": "49 = STAINLESS STEEL ROD W/O SLEEVE (10 FT.+)",
+    "stability": "B",
+    "condition": "GOOD",
+    "last_recovered": "2016-02-05",
+    "leveled_prvd02_m": 87.909,
+    "ellipsoid_height_m": 48.397,
+    "vrs_minus_leveled_m": -0.03,
+    "vrs_ellipsoid_minus_ngs_m": 0.025,
+    "geoid12b_misfit_m": 0.055
+   },
+   {
+    "name": "975 2695 H",
+    "pid": "DN8538",
+    "northing_m": 229319.911,
+    "easting_m": 301787.9,
+    "observed_m": 3.661,
+    "data_sheet_m": 3.654,
+    "reported_dz_m": 0.007,
+    "nde_vertical": [
+     "PRVD02",
+     "ADJUSTED",
+     "1"
+    ],
+    "setting": "66 = SET IN ROCK OUTCROP",
+    "stability": "A",
+    "condition": "GOOD",
+    "last_recovered": "2016-02-05",
+    "leveled_prvd02_m": 3.654,
+    "ellipsoid_height_m": null,
+    "vrs_minus_leveled_m": 0.007,
+    "vrs_ellipsoid_minus_ngs_m": null,
+    "geoid12b_misfit_m": null
+   },
+   {
+    "name": "UPRM GPS 13",
+    "pid": "DI1785",
+    "northing_m": 242403.871,
+    "easting_m": 125328.955,
+    "observed_m": 18.04,
+    "data_sheet_m": 18.28,
+    "reported_dz_m": null,
+    "nde_vertical": [
+     "LMSL",
+     "LEVELING",
+     "3"
+    ],
+    "setting": "7 = SET IN TOP OF CONCRETE MONUMENT",
+    "stability": "C",
+    "condition": "GOOD",
+    "last_recovered": "2016-02-05",
+    "leveled_prvd02_m": null,
+    "ellipsoid_height_m": -22.728,
+    "vrs_minus_leveled_m": null,
+    "vrs_ellipsoid_minus_ngs_m": 0.023,
+    "geoid12b_misfit_m": null
+   }
+  ],
+  "as_reported": {
+   "samples": 10,
+   "mean_m": -0.014,
+   "median_m": -0.021,
+   "std_m": 0.034,
+   "rmse_m": 0.035,
+   "min_m": -0.057,
+   "max_m": 0.041
+  },
+  "all_leveled_prvd02": {
+   "samples": 12,
+   "mean_m": -0.03,
+   "median_m": -0.033,
+   "std_m": 0.049,
+   "rmse_m": 0.056,
+   "min_m": -0.114,
+   "max_m": 0.041
+  },
+  "all_leveled_median": {
+   "median_m": -0.033,
+   "ci95_m": [
+    -0.053,
+    0.005
+   ],
+   "n": 12,
+   "resamples": 2000,
+   "seed": 20161
+  },
+  "ellipsoidal": {
+   "samples": 10,
+   "mean_m": -0.019,
+   "median_m": -0.005,
+   "std_m": 0.049,
+   "rmse_m": 0.051,
+   "min_m": -0.116,
+   "max_m": 0.031
+  },
+  "geoid12b_misfit_at_leveled_marks": {
+   "samples": 9,
+   "mean_m": 0.016,
+   "median_m": 0.003,
+   "std_m": 0.044,
+   "rmse_m": 0.044,
+   "min_m": -0.043,
+   "max_m": 0.107
+  },
+  "reported_na_but_leveled": [
+   "BERRIOS",
+   "COCO"
+  ]
+ },
+ "f6": {
+  "calibration_points": {
+   "bbox": {
+    "west": -67.029619,
+    "east": -65.510515,
+    "north": 18.416085,
+    "south": 17.871778
+   },
+   "begdate": "20160126",
+   "enddate": "20170316",
+   "procdate": "201602",
+   "counts": [
+    {
+     "n": 82,
+     "what": "calibration points"
+    }
+   ],
+   "ngs_monuments_stated": [
+    "Thirteen (13)"
+   ],
+   "adjustment_sentences": [
+    "Therefore, corrections were applied to the points as they were being collected, thus negating the need for post process adjustment."
+   ]
+  },
+  "survey_checkpoints": {
+   "bbox": {
+    "west": -67.029619,
+    "east": -65.510515,
+    "north": 18.416085,
+    "south": 17.871778
+   },
+   "begdate": "20160126",
+   "enddate": "20170316",
+   "procdate": "201602",
+   "counts": [
+    {
+     "n": 213,
+     "what": "QA Check Points"
+    }
+   ],
+   "ngs_monuments_stated": [
+    "Four"
+   ],
+   "adjustment_sentences": [
+    "Therefore, corrections were applied to the points as they were being collected, thus negating the need for post process adjustment."
+   ]
+  },
+  "bbox_identical": true,
+  "checkpoints_outside_bbox": 72,
+  "checkpoints": 213,
+  "project_lineage_adjustment": [
+   "Adjustments were made to achieve a flight line to flight line data match (relative calibration) and subsequently adjusted to control for absolute accuracy.",
+   "Vertical accuracy is achieved through the adjustment to ground control survey points within the finished product.",
+   "Although the base station has absolute vertical accuracy, adjustments to sensor parameters introduces vertical error that must be normalized in the final (mean) adjustment."
+  ],
+  "points_public": false
+ },
+ "f7": {
+  "note": "descriptive: added after LEG's Table 2 was first compared with the geoid grids on 2026-12-15",
+  "stations": [
+   {
+    "station": "PRAR",
+    "table_ellipsoid_m": -18.543,
+    "table_orthometric_m": 24.9412,
+    "ngs_arp_ellipsoid_m": -18.543,
+    "ngs_epoch": "2010.0",
+    "ngs_retrieved": null,
+    "table_minus_ngs_m": 0.0,
+    "table_h_minus_H_minus_geoid_m": {
+     "GEOID12B": -0.022,
+     "GEOID09": 0.001,
+     "GEOID18": -0.013
+    }
+   },
+   {
+    "station": "PRGY",
+    "table_ellipsoid_m": 35.76,
+    "table_orthometric_m": 75.2273,
+    "ngs_arp_ellipsoid_m": 35.771,
+    "ngs_epoch": "2010.0",
+    "ngs_retrieved": "02/03/20",
+    "table_minus_ngs_m": -0.011,
+    "table_h_minus_H_minus_geoid_m": {
+     "GEOID12B": -0.12,
+     "GEOID09": -0.04,
+     "GEOID18": -0.092
+    }
+   },
+   {
+    "station": "PRHL",
+    "table_ellipsoid_m": -22.539,
+    "table_orthometric_m": 18.8358,
+    "ngs_arp_ellipsoid_m": -22.539,
+    "ngs_epoch": "2010.0",
+    "ngs_retrieved": "11/25/14",
+    "table_minus_ngs_m": 0.0,
+    "table_h_minus_H_minus_geoid_m": {
+     "GEOID12B": -0.016,
+     "GEOID09": 0.016,
+     "GEOID18": 0.022
+    }
+   },
+   {
+    "station": "PRJC",
+    "table_ellipsoid_m": 24.727,
+    "table_orthometric_m": 66.4938,
+    "ngs_arp_ellipsoid_m": 24.723,
+    "ngs_epoch": "2010.0",
+    "ngs_retrieved": "02/03/20",
+    "table_minus_ngs_m": 0.004,
+    "table_h_minus_H_minus_geoid_m": {
+     "GEOID12B": -0.076,
+     "GEOID09": -0.038,
+     "GEOID18": -0.06
+    }
+   },
+   {
+    "station": "PRLP",
+    "table_ellipsoid_m": 58.883,
+    "table_orthometric_m": 98.7046,
+    "ngs_arp_ellipsoid_m": 58.883,
+    "ngs_epoch": "2010.0",
+    "ngs_retrieved": null,
+    "table_minus_ngs_m": 0.0,
+    "table_h_minus_H_minus_geoid_m": {
+     "GEOID12B": -0.036,
+     "GEOID09": -0.002,
+     "GEOID18": 0.056
+    }
+   },
+   {
+    "station": "PRFJ",
+    "table_ellipsoid_m": -20.768,
+    "table_orthometric_m": 20.6545,
+    "ngs_arp_ellipsoid_m": -20.768,
+    "ngs_epoch": "2010.0",
+    "ngs_retrieved": "12/19/12",
+    "table_minus_ngs_m": 0.0,
+    "table_h_minus_H_minus_geoid_m": {
+     "GEOID12B": -0.001,
+     "GEOID09": -0.022,
+     "GEOID18": -0.044
+    }
+   },
+   {
+    "station": "PRLT",
+    "table_ellipsoid_m": -13.36,
+    "table_orthometric_m": 26.7868,
+    "ngs_arp_ellipsoid_m": -13.36,
+    "ngs_epoch": "2010.0",
+    "ngs_retrieved": "03/07/13",
+    "table_minus_ngs_m": 0.0,
+    "table_h_minus_H_minus_geoid_m": {
+     "GEOID12B": -0.142,
+     "GEOID09": -0.079,
+     "GEOID18": -0.071
+    }
+   },
+   {
+    "station": "PRN4",
+    "table_ellipsoid_m": 131.067,
+    "table_orthometric_m": 169.7802,
+    "ngs_arp_ellipsoid_m": 131.067,
+    "ngs_epoch": "2010.0",
+    "ngs_retrieved": "11/25/14",
+    "table_minus_ngs_m": 0.0,
+    "table_h_minus_H_minus_geoid_m": {
+     "GEOID12B": -0.087,
+     "GEOID09": 0.006,
+     "GEOID18": -0.007
+    }
+   },
+   {
+    "station": "VITH",
+    "table_ellipsoid_m": 6.38,
+    "table_orthometric_m": 48.5751,
+    "ngs_arp_ellipsoid_m": 6.38,
+    "ngs_epoch": "2010.0",
+    "ngs_retrieved": null,
+    "table_minus_ngs_m": 0.0,
+    "table_h_minus_H_minus_geoid_m": {
+     "GEOID12B": 0.009,
+     "GEOID09": 0.051,
+     "GEOID18": -0.002
+    }
+   },
+   {
+    "station": "CRO1",
+    "table_ellipsoid_m": -29.423,
+    "table_orthometric_m": 11.8903,
+    "ngs_arp_ellipsoid_m": -29.423,
+    "ngs_epoch": "2010.0",
+    "ngs_retrieved": "02/19/16",
+    "table_minus_ngs_m": 0.0,
+    "table_h_minus_H_minus_geoid_m": {
+     "GEOID12B": -0.031,
+     "GEOID09": -0.065,
+     "GEOID18": -0.032
+    }
+   }
+  ],
+  "ellipsoid_heights_agree": true,
+  "max_abs_table_minus_ngs_m": 0.011,
+  "orthometric_column": {
+   "GEOID12B": {
+    "samples": 10,
+    "mean_m": -0.052,
+    "median_m": -0.034,
+    "std_m": 0.051,
+    "rmse_m": 0.071,
+    "min_m": -0.142,
+    "max_m": 0.009
+   },
+   "GEOID09": {
+    "samples": 10,
+    "mean_m": -0.017,
+    "median_m": -0.012,
+    "std_m": 0.039,
+    "rmse_m": 0.041,
+    "min_m": -0.079,
+    "max_m": 0.051
+   },
+   "GEOID18": {
+    "samples": 10,
+    "mean_m": -0.024,
+    "median_m": -0.022,
+    "std_m": 0.045,
+    "rmse_m": 0.049,
+    "min_m": -0.092,
+    "max_m": 0.056
+   }
+  }
+ },
+ "checks": {
+  "nva_vs_vva": {
+   "nva": {
+    "samples": 126,
+    "mean_m": -0.022,
+    "median_m": -0.026,
+    "std_m": 0.092,
+    "rmse_m": 0.094,
+    "min_m": -0.264,
+    "max_m": 0.224
+   },
+   "vva": {
+    "samples": 84,
+    "mean_m": 0.015,
+    "median_m": 0.01,
+    "std_m": 0.136,
+    "rmse_m": 0.136,
+    "min_m": -0.336,
+    "max_m": 0.541
+   }
+  },
+  "interim_vs_rest": {
+   "interim_ids": 141,
+   "in_workbook": 132,
+   "nva_median_diff_interim_minus_rest": {
+    "difference_m": -0.101,
+    "ci95_m": [
+     -0.146,
+     -0.055
+    ],
+    "n": [
+     36,
+     90
+    ],
+    "resamples": 2000,
+    "seed": 20161
+   },
+   "nva_median_diff_interim_minus_rest_e18": {
+    "difference_m": -0.031,
+    "ci95_m": [
+     -0.056,
+     -0.003
+    ],
+    "n": [
+     37,
+     90
+    ],
+    "resamples": 2000,
+    "seed": 20161
+   },
+   "nva_median_diff_interim_minus_rest_tile": {
+    "difference_m": -0.08,
+    "ci95_m": [
+     -0.113,
+     -0.047
+    ],
+    "n": [
+     31,
+     82
+    ],
+    "resamples": 2000,
+    "seed": 20161
+   },
+   "nva_median_diff_interim_minus_rest_e16_less_tile": {
+    "difference_m": -0.024,
+    "ci95_m": [
+     -0.043,
+     0.016
+    ],
+    "n": [
+     31,
+     82
+    ],
+    "resamples": 2000,
+    "seed": 20161
+   },
+   "nva_campaigns": {
+    "interim": {
+     "0": 6,
+     "1": 84,
+     "2": 0,
+     "None": 0
+    },
+    "rest": {
+     "0": 1,
+     "1": 23,
+     "2": 12,
+     "None": 1
+    }
+   },
+   "interim_prj_vertical": [
+    "NAVD_1988"
+   ],
+   "elevation_mismatches": []
+  },
+  "reobserved_vs_single": {
+   "reobserved": 103,
+   "nva_median_diff_reobserved_minus_single": {
+    "difference_m": 0.014,
+    "ci95_m": [
+     -0.03,
+     0.046
+    ],
+    "n": [
+     70,
+     56
+    ],
+    "resamples": 2000,
+    "seed": 20161
+   },
+   "reobservation_vertical_m": {
+    "samples": 102,
+    "mean_m": -0.003,
+    "median_m": -0.001,
+    "std_m": 0.016,
+    "rmse_m": 0.016,
+    "min_m": -0.073,
+    "max_m": 0.026
+   },
+   "same_visit_reobservations": 15
+  },
+  "tile_seam": {
+   "edge_m": 100.0,
+   "nva_median_diff_seam_minus_inner": {
+    "difference_m": 0.022,
+    "ci95_m": [
+     -0.039,
+     0.057
+    ],
+    "n": [
+     88,
+     38
+    ],
+    "resamples": 2000,
+    "seed": 20161
+   },
+   "points_at_seam": 38
+  },
+  "pixel_vs_bilinear": {
+   "samples": 126,
+   "mean_m": 0.0,
+   "median_m": 0.001,
+   "std_m": 0.018,
+   "rmse_m": 0.018,
+   "min_m": -0.093,
+   "max_m": 0.038
+  },
+  "not_in_table5": {
+   "NVA-85": {
+    "e16_pixel_m": null,
+    "e18_pixel_m": 0.017
+   }
+  },
+  "no_2016_tile": [
+   {
+    "id": "NVA-82",
+    "in_table5": true,
+    "e18_pixel_m": 0.075
+   },
+   {
+    "id": "NVA-85",
+    "in_table5": false,
+    "e18_pixel_m": 0.017
+   },
+   {
+    "id": "VVA-33",
+    "in_table5": true,
+    "e18_pixel_m": 0.16
+   }
+  ],
+  "missing_dem_values": {
+   "2016": [
+    "NVA-82",
+    "NVA-85",
+    "VVA-33"
+   ],
+   "2018": [
+    "VVA-11",
+    "VVA-23"
+   ],
+   "d24": []
+  },
+  "tile_lookups": {
+   "repeats": 3,
+   "answers": "2016 OPR, 2018 1 m, D24 1 m: tiles found per TNM API answer",
+   "points_where_answers_differed": {}
+  },
+  "counts": {
+   "stated": {
+    "n": 215,
+    "pages": "3, 7"
+   },
+   "listed": 213,
+   "workbook": 213,
+   "numbering_gaps": [
+    "NVA-127",
+    "NVA-129"
+   ],
+   "schedule_rows": 213,
+   "survey_checkpoints_xml": [
+    {
+     "n": 213,
+     "what": "QA Check Points"
+    }
+   ],
+   "zero_padded_workbook_ids": 9
+  },
+  "schedule": {
+   "year_slips": [
+    "NVA-25",
+    "NVA-94",
+    "VVA-31"
+   ],
+   "survey_days": [
+    "2016-01-30",
+    "2016-02-05"
+   ]
+  },
+  "gcp_workbook_is_cors_only": true
+ },
+ "records": {
+  "search_date": "2026-12-15",
+  "search_log": [
+   {
+    "place": "USGS staged metadata, PR_PuertoRico_2015 (reports, shapefiles, breaklines, best_use_xml, vendor_provided_xml)",
+    "result": "checkpoint report, checkpoint and GCP workbooks (GCP = the 10 CORS only), interim checkpoints, project report, FGDC metadata incl. CALIBRATION_POINTS (82 points, metadata only). Not found: Appendix B, the calibration points themselves, LEG's 837 check points, LEG's acquisition/calibration report."
+   },
+   {
+    "place": "USGS LPC metadata, USGS_LPC_PR_PuertoRico_2015_LAS_2018 and USGS_LPC_PR_PuertoRico_2016_LAS_2017",
+    "result": "per-tile XML only"
+   },
+   {
+    "place": "NOAA Digital Coast 8630 bucket (laz/geoid18/8630/)",
+    "result": "metadata, min/max csv, tile index, STAC; supplemental links only the project report and an extent KMZ"
+   },
+   {
+    "place": "NOAA InPort 54852",
+    "result": "the same two links; lineage says the deliverables included 'survey control, and a final acquisition/calibration report'"
+   },
+   {
+    "place": "USGS ScienceBase",
+    "result": "'Puerto Rico QL2 Lidar', 'G15PD00885', 'Ground Control Survey Report Puerto Rico lidar', 'Leading Edge Geomatics Puerto Rico': 0 items; 'PR_PuertoRico_2015': 11,243 per-tile items linking back to the staged folder"
+   },
+   {
+    "place": "USGS Publications Warehouse",
+    "result": "'Puerto Rico lidar ground control': 1 item (indexId 70273201, PE&RS 91(12):777-785, 2025; paywalled; the project it tests in Puerto Rico is not stated in its abstract); 'Puerto Rico QL2 lidar': 0"
+   },
+   {
+    "place": "data.gov catalog API",
+    "result": "unreachable (HTTP 404 at /api/3/action and /api/action)"
+   }
+  ],
+  "not_public": [
+   "Appendix B, Ground Control Survey Report (project report p61)",
+   "the 82 calibration points (coordinates, heights)",
+   "LEG's 837 static/kinematic GPS check points and their lidar residuals",
+   "LEG's final acquisition/calibration report (mean and block adjustments, boundaries of the three height areas)",
+   "the base station used for each mission"
+  ]
+ }
+}

@@ -347,6 +347,15 @@ out of the paired rows.
   by 0.135 m, but three marks agree within 0.05 m and four differ by 0.12 to 0.38 m.
   Seven marks at two sites, with GNSS and leveling observed years apart, cannot tell a
   model error from mark motion.
+  - **Correction (2026-12-15): these geoid heights are not reliable.** They come from
+    `sample_raster`, which does not interpolate (see Open leads). At the 213 2016
+    checkpoints, its geoid heights are wrong by 0.13 m RMS and by up to 0.37 m. That is
+    the size of the differences above.
+  - With a correct interpolation, GEOID12B fits 9 leveled marks of the 2016 checkpoint
+    survey to +0.016 m mean (sd 0.044) ("2016 vertical control: what is public").
+  - The DEM results of this section use N(GEOID12B) - N(GEOID18), which the defect moves
+    by only 0.006 m RMS. The DEM values it reads are off by 0.04-0.05 m RMS per point,
+    with a median near zero. That widens the spreads here but hardly moves the medians.
 
 Limits:
 
@@ -1062,11 +1071,248 @@ Limits:
 - **2016 values are point medians.** The 2016 values are medians of points, and
   D24 - 2018 is a median of pixels. Both use the same mask, but not the same samples.
 - **GEOID12A is untested.** 2016 may have been processed with the older model; the PR grid
-  was not found.
+  was not found. The checkpoint survey report states GEOID12B for the checkpoints, and the
+  DEM metadata states it for the DEM. Neither says which geoid LEG used in calibration.
 - **The mechanism inside 2016 is not identified.** Its collection is excluded (section
   above), and so are a tilt, the geoid change, the GNSS baselines and ground motion.
   What remains is 2016's vertical control and block adjustment, which the vendor
-  report does not detail.
+  report does not detail. The next section reads what is public about them.
+
+## 2016 vertical control: what is public
+
+What inside 2016's processing makes its place pattern? The project report says Leading
+Edge Geomatics (LEG) acquired and calibrated the survey, Dewberry processed it and ran QA,
+and the swaths were "adjusted to control for absolute accuracy". This section reads every
+public record of how 2016 was tied to the ground and tests the parts that can be tested.
+
+- Script: `scripts/check_lidar_2016_control.py`.
+  - `fetch` downloads the records and samples the 2016 OPR, 2018 and D24 1 m DEMs at each
+    checkpoint, into a cache under `outputs/`.
+  - Each tile lookup takes the union of three TNM API answers. One run lost three points'
+    tiles to a short answer.
+  - `analyze` writes the receipt.
+- Receipt: `evidence/dem_sources/lidar_2016_control_2026-12-15/`.
+  - `control.json` holds the tests, the report figures with their pages, the monument
+    table and the search log.
+  - `checkpoints.json` holds the 213 checkpoint rows the tests are recomputed from.
+  - `provenance.json` gives the ETag or SHA-256 of every record, and the ETag of each of
+    the 507 rasters read.
+  - Run on 2026-12-15. Running `analyze` again reproduces the receipt byte for byte.
+- **Sign and datum.** Each DEM minus the checkpoint (the report's Delta Z), all on
+  GEOID12B:
+  - e16 = 2016 - checkpoint;
+  - e18 = 2018 - checkpoint;
+  - e24 = D24 + N(GEOID18) - N(GEOID12B) - checkpoint.
+- **Sampling.** Each DEM is read as the value of the pixel that contains the checkpoint
+  (Dewberry's ArcMap test, report p57) and bilinearly. The bilinear value is computed
+  here. The shared `sample_raster` is not used (see Open leads).
+- **Rules** were fixed before the run. Gate G0 had to pass before F1-F3 were reported.
+
+### Records
+
+| Record | Public | What it holds |
+|---|---|---|
+| Checkpoint survey report (Appendix A of the project report, 25 pp) | Yes | Dewberry's VRS RTK survey on HLCM Group's KEYNET network, 2016-01-30 to 02-05, on PRVD02 through GEOID12B: 3-minute occupations, about half of them re-observed, and 13 NGS monuments checked |
+| Checkpoint workbook | Yes | 213 points: NVA-1 to 130 without NVA-127 and NVA-129, and VVA-1 to 85. The report states 215 (pp 3 and 7) but lists 213 |
+| Interim checkpoints (shapefile) | Yes | 141 IDs, 132 of them in the workbook, with the same elevations. Its `.prj` names NAVD_1988 |
+| Ground-control workbook | Yes | Only the ten CORS base stations of the report's Table 2. There are no surveyed ground control points |
+| FGDC metadata of the vendor deliverables | Yes | The 82 calibration points with 13 monuments (metadata only), the 213 checkpoints ("Four" monuments), and the project lineage |
+| Appendix B, Ground Control Survey Report (project report p61) | No | |
+| The 82 calibration points | No | |
+| LEG's 837 GPS check points and their lidar residuals (p14) | No | |
+| LEG's final acquisition and calibration report: block or mean adjustments, and the three height areas (p8) | No | |
+| The base station used for each mission | No | |
+
+Places searched on 2026-12-15 (the log is in `control.json`):
+
+- the USGS staged metadata of the project;
+- the USGS LPC metadata;
+- the NOAA 8630 bucket;
+- NOAA InPort 54852;
+- USGS ScienceBase;
+- the USGS Publications Warehouse.
+
+The data.gov catalog API could not be reached.
+
+### G0: Dewberry's DEM test, reproduced
+
+The test uses the 127 NVA points of Table 5, which is every workbook NVA point except
+NVA-85. 126 of them have a 2016 value; NVA-82 lies in the south-east cloud void. Taking
+the containing pixel, they give mean -0.022 m, median -0.026, standard deviation 0.092,
+RMSE 0.094, minimum -0.264 and maximum 0.224. These match Table 14 (p58) to the
+millimetre.
+
+The gate passes. Its rule was n within 3 of 127, and mean and RMSE each within 0.01 m. The
+84 VVA points give a mean of +0.015 m, against the report's +0.016 m at 85 points.
+
+### Tests
+
+| Test | Rule | Result | Verdict |
+|---|---|---|---|
+| F1: whose error the checkpoints show in the 2016 - 2018 tile pattern | Spearman(e16, tile) at least 0.4 with CI low above 0.2, and abs(Spearman(-e18, tile)) under 0.2 | e16: +0.730 [+0.608, +0.824]. -e18: -0.069 [-0.249, +0.119]. 113 NVA points in tiles of the 2026-12-15 receipt | 2016's |
+| F2: does the island-wide offset close at the checkpoints | Within 0.02 m of the tiles' median 2016 - 2018 of -0.062 m | median e16 - median e18 = -0.026 - 0.046 = -0.072 m | Closes |
+| F3: blocks or a smooth field | Best grouping's omega squared at least 0.2 and 0.1 above a smooth surface's adjusted R squared (block-like), or the reverse (smooth) | See below | Undetermined at both levels |
+
+At the 126 NVA points (medians, 95% CI):
+
+| Error | Median (m) | 95% CI |
+|---|---|---|
+| e16 | -0.026 | -0.051, -0.008 |
+| e18 | +0.046 | +0.036, +0.060 |
+| e24 | +0.007 | -0.013, +0.019 |
+
+2016 reads 2.6 cm below the checkpoints, 2018 reads 4.6 cm above them, and D24 reads on
+them. Two parts of the comparison come from different surveys:
+
+- The level of 2016 - 2018 at these points is mostly 2018's.
+- Its place pattern is 2016's (F1).
+
+The paired median of 2016 - 2018 is -0.075 m [-0.093, -0.050]. With bilinear sampling, F1
+gives +0.728.
+
+F3, omega squared of each grouping and the adjusted R squared of a plane plus quadratic in
+x and y:
+
+| Unit | n | Nearest CORS (9) | Height band (3) | Campaign (3) | Flight block (4) | Smooth surface | Verdict |
+|---|---|---|---|---|---|---|---|
+| e16 at checkpoints | 113 | 0.185 | 0.035 | 0.147 | 0.202 | 0.154 | undetermined |
+| 2016 - 2018 over tiles | 3,070 (24 left out) | 0.145 | 0.016 | 0.148 | 0.114 | 0.115 | undetermined |
+
+- After the smooth surface is removed, no grouping keeps more than 0.067. The groupings
+  and the surface take overlapping parts of the same 12-20%. The rest of 2016's error
+  varies on a finer scale than any of them.
+- The groupings are proxies for groups that are not public:
+  - Height bands of under 300 m, 300-600 m and over 600 m stand in for LEG's "three
+    areas based on height above sea level". They take under 4%.
+  - Campaigns come from each tile's dominant day, and flight blocks from the PointSourceId
+    thousand-block of the 2026-12-13 receipt.
+
+### F4: LEG's check against Dewberry's
+
+| Check | n | Mean (m) | RMS (m) | Page |
+|---|---|---|---|---|
+| LEG, raw lidar against GPS static check points ("Average dz") | 837 | +0.062 | 0.083 (sd 0.055) | 14 |
+| Dewberry, swath NVA | 125 | -0.011 | 0.097 | 15 |
+| Dewberry, classified NVA | 127 | -0.023 | 0.093 | 43 |
+| Dewberry, DEM NVA | 127 | -0.022 | 0.094 | 58 |
+
+The square root of 0.062² + 0.055² is 0.083, so LEG's figure behaves like a signed mean.
+A mean of |dz| fits as well: a zero-mean error with RMS 0.083 has a mean |dz| of 0.066. The
+identity does not choose between them. The readings:
+
+| Reading of LEG's +0.062 | LEG control minus Dewberry's checkpoints |
+|---|---|
+| Lidar minus control (TerraScan's dz), checked after the final adjustment | -0.073 m |
+| Control minus lidar | +0.051 m |
+| Lidar minus control, checked before the final (mean) adjustment the lineage describes | consistent: the adjustment removed it |
+| Mean of abs(dz) | consistent |
+
+The column labels match TerraScan's control report, where dz is laser minus known (T4). If
+that sign is read after the adjustment, LEG's control sits about 7 cm below Dewberry's
+checkpoints. Appendix B and the 837 residuals would settle which reading holds.
+
+### F5: the checkpoints' own realization of PRVD02
+
+The 13 NGS monuments Dewberry occupied were checked against the NGS Data Explorer. Twelve
+are PRVD02 ADJUSTED, first order. UPRM GPS 13 is LMSL, third-order leveling. All 13 are
+in GOOD condition.
+
+| Measure | n | Mean (m) | Median (m) |
+|---|---|---|---|
+| VRS - data sheet, as the report gives it | 10 | -0.014 | -0.021 |
+| VRS - leveled PRVD02, every leveled mark | 12 | -0.030 | -0.033 [-0.053, +0.005] |
+| VRS ellipsoid height (H + N(GEOID12B)) - NGS h | 10 | -0.019 | -0.005 |
+| GEOID12B misfit at leveled marks with h | 9 | +0.016 (sd 0.044) | +0.003 |
+
+- The report gives "N/A" for BERRIOS and COCO, though both have leveled heights:
+  - BERRIOS: -0.112 m against leveling and -0.116 m ellipsoidally, so a real VRS miss at
+    that mark.
+  - COCO: -0.114 m against leveling but -0.007 m ellipsoidally. That is a GEOID12B misfit
+    of +0.107 m there, not a VRS error.
+- The checkpoints may realize PRVD02 2 to 3 cm low (the interval reaches +0.005). That
+  would move e16, e18 and e24 together. It does not change F1, or the difference in F2.
+
+### F6 and F7: calibration points and base stations
+
+- **The calibration points can't be tested.** The FGDC record of the 82 calibration
+  points carries only metadata:
+  - observations from 2016-01-26 to 2017-03-16;
+  - 13 NGS monuments;
+  - a bounding box identical to that of the checkpoint and project records. 72 of the
+    213 checkpoints fall outside it, so it is a template, not the points' extent.
+
+  The checkpoint record states "Four" monuments; the report checks 13. The project lineage
+  says:
+  - "Adjustments were made to achieve a flight line to flight line data match (relative
+    calibration) and subsequently adjusted to control for absolute accuracy."
+  - "Vertical accuracy is achieved through the adjustment to ground control survey points
+    within the finished product."
+  - "Although the base station has absolute vertical accuracy, adjustments to sensor
+    parameters introduces vertical error that must be normalized in the final (mean)
+    adjustment."
+- **Base stations (descriptive, added after Table 2 was first read).**
+  - LEG's Table 2 ellipsoid heights equal NGS's NAD83(2011) epoch 2010.0 antenna reference
+    point heights (CORS `coord_08`) at 8 of 10 stations. They differ by -0.011 m at PRGY
+    and +0.004 m at PRJC.
+  - Its orthometric column follows no single geoid. h - H - N has:
+    - GEOID12B: median -0.034 m, range -0.142 to +0.009;
+    - GEOID09: median -0.012 m, sd 0.039;
+    - GEOID18: median -0.022 m, sd 0.045.
+  - How LEG derived those heights is not stated.
+
+### Contradiction checks
+
+- **NVA and VVA.**
+  - NVA: as G0.
+  - VVA: mean +0.015 m, median +0.010, against the report's +0.016 and +0.016.
+- **The interim subset.**
+  - The 90 interim NVA points read 0.101 m lower in e16 than the other 36
+    [-0.146, -0.055].
+  - The cause is their place. 84 of the 90 lie on campaign-1 ground, where the 2016 - 2018
+    tile median is itself 0.080 m lower [-0.113, -0.047]. With the tile median subtracted,
+    the difference is -0.024 m [-0.043, +0.016].
+  - 2018's error differs by -0.031 m there.
+  - The interim `.prj` names NAVD_1988, but the elevations match the workbook at all 132
+    shared points. The label is wrong, not the heights.
+- **Re-observed and single points.**
+  - Re-observed points minus single ones: +0.014 m [-0.030, +0.046].
+  - The 102 re-observations agree with the first occupation to 0.016 m (sd). Fifteen of
+    them were made on the same visit, 5 to 24 minutes apart.
+- **Tile seams.** The 38 NVA points within 100 m of a 2016 tile edge differ from the rest
+  by +0.022 m [-0.039, +0.057].
+- **Pixel and bilinear sampling** differ by 0.018 m RMS, with a mean of 0.000.
+- **Points without a 2016 tile:** NVA-82, NVA-85 and VVA-33, all in the south-east void.
+  - The project report's Table 4 gives NVA-85's easting and northing the wrong way round.
+  - Table 5 still lists NVA-82 and VVA-33.
+  - 2018 has no value at VVA-11 and VVA-23.
+
+Confidence:
+
+| Finding | Basis | Confidence |
+|---|---|---|
+| The public data reproduce Dewberry's DEM accuracy test exactly | G0: six statistics of Table 14 to the millimetre at 126 points (T1 checkpoint survey and DEM) | High |
+| At 2016's own checkpoints, the 2016 - 2018 place pattern is 2016's error | F1: Spearman +0.73 [+0.61, +0.82] for e16 against -0.07 for e18, 113 points. Agrees with the three-cornered hat above | High |
+| The level of 2016 - 2018 at these points is mostly 2018 reading high (+0.046 m); 2016 reads -0.026 m | F2 closes within 0.010 m; D24 sits on the checkpoints (+0.007 m) | Moderate-high (the checkpoints' own realization is uncertain by about 3 cm) |
+| 2016's error is neither clearly block-shaped nor a smooth field | F3 undetermined at checkpoints and over 3,070 tiles. The groupings are proxies | Moderate |
+| LEG's three height areas, as height bands, do not carry the pattern | omega squared 0.016 (tiles), 0.035 (checkpoints) | Low-moderate (the real boundaries are not public) |
+| LEG's control and Dewberry's checkpoints may differ by about 7 cm | F4, one of four readings | Low (unresolved without Appendix B) |
+| The KEYNET VRS realization sits 2-3 cm below leveled PRVD02 | F5, 12 leveled marks, median -0.033 [-0.053, +0.005] | Low-moderate |
+
+Limits and blind spots:
+
+- **The mechanism is still not identified.** The records that would show it are not
+  public: Appendix B, the 82 calibration points, LEG's 837 residuals, its block or mean
+  adjustments, and the height-area boundaries. F can show only that 2016's error is not
+  cleanly blocky or smooth under the proxies.
+- **Truth precision.** The 102 re-observations agree to 0.016 m (about 1.1 cm per
+  occupation). The VRS realization is checked at only 13 monuments.
+- **Timing and terrain of the checkpoints.** They were surveyed between 2016-01-30 and
+  02-05, early in campaign 1, and NVA points lie only in open terrain.
+- **Power.** With 113 points, F3 at the checkpoints separates only large effects. The
+  tile-level test carries most of the power, and it measures 2016 - 2018, which includes
+  2018's quarter.
+- **The base stations' orthometric heights** in Table 2 cannot be derived from any of the
+  three geoids tested.
 
 ## Cerro de Punta summit
 
@@ -1109,16 +1355,51 @@ narrow peaks; the summit is the cell where that shows most.
   bench marks. Map it over the island, using checkpoints and bench marks outside the
   eight site boxes.
 - What inside 2016's processing makes its place pattern. About three quarters of the
-  pattern is 2016's. Its collection, a tilt, the geoid change, the GNSS baselines and
-  ground motion are excluded. Next steps:
-  - The vendor's ground-control and block-adjustment report for PR_PuertoRico_2015
-    (Leading Edge Geomatics), to set the tile medians against its control points and
-    blocks. Estimated chances: about 35% that it is in public USGS or NOAA metadata,
-    about 60% through a USGS FOIA request.
+  pattern is 2016's, and at 2016's own checkpoints it is 2016's error (Spearman +0.73).
+  Its collection, a tilt, the geoid change, the GNSS baselines and ground motion are
+  excluded. The public records do not show the mechanism (see "2016 vertical control:
+  what is public"). Next steps:
+  - The vendor's control and adjustment records for PR_PuertoRico_2015 (Leading Edge
+    Geomatics; USGS contract G10PC00013, task order G15PD00885), to set the tile medians
+    against the control points and blocks. The records are:
+    - Appendix B;
+    - the 82 calibration points;
+    - the 837 GPS check points with their residuals;
+    - the final acquisition and calibration report, with its block or mean adjustments
+      and the three height areas;
+    - the base station of each mission;
+    - the geoid used.
+
+    None of them was in the places searched on 2026-12-15. Estimated chances:
+    - about 5% that they are public somewhere not yet searched;
+    - about 35% through an informal request to USGS 3DEP or NGTOC user services;
+    - about 60% through a USGS FOIA request (20 working days by statute, realistically 2
+      to 6 months).
+
+    The risks are records disposition on a 2015-2017 task order and exemption 4 for the
+    vendor's report.
   - GEOID12A - GEOID12B, in case 2016 was processed with the older model. The weak
     correlation of 2016 - 2018 with GEOID18 - GEOID12B (Spearman -0.22) is 2016's. NGS's
     GEOID12A grid for Puerto Rico was not reachable, and the PROJ CDN carries only
-    GEOID12B.
+    GEOID12B. The checkpoints and the DEM state GEOID12B. LEG's base-station orthometric
+    heights follow no single geoid (GEOID09 comes closest, sd 0.039 m).
+- The shared bilinear sampler `sample_raster` in
+  `scripts/check_3dep_vertical_realization.py` does not interpolate.
+  - Cause: `DatasetReader.index(op=float)` casts the pixel position to int (rasterio
+    1.4.4, 1.5.0 and 1.5.2). So the sampler returns the mean of the four cells around the
+    containing pixel's top-left corner, not the value at the point.
+  - Size, at the 213 checkpoints:
+    - geoid heights: wrong by 0.13 m RMS, up to 0.37 m;
+    - N(GEOID18) - N(GEOID12B): wrong by only 0.006 m RMS, up to 0.017 m;
+    - 1 m DEM values: off by 0.04-0.05 m RMS, up to 0.49 m, with a median near zero.
+  - Users:
+    - `check_3dep_ngs_benchmarks.py`: the geoid check of the NGS bench-mark section rests
+      on absolute heights.
+    - `check_3dep_vertical_realization.py` and `compare_lidar_2016_2018.py`: these use
+      the difference and 1 m DEM values.
+  - The fix and the re-runs are not done here.
+- Why the KEYNET VRS realization of the 2016 checkpoints sits 2 to 3 cm below leveled
+  PRVD02 at 12 NGS monuments, and why GEOID12B misfits COCO by +0.107 m.
   - InSAR (OPERA DISP-S1) for motion between the GNSS stations, from July 2016. It needs
     an Earthdata login.
 - D24's own structure: a 2-3 cm step at its part 4/6 seam and a north-south tilt of

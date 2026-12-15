@@ -217,6 +217,32 @@ GitHub Release using the matching section below (T6-53).
   - D24 shows structure of its own. It steps 2-3 cm at the seam of its work units 4 and 6
     and reads about 0.11 m per 100 km higher to the north than both older surveys. Ground
     above 300 m reading higher is 2016's.
+- What is public about the 2016 lidar's vertical control, tested
+  (`scripts/check_lidar_2016_control.py`, receipt
+  `evidence/dem_sources/lidar_2016_control_2026-12-15/`).
+  - Method:
+    - The USGS records read are the checkpoint survey report, the checkpoint, interim
+      and ground-control files, and the vendor FGDC metadata.
+    - Also read are NGS's CORS coordinates and NGS Data Explorer records of the 13
+      monuments.
+    - The 2016, 2018 and D24 DEMs are sampled at the 213 checkpoints.
+    - `docs/sources/dem_lidar_comparison.md` gains a section.
+  - The public data reproduce Dewberry's DEM test exactly: 126 NVA points match Table 14
+    to the millimetre.
+  - At 2016's own checkpoints, the 2016 - 2018 tile pattern is 2016's error: Spearman
+    +0.73 [+0.61, +0.82], against -0.07 for 2018's.
+  - The level differs from the pattern. 2016 reads -0.026 m against the checkpoints and
+    2018 +0.046 m (medians), which closes the island-wide -0.062 m within 0.01 m.
+  - Whether 2016's error comes in blocks or as a smooth field is undetermined. The
+    candidate groupings and a smooth surface each take 12-20% of it. Height bands, the
+    proxy for the vendor's three height areas, take under 4%.
+  - The records that would show the mechanism are not public. They are Appendix B, the
+    82 calibration points, the vendor's 837 GPS check points and its adjustment report.
+    The open lead now names them, with revised odds.
+  - The shared `sample_raster` in `scripts/check_3dep_vertical_realization.py` does not
+    interpolate (rasterio's `index()` returns whole pixels). The new script does not use
+    it. The bench-mark section's geoid-height comparison, which rests on it, is marked
+    unreliable. The repair is logged as an open lead.
 - DEM sources broken down by acquisition platform
   (`docs/sources/dem_sources_by_platform.md`). The catalog
   `data_sources/elevation/dem_platform_catalog.yml` holds 30 products in four
