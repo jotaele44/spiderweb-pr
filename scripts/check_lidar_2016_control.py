@@ -345,7 +345,7 @@ def leg_readings(leg: Mapping = REPORT_FIGURES["leg_internal_check"],
     """LEG's 'Average dz' against Dewberry's swath mean, under each reading of what LEG's figure is."""
     m, rms, sd, dw = leg["average_dz_m"], leg["rms_m"], leg["std_m"], swath["mean_m"]
     return {
-        "identity_rms_from_mean_and_std_m": round(math.sqrt(m * m + sd * sd), 4),
+        "identity_rms_from_mean_and_std_m": round(math.hypot(m, sd), 4),
         "readings": [
             {"reading": "signed, lidar minus LEG control (TerraScan's dz), checked after the final adjustment",
              "leg_control_minus_dewberry_checkpoints_m": round(dw - m, 3)},
@@ -898,8 +898,7 @@ def analyze(args) -> int:
                           "not_public": ["Appendix B, Ground Control Survey Report (project report p61)",
                                          "the 82 calibration points (coordinates, heights)",
                                          "LEG's 837 static/kinematic GPS check points and their lidar residuals",
-                                         "LEG's final acquisition/calibration report (mean and block adjustments, "
-                                         "boundaries of the three height areas)",
+                                         "LEG's final acquisition/calibration report (mean and block adjustments, boundaries of the three height areas)",
                                          "the base station used for each mission"]}
 
     out = REPO_ROOT / "evidence" / "dem_sources" / f"lidar_2016_control_{cache['retrieved']}"
