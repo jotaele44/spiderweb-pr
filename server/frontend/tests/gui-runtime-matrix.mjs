@@ -86,6 +86,56 @@ async function waitForBasemapRequestQuiescence(page, externalFixtures) {
   throw new Error('Basemap tile requests did not become quiescent')
 }
 
+// Spatial panels start closed (spatial-first profile). Layer rows live in the
+// Layers panel, so open it before asserting on them.
+async function openLayersPanel(page) {
+  const toggle = page.getByRole('button', { name: 'Layers', exact: true })
+  await toggle.waitFor({ state: 'visible', timeout: 30000 })
+  if ((await toggle.getAttribute('aria-pressed')) !== 'true') await toggle.click()
+}
+
+const mapBox = (page) =>
+  page.evaluate(() => {
+    const el = document.querySelector('.map-col')
+    if (!el) return null
+    const r = el.getBoundingClientRect()
+    return { x: r.x, y: r.y, width: r.width, height: r.height, vw: innerWidth, vh: innerHeight }
+  })
+
+// Federation GUI standard 4.1: the map fills the window under the 18px
+// classification banner, and no overlay changes its size.
+async function checkSpatialFirst(page) {
+  const sameBox = (a, b) => a && b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
+  const before = await mapBox(page)
+  const fillsViewport = Boolean(
+    before && before.x === 0 && before.y === 18 && before.width === before.vw && before.height === before.vh - 18,
+  )
+  let unchanged = true
+  // Below 768px the rail is a modal sheet and the inspector a drawer; both have
+  // their own tests. Here only the non-modal overlays are toggled.
+  const controls = before && before.vw >= 768
+    ? ['Anomalies', 'Layers', 'Toggle inspector', 'Toggle left rail']
+    : ['Anomalies', 'Layers']
+  for (const name of controls) {
+    const control = page.getByRole('button', { name, exact: true })
+    if (!(await control.isVisible())) continue
+    await control.click()
+    await page.waitForTimeout(350)
+    unchanged &&= sameBox(before, await mapBox(page))
+    await control.click()
+    await page.waitForTimeout(350)
+    unchanged &&= sameBox(before, await mapBox(page))
+  }
+  await page.getByRole('button', { name: 'Map only', exact: true }).click()
+  const restore = page.getByRole('button', { name: 'Show controls', exact: true })
+  await restore.waitFor({ state: 'visible', timeout: 5000 })
+  unchanged &&= sameBox(before, await mapBox(page))
+  await page.keyboard.press('Escape')
+  await restore.waitFor({ state: 'hidden', timeout: 5000 })
+  const controlsRestored = await page.getByRole('button', { name: 'Layers', exact: true }).isVisible()
+  return { fillsViewport, unchanged, controlsRestored, box: before }
+}
+
 async function waitForModuleReady(page, moduleName, externalFixtures, graphics) {
   const panel = page.locator('#module-panel')
   const readyHeading = moduleReadyHeadings[moduleName]
@@ -101,6 +151,7 @@ async function waitForModuleReady(page, moduleName, externalFixtures, graphics) 
   if (moduleName === 'Spatial') {
     const hasGraphics = Boolean(graphics?.webgl || graphics?.webgl2)
     if (hasGraphics) {
+      await openLayersPanel(page)
       await panel.getByRole('button', { name: 'Municipios rendered', exact: true }).waitFor({
         state: 'visible',
         timeout: 30000,
@@ -227,6 +278,7 @@ for (const [engineName, engine] of Object.entries(engines)) {
           await tab.click()
           const readiness = await waitForModuleReady(page, moduleName, externalFixtures, graphics)
           const selected = await tab.getAttribute('aria-selected')
+          const spatialFirst = moduleName === 'Spatial' ? await checkSpatialFirst(page) : undefined
           const moduleErrors = runtimeErrors.slice(errorOffset)
           const layout = await page.evaluate(() => ({
             scrollWidth: document.documentElement.scrollWidth,
@@ -251,11 +303,21 @@ for (const [engineName, engine] of Object.entries(engines)) {
                 (graphics?.webgl || graphics?.webgl2
                   ? readiness.basemapTileRequests > 0
                   : readiness.graphicsUnavailableVisible)) &&
+              (!spatialFirst ||
+                (spatialFirst.fillsViewport && spatialFirst.unchanged && spatialFirst.controlsRestored)) &&
               moduleErrors.length === 0 &&
               !horizontalOverflow
                 ? 'PASS'
                 : 'FAIL',
             aria_selected: selected,
+            ...(spatialFirst
+              ? {
+                  map_fills_viewport: spatialFirst.fillsViewport,
+                  map_unchanged_by_overlays: spatialFirst.unchanged,
+                  immersive_controls_restored: spatialFirst.controlsRestored,
+                  map_box: spatialFirst.box,
+                }
+              : {}),
             ready_heading: readiness.readyHeading,
             ready_heading_visible: readiness.readyHeadingVisible,
             loading_placeholder_visible: readiness.loadingPlaceholderVisible,
@@ -387,6 +449,7 @@ try {
     await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 })
     await page.getByRole('tab', { name: 'Command', exact: true }).waitFor({ timeout: 30000 })
     await page.getByRole('tab', { name: 'Spatial', exact: true }).click()
+    await openLayersPanel(page)
     await page.getByRole('button', { name: /Municipios rendered/ }).waitFor({ timeout: 30000 })
     const densityButton = page.getByRole('button', { name: /Gazetteer density/ })
     await densityButton.waitFor({ timeout: 30000 })

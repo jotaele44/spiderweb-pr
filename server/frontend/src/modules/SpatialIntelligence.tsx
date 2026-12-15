@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import type { Feature, GeoJSON, Point } from "geojson";
 import * as maplibregl from "maplibre-gl";
 import { point } from "@turf/helpers";
@@ -13,6 +14,10 @@ import {
   martinTileUrlTemplate,
 } from "../config";
 import { useSpatialRuntime } from "../spatial/runtime/useSpatialRuntime";
+import { NO_INSETS } from "../spatial/runtime/SpatialRuntime";
+import type { ViewInsets } from "../spatial/runtime/SpatialRuntime";
+import { OverlayPanel, OverlayToggle } from "../components/overlay/OverlayPanel";
+import { useOverlayLayout } from "../components/overlay/useOverlayLayout";
 import { readSpatialMode, writeSpatialMode } from "../spatial/config/spatialModePreference";
 import { BASEMAP_ID, DEFAULT_REGIONAL_SCENE_CONFIG } from "../spatial/config/regionalScene";
 import { CompareOverlay } from "../spatial/imagery/CompareOverlay";
@@ -300,18 +305,55 @@ function GeoJsonMapLayer({
   return null;
 }
 
+/**
+ * How much of the Spatial module is on screen.
+ *
+ * - `full`: the Spatial tab. Map, launcher and overlay panels.
+ * - `backdrop`: another module whose records are drawn on this map is open
+ *   over it. The map is visible and usable; the Spatial tools are not shown.
+ * - `hidden`: a module with no mapped records is open. The map stays mounted,
+ *   so its camera, layers and tool state are still there on return.
+ */
+export type SpatialDisplayMode = "full" | "backdrop" | "hidden";
+
+/**
+ * The one place the Spatial tools are registered. The launcher and the dock
+ * are both generated from this list; a tool that is not here does not exist.
+ * `flatOnly` tools draw on the 2D map and are disabled in the 3D scene.
+ */
+const SPATIAL_PANELS = [
+  { id: "search", label: "Search", title: "Map search, view and bookmarks", flatOnly: true },
+  { id: "layers", label: "Layers", title: "Layers", flatOnly: false },
+  { id: "tools", label: "Tools", title: "Spatial tools", flatOnly: true },
+  { id: "imagery", label: "Imagery", title: "Aerial imagery", flatOnly: true },
+  { id: "access", label: "Access points", title: "Access points", flatOnly: false },
+  { id: "section", label: "Section", title: "Cross-section and visualization", flatOnly: true },
+  { id: "anomalies", label: "Anomalies", title: "Top spatial anomalies", flatOnly: false },
+] as const;
+type SpatialPanelId = (typeof SPATIAL_PANELS)[number]["id"];
+const SPATIAL_PANEL_IDS: readonly SpatialPanelId[] = SPATIAL_PANELS.map((panel) => panel.id);
+// The layer panel's earlier storage key is kept in step, so a saved choice and
+// the capture scripts that seed it keep working.
+const LEGACY_PANEL_KEYS: Partial<Record<SpatialPanelId, string>> = { layers: "spiderweb_layer_collapsed" };
+/** Gap between the dock and the edge it is anchored to (--fd-layout-overlay-gap, 0.75rem). */
+const OVERLAY_GAP_PX = 12;
+
 export function SpatialIntelligence({
   data,
   selection,
   setSelection,
-  leftCollapsed = false,
-  rightCollapsed = false,
+  mode = "full",
+  chromeInsets = NO_INSETS,
+  compact = false,
 }: {
   data: PriisData;
   selection: Selection | null;
   setSelection: (selection: Selection) => void;
-  leftCollapsed?: boolean;
-  rightCollapsed?: boolean;
+  mode?: SpatialDisplayMode;
+  /** Map area covered by the workbench chrome (command bar, tabs, rail, inspector, timeline). */
+  chromeInsets?: ViewInsets;
+  /** Small screen: panels open one at a time as a bottom sheet. */
+  compact?: boolean;
 }) {
   const [spatialMode, setSpatialMode] = useState<SpatialRuntimeMode>(readSpatialMode);
   const {
@@ -343,9 +385,14 @@ export function SpatialIntelligence({
   });
   const densityGeoidsRef = useRef<Set<string>>(new Set());
   const [layerStatus, setLayerStatus] = useState<Record<string, LayerStatus | undefined>>({});
-  const [layerPanelCollapsed, setLayerPanelCollapsed] = useState(
-    () => localStorage.getItem("spiderweb_layer_collapsed") === "true",
-  );
+  const panels = useOverlayLayout("spiderweb_overlay_panels", SPATIAL_PANEL_IDS, {
+    exclusive: compact,
+    legacyCollapsedKeys: LEGACY_PANEL_KEYS,
+  });
+  const launcherRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  // What the launcher and the dock cover, on top of the workbench chrome.
+  const [toolInsets, setToolInsets] = useState({ top: 0, right: 0, bottom: 0 });
   const [markerLayers, setMarkerLayers] = useState<Record<MarkerLayerKey, boolean>>({
     contracts: true,
     infrastructure: true,
@@ -503,10 +550,18 @@ export function SpatialIntelligence({
 
   useEffect(() => {
     const runtime = runtimeRef.current;
-    if (!runtime || selection?.kind !== "site") return;
-    const site = byId(data.sites, selection.id);
+    if (!runtime || !selection) return;
+    let siteId: string | undefined;
+    if (selection.kind === "site") siteId = selection.id;
+    // Under the Anomaly Workbench, picking an anomaly shows where it is. On the
+    // Spatial tab an anomaly is selected by clicking its marker, which is
+    // already in view, so the camera stays put.
+    else if (selection.kind === "anomaly" && mode === "backdrop") {
+      siteId = data.anomalies.find((anomaly) => anomaly.id === selection.id)?.siteId;
+    }
+    const site = siteId ? byId(data.sites, siteId) : undefined;
     if (site) runtime.setView({ center: [site.lng, site.lat], zoom: 11 }, { animate: true, speed: 0.8 });
-  }, [data.sites, selection, runtimeRef]);
+  }, [data.sites, data.anomalies, selection, runtimeRef, mode]);
 
   const spatialToolTargets = useMemo(() => ({
     Sites: () =>
@@ -737,10 +792,6 @@ export function SpatialIntelligence({
     else map.once("styledata", apply);
   }, [showTerrain, mapReady, mapRef]);
 
-  useEffect(() => {
-    localStorage.setItem("spiderweb_layer_collapsed", String(layerPanelCollapsed));
-  }, [layerPanelCollapsed]);
-
   // Persist the requested 2D/3D mode. Note this is the *requested* mode
   // (spatialMode), not activeMode — if Cesium fails and useSpatialRuntime
   // falls back to MapLibre, we still remember "cesium" was requested so the
@@ -749,211 +800,289 @@ export function SpatialIntelligence({
     writeSpatialMode(spatialMode);
   }, [spatialMode]);
 
-  // "L" toggles the layer panel. Ignore while typing in an input/textarea.
+  // "L" toggles the Layers panel while the Spatial tools are on screen. Ignore
+  // while typing in an input/textarea.
+  const toggleLayersPanel = useEffectEvent(() => panels.toggle("layers"));
   useEffect(() => {
+    if (mode !== "full") return;
     function onKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "l" || event.key === "L") {
         event.preventDefault();
-        setLayerPanelCollapsed((value) => !value);
+        toggleLayersPanel();
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [mode]);
 
+  // The map is the backdrop and never changes size when chrome or a panel
+  // opens (federation GUI standard 4.1). What changes is how much of it is
+  // covered: measure the launcher and the dock, add the workbench chrome, and
+  // hand the total to the map controls (CSS variables) and to camera moves.
+  // A 2D-only tool left open is not shown in the 3D scene, so it covers nothing.
+  const anyPanelOpen = SPATIAL_PANELS.some(
+    (panel) => panels.isOpen(panel.id) && !(panel.flatOnly && activeMode !== "maplibre"),
+  );
+  useLayoutEffect(() => {
+    function measure() {
+      const launcher = mode === "full" ? launcherRef.current : null;
+      const dock = mode === "full" && anyPanelOpen ? dockRef.current : null;
+      const next = {
+        top: launcher?.offsetHeight ?? 0,
+        right: dock && !compact ? dock.offsetWidth + OVERLAY_GAP_PX : 0,
+        bottom: dock && compact ? dock.offsetHeight : 0,
+      };
+      setToolInsets((current) =>
+        current.top === next.top && current.right === next.right && current.bottom === next.bottom ? current : next,
+      );
+    }
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    if (launcherRef.current) observer.observe(launcherRef.current);
+    if (dockRef.current) observer.observe(dockRef.current);
+    return () => observer.disconnect();
+  }, [mode, compact, anyPanelOpen]);
+
+  const insets = useMemo<ViewInsets>(
+    () => ({
+      top: chromeInsets.top + toolInsets.top,
+      right: chromeInsets.right + toolInsets.right,
+      bottom: chromeInsets.bottom + toolInsets.bottom,
+      left: chromeInsets.left,
+    }),
+    [chromeInsets, toolInsets],
+  );
   useEffect(() => {
-    const timer = window.setTimeout(() => runtimeRef.current?.resize(), 320);
-    return () => window.clearTimeout(timer);
-  }, [leftCollapsed, rightCollapsed, layerPanelCollapsed, runtimeRef]);
+    runtimeRef.current?.setInsets(insets);
+  }, [insets, runtimeRef, mapReady, activeMode]);
+  const insetStyle = {
+    "--map-inset-top": `${insets.top}px`,
+    "--map-inset-right": `${insets.right}px`,
+    "--map-inset-bottom": `${insets.bottom}px`,
+    "--map-inset-left": `${insets.left}px`,
+  } as CSSProperties;
 
   const failedLayers = catalogDefs.filter((def) => layers[def.id] && layerStatus[def.id] === "error");
 
-  return (
-    <section className="panel">
-      <div className="panel-head">
-        <div>
-          <h1>Spatial Intelligence</h1>
-          <span className="subtle">MapLibre layer control · contract, infrastructure, anomaly convergence · NOAA aerial imagery</span>
-        </div>
-        <div className="row">
+  const flat = activeMode === "maplibre";
+  const full = mode === "full";
+
+  const panelBody: Record<SpatialPanelId, React.ReactNode> = {
+    search: flat ? <GisViewerControls {...gisViewer} /> : null,
+    layers: (
+      <>
+        <h2>Layer control</h2>
+        {MARKER_LAYER_KEYS.map((key) => (
           <button
-            className="act"
-            onClick={() => runtimeRef.current?.resetView({ animate: true })}
-            title="Recenter on Puerto Rico"
-            aria-label="Recenter PR: recenter the map on Puerto Rico"
+            key={key}
+            className="navbtn"
+            data-active={markerLayers[key]}
+            aria-pressed={markerLayers[key]}
+            onClick={() => setMarkerLayers((cur) => ({ ...cur, [key]: !cur[key] }))}
           >
-            Recenter PR
+            <span>{MARKER_LABELS[key]}</span>
+            <span>{layerStatusText(markerLayers[key])}</span>
           </button>
+        ))}
+        <LayerTree
+          groups={layerGroups}
+          layers={layers}
+          status={layerStatus}
+          drawable={flat}
+          onToggle={toggleLayer}
+        />
+        {flat && layers.municipios && (
           <button
-            className="act"
-            data-on={!layerPanelCollapsed}
-            aria-pressed={!layerPanelCollapsed}
-            onClick={() => setLayerPanelCollapsed((value) => !value)}
-            title="Toggle layer panel (L)"
+            className="navbtn"
+            data-active={densityOn}
+            aria-pressed={densityOn}
+            onClick={toggleDensity}
+            title="Shade municipios by natural-features (gazetteer) density"
           >
-            {layerPanelCollapsed ? "Show layers" : "Hide layers"}
+            <span>Gazetteer density</span>
+            <span>{densityStatusText(densityOn, densityState)}</span>
           </button>
-          <button
-            className="act"
-            data-on={spatialMode === "cesium"}
-            onClick={() => setSpatialMode((m) => (m === "cesium" ? "maplibre" : "cesium"))}
-            title="Toggle 2D/3D scene"
-          >
-            {spatialMode === "cesium" ? "3D (regional preview)" : "2D"}
-          </button>
-          {activeMode === "maplibre" && (
-            <button
-              className="act"
-              data-on={showTerrain}
-              aria-pressed={showTerrain}
-              onClick={() => setShowTerrain((value) => !value)}
-              title="Toggle raster-DEM hillshade terrain"
-            >
-              Terrain
-            </button>
-          )}
-          <Pill tone="info">{activeMode === "cesium" ? "Cesium (regional)" : "MapLibre GL JS"}</Pill>
-        </div>
-      </div>
-      {fallbackReason && (
-        <div className="map-note" role="status">
-          <span>3D scene unavailable ({fallbackReason}) — showing 2D instead.</span>
-        </div>
-      )}
-      {graphicsUnavailableReason && (
-        <div className="map-error" role="alert">
-          <span>Spatial graphics unavailable — {graphicsUnavailableReason}. Data and non-map analysis remain available.</span>
-        </div>
-      )}
-      <div
-        className="map-shell"
-        data-layer-collapsed={layerPanelCollapsed}
-        style={{ gridTemplateColumns: layerPanelCollapsed ? "1fr 0px" : "1fr 280px" }}
-      >
-        <div className="map-col">
-          <div ref={hostRef} className="map-host" />
-          {activeMode === "maplibre" && mapReady && imagery.dataset && imagery.compareDataset && (
-            <CompareOverlay
-              mapRef={mapRef}
-              basemapStyle={DEFAULT_REGIONAL_SCENE_CONFIG.basemapStyle}
-              basemapLayerId={BASEMAP_ID}
-              basemapVisible={imagery.basemapVisible}
-              dataset={imagery.compareDataset}
-              attribution={imagery.attribution}
-              opacity={imagery.opacity}
-              leftLabel={imagery.dataset.label}
+        )}
+        {flat && layers.municipios && densityOn && densityState.status === "error" && (
+          <div className="map-error" role="alert">
+            <span>Density unavailable; no zero-feature inference was made. {densityState.message}</span>
+            <button className="linklike" onClick={retryDensity}>retry</button>
+          </div>
+        )}
+        {flat && layers.municipios && densityOn && densityState.status === "ready" && (
+          <div className="map-note" role="status">
+            <span>{densityState.data.matchedCount} matched · {densityState.data.unmatchedCount} unresolved · {densityState.data.totalFeatures} total · identity effect NONE · {densityState.data.scopeState}</span>
+          </div>
+        )}
+        {flat && layers.municipios && densityOn && densityByGeoid && (
+          <div className="density-legend">
+            <div className="density-legend-bar" />
+            <div className="density-legend-labels"><span>Low</span><span>High</span></div>
+          </div>
+        )}
+      </>
+    ),
+    tools: flat ? <SpatialToolsPanel {...spatialTools} /> : null,
+    imagery: flat ? <ImageryPanel {...imagery.panelProps} /> : null,
+    access: flat ? (
+      <AccessPointsPanel controller={accessPoints} />
+    ) : (
+      <p className="ap-note" role="note">
+        Access-point layers are drawn in the 2D map only. Switch to 2D to see them.
+      </p>
+    ),
+    section: flat ? (
+      <>
+        <ControlCrossSection />
+        <VizPanel />
+      </>
+    ) : null,
+    anomalies: (
+      <>
+        <h2>Top spatial anomalies</h2>
+        <div className="col">
+          {data.anomalies.map((anomaly) => (
+            <AnomalyCard
+              key={anomaly.id}
+              anomaly={anomaly}
+              heading={anomaly.id}
+              body={byId(data.sites, anomaly.siteId)?.name}
+              onClick={() => setSelection({ kind: "anomaly", id: anomaly.id })}
             />
-          )}
-          {activeMode === "maplibre" && <CoordinateReadout mapRef={mapRef} ready={mapReady} />}
-          {activeMode === "maplibre" && failedLayers.length > 0 && (
-            <div className="map-error" role="alert">
-              <span>Layer data unavailable — backend offline: {failedLayers.map((def) => def.title).join(", ")}</span>
-            </div>
-          )}
-          {tilesFailed && (
-            <div className="map-note" role="status">
-              <span>Base map tiles unavailable (offline?)</span>
-              <button className="linklike" onClick={() => setTilesFailed(false)} aria-label="Dismiss base map note">dismiss</button>
-            </div>
-          )}
-        </div>
-        <aside className="layer-panel">
-          {activeMode === "maplibre" && (
-            <>
-              <GisViewerControls {...gisViewer} />
-              <div className="hr" />
-              <SpatialToolsPanel {...spatialTools} />
-              <div className="hr" />
-            </>
-          )}
-          <h2>Layer control</h2>
-          {MARKER_LAYER_KEYS.map((key) => (
-            <button
-              key={key}
-              className="navbtn"
-              data-active={markerLayers[key]}
-              aria-pressed={markerLayers[key]}
-              onClick={() => setMarkerLayers((cur) => ({ ...cur, [key]: !cur[key] }))}
-            >
-              <span>{MARKER_LABELS[key]}</span>
-              <span>{layerStatusText(markerLayers[key])}</span>
-            </button>
           ))}
-          <LayerTree
-            groups={layerGroups}
-            layers={layers}
-            status={layerStatus}
-            drawable={activeMode === "maplibre"}
-            onToggle={toggleLayer}
+        </div>
+      </>
+    ),
+  };
+
+  return (
+    <div className="spatial-root" data-mode={mode}>
+      {/* The map is the backdrop: it fills the window under the workbench chrome
+          and is never resized by it. Everything else here floats on top. */}
+      <div
+        className="map-col"
+        role="region"
+        aria-label="Spatial map"
+        data-mode={mode}
+        inert={mode === "hidden" || undefined}
+        style={insetStyle}
+      >
+        <div ref={hostRef} className="map-host" />
+        {flat && mapReady && imagery.dataset && imagery.compareDataset && (
+          <CompareOverlay
+            mapRef={mapRef}
+            basemapStyle={DEFAULT_REGIONAL_SCENE_CONFIG.basemapStyle}
+            basemapLayerId={BASEMAP_ID}
+            basemapVisible={imagery.basemapVisible}
+            dataset={imagery.compareDataset}
+            attribution={imagery.attribution}
+            opacity={imagery.opacity}
+            leftLabel={imagery.dataset.label}
           />
-          {activeMode === "maplibre" &&
-            catalogDefs
-              .filter((def) => def.id !== "municipios" && layers[def.id])
-              .map((def) => (
-                <GeoJsonMapLayer key={def.id} mapRef={mapRef} ready={mapReady} def={def} onStatus={setStatus} />
+        )}
+        {/* Catalog layers draw on the map whether or not the Layers panel is open. */}
+        {flat &&
+          catalogDefs
+            .filter((def) => def.id !== "municipios" && layers[def.id])
+            .map((def) => (
+              <GeoJsonMapLayer key={def.id} mapRef={mapRef} ready={mapReady} def={def} onStatus={setStatus} />
+            ))}
+        {flat && <CoordinateReadout mapRef={mapRef} ready={mapReady} />}
+        {graphicsUnavailableReason && (
+          <div className="map-error" role="alert">
+            <span>Spatial graphics unavailable — {graphicsUnavailableReason}. Data and non-map analysis remain available.</span>
+          </div>
+        )}
+        {flat && !graphicsUnavailableReason && failedLayers.length > 0 && (
+          <div className="map-error" role="alert">
+            <span>Layer data unavailable — backend offline: {failedLayers.map((def) => def.title).join(", ")}</span>
+          </div>
+        )}
+        {fallbackReason && (
+          <div className="map-note" role="status">
+            <span>3D scene unavailable ({fallbackReason}) — showing 2D instead.</span>
+          </div>
+        )}
+        {!fallbackReason && tilesFailed && (
+          <div className="map-note" role="status">
+            <span>Base map tiles unavailable (offline?)</span>
+            <button className="linklike" onClick={() => setTilesFailed(false)} aria-label="Dismiss base map note">dismiss</button>
+          </div>
+        )}
+      </div>
+      {full && (
+        <>
+          <div className="ov-launcher" ref={launcherRef}>
+            <h1 className="ov-launcher-title">Spatial Intelligence</h1>
+            <div className="ov-launcher-group" role="group" aria-label="Map tools">
+              {SPATIAL_PANELS.map((panel) => (
+                <OverlayToggle
+                  key={panel.id}
+                  id={panel.id}
+                  label={panel.label}
+                  open={panels.isOpen(panel.id)}
+                  onToggle={() => panels.toggle(panel.id)}
+                  disabled={panel.flatOnly && !flat}
+                  title={panel.flatOnly && !flat ? `${panel.title} (2D map only)` : panel.id === "layers" ? "Layers (L)" : panel.title}
+                />
               ))}
-          {activeMode === "maplibre" && layers.municipios && (
-            <button
-              className="navbtn"
-              data-active={densityOn}
-              aria-pressed={densityOn}
-              onClick={toggleDensity}
-              title="Shade municipios by natural-features (gazetteer) density"
-            >
-              <span>Gazetteer density</span>
-              <span>{densityStatusText(densityOn, densityState)}</span>
-            </button>
-          )}
-          {activeMode === "maplibre" && layers.municipios && densityOn && densityState.status === "error" && (
-            <div className="map-error" role="alert">
-              <span>Density unavailable; no zero-feature inference was made. {densityState.message}</span>
-              <button className="linklike" onClick={retryDensity}>retry</button>
             </div>
-          )}
-          {activeMode === "maplibre" && layers.municipios && densityOn && densityState.status === "ready" && (
-            <div className="map-note" role="status">
-              <span>{densityState.data.matchedCount} matched · {densityState.data.unmatchedCount} unresolved · {densityState.data.totalFeatures} total · identity effect NONE · {densityState.data.scopeState}</span>
+            <div className="ov-launcher-group" role="group" aria-label="Map view">
+              <button
+                className="act"
+                onClick={() => runtimeRef.current?.resetView({ animate: true })}
+                title="Recenter on Puerto Rico"
+                aria-label="Recenter PR: recenter the map on Puerto Rico"
+              >
+                Recenter PR
+              </button>
+              <button
+                className="act"
+                data-on={spatialMode === "cesium"}
+                onClick={() => setSpatialMode((m) => (m === "cesium" ? "maplibre" : "cesium"))}
+                title="Toggle 2D/3D scene"
+              >
+                {spatialMode === "cesium" ? "3D (regional preview)" : "2D"}
+              </button>
+              {flat && (
+                <button
+                  className="act"
+                  data-on={showTerrain}
+                  aria-pressed={showTerrain}
+                  onClick={() => setShowTerrain((value) => !value)}
+                  title="Toggle raster-DEM hillshade terrain"
+                >
+                  Terrain
+                </button>
+              )}
+              <Pill tone="info">{activeMode === "cesium" ? "Cesium (regional)" : "MapLibre GL JS"}</Pill>
             </div>
-          )}
-          {activeMode === "maplibre" && layers.municipios && densityOn && densityByGeoid && (
-            <div className="density-legend">
-              <div className="density-legend-bar" />
-              <div className="density-legend-labels"><span>Low</span><span>High</span></div>
-            </div>
-          )}
-          {activeMode === "maplibre" && (
-            <>
-              <div className="hr" />
-              <ImageryPanel {...imagery.panelProps} />
-              <div className="hr" />
-              <AccessPointsPanel controller={accessPoints} />
-              <div className="hr" />
-              <ControlCrossSection />
-              <VizPanel />
-            </>
-          )}
-          {activeMode !== "maplibre" && (
-            <p className="ap-note" role="note">
-              Access-point layers are drawn in the 2D map only. Switch to 2D to see them.
-            </p>
-          )}
-          <div className="hr" />
-          <h2>Top spatial anomalies</h2>
-          <div className="col">
-            {data.anomalies.map((anomaly) => (
-              <AnomalyCard
-                key={anomaly.id}
-                anomaly={anomaly}
-                heading={anomaly.id}
-                body={byId(data.sites, anomaly.siteId)?.name}
-                onClick={() => setSelection({ kind: "anomaly", id: anomaly.id })}
-              />
+          </div>
+          <div
+            className="ov-dock"
+            ref={dockRef}
+            data-open={anyPanelOpen}
+            data-compact={compact}
+            style={{ "--tools-top": `${toolInsets.top}px` } as CSSProperties}
+          >
+            {SPATIAL_PANELS.map((panel) => (
+              <OverlayPanel
+                key={panel.id}
+                id={panel.id}
+                title={panel.title}
+                open={panels.isOpen(panel.id) && !(panel.flatOnly && !flat)}
+                onClose={() => panels.close(panel.id)}
+              >
+                {panelBody[panel.id]}
+              </OverlayPanel>
             ))}
           </div>
-        </aside>
-      </div>
-    </section>
+        </>
+      )}
+    </div>
   );
 }
