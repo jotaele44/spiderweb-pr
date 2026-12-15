@@ -16,9 +16,9 @@
     "postinstall": "node scripts/copy-cesium-assets.mjs"
   },
   "dependencies": {
-    "@fontsource/jetbrains-mono": "^5.3.0",
-    "@fontsource/public-sans": "^5.3.0",
-    "@fontsource/source-serif-4": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/public-sans": "^5.3.1",
+    "@fontsource/source-serif-4": "^5.3.2",
     "@tanstack/react-table": "^9.3.1",
     "@turf/boolean-point-in-polygon": "^7.5.1",
     "@turf/circle": "^7.5.1",
@@ -28,11 +28,11 @@
     "@turf/nearest-point": "^7.5.1",
     "@vitejs/plugin-react": "^6.3.1",
     "cesium": "1.148.1",
-    "maplibre-gl": "^6.20.0",
+    "maplibre-gl": "^6.22.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^6.0.3",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -41,12 +41,12 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "axe-core": "^4.14.1",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
-    "jsdom": "^31.0.1",
-    "playwright": "1.65.2",
-    "typescript-eslint": "^8.74.0",
+    "jsdom": "^31.2.0",
+    "playwright": "1.66.0",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
   },
   "overrides": {
