@@ -10,7 +10,7 @@
   bottom: calc(var(--time-h) + 0.75rem);
   left: 0.75rem;
   width: var(--rail-panel-w);
-  z-index: 850;
+  z-index: var(--fd-layer-drawer);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -84,7 +84,8 @@
 
 /* Below 768px the rail is a full-screen overlay that starts closed. */
 @media (max-width: 767.98px) {
-  .rail { inset: 0; width: auto; border-radius: 0; border: 0; z-index: 1100; }
+  /* Under the classification banner, which stays visible above every layer. */
+  .rail { inset: 18px 0 0 0; width: auto; border-radius: 0; border: 0; z-index: var(--fd-layer-modal); }
   .rail[data-open="false"] { transform: translateX(-100%); }
   .rail-scroll { padding-top: 3.5rem; }
 }

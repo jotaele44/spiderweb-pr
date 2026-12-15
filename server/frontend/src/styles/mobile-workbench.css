@@ -98,7 +98,7 @@
     bottom: var(--time-h);
     width: min(86vw, 320px);
     max-width: 320px;
-    z-index: 850;
+    z-index: var(--fd-layer-drawer);
     overflow: auto;
     visibility: visible;
     pointer-events: auto;
@@ -136,23 +136,6 @@
 
   .cards {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* Single-column grid, not display:block: .map-host is absolutely positioned,
-     so the map only has height if its grid row gives .map-col one. */
-  .map-shell {
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-rows: minmax(240px, 1fr) minmax(0, auto);
-    min-width: 0;
-  }
-
-  .map-shell[data-layer-collapsed="true"] .layer-panel {
-    display: none;
-  }
-
-  .map-shell .layer-panel {
-    max-height: 38vh;
-    overflow: auto;
   }
 
   .act,

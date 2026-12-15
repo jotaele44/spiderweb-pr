@@ -10,6 +10,11 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Added
+- **Infrastructure types in the producer federation schemas.** Entity types
+  `infrastructure_facility` and `infrastructure_component`, and relationship
+  type `located_at`, at aguayluz-pr's request. Additive: nothing emits them
+  yet, and the golden package and hub schemas are unchanged. Rules for a future
+  lane are in `docs/ARCHITECTURE.md`.
 - **Site markers and municipio outlines in the 3D view.** The Cesium regional
   view showed only its base. It now draws the sites the marker toggles allow
   and, while Municipios is on, the municipio outlines
@@ -250,6 +255,14 @@ GitHub Release using the matching section below (T6-53).
   `tools/pr_dem_batch_runner.py` forwards the flag.
 
 ### Notes
+- The W00247 flat-floor check (2026-12-15), run on the committed 8 m subsets
+  with its rule declared first, finds no sign of a gridding artefact. At 8 m
+  the floors are not flat, there is no spike or connected plane at the shared
+  depth, and the floors are sounded as densely as their surroundings. The
+  declared verdict is UNDECIDED (one clause of one test fired), so the reading
+  of 2026-12-09 that the identical floors fit an artefact is withdrawn. The
+  conflict with GMRT stays unexplained. Evidence is in
+  `evidence/access_points/real_survey/2026-12-15-flat-floor-check/`.
 - The W00247 seabed depressions are not replicated by an independent source.
   GMRT 4.5.1 credits two processed cruises over them (RB0604, 2006; EX1502L3,
   2015). Its grid, fetched under the owner's grant of 2026-12-09 (66,174 bytes),

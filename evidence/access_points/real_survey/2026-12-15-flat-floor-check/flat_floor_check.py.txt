@@ -1,0 +1,81 @@
+"""Flat-floor check of the three W00247 depressions, per declared_rule.json."""
+import json, sys
+from pathlib import Path
+import numpy as np, rasterio
+from scipy import ndimage
+R = Path(sys.argv[1]); OUT = Path(sys.argv[2])
+base = json.loads((R/"evidence/access_points/real_survey/2026-11-18-offshore/seabed_report.json").read_text())["products"][0]["result"]["detections"]
+def read(p, band=1):
+    with rasterio.open(R/p) as s:
+        a = s.read(band).astype(float)
+        if s.nodata is not None: a[a == s.nodata] = np.nan
+        return a, s.transform
+z, T8 = read("evidence/access_points/real_survey/2026-11-19-offshore-8m/subsets/grid_8m.tif", 1)
+u, _ = read("evidence/access_points/real_survey/2026-11-19-offshore-8m/subsets/grid_8m.tif", 2)
+sp, T64 = read("evidence/access_points/real_survey/2026-11-19-offshore-8m/subsets/finer_grid_spacing.tif", 1)
+def win(T, bbox, pad=0.0):
+    x0, y0, x1, y1 = bbox; inv = ~T
+    c0, r0 = inv * (x0 - pad, y1 + pad); c1, r1 = inv * (x1 + pad, y0 - pad)
+    return slice(max(int(np.floor(r0)), 0), int(np.ceil(r1))), slice(max(int(np.floor(c0)), 0), int(np.ceil(c1)))
+res = {"per_basin": []}
+floors = [d["floor_elevation_m"] for d in base]; common = float(np.median(floors))
+t4_flags = t5_flags = 0
+for d in base:
+    rs, cs = win(T8, d["bbox_xy"]); sub = z[rs, cs]; usub = u[rs, cs]
+    below = sub < d["spill_elevation_m"]
+    near_floor = np.abs(sub - d["floor_elevation_m"]) <= 0.25
+    m8 = np.nanmin(sub); fl = np.abs(sub - m8) <= 0.5
+    edge = np.zeros_like(sub, bool); edge[0, :] = edge[-1, :] = edge[:, 0] = edge[:, -1] = True
+    # 64 m spacing: floor cells vs a one-cell ring outside the bbox
+    rs64, cs64 = win(T64, d["bbox_xy"]); rsr, csr = win(T64, d["bbox_xy"], pad=64.0)
+    zb, _ = read("evidence/access_points/real_survey/2026-11-18-offshore/subsets/base_grid.tif", 1)
+    inner = np.zeros(sp.shape, bool); inner[rs64, cs64] = True
+    ring = np.zeros(sp.shape, bool); ring[rsr, csr] = True; ring &= ~inner
+    floor64 = inner & (np.abs(zb - d["floor_elevation_m"]) <= 0.5)
+    sp_floor = float(np.nanmedian(sp[floor64])) if floor64.any() else None
+    sp_ring = float(np.nanmedian(sp[ring])) if np.isfinite(sp[ring]).any() else None
+    u_floor = float(np.nanmedian(usub[fl])); u_edge = float(np.nanmedian(usub[edge]))
+    t4 = bool(sp_floor and sp_ring and sp_floor >= 1.5 * sp_ring); t5 = bool(u_floor >= 1.5 * u_edge)
+    t4_flags += t4; t5_flags += t5
+    res["per_basin"].append({
+        "w00247_max_depth_m": d["max_depth_m"], "floor_64m": d["floor_elevation_m"], "spill_64m": d["spill_elevation_m"],
+        "T1_cells_below_spill": int(np.sum(below & np.isfinite(sub))),
+        "T1_fraction_below_spill_within_0.25m_of_floor": round(float(np.sum(below & near_floor) / max(np.sum(below), 1)), 3),
+        "T1_min_8m": round(float(m8), 3), "T1_std_within_0.5m_of_min": round(float(np.nanstd(sub[fl])), 3),
+        "T4_spacing_floor_m": sp_floor, "T4_spacing_ring_m": sp_ring, "T4_flag": t4,
+        "T5_uncertainty_floor_m": round(u_floor, 3), "T5_uncertainty_edge_m": round(u_edge, 3), "T5_flag": t5})
+# T2
+xs = [d["bbox_xy"] for d in base]
+union = (min(b[0] for b in xs), min(b[1] for b in xs), max(b[2] for b in xs), max(b[3] for b in xs))
+rs, cs = win(T8, union, pad=500.0); box = z[rs, cs]; v = box[np.isfinite(box)]
+edges = np.arange(np.floor(v.min() * 10) / 10, np.ceil(v.max() * 10) / 10 + 0.1, 0.1)
+h, e = np.histogram(v, bins=edges); centers = (e[:-1] + e[1:]) / 2
+inwin = (centers >= -78.6) & (centers <= -78.2)
+i = int(np.argmax(np.where(inwin, h, -1))); peak = int(h[i]); pc = float(centers[i])
+nb = ((np.abs(centers - pc) >= 0.5) & (np.abs(centers - pc) <= 1.5))
+nb_med = float(np.median(h[nb])); t2 = bool(peak >= 3 * nb_med)
+global_mode = float(centers[int(np.argmax(h))])
+res["T2"] = {"box_cells": int(v.size), "peak_bin_center_m": round(pc, 2), "peak_count": peak, "neighbour_median_count": nb_med,
+             "ratio": round(peak / nb_med, 2) if nb_med else None, "flag": t2, "box_global_mode_m": round(global_mode, 2)}
+# T3
+flat = np.isfinite(box) & (np.abs(box - common) <= 0.25)
+lab, n = ndimage.label(flat, structure=np.ones((3, 3)))
+inv = ~T8; r_off, c_off = rs.start, cs.start
+def comp_ids(bbox):
+    a, b = win(T8, bbox); m = np.zeros(z.shape, bool); m[a, b] = True; m = m[rs, cs]
+    return set(np.unique(lab[m & flat])) - {0}, m
+ids_per = []; inside = np.zeros(flat.shape, bool)
+for d in base:
+    ids, m = comp_ids(d["bbox_xy"]); ids_per.append(ids); inside |= m
+shared = [c for c in set().union(*ids_per) if sum(c in s for s in ids_per) >= 2]
+outside_frac = float(np.sum(flat & ~inside) / max(np.sum(flat), 1))
+t3 = bool(shared) or outside_frac > 0.5
+res["T3"] = {"common_floor_m": common, "flat_cells": int(flat.sum()), "components": int(n),
+             "components_touching_two_or_more_basins": len(shared), "fraction_outside_basin_boxes": round(outside_frac, 3), "flag": t3}
+res["T4_flags"] = t4_flags; res["T5_flags"] = t5_flags
+t4f = t4_flags >= 2; t5f = t5_flags >= 2
+if t2 and (t3 or t4f or t5f): verdict = "ARTEFACT_LIKELY"
+elif not (t2 or t3 or t4f or t5f): verdict = "REAL_LIKELY"
+else: verdict = "UNDECIDED"
+res["flags"] = {"T2": t2, "T3": t3, "T4": t4f, "T5": t5f}; res["verdict"] = verdict
+OUT.write_text(json.dumps(res, indent=2, sort_keys=True) + "\n"); print(json.dumps(res, indent=1))

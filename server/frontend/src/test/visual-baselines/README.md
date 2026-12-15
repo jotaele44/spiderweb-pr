@@ -8,8 +8,12 @@ cached or stored as regression artifacts. The capture produces:
 - `iphone-portrait.png` at 390×844 CSS pixels, device scale factor 3;
 - `iphone-landscape.png` at 844×390 CSS pixels, device scale factor 3.
 
-The runner collapses the side rails and the layer panel so the map fills the
-Spatial workspace (390×539 CSS pixels in portrait, 844×204 in landscape).
+The map is the backdrop of the Spatial module (spatial-first profile): it
+always fills the window under the 18 px classification banner — 390×826 CSS
+pixels in portrait, 844×372 in landscape — whatever is open on top of it. The
+runner closes the side rails and the Layers panel, so what the images show over
+the map is the fixed chrome only: command bar, tab strip and the Spatial
+launcher row.
 
 The capture fails on a blank page, Vite error overlay, missing Spatial module,
 or missing Puerto Rico recenter control. Generated images must be visually
