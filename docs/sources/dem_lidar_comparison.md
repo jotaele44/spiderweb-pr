@@ -27,6 +27,13 @@ flat ground at each site's core (see
     tile, plus the 2016 DEM at the D24 checkpoints) and `tiles_provenance.json` (each
     2016 tile's sha256) (`scripts/compare_lidar_2016_2018.py`, see
     [2016 against 2018 on open ground](#2016-against-2018-on-open-ground)).
+  - `evidence/dem_sources/lidar_2016_flight_lines_2026-12-13/`: the 2016 offsets by
+    collection period, day and flight line (`scripts/attribute_lidar_2016_offsets.py`, see
+    [2016 offsets: collection or place](#2016-offsets-collection-or-place)).
+  - `evidence/dem_sources/lidar_2016_place_pattern_2026-12-15/`: 2016 - 2018 against
+    D24 - 2018 over 3,136 tiles, with GNSS and checkpoints
+    (`scripts/trace_lidar_2016_place_pattern.py`, see
+    [2016 place pattern: whose is it](#2016-place-pattern-whose-is-it)).
 - Lidar streamed: 4.40 GB in 18 tiles, each downloaded to a temporary file, hashed,
   used and deleted. No raster is committed.
 - Run on 2026-11-26. It replaces the 2026-11-24 run, which moved the 2018 lidar off
@@ -475,6 +482,8 @@ Over all 90 checkpoints with a 2016 value, 2016 - 2018 is -0.067 m (NMAD 0.092 m
   2016 - 2018 runs from -0.071 to -0.403 m between tiles, while D24 - 2018 stays within
   -0.023 to -0.139 m. The -0.403 m tile (19QHA39006750) reads -0.101 m in D24 - 2018.
   At Guánica the whole core is low: every counted tile reads -0.255 to -0.336 m.
+  Island-wide, about three quarters of the tile-to-tile movement is 2016's and a little
+  under a quarter is 2018's (see [2016 place pattern: whose is it](#2016-place-pattern-whose-is-it)).
 - **2016 against PRVD02, through D24.** D24 sits on the NGS leveling (median -0.001 m
   at 39 ground-level marks; see [NGS benchmarks](#ngs-benchmarks)). So 2016 - D24
   measures 2016 against PRVD02. On open flat ground it runs from -0.229 m (Guánica) to
@@ -510,7 +519,7 @@ Confidence:
 | Finding | Basis | Confidence |
 |---|---|---|
 | On flat ground, 2016 - 2018 is a level difference between the surveys, not land-cover change | Open, tree-covered and built-up ground agree at each site; inside tiles built-up and open differ by a median absolute 0.018 m over 21 tiles (T1 survey DEMs) | High (Carolina's tree cover excepted) |
-| The level moves with location at the scale of the 1.5 km tiles, and the movement is 2016's | 29 tiles: tile-median standard deviation 0.108 and 0.112 m for the pairs with 2016, 0.039 m for D24 - 2018 | Moderate (tiles cluster at five sites). Island-wide, the next section finds the same tile-scale movement and ties it to place, not to 2016's collection |
+| The level moves with location at the scale of the 1.5 km tiles, and the movement is 2016's | 29 tiles: tile-median standard deviation 0.108 and 0.112 m for the pairs with 2016, 0.039 m for D24 - 2018 | Moderate (tiles cluster at five sites). Island-wide, the next section finds the same tile-scale movement and ties it to place, not to 2016's collection; over 3,136 tiles about three quarters of it is 2016's and a little under a quarter 2018's |
 | Against PRVD02, 2016 at these cores reads -0.23 to +0.15 m | 2016 - D24, with D24 on the NGS leveling (median -0.001 m at 39 marks) | Moderate (two steps; D24 post-dates the 2020 earthquakes) |
 | Across the island, 2016 is as close to surveyed heights as 2018 | 90 D24 checkpoints: 2016 -0.041 m, 2018 +0.026 m, NMAD 0.090 and 0.095 m | Moderate (sparse checkpoints miss the core departures) |
 | After Maria, 2018 ground sits high under flat tree cover | Carolina: 0.40 m over 2016 and 0.88 m over D24 on 144,525 pixels; not seen at six other sites | Moderate at Carolina; not supported elsewhere on flat ground |
@@ -786,13 +795,278 @@ Limits:
   block; the distance and scan-angle tests bound that.
 - 2018 is the reference. Its own line and block structure is not separated here. The
   section above found D24 - 2018 steady between tiles (0.039 m), but only at 29 tiles.
+  Over 3,136 tiles, a little under a quarter of the 2016 - 2018 tile variance is 2018's
+  (see [2016 place pattern: whose is it](#2016-place-pattern-whose-is-it)).
 - WorldCover is from 2021. Open ground that changed between 2016 and 2021 enters until
   the 5 NMAD rule removes it.
 - The aircraft and sensor of each line are not published. The report names two Cessna
   172s with Riegl 680i scanners and a Piper Navajo with a Riegl 780 (T2). The
   PointSourceId blocks stand in for them, untested.
-- The cause of the place pattern remains open. The candidates are ground motion between
-  2016 and 2018, and 2016's vertical control.
+- This section leaves the cause of the place pattern open. The next section excludes
+  ground motion and puts most of the pattern on 2016. 2016's vertical control remains
+  the candidate.
+
+## 2016 place pattern: whose is it
+
+The section above finds that 2016 - 2018 follows place. Three causes were left: errors of
+the 2016 survey that follow place, errors of the 2018 survey that follow place, or the
+ground moving between the two surveys. D24 is a third survey of the same ground, and it
+separates them. With e each survey's own error at a place and m the ground's vertical
+motion:
+
+- 2016 - 2018 = e16 - e18 - m(2016 to 2018)
+- D24 - 2018 = e24 - e18 + m(2018 to D24)
+
+| If the place pattern is | 2016 - 2018 against D24 - 2018 | 2016 - D24 |
+|---|---|---|
+| 2018's errors | rise and fall together, slope near 1 | flat |
+| 2016's errors | unrelated; D24 - 2018 is flat | carries the pattern |
+| ground that keeps moving | move in opposite directions | carries it too |
+
+With three surveys whose errors are independent, each survey's own tile-to-tile variance
+follows from the three differences (the three-cornered hat):
+
+- var(2018) = cov(2016 - 2018, D24 - 2018);
+- var(2016) = var(2016 - 2018) - cov;
+- var(D24) = var(D24 - 2018) - cov.
+
+2018's share of the 2016 - 2018 variance is cov / var(2016 - 2018), the slope of
+D24 - 2018 on 2016 - 2018. The rest is 2016's.
+
+- Script: `scripts/trace_lidar_2016_place_pattern.py`. `fetch` reads D24 and 2018 over
+  each tile into a resumable cache under `outputs/`. `gnss` downloads the station series.
+  `analyze` writes the receipt.
+- Receipt: `evidence/dem_sources/lidar_2016_place_pattern_2026-12-15/`.
+  `attribution.json` holds the tests. `tiles.json` holds the 3,136 tile rows they are
+  recomputed from. `gnss.json` holds each station's series hash and results.
+  `tiles_provenance.json` gives the ETag, size and Last-Modified of each of the 332
+  rasters read. Run on 2026-12-15. Running `analyze` again reproduces the receipt byte
+  for byte.
+- **Tiles.** The 3,137 tiles with a 2016 - 2018 median in the section above. That median
+  is of the 2016 point cloud's kept ground points minus the 2018 DEM. The point cloud
+  agrees with the 2016 DEM to +0.001 m. A tile's name gives its 1.5 km square in
+  EPSG:6566.
+- **D24 and 2018.** Both 1 m DEMs are cut in the same 10 km tiles on the same UTM grid.
+  They are read in the same windows, pixel for pixel, with no resampling: 134 D24 tiles
+  and 194 2018 tiles of projects A and C to H.
+  - Where two 2018 projects cover a pixel, the first by letter counts.
+  - Only each 10 km tile's inner square counts, so no pixel counts twice.
+- **Mask.** As in the per-tile breakdown above: 2018 slope under 2 degrees, WorldCover
+  open or built-up eroded by one 10 m cell, and both surveys valid. A tile counts with at
+  least 500 pixels. 3,136 tiles count, with a median of 54,894 pixels each.
+- **Heights.** D24 is PRVD02 through GEOID18 and 2018 through GEOID12B. D24 - 2018 is
+  taken on a GEOID18 basis: D24 - (2018 + N(GEOID12B) - N(GEOID18)).
+- **Cells.** D24 - 2018 is also taken per 100 m cell (at least 30 pixels), on the cells
+  of the 2016 flight-line segments. 207,769 cells are shared.
+- **GNSS.** Daily IGS20 positions of the 38 stations in the island box, from the Nevada
+  Geodetic Laboratory (University of Nevada, Reno).
+  - A tile within 10 km of a station gets that station's vertical change across two
+    spans. The first runs from the tile's 2016 day (the day with most of its ground
+    points) to the middle of the 2018 window (2018-10-17). The second runs from there to
+    the middle of D24's window (2024-08-07).
+  - Each end is the median of the days within 15 days of it.
+- **Checkpoints.** USGS's 91 D24 non-vegetated (NVA) checkpoints, with the 2016 and 2018
+  DEMs (sampled in the section above) and D24 at each. 87 lie in a counted tile.
+- **Land change left out.** As before, the pair statistics leave out tiles more than
+  5 NMAD from the median on either difference: 53 of 3,136.
+- **Verdict rule**, fixed before the run:
+  - 2018's: 2018's share at least 0.5, R squared at least 0.5, and an NMAD of 2016 - D24
+    at most half that of 2016 - 2018.
+  - 2016's: Spearman under 0.2 in absolute value, and an NMAD of D24 - 2018 at most half
+    that of 2016 - 2018.
+  - ground motion: Spearman at most -0.3.
+  - Otherwise mixed.
+
+### The test
+
+| Unit | n | Left out | Spearman (95% CI) | R squared (95% CI) | 2018's share (95% CI) | Verdict |
+|---|---|---|---|---|---|---|
+| 1.5 km tiles | 3,083 | 53 | +0.337 [+0.305, +0.368] | 0.104 [0.083, 0.126] | 0.223 [0.197, 0.249] | mixed |
+| Tiles, shared 100 m cells only | 2,992 | 48 | +0.343 [+0.310, +0.374] | 0.111 [0.090, 0.133] | 0.231 [0.205, 0.257] | mixed |
+| 100 m cells, pooled | 199,081 | 8,688 | +0.338 | 0.095 | 0.267 | - |
+
+Each survey's own tile-to-tile spread (three-cornered hat, standard deviation) and the
+spread of each difference:
+
+| Unit | 2016 (m) | 2018 (m) | D24 (m) | NMAD 2016 - 2018 (m) | NMAD D24 - 2018 (m) | NMAD 2016 - D24 (m) | 2016's share of 2016 - 2018 |
+|---|---|---|---|---|---|---|---|
+| 1.5 km tiles | 0.075 | 0.040 | 0.043 | 0.085 | 0.049 | 0.085 | 78% |
+| Tiles, shared 100 m cells only | 0.074 | 0.041 | 0.043 | 0.082 | 0.047 | 0.083 | 77% |
+| 100 m cells, pooled | 0.087 | 0.052 | 0.071 | 0.088 | 0.068 | 0.090 | 73% |
+
+The verdict is mixed on both units:
+
+- **Not 2018's.** 2018's share is 0.22 and R squared 0.10. Replacing 2018 by D24 leaves
+  the spread where it was: the NMAD of 2016 - D24 is 0.085 m, the same as 2016 - 2018.
+- **Not 2016's alone.** Spearman is +0.34, and D24 - 2018 keeps 58% of the 2016 - 2018
+  NMAD (0.049 against 0.085 m).
+- **Not ground motion.** The two differences move together. Motion would move them in
+  opposite directions.
+- **The shares.** About three quarters of the tile-to-tile variance of 2016 - 2018 is
+  2016's. A little under a quarter is 2018's: 0.223, 95% CI 0.197 to 0.249.
+
+The medians over all tiles are -0.062 m for 2016 - 2018, -0.039 m for D24 - 2018 and
+-0.029 m for 2016 - D24. At the eight comparison sites, D24 - 2018 on flat ground was
+-0.075 m (mean of the site medians).
+
+### Spread with distance
+
+Median |difference| between two tiles, metres:
+
+| Tiles apart (km) | Pairs | 2016 - 2018 | D24 - 2018 | 2016 - D24 |
+|---|---|---|---|---|
+| 0-2 | 6,551 | 0.027 | 0.021 | 0.026 |
+| 2-4 | 19,088 | 0.041 | 0.030 | 0.037 |
+| 4-8 | 75,500 | 0.055 | 0.037 | 0.050 |
+| 8-16 | 236,807 | 0.068 | 0.043 | 0.062 |
+| 16-32 | 737,497 | 0.076 | 0.049 | 0.069 |
+| 32-64 | 1,708,587 | 0.079 | 0.059 | 0.078 |
+| 64-250 | 2,130,918 | 0.087 | 0.053 | 0.094 |
+
+- D24 - 2018 is flatter at every distance: 0.021 m between neighbouring tiles and
+  0.053 m across the island.
+- 2016 - D24 follows the 2016 - 2018 curve. With D24 in place of 2018, the pattern
+  stays.
+
+### Ground motion
+
+- **2016 to 2018.** For 1,039 tiles, the nearest station lies within 10 km and has days
+  at both ends.
+  - That station moved a median of 4 mm (p90 7 mm). For 99.1% of the tiles it moved
+    under 1 cm.
+  - Against that, the tiles spread by 0.085 m (NMAD).
+  - The tile offsets do not follow the station's change (Spearman -0.10).
+- **2018 to D24.** For 908 tiles the nearest station has days at both ends. It moved a
+  median of 10 mm (p90 20 mm).
+  - Several stations sank 1 to 3 cm: HUPR -28 mm, PRLP -20 mm, PRAR and PRHL -18 mm,
+    PRLT -16 mm, P780 -12 mm and PRFJ -10 mm.
+  - D24 - 2018 does not follow it (Spearman +0.06).
+- **Rates.** Where a station has them, its 2015-2019 rates lie within ±2.4 mm/yr, except
+  AOPR (-5.3 mm/yr) and HUPR (-7.6 mm/yr).
+- **InSAR was not run.** The sign of the test and the stations already exclude motion as
+  the cause. Motion between the stations is not measured (see Limits).
+
+### Checkpoints
+
+At the 87 D24 checkpoints in counted tiles, the question is which survey's own error,
+against surveyed ground, follows the tile medians:
+
+| Tile median | Against, at the checkpoint | Spearman |
+|---|---|---|
+| 2016 - 2018 | 2016 - checkpoint | +0.592 |
+| 2016 - 2018 | checkpoint - 2018 | +0.128 |
+| D24 - 2018 | checkpoint - 2018 | +0.602 |
+| D24 - 2018 | D24 - checkpoint | -0.114 |
+
+- The tile pattern of 2016 - 2018 is mostly 2016's error against surveyed ground.
+- The tile pattern of D24 - 2018 is 2018's error, not D24's.
+- The medians at these checkpoints (GEOID18 basis) are -0.041 m for 2016, +0.020 m for
+  2018 and -0.010 m for D24.
+
+### Contradiction checks
+
+- **D24's own blocks.** D24 was processed in parts. The main island is parts 4 (west)
+  and 6 (east), which meet at EPSG:6566 x = 199,000 m. Within 5 km of that seam (84 tiles
+  west, 135 east), medians in metres:
+
+  | Difference | West | East | East minus west |
+  |---|---|---|---|
+  | 2016 - 2018 | -0.047 | -0.051 | -0.004 |
+  | D24 - 2018 | -0.004 | -0.027 | -0.023 |
+  | 2016 - D24 | -0.043 | -0.015 | +0.028 |
+
+  D24 steps by 2 to 3 cm at its own seam. 2016 - 2018 does not step there.
+- **A tilt in D24.**
+  - A plane takes 13.5% of the D24 - 2018 variance and 18.5% of the 2016 - D24 variance.
+    Both planes tilt north-south: D24 reads higher to the north by 0.112 and
+    0.120 m per 100 km.
+  - For 2016 - 2018 a plane takes 7.5%, with no north-south part (-0.002 m per
+    100 km).
+  - So either D24 tilts against both older surveys, or 2016 and 2018 share a tilt. The
+    GNSS changes from 2018 to D24 show no such tilt.
+  - It is not the geoid change: D24 - 2018 against N(GEOID18) - N(GEOID12B) gives
+    Spearman +0.02.
+- **The geoid change.** 2016 - 2018 correlates weakly with N(GEOID18) - N(GEOID12B)
+  (Spearman -0.22). That correlation is 2016's: it stays in 2016 - D24 (-0.26) and is
+  absent from D24 - 2018 (+0.02). Distance from the 2016 GNSS base stations stays
+  unrelated in all three differences (Spearman of the absolute departure -0.03, -0.02 and
+  +0.07).
+- **2018 projects and place.** Omega squared over the tiles kept:
+
+  | Factor | Groups | 2016 - 2018 | D24 - 2018 | 2016 - D24 |
+  |---|---|---|---|---|
+  | 2018 project | 7 | 0.141 | 0.201 | 0.226 |
+  | D24 part, main island (4, 6) | 2 | 0.070 | 0.033 | 0.149 |
+  | 10 km cell | 126 | 0.477 | 0.479 | 0.533 |
+
+  | 2018 project | Tiles | 2016 - 2018 (m) | D24 - 2018 (m) | 2016 - D24 (m) |
+  |---|---|---|---|---|
+  | A | 748 | -0.095 | -0.052 | -0.031 |
+  | C | 78 | -0.014 | -0.014 | +0.004 |
+  | D | 528 | -0.100 | -0.030 | -0.065 |
+  | E | 232 | -0.102 | -0.050 | -0.050 |
+  | F | 447 | -0.050 | +0.024 | -0.071 |
+  | G | 288 | -0.044 | -0.036 | -0.034 |
+  | H | 815 | -0.003 | -0.056 | +0.052 |
+
+  The 2018 projects are areas, so their shares hold place as well as any project offset.
+  D24 - 2018 runs from -0.056 m (H) to +0.024 m (F).
+- **The outer islands:**
+
+  | Region | Tiles | 2016 - 2018 (m) | D24 - 2018 (m) | 2016 - D24 (m) | Spearman | 2018's share |
+  |---|---|---|---|---|---|---|
+  | Main island | 3,050 | -0.064 | -0.040 | -0.030 | +0.339 | 0.224 |
+  | Vieques | 60 | +0.001 | -0.024 | +0.019 | +0.577 | 0.515 |
+  | Culebra | 16 | -0.104 | +0.021 | -0.139 | +0.280 | 0.173 |
+  | Mona | 10 | -0.043 | +0.084 | -0.128 | +0.652 | 0.515 |
+
+  On Vieques and Mona, half the pattern is 2018's, against under a quarter on the main
+  island. These are 70 tiles.
+- **Height.** Ground height from 2018; medians in metres:
+
+  | Height (m) | Tiles | 2016 - 2018 | D24 - 2018 | 2016 - D24 |
+  |---|---|---|---|---|
+  | -50 to 50 | 1,330 | -0.062 | -0.046 | -0.017 |
+  | 50 to 150 | 800 | -0.065 | -0.038 | -0.040 |
+  | 150 to 300 | 471 | -0.075 | -0.033 | -0.055 |
+  | 300 to 600 | 369 | -0.049 | -0.037 | -0.010 |
+  | 600 to 1400 | 166 | -0.013 | -0.022 | -0.004 |
+
+  D24 - 2018 changes by 2.4 cm across the bands. Ground above 300 m reads higher in
+  2016 - 2018, and it still does in 2016 - D24, so the effect is 2016's.
+
+Confidence:
+
+| Finding | Basis | Confidence |
+|---|---|---|
+| The place pattern of 2016 - 2018 is mostly 2016's: about three quarters of its tile-to-tile variance | Three-cornered hat on 3,083 tiles (2016's share 0.777) and 199,081 cells (0.733). At 87 D24 checkpoints, 2016's own error follows the tile pattern (Spearman +0.59) and 2018's hardly does (+0.13). (T1 survey DEMs and checkpoint heights) | Moderate-high (the hat assumes the surveys' errors are independent) |
+| 2018 holds the rest, a little under a quarter | 2018's share 0.223 [0.197, 0.249]; D24 - 2018 follows 2018's error at the checkpoints (+0.60) | Moderate |
+| Ground motion is not the cause | Spearman +0.34, against the -0.3 or below that motion gives. At 1,039 tiles beside a GNSS station, 99.1% of the stations moved under 1 cm from 2016 to 2018 (median 4 mm), against a tile spread of 0.085 m (T1 GNSS series) | High at the stations; moderate between them (no InSAR) |
+| Each survey's own tile-to-tile spread on flat open ground is 2016 0.075 m, 2018 0.040 m and D24 0.043 m | Three-cornered hat, 3,083 tiles | Moderate |
+| D24 steps 2-3 cm at its part 4/6 seam | 219 tiles within 5 km; 2016 - 2018 steps 0.004 m there | Moderate |
+| D24 tilts against both older surveys, about 0.11 m per 100 km higher to the north | Plane fits to D24 - 2018 and 2016 - D24; not the geoid change; no matching GNSS change | Low-moderate (a tilt shared by 2016 and 2018 would look the same) |
+| Ground above 300 m reading higher is 2016's | D24 - 2018 within 2.4 cm across height bands; the effect stays in 2016 - D24 | Moderate |
+
+Limits:
+
+- **The hat assumes independent errors.** An error shared by 2016 and 2018 (both on
+  GEOID12B, possibly tied to the same CORS) would be counted as D24's. An error shared
+  by 2018 and D24 would lower 2018's share.
+- **D24 - 2018 includes the motion from 2018 to 2024.** At the stations that is a median
+  of 10 mm, and up to 28 mm.
+- **Motion between the stations is not measured.** OPERA DISP-S1 InSAR starts in July
+  2016, after the first campaign, and loses coherence under vegetation. It would need an
+  Earthdata login.
+- **The checkpoints are D24's own 2024 QA survey**, 87 points.
+- **Flat open and built-up ground only.** Slopes and canopy are not tested.
+- **2016 values are point medians.** The 2016 values are medians of points, and
+  D24 - 2018 is a median of pixels. Both use the same mask, but not the same samples.
+- **GEOID12A is untested.** 2016 may have been processed with the older model; the PR grid
+  was not found.
+- **The mechanism inside 2016 is not identified.** Its collection is excluded (section
+  above), and so are a tilt, the geoid change, the GNSS baselines and ground motion.
+  What remains is 2016's vertical control and block adjustment, which the vendor
+  report does not detail.
 
 ## Cerro de Punta summit
 
@@ -834,21 +1108,28 @@ narrow peaks; the summit is the cell where that shows most.
 - The 2018 offset against PRVD02: about 3 cm at the checkpoints, about 7 cm at the
   bench marks. Map it over the island, using checkpoints and bench marks outside the
   eight site boxes.
-- The cause of the 2016 place pattern. It is smooth over kilometres, 0.03 m between
-  neighbouring tiles and 0.09 m across the island, and follows neither 2016's collection
-  nor a tilt, the geoid change or the GNSS baselines. Next steps:
-  - Set the 3,137 tile medians against D24 - 2018 island-wide, to see whether the
-    pattern is 2016's everywhere.
-  - Set them against InSAR ground motion for 2016-2018.
-  - Set them against GEOID12A - GEOID12B, in case 2016 was processed with the older
-    model. GEOID12B replaced GEOID12A over Puerto Rico and the Virgin Islands. NGS's
+- What inside 2016's processing makes its place pattern. About three quarters of the
+  pattern is 2016's. Its collection, a tilt, the geoid change, the GNSS baselines and
+  ground motion are excluded. Next steps:
+  - The vendor's ground-control and block-adjustment report for PR_PuertoRico_2015
+    (Leading Edge Geomatics), to set the tile medians against its control points and
+    blocks. Estimated chances: about 35% that it is in public USGS or NOAA metadata,
+    about 60% through a USGS FOIA request.
+  - GEOID12A - GEOID12B, in case 2016 was processed with the older model. The weak
+    correlation of 2016 - 2018 with GEOID18 - GEOID12B (Spearman -0.22) is 2016's. NGS's
     GEOID12A grid for Puerto Rico was not reachable, and the PROJ CDN carries only
     GEOID12B.
+  - InSAR (OPERA DISP-S1) for motion between the GNSS stations, from July 2016. It needs
+    an Earthdata login.
+- D24's own structure: a 2-3 cm step at its part 4/6 seam and a north-south tilt of
+  about 0.11 m per 100 km against both older surveys. Test it with NGS bench marks
+  across the island, together with the 2018 offset above.
 - Who flew the 2016 point cloud's lines of 2015-09-19, 09-27 and 10-04, and why the
   vendor report leaves them out. Check the report's GPS-processing appendices and the
   lineage in InPort 54852.
-- Why ground above 300 m reads 0.04 to 0.07 m higher in 2016 - 2018. Check whether it
-  follows the vendor's three height areas.
+- Why ground above 300 m reads 0.04 to 0.07 m higher in 2016 - 2018. It is 2016's:
+  D24 - 2018 moves 2.4 cm across the height bands. Check whether it follows the vendor's
+  three height areas.
 - Carolina's flat tree cover, where 2018 reads 0.88 m above D24: what the cover is, and
   whether D24's vegetated checkpoints show the same.
 - The vendor's 0.35 m at tile 19QFA23503900 on its vegetated ground, measured with all

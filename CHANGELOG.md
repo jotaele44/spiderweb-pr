@@ -199,6 +199,24 @@ GitHub Release using the matching section below (T6-53).
     - The point cloud agrees with the 2016 DEM (+0.001 m).
     - The earlier per-tile medians agree on 29 of 29 tiles, within 0.03 m.
     - NOAA's file-name date is each tile's first point day.
+- Whose the 2016 lidar's place pattern is
+  (`scripts/trace_lidar_2016_place_pattern.py`, receipt
+  `evidence/dem_sources/lidar_2016_place_pattern_2026-12-15/`).
+  - Method: D24 is a third survey of the same ground. The 2018 and D24 1 m DEMs are read
+    in the same windows over all 3,137 counted 2016 tiles (332 rasters, pixel for pixel,
+    on flat open and built-up ground) and set against the 2016 - 2018 tile medians. GNSS
+    series of 38 stations (UNR) and the 91 D24 checkpoints are added.
+    `docs/sources/dem_lidar_comparison.md` gains a section.
+  - Verdict under the rule fixed before the run: mixed. About three quarters of the
+    tile-to-tile variance of 2016 - 2018 is 2016's. A little under a quarter is 2018's
+    (0.223, 95% CI 0.197 to 0.249, three-cornered hat over 3,083 tiles). At 87
+    checkpoints, 2016's own error follows the pattern (Spearman +0.59) and 2018's hardly
+    does (+0.13).
+  - Not ground motion: the two differences move together, not apart. At 1,039 tiles
+    beside a GNSS station, 99.1% of the stations moved under 1 cm between the surveys.
+  - D24 shows structure of its own. It steps 2-3 cm at the seam of its work units 4 and 6
+    and reads about 0.11 m per 100 km higher to the north than both older surveys. Ground
+    above 300 m reading higher is 2016's.
 - DEM sources broken down by acquisition platform
   (`docs/sources/dem_sources_by_platform.md`). The catalog
   `data_sources/elevation/dem_platform_catalog.yml` holds 30 products in four
