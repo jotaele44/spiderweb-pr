@@ -10,7 +10,7 @@
     "source_id": {"type": "string", "pattern": "^src_[0-9a-f]{32}$"},
     "source_entity_id": {"type": "string", "pattern": "^ent_[0-9a-f]{32}$"},
     "target_entity_id": {"type": "string", "pattern": "^ent_[0-9a-f]{32}$"},
-    "relationship_type": {"type": "string", "enum": ["reported_by", "observed"]},
+    "relationship_type": {"type": "string", "enum": ["reported_by", "observed", "located_at"]},
     "evidence_source_id": {"type": "string", "pattern": "^src_[0-9a-f]{32}$"},
     "confidence": {"type": "number", "minimum": 0, "maximum": 1},
     "lineage": {"$ref": "#/definitions/lineage"},

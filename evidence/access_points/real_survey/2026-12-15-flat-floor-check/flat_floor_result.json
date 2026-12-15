@@ -1,0 +1,75 @@
+{
+  "T2": {
+    "box_cells": 141668,
+    "box_global_mode_m": -71.75,
+    "flag": false,
+    "neighbour_median_count": 225.5,
+    "peak_bin_center_m": -78.25,
+    "peak_count": 190,
+    "ratio": 0.84
+  },
+  "T3": {
+    "common_floor_m": -78.439,
+    "components": 194,
+    "components_touching_two_or_more_basins": 0,
+    "flag": true,
+    "flat_cells": 778,
+    "fraction_outside_basin_boxes": 0.725
+  },
+  "T4_flags": 0,
+  "T5_flags": 1,
+  "flags": {
+    "T2": false,
+    "T3": true,
+    "T4": false,
+    "T5": false
+  },
+  "per_basin": [
+    {
+      "T1_cells_below_spill": 12479,
+      "T1_fraction_below_spill_within_0.25m_of_floor": 0.008,
+      "T1_min_8m": -78.756,
+      "T1_std_within_0.5m_of_min": 0.123,
+      "T4_flag": false,
+      "T4_spacing_floor_m": 4.207923412322998,
+      "T4_spacing_ring_m": 4.000281095504761,
+      "T5_flag": false,
+      "T5_uncertainty_edge_m": 0.34,
+      "T5_uncertainty_floor_m": 0.313,
+      "floor_64m": -78.295,
+      "spill_64m": -71.795,
+      "w00247_max_depth_m": 6.499
+    },
+    {
+      "T1_cells_below_spill": 13724,
+      "T1_fraction_below_spill_within_0.25m_of_floor": 0.006,
+      "T1_min_8m": -504.879,
+      "T1_std_within_0.5m_of_min": 0.0,
+      "T4_flag": false,
+      "T4_spacing_floor_m": 5.247477293014526,
+      "T4_spacing_ring_m": 5.495014667510986,
+      "T5_flag": true,
+      "T5_uncertainty_edge_m": 0.391,
+      "T5_uncertainty_floor_m": 3.911,
+      "floor_64m": -78.512,
+      "spill_64m": -73.731,
+      "w00247_max_depth_m": 4.782
+    },
+    {
+      "T1_cells_below_spill": 822,
+      "T1_fraction_below_spill_within_0.25m_of_floor": 0.063,
+      "T1_min_8m": -79.685,
+      "T1_std_within_0.5m_of_min": 0.129,
+      "T4_flag": false,
+      "T4_spacing_floor_m": 5.493531703948975,
+      "T4_spacing_ring_m": 5.61345100402832,
+      "T5_flag": false,
+      "T5_uncertainty_edge_m": 0.406,
+      "T5_uncertainty_floor_m": 0.408,
+      "floor_64m": -78.439,
+      "spill_64m": -75.659,
+      "w00247_max_depth_m": 2.78
+    }
+  ],
+  "verdict": "UNDECIDED"
+}
