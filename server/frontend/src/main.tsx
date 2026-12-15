@@ -20,6 +20,7 @@ import "./styles/app.css";
 import "./styles/audit-hardening.css";
 import "./styles/mobile-workbench.css";
 import "./styles/glass-rail.css";
+import "./styles/overlay-shell.css";
 import App from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { THEME_STORAGE_KEY, resolveInitialTheme } from "./theme";

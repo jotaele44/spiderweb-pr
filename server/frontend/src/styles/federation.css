@@ -58,6 +58,22 @@
   --fd-inspector-w: 360px;
   --fd-cmd-h: 44px;
   --fd-time-h: 104px;
+
+  /* Overlay layout and stacking — values mirror the hub tokens
+     (thehub-pr federation-design/tokens/federation.tokens.json, `layout` and
+     `layering`). Every z-index in the workbench chrome uses one of these. */
+  --fd-layout-overlay-gap: 0.75rem;
+  --fd-layout-overlay-panel: 20rem;
+  --fd-layout-overlay-rail: 3rem;
+  --fd-layer-base: 0;
+  --fd-layer-map-control: 10;
+  --fd-layer-sticky: 20;
+  --fd-layer-overlay: 30;
+  --fd-layer-dropdown: 40;
+  --fd-layer-drawer: 50;
+  --fd-layer-modal: 60;
+  --fd-layer-toast: 70;
+  --fd-layer-critical: 80;
 }
 
 [data-theme="dark"] {
