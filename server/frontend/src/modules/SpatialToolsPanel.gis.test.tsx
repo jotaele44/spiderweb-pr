@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 
 import { SpatialToolsPanel, type useSpatialTools } from "./SpatialToolsPanel";
 
@@ -16,8 +16,13 @@ function baseState(overrides: Partial<PanelState>): PanelState {
     identifyState: { status: "idle" },
     queryState: { status: "idle" },
     exportError: null,
-    runPolygonQuery: vi.fn(),
-    exportPolygonQuery: vi.fn(),
+    queryArea: "polygon",
+    setQueryArea: vi.fn(),
+    queryCenter: null,
+    queryRadiusKm: 1,
+    setQueryRadiusKm: vi.fn(),
+    runAreaQuery: vi.fn(),
+    exportAreaQuery: vi.fn(),
     targetKey: "",
     setTargetKey: vi.fn(),
     targetKeys: [],
@@ -33,10 +38,10 @@ function baseState(overrides: Partial<PanelState>): PanelState {
 }
 
 describe("SpatialToolsPanel backend GIS modes", () => {
-  it("offers identify and polygon query only when a GIS client is wired", () => {
+  it("offers identify and area query only when a GIS client is wired", () => {
     const { rerender } = render(<SpatialToolsPanel {...baseState({})} />);
     expect(screen.getByRole("button", { name: "Identify" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Polygon query" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Area query" })).toBeTruthy();
     rerender(<SpatialToolsPanel {...baseState({ gisEnabled: false })} />);
     expect(screen.queryByRole("button", { name: "Identify" })).toBeNull();
     expect(screen.getByRole("button", { name: "Area" })).toBeTruthy();
@@ -67,6 +72,38 @@ describe("SpatialToolsPanel backend GIS modes", () => {
     expect(screen.getByText(/PRG2:L3:R1:C1 \(CURSOR_LOOKUP_NOT_RECORD_BINDING\)/)).toBeTruthy();
     expect(screen.getByText("Punta X")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Street View" }).getAttribute("href")).toContain("viewpoint=18.472300%2C-66.715600");
+  });
+
+  it("lets the query area be a polygon, the current view or a radius", () => {
+    const setQueryArea = vi.fn();
+    const runAreaQuery = vi.fn();
+    const { rerender } = render(<SpatialToolsPanel {...baseState({ mode: "query", setQueryArea, runAreaQuery })} />);
+    const run = () => screen.getByRole<HTMLButtonElement>("button", { name: "Run query" });
+    // A polygon needs three points before it can be run.
+    expect(run().disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Current view" }));
+    expect(setQueryArea).toHaveBeenCalledWith("view");
+
+    // The current view needs nothing drawn.
+    rerender(<SpatialToolsPanel {...baseState({ mode: "query", queryArea: "view", setQueryArea, runAreaQuery })} />);
+    expect(screen.getByRole("button", { name: "Current view" }).getAttribute("aria-pressed")).toBe("true");
+    expect(run().disabled).toBe(false);
+    fireEvent.click(run());
+    expect(runAreaQuery).toHaveBeenCalledTimes(1);
+  });
+
+  it("needs a centre before a radius query and offers the radius steps", () => {
+    const setQueryRadiusKm = vi.fn();
+    const { rerender } = render(<SpatialToolsPanel {...baseState({ mode: "query", queryArea: "radius", setQueryRadiusKm })} />);
+    const run = () => screen.getByRole<HTMLButtonElement>("button", { name: "Run query" });
+    expect(run().disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "5 km" }));
+    expect(setQueryRadiusKm).toHaveBeenCalledWith(5);
+    rerender(
+      <SpatialToolsPanel {...baseState({ mode: "query", queryArea: "radius", queryCenter: [-66.5, 18.2], queryRadiusKm: 5, setQueryRadiusKm })} />,
+    );
+    expect(run().disabled).toBe(false);
+    expect(screen.getByText("Centre 18.20000, -66.50000")).toBeTruthy();
   });
 
   it("hides export for non-exportable layers and reports exclusions", () => {

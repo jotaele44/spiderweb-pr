@@ -21,9 +21,13 @@ commit's source archive. Every later run starts instantly and **works
 offline** — the app serves its FastAPI backend and the built dashboard from a
 local server and shows it in a native window.
 
-Offline caveat: map basemap tiles are fetched from the internet
-(OpenStreetMap), so without a connection the map background is blank while
-all other data, tables, and charts keep working. The same holds for the
+Offline caveat: map basemap tiles come from the internet (OpenStreetMap), but
+the app fetches them through its own backend (`/basemap`) and keeps each one in
+the workspace (`cache/basemap/`, up to 300 MB by default). Areas and zoom levels
+you have looked at while online are drawn again with no connection; anywhere
+else the map background is blank while all other data, tables, and charts keep
+working. Nothing is downloaded ahead of time: OpenStreetMap's tile usage policy
+does not allow bulk pre-fetching. A similar rule holds for the
 "Aerial imagery" layer on the Spatial map: its tiles are rendered on demand
 from NOAA's public `noaa-eri-pds` bucket, so with no connection the flight
 list still loads but the imagery and its footprints report an error. Tiles

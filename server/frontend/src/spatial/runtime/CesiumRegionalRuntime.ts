@@ -9,6 +9,7 @@ import "cesium/Build/Cesium/Widgets/widgets.css";
 import { CESIUM_ION_TOKEN } from "../../config";
 import { clampRegionalCameraHeight, REGIONAL_CAMERA_CONSTRAINTS } from "../config/regionalScene";
 import { framedCameraDestination, viewCenterOnGround } from "./cameraFraming";
+import { EMPTY_OVERLAYS, type SceneOverlays, type SceneSiteTone } from "./sceneOverlays";
 import type { CameraView, SpatialRuntime, SpatialSceneConfig, Unsubscribe } from "./SpatialRuntime";
 
 // Cesium resolves Workers/ThirdParty/Assets/Widgets via runtime string paths
@@ -101,6 +102,18 @@ function altitudeToZoom(altitudeM: number): number {
  * shell remains available. The Google mesh is display-only context and never
  * satisfies analytical GEBCO/datum certification or offline source needs.
  */
+const SITE_COLORS: Record<SceneSiteTone, string> = {
+  anomaly: "#ff5d5d",
+  sensitive: "#f4b740",
+  default: "#4dc4d6",
+};
+const BOUNDARY_COLOR = "#ffe08a";
+// On the grid globe the outlines sit just above the preview rectangle (drawn at
+// height 0), which would otherwise hide lines draped on the surface under it.
+const GRID_BOUNDARY_HEIGHT_M = 60;
+// Site names appear once the camera is this close; from further out they pile up.
+const SITE_LABEL_MAX_DISTANCE_M = 160_000;
+
 export class CesiumRegionalRuntime implements SpatialRuntime {
   private viewer: Cesium.Viewer | null = null;
   private firstFrame: number | null = null;
@@ -111,6 +124,9 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
   private providerTileset: Cesium.Cesium3DTileset | null = null;
   private detachTilesetListeners: (() => void) | null = null;
   private readonly basemapErrorListeners = new Set<() => void>();
+  // Kept so overlays handed over before the viewer exists are drawn once it does.
+  private overlays: SceneOverlays = EMPTY_OVERLAYS;
+  private overlayEntities: Cesium.Entity[] = [];
 
   initialize(container: HTMLElement, config: SpatialSceneConfig): Promise<void> {
     const realWorldEnabled = CESIUM_ION_TOKEN.length > 0;
@@ -198,6 +214,7 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     viewer.camera.setView(
       framedView([longitude, latitude], REGIONAL_CAMERA_CONSTRAINTS.cesium.initialHeightMeters),
     );
+    this.drawOverlays(viewer);
     viewer.resize();
     viewer.scene.requestRender();
     this.firstFrame = window.requestAnimationFrame(() => {
@@ -218,6 +235,8 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     this.firstFrame = null;
     this.viewer?.destroy();
     this.viewer = null;
+    // The viewer took its entities with it; the overlay data is kept for a re-initialize.
+    this.overlayEntities = [];
     this.initialCenter = null;
     this.basemapFailed = false;
     this.basemapErrorListeners.clear();
@@ -267,8 +286,82 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     };
   }
 
+  setInsets(): void {
+    // Accepted for interface parity and ignored: the regional 3D camera frames
+    // a ground point by pitch and height, and has no screen-space offset to
+    // apply. A 3D flight therefore centres on the whole viewport, not on the
+    // area left uncovered by overlays.
+  }
+
   resize(): void {
     this.viewer?.resize();
+  }
+
+  setOverlays(overlays: SceneOverlays): void {
+    this.overlays = overlays;
+    if (this.viewer && !this.viewer.isDestroyed()) {
+      this.drawOverlays(this.viewer);
+      this.viewer.scene.requestRender();
+    }
+  }
+
+  /**
+   * Site markers and boundary outlines. Markers are clamped to whatever the
+   * scene shows as ground and skip the depth test, so a building or hill in the
+   * photorealistic tiles cannot hide one. Outlines are draped on Google's 3D
+   * tiles when those are the ground (the globe is hidden then), and drawn as
+   * flat lines just above the grid globe otherwise. Redrawn when the base
+   * changes, since that changes which of the two applies.
+   */
+  private drawOverlays(viewer: Cesium.Viewer): void {
+    for (const entity of this.overlayEntities) viewer.entities.remove(entity);
+    this.overlayEntities = [];
+    const outline = Cesium.Color.fromCssColorString("#06111a");
+    const drape = !viewer.scene.globe.show;
+    for (const line of this.overlays.boundaries) {
+      this.overlayEntities.push(
+        viewer.entities.add({
+          name: "Municipio boundary",
+          polyline: {
+            positions: drape
+              ? Cesium.Cartesian3.fromDegreesArray(line.flat())
+              : Cesium.Cartesian3.fromDegreesArrayHeights(line.flatMap(([lng, lat]) => [lng, lat, GRID_BOUNDARY_HEIGHT_M])),
+            width: 1.5,
+            material: Cesium.Color.fromCssColorString(BOUNDARY_COLOR).withAlpha(0.9),
+            clampToGround: drape,
+          },
+        }),
+      );
+    }
+    for (const site of this.overlays.sites) {
+      this.overlayEntities.push(
+        viewer.entities.add({
+          id: `site:${site.id}`,
+          name: site.name,
+          position: Cesium.Cartesian3.fromDegrees(site.lng, site.lat),
+          point: {
+            color: Cesium.Color.fromCssColorString(SITE_COLORS[site.tone]),
+            outlineColor: outline,
+            outlineWidth: 2,
+            pixelSize: 11,
+            heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+            disableDepthTestDistance: Number.POSITIVE_INFINITY,
+          },
+          label: {
+            text: site.name,
+            font: "12px sans-serif",
+            fillColor: Cesium.Color.WHITE,
+            outlineColor: outline,
+            outlineWidth: 3,
+            pixelOffset: new Cesium.Cartesian2(0, -18),
+            style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+            heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+            disableDepthTestDistance: Number.POSITIVE_INFINITY,
+            distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, SITE_LABEL_MAX_DISTANCE_M),
+          },
+        }),
+      );
+    }
   }
 
   onBasemapError(listener: () => void): Unsubscribe {
@@ -360,6 +453,7 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
       this.detachTilesetListeners = null;
       this.clearProviderLoadTimeout();
       container.dataset.spatialBasemap = "google-photorealistic";
+      this.drawOverlays(viewer);
       viewer.scene.requestRender();
     };
     const onTileFailed = (): void => {
@@ -428,6 +522,7 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     viewer.scene.globe.show = true;
     addDeterministicGrid(viewer);
     container.dataset.spatialBasemap = "grid-fallback";
+    this.drawOverlays(viewer);
     viewer.scene.requestRender();
     this.reportBasemapFailure();
   }

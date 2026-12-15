@@ -316,14 +316,16 @@ is a defect today — each is documented as intentional in
   annotate, or status change. The app has no write path for domain data at all:
   the only non-`GET` routes it calls are `POST /pipeline/run`, `POST /rag/query`
   and `DELETE /pipeline/{job_id}`, all of which are job control.
-- **No router, but deep links.** Module selection is still `useState`, but the
-  open module is kept in the URL fragment (`moduleHash.ts`, `#mod=spatial`), so a
-  link opens that module; the Spatial map adds its camera and imagery state
+- **No router, but deep links and history.** Module selection is still
+  `useState`, but the open module is kept in the URL fragment
+  (`useModuleRoute.ts` / `moduleHash.ts`, `#mod=spatial`), so a link opens that
+  module; the Spatial map adds its camera and imagery state
   (`spatial/imagery/viewHash.ts`, e.g.
   `#mod=spatial&map=16.00/18.46550/-66.11670&eri=pre_event_2022_cb2201a`). A map
-  link without `mod` also opens Spatial. The fragment is rewritten with
-  `replaceState`, so there is still no back button between modules; that needs
-  `pushState` plus a `popstate` handler.
+  link without `mod` also opens Spatial. Each module switch pushes a history
+  entry, so Back and Forward move between modules; the map's own fragment
+  updates use `replaceState`, so panning adds none. Selection, query text and
+  the temporal cursor are not in the URL and are not restored by Back.
 - **No responsive layout.** `styles/app.css` contains **zero** `@media` queries.
   The shell is a fixed `100vw`/`100vh` three-column grid with hardcoded inline
   column widths (`"1fr 300px"`, `"320px 1fr"`, `"1fr 280px"`). Below roughly
@@ -346,13 +348,19 @@ is a defect today — each is documented as intentional in
   was defined in `config.ts` but unused until `spatial/config/regionalScene.ts`
   was wired to it alongside the NOAA imagery work. The default remains
   `tile.openstreetmap.org`. Fonts were self-hosted during the offline hardening;
-  tiles were not. Bundling or caching tiles is the remaining offline gap. The
+  tiles were not. The desktop build now sets `VITE_TILE_URL` to the backend's
+  `/basemap/{z}/{x}/{y}.png` (`server/backend/basemap_tiles.py`), which keeps
+  every tile it fetches on disk, so areas already viewed draw offline. Dev and
+  server builds still load OpenStreetMap directly, and no tiles are bundled or
+  pre-fetched: an area never viewed online is still blank offline. The
   NOAA aerial imagery layer has the same dependency and more: a tile not yet in
   the backend's disk cache is rendered from GeoTIFFs in the public
   `noaa-eri-pds` bucket, so it needs both the backend and the network. Tiles
   already cached (viewed before, or pre-rendered with
   `scripts/prewarm_eri_tiles.py`) need only the backend.
 - **`/catalog` has no UI.** The backend serves it; nothing in the app calls it.
+  The Spatial module's layer tree is driven by the richer `GET /gis/catalog`
+  instead (`src/spatial/layers/`), which carries each layer's data source.
 - **Browser chrome cannot follow the theme toggle.** `index.html` gained a
   description, a `<noscript>` fallback and a web manifest for the previously
   unreferenced `public/icon-512.png`, but its `theme-color` must stay the

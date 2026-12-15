@@ -2,16 +2,20 @@ import { useCallback, useEffect, useEffectEvent, useState } from "react";
 import type { MutableRefObject } from "react";
 import * as maplibregl from "maplibre-gl";
 import { featureCollection, point } from "@turf/helpers";
-import type { Feature, FeatureCollection, GeoJsonProperties, Point } from "geojson";
+import type { Feature, FeatureCollection, GeoJsonProperties, Point, Polygon } from "geojson";
 import turfLength from "@turf/length";
 import turfDistance from "@turf/distance";
 import turfCircle from "@turf/circle";
 import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 import turfNearestPoint from "@turf/nearest-point";
-import type { GisClient, IdentifyResponse, QueryResponse } from "../spatial/gis/gisApi";
+import { bboxGeometry, type GisClient, type IdentifyResponse, type QueryGeometry, type QueryResponse } from "../spatial/gis/gisApi";
 import { drawPolygonCollection, formatArea, polygonFromVertices, ringAreaM2 } from "../spatial/gis/measure";
 import { googleMapsPointUrl, googleStreetViewUrl } from "../spatial/gis/externalLinks";
 import { downloadBlob } from "../spatial/gis/printMap";
+
+/** How the area of a backend query is given. */
+export type QueryArea = "polygon" | "view" | "radius";
+export const QUERY_RADII_KM = [0.5, 1, 5, 10, 25];
 
 export type ToolMode = "off" | "measure" | "area" | "buffer" | "nearest" | "identify" | "query";
 const CLIENT_MODES: ToolMode[] = ["off", "measure", "area", "buffer", "nearest"];
@@ -203,6 +207,12 @@ export function useSpatialTools(opts: {
   const [identifyState, setIdentifyState] = useState<RemoteState<IdentifyResponse>>({ status: "idle" });
   const [queryState, setQueryState] = useState<RemoteState<QueryResponse>>({ status: "idle" });
   const [exportError, setExportError] = useState<string | null>(null);
+  const [queryArea, setQueryAreaState] = useState<QueryArea>("polygon");
+  const [queryCenter, setQueryCenter] = useState<Position | null>(null);
+  const [queryRadiusKm, setQueryRadiusKmState] = useState(1);
+  // The geometry of the last query that was run: an export must cover exactly
+  // the area whose counts are on screen, even if the map has moved since.
+  const [queriedGeometry, setQueriedGeometry] = useState<QueryGeometry | null>(null);
 
   useEffect(() => {
     interactionLockRef.current = mode !== "off";
@@ -244,6 +254,8 @@ export function useSpatialTools(opts: {
     setIdentifyState({ status: "idle" });
     setQueryState({ status: "idle" });
     setExportError(null);
+    setQueryCenter(null);
+    setQueriedGeometry(null);
     const map = mapRef.current;
     setSourceData(map, MEASURE_SOURCE, EMPTY_COLLECTION);
     setSourceData(map, BUFFER_SOURCE, EMPTY_COLLECTION);
@@ -260,9 +272,28 @@ export function useSpatialTools(opts: {
       .catch((error: unknown) => setIdentifyState({ status: "error", message: error instanceof Error ? error.message : String(error) }));
   }, [gis]);
 
-  const runPolygonQuery = () => {
-    const polygon = polygonFromVertices(drawVertices);
-    if (!gis || !polygon) return;
+  /** The area the query would cover right now, or why there is none yet. */
+  const currentQueryGeometry = (): { geometry: QueryGeometry } | { problem: string } => {
+    if (queryArea === "polygon") {
+      const polygon = polygonFromVertices(drawVertices);
+      return polygon ? { geometry: { type: "polygon", geojson: polygon.geometry } } : { problem: "Add at least three points." };
+    }
+    if (queryArea === "radius") {
+      if (!queryCenter) return { problem: "Click the map to set the centre." };
+      return { geometry: { type: "radius", lon: queryCenter[0], lat: queryCenter[1], radius_m: queryRadiusKm * 1000 } };
+    }
+    const bounds = mapRef.current?.getBounds();
+    const geometry = bounds ? bboxGeometry(bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()) : null;
+    return geometry ? { geometry } : { problem: "The current view cannot be queried as one box." };
+  };
+
+  const runAreaQuery = () => {
+    if (!gis) return;
+    const area = currentQueryGeometry();
+    if ("problem" in area) {
+      setQueryState({ status: "error", message: area.problem });
+      return;
+    }
     const layers = gis.activeLayers();
     if (layers.length === 0) {
       setQueryState({ status: "error", message: "Switch on at least one catalog layer to query." });
@@ -270,15 +301,15 @@ export function useSpatialTools(opts: {
     }
     setQueryState({ status: "loading" });
     setExportError(null);
+    setQueriedGeometry(area.geometry);
     gis.client
-      .queryPolygon(polygon, layers)
+      .query(area.geometry, layers)
       .then((data) => setQueryState({ status: "ready", data }))
       .catch((error: unknown) => setQueryState({ status: "error", message: error instanceof Error ? error.message : String(error) }));
   };
 
-  const exportPolygonQuery = (format: "geojson" | "csv") => {
-    const polygon = polygonFromVertices(drawVertices);
-    if (!gis || !polygon || queryState.status !== "ready") return;
+  const exportAreaQuery = (format: "geojson" | "csv") => {
+    if (!gis || !queriedGeometry || queryState.status !== "ready") return;
     const layers = queryState.data.layers.map((layer) => layer.layer_id).filter((layerId) => gis.exportable(layerId));
     if (layers.length === 0) {
       setExportError("None of the queried layers is exportable (only PUBLIC layers are).");
@@ -286,9 +317,30 @@ export function useSpatialTools(opts: {
     }
     setExportError(null);
     gis.client
-      .exportPolygon(polygon, layers, format)
+      .exportQuery(queriedGeometry, layers, format)
       .then((blob) => downloadBlob(blob, `gis-export.${format === "csv" ? "csv" : "geojson"}`))
       .catch((error: unknown) => setExportError(error instanceof Error ? error.message : String(error)));
+  };
+
+  const showQueryCircle = (center: Position | null, radiusKm: number) => {
+    const shape = center ? turfCircle(point(center), radiusKm, { steps: 64, units: "kilometers" }) : null;
+    setSourceData(mapRef.current, DRAW_SOURCE, shape && center ? featureCollection<Polygon | Point>([shape, point(center)]) : EMPTY_COLLECTION);
+  };
+
+  const setQueryArea = (next: QueryArea) => {
+    setQueryAreaState(next);
+    setDrawVertices([]);
+    setQueryCenter(null);
+    setQueriedGeometry(null);
+    setQueryState({ status: "idle" });
+    setExportError(null);
+    setSourceData(mapRef.current, DRAW_SOURCE, EMPTY_COLLECTION);
+  };
+
+  const setQueryRadiusKm = (next: number) => {
+    setQueryRadiusKmState(next);
+    setQueryState({ status: "idle" });
+    showQueryCircle(queryCenter, next);
   };
 
   const setModeAndReset = (next: ToolMode) => {
@@ -366,6 +418,13 @@ export function useSpatialTools(opts: {
     const lngLat: Position = [event.lngLat.lng, event.lngLat.lat];
     if (!finitePosition(lngLat)) return;
 
+    if (mode === "query" && queryArea === "view") return;
+    if (mode === "query" && queryArea === "radius") {
+      setQueryCenter(lngLat);
+      setQueryState({ status: "idle" });
+      showQueryCircle(lngLat, queryRadiusKm);
+      return;
+    }
     if (mode === "area" || mode === "query") {
       setDrawVertices((previous) => {
         const next = [...previous, lngLat];
@@ -424,8 +483,13 @@ export function useSpatialTools(opts: {
     identifyState,
     queryState,
     exportError,
-    runPolygonQuery,
-    exportPolygonQuery,
+    queryArea,
+    setQueryArea,
+    queryCenter,
+    queryRadiusKm,
+    setQueryRadiusKm,
+    runAreaQuery,
+    exportAreaQuery,
     targetKey,
     setTargetKey: setTargetAndRecompute,
     targetKeys,
@@ -514,7 +578,7 @@ function QueryReadout({ state, exportable, onExport, exportError }: {
   const anyExportable = state.data.layers.some((layer) => exportable(layer.layer_id));
   return (
     <div className="tools-readout">
-      <p><strong>{state.data.total_matched}</strong> feature{state.data.total_matched === 1 ? "" : "s"} in the polygon</p>
+      <p><strong>{state.data.total_matched}</strong> feature{state.data.total_matched === 1 ? "" : "s"} in the area</p>
       {state.data.layers.map((layer) => (
         <p key={layer.layer_id}>
           {layer.layer_id}: {layer.matched_count}{layer.truncated ? ` (first ${layer.returned_count} returned)` : ""}
@@ -535,6 +599,12 @@ function QueryReadout({ state, exportable, onExport, exportError }: {
   );
 }
 
+const QUERY_AREA_LABEL: Record<QueryArea, string> = {
+  polygon: "Polygon",
+  view: "Current view",
+  radius: "Radius",
+};
+
 const MODE_LABEL: Record<ToolMode, string> = {
   off: "Off",
   measure: "Measure",
@@ -542,11 +612,11 @@ const MODE_LABEL: Record<ToolMode, string> = {
   buffer: "Buffer",
   nearest: "Nearest",
   identify: "Identify",
-  query: "Polygon query",
+  query: "Area query",
 };
 
 export function SpatialToolsPanel(state: ReturnType<typeof useSpatialTools>) {
-  const { mode, setMode, targetKey, setTargetKey, targetKeys, measureLengthKm, measurePoints, bufferRadiusKm, setBufferRadiusKm, bufferResult, nearestResult, clearAll, gisEnabled, exportable, drawVertices, drawAreaM2, identifyState, queryState, exportError, runPolygonQuery, exportPolygonQuery } = state;
+  const { mode, setMode, targetKey, setTargetKey, targetKeys, measureLengthKm, measurePoints, bufferRadiusKm, setBufferRadiusKm, bufferResult, nearestResult, clearAll, gisEnabled, exportable, drawVertices, drawAreaM2, identifyState, queryState, exportError, queryArea, setQueryArea, queryCenter, queryRadiusKm, setQueryRadiusKm, runAreaQuery, exportAreaQuery } = state;
   const modes = gisEnabled ? [...CLIENT_MODES, ...SERVER_MODES] : CLIENT_MODES;
 
   return (
@@ -592,12 +662,41 @@ export function SpatialToolsPanel(state: ReturnType<typeof useSpatialTools>) {
       {mode === "identify" && <IdentifyReadout state={identifyState} />}
       {mode === "query" && (
         <div className="tools-readout">
-          <p>Click to add polygon vertices, then run the query against the active catalog layers.</p>
-          {drawVertices.length >= 3 && <p>{formatArea(drawAreaM2)}</p>}
-          <button className="navbtn" disabled={drawVertices.length < 3 || queryState.status === "loading"} onClick={runPolygonQuery}>
+          <div className="row" role="group" aria-label="Query area">
+            {(Object.keys(QUERY_AREA_LABEL) as QueryArea[]).map((area) => (
+              <button key={area} className="act" data-on={queryArea === area} aria-pressed={queryArea === area} onClick={() => setQueryArea(area)}>
+                {QUERY_AREA_LABEL[area]}
+              </button>
+            ))}
+          </div>
+          {queryArea === "polygon" && (
+            <>
+              <p>Click to add polygon vertices, then run the query against the active catalog layers.</p>
+              {drawVertices.length >= 3 && <p>{formatArea(drawAreaM2)}</p>}
+            </>
+          )}
+          {queryArea === "view" && <p>Queries everything inside the map as it is framed when you run it.</p>}
+          {queryArea === "radius" && (
+            <>
+              <p>Click the map to set the centre. Radius:</p>
+              <div className="row">
+                {QUERY_RADII_KM.map((radius) => (
+                  <button key={radius} className="act" data-on={queryRadiusKm === radius} aria-pressed={queryRadiusKm === radius} onClick={() => setQueryRadiusKm(radius)}>
+                    {radius} km
+                  </button>
+                ))}
+              </div>
+              {queryCenter && <p>Centre {queryCenter[1].toFixed(5)}, {queryCenter[0].toFixed(5)}</p>}
+            </>
+          )}
+          <button
+            className="navbtn"
+            disabled={queryState.status === "loading" || (queryArea === "polygon" && drawVertices.length < 3) || (queryArea === "radius" && !queryCenter)}
+            onClick={runAreaQuery}
+          >
             Run query
           </button>
-          <QueryReadout state={queryState} exportable={exportable} onExport={exportPolygonQuery} exportError={exportError} />
+          <QueryReadout state={queryState} exportable={exportable} onExport={exportAreaQuery} exportError={exportError} />
         </div>
       )}
       {mode === "buffer" && (

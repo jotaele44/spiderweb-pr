@@ -139,12 +139,20 @@ def cache_root(environ: dict[str, str] | None = None) -> Path:
     return base / "cache" / "eri_imagery"
 
 
-def tile_cache_budget(environ: dict[str, str] | None = None) -> int | None:
-    """Disk budget in bytes; None means unlimited and 0 disables the disk cache."""
+def tile_cache_budget(
+    environ: dict[str, str] | None = None,
+    name: str = TILE_CACHE_BUDGET_ENV,
+    default: int = DEFAULT_TILE_CACHE_BYTES,
+) -> int | None:
+    """Disk budget in bytes; None means unlimited and 0 disables the disk cache.
+
+    ``name`` and ``default`` let another tile cache (the base map's) read its
+    own variable with the same rules.
+    """
     env = os.environ if environ is None else environ
-    raw = env.get(TILE_CACHE_BUDGET_ENV, "").strip().lower()
+    raw = env.get(name, "").strip().lower()
     if not raw:
-        return DEFAULT_TILE_CACHE_BYTES
+        return default
     if raw in {"unlimited", "none"}:
         return None
     try:
@@ -154,9 +162,9 @@ def tile_cache_budget(environ: dict[str, str] | None = None) -> int | None:
     if value < 0:
         log.warning(
             "%s must be a byte count, 0 or 'unlimited'; using the default",
-            TILE_CACHE_BUDGET_ENV,
+            name,
         )
-        return DEFAULT_TILE_CACHE_BYTES
+        return default
     return value
 
 
@@ -531,11 +539,23 @@ def dataset_fingerprint(dataset: Dataset) -> str:
     return hashlib.sha256(material.encode("utf-8")).hexdigest()[:8]
 
 
+@dataclass(frozen=True)
+class TileNamespace:
+    """A set of cached tiles that is not an ERI dataset (the base map's).
+
+    ``fingerprint`` plays the part ``dataset_fingerprint`` plays for a dataset:
+    change it and the old tiles are no longer found.
+    """
+
+    id: str
+    fingerprint: str
+
+
 class DiskTileCache:
-    """Rendered tiles on disk, bounded by a byte budget, least recently read first out.
+    """Tiles on disk, bounded by a byte budget, least recently read first out.
 
     Layout: ``{root}/tiles/r{RENDER_VERSION}/{dataset_id}-{fingerprint}/``
-    then ``{z}/{x}/{y}.png``.
+    then ``{z}/{x}/{y}.png``. ``label`` only names the cache in log messages.
     Reads touch the file's mtime, so eviction removes the tiles viewed least
     recently. Writes go to a temporary file and are renamed into place, which is
     atomic across threads and server processes. The running byte total is built
@@ -543,9 +563,13 @@ class DiskTileCache:
     """
 
     def __init__(
-        self, root: Path, budget: int | None = DEFAULT_TILE_CACHE_BYTES
+        self,
+        root: Path,
+        budget: int | None = DEFAULT_TILE_CACHE_BYTES,
+        label: str = "ERI",
     ) -> None:
         self.root = root
+        self.label = label
         self.directory = root / "tiles" / f"r{RENDER_VERSION}"
         self.budget = budget
         self._lock = threading.Lock()
@@ -555,7 +579,7 @@ class DiskTileCache:
     def enabled(self) -> bool:
         return self.budget != 0
 
-    def path(self, dataset: Dataset, z: int, x: int, y: int) -> Path:
+    def path(self, dataset: Dataset | TileNamespace, z: int, x: int, y: int) -> Path:
         """The tile's file, guaranteed to lie inside the cache directory.
 
         The tile route has already validated z/x/y as in-range integers and the
@@ -563,7 +587,12 @@ class DiskTileCache:
         future caller from ever reading or writing outside the cache.
         """
         base = os.path.normpath(str(self.directory))
-        folder = f"{dataset.id}-{dataset_fingerprint(dataset)}"
+        fingerprint = (
+            dataset.fingerprint
+            if isinstance(dataset, TileNamespace)
+            else dataset_fingerprint(dataset)
+        )
+        folder = f"{dataset.id}-{fingerprint}"
         candidate = os.path.normpath(
             os.path.join(base, folder, str(z), str(x), f"{y}.png")
         )
@@ -571,10 +600,14 @@ class DiskTileCache:
             raise ValueError("tile path would leave the cache directory")
         return Path(candidate)
 
-    def contains(self, dataset: Dataset, z: int, x: int, y: int) -> bool:
+    def contains(
+        self, dataset: Dataset | TileNamespace, z: int, x: int, y: int
+    ) -> bool:
         return self.cached_size(dataset, z, x, y) is not None
 
-    def cached_size(self, dataset: Dataset, z: int, x: int, y: int) -> int | None:
+    def cached_size(
+        self, dataset: Dataset | TileNamespace, z: int, x: int, y: int
+    ) -> int | None:
         """Size in bytes of the cached tile, or None when it is not cached."""
         if not self.enabled:
             return None
@@ -583,14 +616,16 @@ class DiskTileCache:
         except (ValueError, OSError):
             return None
 
-    def touch(self, dataset: Dataset, z: int, x: int, y: int) -> None:
+    def touch(self, dataset: Dataset | TileNamespace, z: int, x: int, y: int) -> None:
         """Mark a cached tile as recently used, so eviction takes others first."""
         try:
             os.utime(self.path(dataset, z, x, y))
         except (ValueError, OSError):
             pass  # best effort: a tile that cannot be touched is simply older
 
-    def get(self, dataset: Dataset, z: int, x: int, y: int) -> bytes | None:
+    def get(
+        self, dataset: Dataset | TileNamespace, z: int, x: int, y: int
+    ) -> bytes | None:
         if not self.enabled:
             return None
         try:
@@ -602,7 +637,9 @@ class DiskTileCache:
         except FileNotFoundError:
             return None
         except OSError as exc:
-            log.warning("could not read cached ERI tile for %s (%s)", dataset.id, exc)
+            log.warning(
+                "could not read cached %s tile for %s (%s)", self.label, dataset.id, exc
+            )
             return None
         if not data.startswith(PNG_SIGNATURE):
             # Truncated or foreign file: drop it so the tile is rendered again.
@@ -614,14 +651,18 @@ class DiskTileCache:
             pass  # recency is best effort; the tile itself is fine
         return data
 
-    def put(self, dataset: Dataset, z: int, x: int, y: int, data: bytes) -> bool:
+    def put(
+        self, dataset: Dataset | TileNamespace, z: int, x: int, y: int, data: bytes
+    ) -> bool:
         """Store a tile; True only if it was written. Failures are logged only."""
         if not self.enabled:
             return False
         try:
             path = self.path(dataset, z, x, y)
         except ValueError:
-            log.warning("not caching an ERI tile for %s: unsafe path", dataset.id)
+            log.warning(
+                "not caching a %s tile for %s: unsafe path", self.label, dataset.id
+            )
             return False
         tmp = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
         try:
@@ -637,7 +678,9 @@ class DiskTileCache:
             tmp.write_bytes(data)
             os.replace(tmp, path)
         except OSError as exc:  # read-only or full disk: serve without caching
-            log.warning("could not cache ERI tile for %s (%s)", dataset.id, exc)
+            log.warning(
+                "could not cache %s tile for %s (%s)", self.label, dataset.id, exc
+            )
             try:
                 tmp.unlink(missing_ok=True)
             except OSError:
@@ -649,7 +692,7 @@ class DiskTileCache:
                 if self.budget is not None and self._total > self.budget:
                     self._evict_locked()
         except OSError as exc:  # the tile is stored; only trimming failed
-            log.warning("could not trim the ERI tile cache (%s)", exc)
+            log.warning("could not trim the %s tile cache (%s)", self.label, exc)
         return True
 
     def stats(self) -> dict[str, Any]:

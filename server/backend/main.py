@@ -97,6 +97,17 @@ try:
 except Exception as exc:  # noqa: BLE001 — log and keep serving
     log.warning("ERI imagery routes unavailable: %s", exc)
 
+# Base-map tiles through a disk cache (/basemap/{z}/{x}/{y}.png), so a desktop
+# install can show areas it has already viewed with no network. Only the
+# desktop build points the map at it (desktop/config.py); elsewhere the route
+# is simply unused.
+try:
+    from server.backend.basemap_tiles import router as _basemap_router
+
+    app.include_router(_basemap_router)
+except Exception as exc:  # noqa: BLE001 — log and keep serving
+    log.warning("Base-map tile routes unavailable: %s", exc)
+
 # Inland and Off-Shore Access Point registries (/v1/access-points/*), read-only.
 # Guarded the same way: these routes must never take the rest of the API down.
 try:
@@ -569,8 +580,9 @@ async def geo_municipios_density(layer: str = "gazetteer_pr_domestic_names"):
 @app.get("/catalog")
 async def layer_catalog():
     """Layer Catalog: the visibility-class → family → layer folder tree (labels only,
-    no geometry). The frontend renders this as the layer-toggle tree ahead of any
-    pin/coordinate data. Source of truth: configs/layer_catalog.yaml."""
+    no geometry). Source of truth: configs/layer_catalog.yaml. Nothing in the
+    frontend calls this route: its layer tree reads GET /gis/catalog, which joins
+    this tree with each layer's data source and query metadata."""
     if not _LAYER_CATALOG:
         raise HTTPException(503, "layer catalog unavailable")
     return _LAYER_CATALOG
@@ -606,11 +618,14 @@ async def spatial_capabilities():
     """What the spatial runtime can actually do right now — not aspirational.
 
     cesium is True as of Phase 2: server/frontend ships a lazily-loaded
-    CesiumRegionalRuntime behind the SpatialRuntime seam. It is a regional
-    *shell* only — ellipsoid globe with no imagery and no terrain (terrain is
-    Phase 4, gated on the GEBCO vertical-datum work), and it falls back to
-    MapLibre when WebGL is unavailable. Note this flag describes the frontend
-    build, not this backend process.
+    CesiumRegionalRuntime behind the SpatialRuntime seam. Its base is Google's
+    photorealistic 3D tiles when the build has a Cesium ion token, otherwise a
+    grid globe with no imagery. Over that base it draws the site markers and,
+    while the Municipios layer is on, the municipio outlines; no catalog layer
+    is bound to it (every binding stays cesium_enabled: false). There is no
+    terrain of its own (Phase 4, gated on the GEBCO vertical-datum work), and
+    it falls back to MapLibre when WebGL is unavailable. Note this flag
+    describes the frontend build, not this backend process.
     """
     return {
         "runtimes": {"maplibre": True, "cesium": True},

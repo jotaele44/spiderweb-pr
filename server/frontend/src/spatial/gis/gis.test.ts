@@ -5,7 +5,7 @@ import { decodeMapState, deleteBookmark, encodeMapState, readBookmarks, saveBook
 import { ExtentHistory } from "./extentHistory";
 import { googleMapsPointUrl, googleStreetViewUrl } from "./externalLinks";
 import { drawPolygonCollection, formatArea, polygonFromVertices, ringAreaM2 } from "./measure";
-import { createGisClient, polygonQueryBody } from "./gisApi";
+import { bboxGeometry, createGisClient, polygonQueryBody, queryBody } from "./gisApi";
 import { buildPrintSidecar, metresPerPixel, plainTextAttribution, scaleBar } from "./printMap";
 import { scaledOpacity, setSourceOpacity } from "./opacity";
 
@@ -104,6 +104,38 @@ describe("gis api client", () => {
       geometry: { type: "polygon", geojson: polygon.geometry },
       layers: ["municipios"],
     });
+  });
+
+  it("sends bbox and radius areas in the same contract", async () => {
+    expect(queryBody({ type: "radius", lat: 18.2, lon: -66.5, radius_m: 1000 }, ["sites"])).toEqual({
+      contract_version: "gis-query/1.0",
+      geometry: { type: "radius", lat: 18.2, lon: -66.5, radius_m: 1000 },
+      layers: ["sites"],
+    });
+    const fetchImpl = vi.fn((_url: RequestInfo | URL, _init?: RequestInit) =>
+      Promise.resolve(new Response("a,b\n", { status: 200 })),
+    );
+    const client = createGisClient("http://api", fetchImpl);
+    const bbox = bboxGeometry(-67, 18, -66, 18.5);
+    expect(bbox).not.toBeNull();
+    if (!bbox) return;
+    await client.exportQuery(bbox, ["sites"], "csv");
+    const [url, init] = fetchImpl.mock.calls[0];
+    expect(url).toBe("http://api/gis/export");
+    expect(JSON.parse(init?.body as string)).toEqual({
+      contract_version: "gis-query/1.0",
+      geometry: { type: "bbox", west: -67, south: 18, east: -66, north: 18.5 },
+      layers: ["sites"],
+      format: "csv",
+    });
+  });
+
+  it("refuses views that are not one box in range", () => {
+    expect(bboxGeometry(170, 10, 190, 20)).toBeNull(); // crosses the antimeridian
+    expect(bboxGeometry(-200, 10, -170, 20)).toBeNull();
+    expect(bboxGeometry(-66, 18, -67, 19)).toBeNull();
+    expect(bboxGeometry(Number.NaN, 18, -66, 19)).toBeNull();
+    expect(bboxGeometry(-67, -95, -66, 95)).toEqual({ type: "bbox", west: -67, south: -90, east: -66, north: 90 });
   });
 
   it("builds identify URLs and surfaces backend error details", async () => {

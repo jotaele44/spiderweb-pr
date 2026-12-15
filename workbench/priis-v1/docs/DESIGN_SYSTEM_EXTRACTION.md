@@ -37,7 +37,49 @@ The initial token values are extracted from `styles.css`.
 | Lines | `--line`, `--line-soft`, `--line-hard` | Thin administrative boundaries and panels |
 | Evidence | `--t1`, `--t2`, `--t3`, `--t4` | Tier badges and source rows |
 | Status | `--alert`, `--warn`, `--ok`, `--info` | Findings, run health, contradiction markers |
-| Layout | `--rail-w`, `--inspector-w`, `--cmd-h`, `--time-h` | Workbench grid dimensions |
+| Layout | `--rail-w`, `--inspector-w`, `--cmd-h`, `--time-h` | Workbench grid dimensions (data-first modules) |
+| Overlay layout | `--fd-layout-overlay-gap`, `--fd-layout-overlay-panel`, `--fd-layout-overlay-rail` | Gap and widths of floating panels (spatial-first modules) |
+| Stacking | `--fd-layer-base` … `--fd-layer-critical` | The only z-index values the workbench chrome uses; mirror the hub `layering` tokens |
+
+## Layout profiles
+
+The frontend (`server/frontend`) has two layout profiles, chosen per module in
+`src/App.tsx` (`SPATIAL_FIRST`). The rule comes from the federation GUI standard
+§4.1 and ADR 0020 in thehub-pr; the implementation is local to this repo.
+
+| Profile | Modules | Layout |
+|---|---|---|
+| Spatial-first | Spatial, Anomaly | The map fills the window under the classification banner. Command bar, tab strip, left rail, inspector, timeline and tool panels float over it and never resize it or move its camera. |
+| Data-first | Command, Finance, Graph, Query, Geo-SAR | The original workbench grid: rail and inspector take grid columns, the module is an opaque page. |
+
+A module is spatial-first only if its records are drawn on the Spatial map.
+Anomaly qualifies because every anomaly belongs to a site and sites are the
+map's markers; picking an anomaly there flies the map to its site. Geo-SAR has
+its own two comparison maps and stays a page.
+
+How it is built:
+
+- **One map, kept alive.** `SpatialIntelligence` mounts the first time a
+  spatial-first module opens and then stays mounted. On a data-first module it
+  is hidden, not destroyed, so camera, layers and tool state are still there on
+  return. `.map-col` is `position: fixed`.
+- **Tools are overlay panels.** Search, Layers, Tools, Imagery, Access points,
+  Section and Anomalies are registered once (`SPATIAL_PANELS`) and open from the
+  launcher row. Panels start closed, open and close independently, are
+  remembered in `localStorage`, and are `hidden` + `inert` while closed
+  (`src/components/overlay/`). Below 768 px one panel shows at a time as a
+  bottom sheet.
+- **Insets, not resizing.** The area covered by chrome and open panels is
+  measured and passed to the map as insets: MapLibre's own controls step out
+  from under the overlays, and `resetView`/`setView` centre on the uncovered
+  area (`SpatialRuntime.setInsets`). The 3D (Cesium) runtime accepts insets and
+  ignores them. Search and bookmark moves made directly on the MapLibre map do
+  not use insets yet.
+- **Map only.** "Map only" in the tab strip (or `H`) hides every overlay;
+  "Show controls" or `Esc` restores them. "Timeline" and, on Anomaly, "Panel"
+  hide just that overlay.
+- **Styles.** `src/styles/overlay-shell.css`. Phone tiers for data-first
+  modules (720 px and 767 px) are unchanged.
 
 ## Evidence-tier visual rules
 

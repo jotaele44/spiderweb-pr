@@ -76,6 +76,7 @@ function makeFakeRuntime() {
     destroy: vi.fn(),
     setView: vi.fn(),
     getView: vi.fn(() => ({ center: [0, 0] as [number, number], zoom: 0 })),
+    setInsets: vi.fn(),
     resize: vi.fn(),
     onBasemapError: vi.fn(() => () => undefined),
     getMapLibreInstance: vi.fn(() => map),
