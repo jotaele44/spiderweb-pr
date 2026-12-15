@@ -1,0 +1,33 @@
+"""Phase A of the GMRT-offset check, per declared_rule.json (held data only)."""
+import json, sys, math
+from pathlib import Path
+import numpy as np, rasterio
+R = Path(sys.argv[1]); OUT = Path(sys.argv[2])
+base = json.loads((R/"evidence/access_points/real_survey/2026-11-18-offshore/seabed_report.json").read_text())["products"][0]["result"]["detections"]
+cmp_ = json.loads((R/"evidence/access_points/real_survey/2026-12-09-gmrt/gmrt_comparison.json").read_text())
+ct = cmp_["contradiction_tests"]["per_w00247_depression"]
+with rasterio.open(R/"evidence/access_points/real_survey/2026-11-19-offshore-8m/subsets/grid_8m.tif") as s:
+    z = s.read(1).astype(float); z[z == s.nodata] = np.nan; T = s.transform
+CELL = 61.15; out = {"H1a": [], "H1b": [], "H2_preliminary": []}
+for d, c in zip(base, ct):
+    area = d["area_m2"]; diam = 2 * math.sqrt(area / math.pi)
+    out["H1a"].append({"w00247_max_depth_m": d["max_depth_m"], "area_m2": area, "gmrt_cells": round(area / CELL**2, 1),
+                       "equivalent_diameter_m": round(diam, 1), "diameter_in_gmrt_cells": round(diam / CELL, 2),
+                       "resolvable": bool(area >= 4 * CELL**2 and diam >= 3 * CELL)})
+    col, row = ~T * tuple(d["deepest_xy"]); row, col = int(row), int(col)
+    gmrt = c["gmrt_at_w00247_deepest_point_m"]; per = {}
+    for k in (1, 8, 16, 32):  # 8, 64, 128, 256 m blocks centred on the deepest point
+        h = k // 2; blk = z[max(row - h, 0):row - h + k, max(col - h, 0):col - h + k] if k > 1 else z[row:row+1, col:col+1]
+        v = float(np.nanmean(blk)); per[f"{k*8}m"] = {"block_mean_m": round(v, 2), "minus_gmrt_m": round(v - gmrt, 2), "valid_fraction": round(float(np.isfinite(blk).mean()), 2)}
+    reach = next((b for b in ("8m", "64m", "128m", "256m") if abs(per[b]["minus_gmrt_m"]) <= 1.0), None)
+    out["H1b"].append({"w00247_max_depth_m": d["max_depth_m"], "gmrt_at_point_m": gmrt, "blocks": per, "smallest_block_within_1m": reach})
+    if c.get("gmrt_box_edge_median_m") is not None:
+        out["H2_preliminary"].append({"w00247_max_depth_m": d["max_depth_m"], "gmrt_box_edge_median_m": c["gmrt_box_edge_median_m"],
+                                      "w00247_spill_m": d["spill_elevation_m"], "gmrt_minus_w00247_spill_m": round(c["gmrt_box_edge_median_m"] - d["spill_elevation_m"], 2),
+                                      "floor_difference_m": round(gmrt - d["floor_elevation_m"], 2), "note": c.get("note")})
+b64 = [e["blocks"]["64m"]["minus_gmrt_m"] for e in out["H1b"]]
+reach = [e["smallest_block_within_1m"] for e in out["H1b"]]
+out["H1_partial_status"] = {"64m_block_more_than_3m_deeper_than_gmrt": sum(v < -3 for v in b64),
+    "all_within_1m_by_128m": all(r in ("8m", "64m", "128m") for r in reach),
+    "status": "UNDECIDED until (c) is checked in Phase B"}
+OUT.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n"); print(json.dumps(out, indent=1))

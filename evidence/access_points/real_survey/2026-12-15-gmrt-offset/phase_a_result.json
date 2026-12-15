@@ -1,0 +1,142 @@
+{
+  "H1_partial_status": {
+    "64m_block_more_than_3m_deeper_than_gmrt": 3,
+    "all_within_1m_by_128m": false,
+    "status": "UNDECIDED until (c) is checked in Phase B"
+  },
+  "H1a": [
+    {
+      "area_m2": 663552.0,
+      "diameter_in_gmrt_cells": 15.03,
+      "equivalent_diameter_m": 919.2,
+      "gmrt_cells": 177.5,
+      "resolvable": true,
+      "w00247_max_depth_m": 6.499
+    },
+    {
+      "area_m2": 667648.0,
+      "diameter_in_gmrt_cells": 15.08,
+      "equivalent_diameter_m": 922.0,
+      "gmrt_cells": 178.5,
+      "resolvable": true,
+      "w00247_max_depth_m": 4.782
+    },
+    {
+      "area_m2": 49152.0,
+      "diameter_in_gmrt_cells": 4.09,
+      "equivalent_diameter_m": 250.2,
+      "gmrt_cells": 13.1,
+      "resolvable": true,
+      "w00247_max_depth_m": 2.78
+    }
+  ],
+  "H1b": [
+    {
+      "blocks": {
+        "128m": {
+          "block_mean_m": -77.82,
+          "minus_gmrt_m": -4.55,
+          "valid_fraction": 1.0
+        },
+        "256m": {
+          "block_mean_m": -76.85,
+          "minus_gmrt_m": -3.58,
+          "valid_fraction": 1.0
+        },
+        "64m": {
+          "block_mean_m": -78.28,
+          "minus_gmrt_m": -5.01,
+          "valid_fraction": 1.0
+        },
+        "8m": {
+          "block_mean_m": -78.76,
+          "minus_gmrt_m": -5.49,
+          "valid_fraction": 1.0
+        }
+      },
+      "gmrt_at_point_m": -73.27,
+      "smallest_block_within_1m": null,
+      "w00247_max_depth_m": 6.499
+    },
+    {
+      "blocks": {
+        "128m": {
+          "block_mean_m": -77.66,
+          "minus_gmrt_m": -4.37,
+          "valid_fraction": 1.0
+        },
+        "256m": {
+          "block_mean_m": -76.81,
+          "minus_gmrt_m": -3.52,
+          "valid_fraction": 1.0
+        },
+        "64m": {
+          "block_mean_m": -78.45,
+          "minus_gmrt_m": -5.16,
+          "valid_fraction": 1.0
+        },
+        "8m": {
+          "block_mean_m": -78.88,
+          "minus_gmrt_m": -5.59,
+          "valid_fraction": 1.0
+        }
+      },
+      "gmrt_at_point_m": -73.29,
+      "smallest_block_within_1m": null,
+      "w00247_max_depth_m": 4.782
+    },
+    {
+      "blocks": {
+        "128m": {
+          "block_mean_m": -77.02,
+          "minus_gmrt_m": -3.93,
+          "valid_fraction": 1.0
+        },
+        "256m": {
+          "block_mean_m": -76.02,
+          "minus_gmrt_m": -2.93,
+          "valid_fraction": 1.0
+        },
+        "64m": {
+          "block_mean_m": -78.15,
+          "minus_gmrt_m": -5.06,
+          "valid_fraction": 1.0
+        },
+        "8m": {
+          "block_mean_m": -79.17,
+          "minus_gmrt_m": -6.08,
+          "valid_fraction": 1.0
+        }
+      },
+      "gmrt_at_point_m": -73.09,
+      "smallest_block_within_1m": null,
+      "w00247_max_depth_m": 2.78
+    }
+  ],
+  "H2_preliminary": [
+    {
+      "floor_difference_m": 5.03,
+      "gmrt_box_edge_median_m": -71.51,
+      "gmrt_minus_w00247_spill_m": 0.28,
+      "note": null,
+      "w00247_max_depth_m": 6.499,
+      "w00247_spill_m": -71.795
+    },
+    {
+      "floor_difference_m": 5.22,
+      "gmrt_box_edge_median_m": -72.2,
+      "gmrt_minus_w00247_spill_m": 1.53,
+      "note": "the box reaches the shelf edge, so its minimum is the slope, not a basin",
+      "w00247_max_depth_m": 4.782,
+      "w00247_spill_m": -73.731
+    },
+    {
+      "floor_difference_m": 5.35,
+      "gmrt_box_edge_median_m": -73.32,
+      "gmrt_minus_w00247_spill_m": 2.34,
+      "note": null,
+      "w00247_max_depth_m": 2.78,
+      "w00247_spill_m": -75.659
+    }
+  ]
+}
