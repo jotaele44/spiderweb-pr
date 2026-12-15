@@ -1,0 +1,270 @@
+/* Spatial-first layout profile — federation GUI standard 4.1 / ADR 0020
+   (thehub-pr docs/FEDERATION_GUI_STANDARD.md).
+
+   The map (.map-col, app.css) is a fixed backdrop that fills the window. This
+   file makes everything else an overlay on it when a spatial-first module is
+   open (.workbench[data-profile="spatial"]). Data-first modules keep the
+   conventional grid in app.css untouched; the map stays mounted but hidden.
+
+   React owns all state (profile, open panels, immersive). CSS only maps it.
+   Stacking uses the --fd-layer-* scale only. */
+
+.spatial-backdrop,
+.spatial-root { display: contents; }
+
+/* A module with no mapped records is open: keep the map alive, out of sight. */
+.map-col[data-mode="hidden"] { visibility: hidden; pointer-events: none; }
+.spatial-backdrop[data-mode="hidden"] > *:not(.spatial-root),
+.spatial-backdrop[data-mode="backdrop"] > *:not(.spatial-root) { display: none; }
+
+.module-surface { height: 100%; min-height: 0; }
+.module-surface[hidden] { display: none; }
+
+/* ---- Map furniture follows the uncovered area --------------------------- */
+
+/* --map-inset-* are set on .map-col from measurement: how much of each edge
+   is covered by chrome and open panels. The map does not move or resize; only
+   its own controls step out from under the overlays. */
+.map-host > .maplibregl-control-container > .maplibregl-ctrl-top-left,
+.map-host > .maplibregl-control-container > .maplibregl-ctrl-top-right { top: var(--map-inset-top, 0px); }
+.map-host > .maplibregl-control-container > .maplibregl-ctrl-bottom-left,
+.map-host > .maplibregl-control-container > .maplibregl-ctrl-bottom-right { bottom: var(--map-inset-bottom, 0px); }
+.map-host > .maplibregl-control-container > .maplibregl-ctrl-top-left,
+.map-host > .maplibregl-control-container > .maplibregl-ctrl-bottom-left { left: var(--map-inset-left, 0px); }
+.map-host > .maplibregl-control-container > .maplibregl-ctrl-top-right,
+.map-host > .maplibregl-control-container > .maplibregl-ctrl-bottom-right { right: var(--map-inset-right, 0px); }
+.map-host > .maplibregl-control-container > [class*="maplibregl-ctrl-"] {
+  transition: top .2s ease, right .2s ease, bottom .2s ease, left .2s ease;
+}
+.map-col .cesium-viewer-bottom { bottom: var(--map-inset-bottom, 0px); left: var(--map-inset-left, 0px); }
+
+.map-col > .map-error {
+  top: calc(var(--map-inset-top, 0px) + 10px);
+  left: calc(var(--map-inset-left, 0px) + (100% - var(--map-inset-left, 0px) - var(--map-inset-right, 0px)) / 2);
+  max-width: calc(100% - var(--map-inset-left, 0px) - var(--map-inset-right, 0px) - 20px);
+}
+.map-col > .map-note {
+  bottom: calc(var(--map-inset-bottom, 0px) + 34px);
+  left: calc(var(--map-inset-left, 0px) + (100% - var(--map-inset-left, 0px) - var(--map-inset-right, 0px)) / 2);
+  max-width: calc(100% - var(--map-inset-left, 0px) - var(--map-inset-right, 0px) - 20px);
+}
+.map-col .map-compare-label { top: calc(var(--map-inset-top, 0px) + 10px); }
+.map-col .map-compare-label[data-side="left"] { left: calc(var(--map-inset-left, 0px) + 52px); }
+.map-col .map-compare-label[data-side="right"] { right: calc(var(--map-inset-right, 0px) + 10px); }
+
+/* ---- Spatial profile: chrome becomes overlay --------------------------- */
+
+.workbench {
+  --ov-glass: color-mix(in srgb, var(--surface) 88%, transparent);
+  --ov-blur: blur(18px) saturate(1.4);
+  --rail-inset: 0px;
+  --inspector-inset: 0px;
+}
+
+/* No grid track is reserved for the rail or the inspector: they float. */
+.workbench[data-profile="spatial"] { --rail-w: 0px; --inspector-w: 0px; }
+.workbench[data-profile="spatial"][data-timeline-collapsed="true"] { --time-h: 0px; }
+.workbench[data-profile="spatial"][data-timeline-collapsed="true"] .timeline { display: none; }
+
+@media (min-width: 768px) {
+  .workbench[data-profile="spatial"][data-left-collapsed="false"] { --rail-inset: calc(18rem + 1.5rem); }
+  .workbench[data-profile="spatial"][data-right-collapsed="false"] { --inspector-inset: var(--fd-inspector-w); }
+
+  /* The rail no longer pushes the page, so it starts below the tab strip
+     instead of covering it. --chrome-top is measured (App.tsx). */
+  .workbench[data-profile="spatial"] .rail {
+    top: calc(18px + var(--chrome-top, calc(var(--cmd-h) + 34px)) + var(--fd-layout-overlay-gap));
+  }
+
+  .workbench[data-profile="spatial"] .inspector {
+    position: fixed;
+    top: calc(18px + var(--chrome-top, calc(var(--cmd-h) + 34px)));
+    bottom: var(--time-h);
+    right: 0;
+    width: var(--fd-inspector-w);
+    z-index: var(--fd-layer-overlay);
+    background: var(--ov-glass);
+    -webkit-backdrop-filter: var(--ov-blur);
+    backdrop-filter: var(--ov-blur);
+    box-shadow: -8px 0 24px rgb(0 0 0 / 0.18);
+  }
+}
+
+/* The timeline is not shown at phone width (app.css), so it covers nothing. */
+@media (max-width: 720px) {
+  .workbench[data-profile="spatial"] { --time-h: 0px; }
+}
+
+.workbench[data-profile="spatial"] .cmdbar,
+.workbench[data-profile="spatial"] .tabstrip,
+.workbench[data-profile="spatial"] .timeline {
+  position: relative;
+  z-index: var(--fd-layer-sticky);
+  background: var(--ov-glass);
+  -webkit-backdrop-filter: var(--ov-blur);
+  backdrop-filter: var(--ov-blur);
+}
+
+.workbench[data-profile="spatial"] .workspace { position: relative; background: transparent; }
+
+.chrome-toggle-text { font: 10px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; padding-inline: 8px; white-space: nowrap; }
+.chrome-toggle-text[aria-pressed="true"] { color: var(--ink); }
+
+/* ---- Launcher: the compact strip every Spatial tool opens from --------- */
+
+.ov-launcher {
+  position: absolute;
+  top: 0;
+  left: var(--rail-inset);
+  right: var(--inspector-inset);
+  z-index: var(--fd-layer-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 6px 10px;
+  background: var(--ov-glass);
+  -webkit-backdrop-filter: var(--ov-blur);
+  backdrop-filter: var(--ov-blur);
+  border-bottom: 1px solid var(--line);
+  transition: left .3s ease, right .3s ease;
+}
+.ov-launcher-title { margin: 0; font-size: 13px; white-space: nowrap; }
+.ov-launcher-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ov-launcher-group:last-child { margin-left: auto; }
+.ov-launcher .act:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---- Dock: open panels, stacked, each closed on its own ---------------- */
+
+.ov-dock {
+  position: absolute;
+  top: calc(var(--tools-top, 0px) + var(--fd-layout-overlay-gap));
+  right: calc(var(--inspector-inset) + var(--fd-layout-overlay-gap));
+  bottom: var(--fd-layout-overlay-gap);
+  width: min(var(--fd-layout-overlay-panel), calc(100% - 2 * var(--fd-layout-overlay-gap)));
+  z-index: var(--fd-layer-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* The gaps between and below panels belong to the map. */
+  pointer-events: none;
+  transition: right .3s ease;
+}
+.ov-dock[data-open="false"] { display: none; }
+
+.ov-panel {
+  flex: 0 0 auto;
+  pointer-events: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--ov-glass);
+  -webkit-backdrop-filter: var(--ov-blur);
+  backdrop-filter: var(--ov-blur);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.24);
+  overflow: hidden;
+}
+.ov-panel[hidden] { display: none; }
+.ov-panel-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 4px 4px 4px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  font: 10px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2);
+}
+.ov-panel-close {
+  min-width: 28px; min-height: 28px;
+  border: 0; background: transparent; color: var(--ink); font-size: 16px; line-height: 1; border-radius: 0.4rem;
+}
+.ov-panel-close:hover { background: var(--surface-3); }
+.ov-panel-body { padding: 12px; }
+.ov-panel-body h2 { margin: 0 0 8px; font-size: 12px; }
+.ov-panel-body > * + * { margin-top: 12px; }
+/* Status lines inside a panel read in place, not pinned over the map. */
+.ov-panel-body .map-error,
+.ov-panel-body .map-note { position: static; transform: none; max-width: none; margin-top: 6px; }
+
+/* ---- A mapped module shown over the map (Anomaly Workbench) ------------ */
+
+.module-surface[data-overlay="true"] {
+  position: absolute;
+  top: var(--fd-layout-overlay-gap);
+  bottom: var(--fd-layout-overlay-gap);
+  left: calc(var(--rail-inset) + var(--fd-layout-overlay-gap));
+  width: min(46rem, calc(100% - var(--rail-inset) - var(--inspector-inset) - 2 * var(--fd-layout-overlay-gap)));
+  height: auto;
+  z-index: var(--fd-layer-overlay);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--ov-glass);
+  -webkit-backdrop-filter: var(--ov-blur);
+  backdrop-filter: var(--ov-blur);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.24);
+  overflow: hidden;
+  transition: left .3s ease;
+}
+.module-surface[data-overlay="true"] .panel-head,
+.module-surface[data-overlay="true"] .layer-panel { background: transparent; }
+
+/* ---- Immersive: map only, one way back ---------------------------------- */
+
+.workbench[data-immersive="true"] .cmdbar,
+.workbench[data-immersive="true"] .tabstrip,
+.workbench[data-immersive="true"] .timeline,
+.workbench[data-immersive="true"] .rail,
+.workbench[data-immersive="true"] .inspector,
+.workbench[data-immersive="true"] .ov-launcher,
+.workbench[data-immersive="true"] .ov-dock,
+.workbench[data-immersive="true"] .module-surface { display: none; }
+
+.immersive-restore {
+  position: fixed;
+  top: calc(18px + var(--fd-layout-overlay-gap));
+  right: var(--fd-layout-overlay-gap);
+  z-index: var(--fd-layer-overlay);
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: 0.6rem;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.28);
+}
+
+/* ---- Small screens: one bottom sheet at a time -------------------------- */
+
+/* Narrow or short (a phone on its side): the launcher is one scrolling row. */
+@media (max-width: 767px), (max-height: 480px) {
+  .ov-launcher { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; gap: 10px; padding: 4px 6px; }
+  .ov-launcher-group { flex-wrap: nowrap; flex: 0 0 auto; }
+  .ov-launcher .act { white-space: nowrap; }
+  /* Kept for assistive technology and the document outline; no room to show it. */
+  .ov-launcher-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+@media (max-width: 767px) {
+  .ov-dock {
+    top: auto; left: 0; right: 0; bottom: 0;
+    width: auto;
+    max-height: 48%;
+    pointer-events: auto;
+  }
+  .ov-panel { border-radius: 0.9rem 0.9rem 0 0; border-inline: 0; border-bottom: 0; }
+
+  .module-surface[data-overlay="true"] {
+    top: auto; left: 0; right: 0; bottom: 0;
+    width: auto;
+    height: 62%;
+    border-radius: 0.9rem 0.9rem 0 0; border-inline: 0; border-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-launcher, .ov-dock, .module-surface[data-overlay="true"],
+  .map-host > .maplibregl-control-container > [class*="maplibregl-ctrl-"] { transition: none; }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .workbench { --ov-glass: color-mix(in srgb, var(--surface) 97%, transparent); }
+}
+
+@media (forced-colors: active) {
+  .ov-panel, .ov-launcher, .module-surface[data-overlay="true"], .immersive-restore { background: Canvas; border: 1px solid CanvasText; }
+}
