@@ -1,0 +1,41 @@
+{
+  "hypothesis": "H1_resolution",
+  "rule": "declared_rule.json (committed in 1946b67 before computing); unchanged",
+  "clause_a": {
+    "result": "met",
+    "detail": "all three basins span 13 to 178 GMRT cells (phase_a_result.json H1a)"
+  },
+  "clause_b": {
+    "result": "not met",
+    "detail": "no block size up to 256 m brings any point within 1 m of GMRT; at 128 m W00247 stays 3.93 to 4.55 m deeper, at 64 m 5.01 to 5.16 m deeper (phase_a_result.json H1b)"
+  },
+  "clause_c": {
+    "result": "not established",
+    "established": [
+      "GMRT's cruise attribution credits no cruise in a +/-0.003 degree box around any of the three deepest points (attribution_cruises_point_*.bin)",
+      "for the wider box GMRT credits two contributed grids: 'Puerto Rico (USGS)' (USGS OFR 2013-1125) and 'Puerto Rico Coastal Relief (NOAA)' with max_resolution_meters 122.30 (attribution_grids_box.bin)"
+    ],
+    "not_established": [
+      "which contributed grid supplies the values at each deepest point: the grid attribution was asked for the wider box only",
+      "the resolution of the USGS grid: the response gives none",
+      "the soundings behind either contributed grid; the USGS grid could itself carry multibeam data that is not credited as a cruise"
+    ]
+  },
+  "status": "UNDECIDED",
+  "status_reason": "SUPPORTED needs (b) within 1 m at <=128 m, or (c) showing the points are not covered by a high-resolution swath. (b) failed, and (c) shows only that no cruise is credited, not that the contributed grid at the points is coarse. NOT_SUPPORTED needs (c) showing RB0604 covering the points, which it does not. The rule therefore gives UNDECIDED.",
+  "correction": "The first write-up of this check (commit 21068f2) called H1 SUPPORTED on clause (c). That read the absence of a credited cruise as the absence of high-resolution data. An automated review of the pull request pointed this out; the verdict is corrected here. No number changed.",
+  "would_settle": [
+    {
+      "host": "pubs.usgs.gov",
+      "file": "/of/2013/1125/pdf/ofr2013-1125.pdf",
+      "why": "the USGS grid's resolution and source surveys (the info_url GMRT gives for it)",
+      "grant": "none held"
+    },
+    {
+      "host": "www.gmrt.org",
+      "file": "/services/GridServer/attribution/grids with a +/-0.003 degree box around each deepest point (3 requests)",
+      "why": "which contributed grid GMRT uses at each point",
+      "grant": "the 2026-12-15 grant is used up"
+    }
+  ]
+}
