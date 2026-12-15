@@ -11,7 +11,7 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "scripts" / "check_3dep_vertical_realization.py"
-RECEIPT = REPO_ROOT / "evidence" / "dem_sources" / "3dep_vertical_realization_2026-11-26"
+RECEIPT = REPO_ROOT / "evidence" / "dem_sources" / "3dep_vertical_realization_2026-12-15"
 
 
 def _load():
@@ -96,6 +96,79 @@ def test_bilinear_corners_and_centre() -> None:
     assert mod.bilinear(w, 0.5, 0.5) == pytest.approx(1.5)
 
 
+def test_fractional_pixel_inverts_the_transform() -> None:
+    # North-up 2 m grid: (103, 195) is 1.5 columns and 2.5 rows from the corner.
+    assert mod.fractional_pixel((2.0, 0.0, 100.0, 0.0, -2.0, 200.0), 103.0, 195.0) == pytest.approx((2.5, 1.5))
+    # A rotated grid: the forward transform of the result gives the point back.
+    a, b, c, d, e, f = 1.0, 0.5, 10.0, 0.3, -1.0, 50.0
+    row, col = mod.fractional_pixel((a, b, c, d, e, f), 13.7, 44.2)
+    assert (c + a * col + b * row, f + d * col + e * row) == pytest.approx((13.7, 44.2))
+
+
+def _plane_raster(nodata_cell: tuple[int, int] | None = None):
+    """A 1 m, 12 x 12 raster of the plane z = 0.1 x + 0.05 y (pixel centres), with optional nodata."""
+    rasterio = pytest.importorskip("rasterio")
+    from rasterio.io import MemoryFile
+    from rasterio.transform import from_origin
+
+    transform = from_origin(1000.0, 2000.0, 1.0, 1.0)
+    rows, cols = np.mgrid[0:12, 0:12]
+    xs, ys = 1000.0 + cols + 0.5, 2000.0 - rows - 0.5
+    z = (0.1 * xs + 0.05 * ys).astype("float64")
+    if nodata_cell:
+        z[nodata_cell] = -9999.0
+    mem = MemoryFile()
+    with mem.open(driver="GTiff", width=12, height=12, count=1, dtype="float64", crs="EPSG:6566",
+                  transform=transform, nodata=-9999.0) as dst:
+        dst.write(z, 1)
+    assert rasterio  # imported for the MemoryFile above
+    return mem.open()
+
+
+def test_sample_raster_interpolates_at_the_point() -> None:
+    # Bilinear interpolation is exact on a plane, so the value at any point inside the pixel-centre lattice is
+    # the plane's. The defective version returned the mean of the four cells around the containing pixel's
+    # top-left corner, i.e. the plane at that corner: 0.1 * 1003 + 0.05 * 1996 = 200.1 here, not 200.17.
+    with _plane_raster() as src:
+        for x, y in ((1003.7, 1995.6), (1005.2, 1990.9), (1001.5, 1998.5), (1010.49, 1989.51)):
+            assert mod.sample_raster(src, x, y) == pytest.approx(0.1 * x + 0.05 * y, abs=1e-9), (x, y)
+
+
+def test_sample_raster_returns_none_outside_or_next_to_nodata() -> None:
+    with _plane_raster(nodata_cell=(4, 3)) as src:
+        assert mod.sample_raster(src, 999.0, 1995.0) is None and mod.sample_raster(src, 1005.0, 2000.5) is None
+        assert mod.sample_raster(src, 1003.4, 1995.4) is None  # pixel (4, 3) is one of the four centres around it
+        assert mod.sample_raster(src, 1007.2, 1991.2) == pytest.approx(0.1 * 1007.2 + 0.05 * 1991.2)
+
+
+def test_tnm_answers_without_their_items_are_not_read_as_empty() -> None:
+    # Seen 2026-12-15: HTTP 200 with an error object and no items, alternating with good answers.
+    assert mod.tnm_answer_items({"error": "Expecting value: line 1 column 1 (char 0)", "showToast": True}) is None
+    assert mod.tnm_answer_items({"errors": [], "items": [{"downloadURL": "a.tif"}], "total": 2}) is None  # cut short
+    assert mod.tnm_answer_items([]) is None
+    good = {"errors": [], "filteredOut": 0, "items": [{"downloadURL": "a.tif"}], "messages": [], "total": 1}
+    assert mod.tnm_answer_items(good) == [{"downloadURL": "a.tif"}]
+    assert mod.tnm_answer_items({"items": [], "total": 0}) == []
+
+
+def test_tnm_items_asks_again_and_then_raises(monkeypatch) -> None:
+    monkeypatch.setattr(mod.time, "sleep", lambda s: None)
+    answers = iter([b'{"error": "x"}', b"<html>", b'{"items": [{"downloadURL": "t.tif"}], "total": 1}'])
+    monkeypatch.setattr(mod, "get", lambda url: next(answers))
+    assert mod.tnm_items({"bbox": "0,0,1,1"}) == [{"downloadURL": "t.tif"}]
+    monkeypatch.setattr(mod, "get", lambda url: b'{"error": "x"}')
+    with pytest.raises(RuntimeError, match="no complete answer in 3 tries"):
+        mod.tnm_items({"bbox": "0,0,1,1"}, attempts=3)
+
+
+def test_tnm_lookups_take_the_union_of_their_answers(monkeypatch) -> None:
+    answers = iter([(["t1"], ["d1"]), (["t1", "t2"], ["d1"]), (["t1"], ["d1"])])
+    monkeypatch.setattr(mod, "_tnm_tiles", lambda lon, lat: next(answers))
+    assert mod.tnm_tiles_union(-66.0, 18.0, answers=3) == (["t1", "t2"], ["d1"], True)
+    monkeypatch.setattr(mod, "_tnm_tiles", lambda lon, lat: (["t1"], []))
+    assert mod.tnm_tiles_union(-66.0, 18.0) == (["t1"], [], False)
+
+
 def test_summarize_skips_missing_values() -> None:
     s = mod.summarize([0.01, -0.01, 0.03, None, float("nan")])
     assert s["samples"] == 3 and s["median_m"] == 0.01 and s["mean_m"] == 0.01
@@ -142,9 +215,17 @@ def test_checkpoint_summary_matches_its_points(checkpoints: dict) -> None:
 
 
 def test_d24_meets_its_own_checkpoints(checkpoints: dict) -> None:
-    # USGS reports NVA RMSEz 4.50 cm for D24 at these points.
+    # USGS reports NVA RMSEz 4.50 cm for D24 at these points; sampled at the points, the DEM gives 4.4 cm.
     s = checkpoints["summary"]["d24_minus_checkpoint"]
-    assert abs(s["median_m"]) < 0.02 and s["rmse_m"] < 0.08
+    assert abs(s["median_m"]) < 0.02 and abs(s["rmse_m"] - 0.045) <= 0.005
+
+
+def test_receipt_records_its_sampling_and_lookups(checkpoints: dict) -> None:
+    assert checkpoints["dem_sampling"] == f"DEM and geoid grids: {mod.DEM_SAMPLING}"
+    lookups = checkpoints["tnm_lookups"]
+    assert lookups["answers_per_lookup"] == mod.TNM_ANSWERS == 3
+    assert set(lookups["points_where_answers_differed"]) <= {p["id"] for p in checkpoints["points"]}
+    assert all(p["tiles_2018"] >= 1 and p["tiles_d24"] >= 1 for p in checkpoints["points"])
 
 
 def test_receipts_record_no_credentials(checkpoints: dict) -> None:

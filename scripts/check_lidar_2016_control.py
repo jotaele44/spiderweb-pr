@@ -504,10 +504,10 @@ def bilinear_weights(row: float, col: float) -> tuple[int, int, float, float]:
 def _pixel_and_bilinear(src, x: float, y: float) -> tuple[float | None, float | None]:
     """The value of the pixel containing (x, y) and the bilinear value at (x, y), in the raster's own CRS.
 
-    Fractional pixel positions come from the inverse transform. ``sample_raster`` in
-    ``check_3dep_vertical_realization`` is not used: it takes them from ``DatasetReader.index(op=float)``,
-    which casts them to int (rasterio 1.4.4, 1.5.0 and 1.5.2 checked), so it returns the mean of the four
-    cells around the containing pixel's top-left corner instead of the value at (x, y).
+    Fractional pixel positions come from the inverse transform. This script keeps its own sampler because
+    it needs the containing pixel as well as the bilinear value. When it was written, ``sample_raster`` in
+    ``check_3dep_vertical_realization`` took the position from ``DatasetReader.index(op=float)``, which
+    casts it to int (rasterio 1.4.4, 1.5.0 and 1.5.2 checked); it now uses the inverse transform too.
     """
     from rasterio.windows import Window
 

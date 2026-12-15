@@ -11,7 +11,7 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "scripts" / "check_3dep_ngs_benchmarks.py"
-RECEIPT = REPO_ROOT / "evidence" / "dem_sources" / "ngs_benchmarks_2026-12-03" / "benchmarks.json"
+RECEIPT = REPO_ROOT / "evidence" / "dem_sources" / "ngs_benchmarks_2026-12-15" / "benchmarks.json"
 CATALOG = REPO_ROOT / "data_sources" / "elevation" / "dem_platform_catalog.yml"
 
 
@@ -160,6 +160,13 @@ def test_receipt_queries_are_ngs_and_hashed(receipt: dict) -> None:
     for q in src["queries"]:
         assert q["url"].startswith(mod.NDE_BOUNDS + "?") and len(q["sha256"]) == 64
     assert sum(q["marks"] for q in src["queries"]) >= len(receipt["marks"])
+
+
+def test_receipt_records_its_sampling_and_lookups(receipt: dict) -> None:
+    assert mod.DEM_SAMPLING in receipt["dem_sampling"]
+    lookups = receipt["tnm_lookups"]
+    assert lookups["answers_per_lookup"] == mod.TNM_ANSWERS == 3
+    assert set(lookups["marks_where_answers_differed"]) <= {m["pid"] for m in receipt["marks"] if m["usable"]}
 
 
 def test_receipt_events_are_registered(receipt: dict) -> None:

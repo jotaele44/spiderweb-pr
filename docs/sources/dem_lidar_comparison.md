@@ -16,13 +16,13 @@ flat ground at each site's core (see
   - `evidence/dem_sources/lidar_comparison_2026-11-26/`: `comparison.json`,
     `tiles_provenance.json` (each lidar tile's sha256) and `datum_chain.json` (PROJ
     operations per survey, epochs, offsets at each site centre).
-  - `evidence/dem_sources/3dep_vertical_realization_2026-11-26/`: `geoid_statements.json`
+  - `evidence/dem_sources/3dep_vertical_realization_2026-12-15/`: `geoid_statements.json`
     (each survey's datum and geoid in its own metadata) and `checkpoints.json` (both
     surveys at USGS's D24 checkpoints).
-  - `evidence/dem_sources/ngs_benchmarks_2026-12-03/benchmarks.json`: both surveys at
+  - `evidence/dem_sources/ngs_benchmarks_2026-12-15/benchmarks.json`: both surveys at
     NGS leveled PRVD02 bench marks (`scripts/check_3dep_ngs_benchmarks.py`, see
     [NGS benchmarks](#ngs-benchmarks)).
-  - `evidence/dem_sources/lidar_2016_vs_2018_2026-12-03/`: `comparison.json` (2016,
+  - `evidence/dem_sources/lidar_2016_vs_2018_2026-12-15/`: `comparison.json` (2016,
     2018 and D24 on flat ground at each site's 3 x 3 km core, by land cover and by 2016
     tile, plus the 2016 DEM at the D24 checkpoints) and `tiles_provenance.json` (each
     2016 tile's sha256) (`scripts/compare_lidar_2016_2018.py`, see
@@ -38,6 +38,10 @@ flat ground at each site's core (see
   used and deleted. No raster is committed.
 - Run on 2026-11-26. It replaces the 2026-11-24 run, which moved the 2018 lidar off
   PRVD02 with GEOID18 instead of the GEOID12B the survey used.
+- The three receipts dated 2026-12-15 above (realization, NGS benchmarks, 2016 against
+  2018) replace those of 2026-11-26 and 2026-12-03, whose point samples came from a
+  sampler that did not interpolate (see
+  [Sampler correction](#sampler-correction-2026-12-15)).
 
 ## Method
 
@@ -192,18 +196,21 @@ Over all eight sites at 1 arc-second, D24 minus 2018 is -0.14 m as published and
 - **Checkpoint test.** USGS's 91 D24 non-vegetated (NVA) checkpoints were surveyed
   in 2024 on PRVD02 through GEOID18. Sampling both DEMs at them (2018 moved to a
   GEOID18 basis):
-  - D24 minus checkpoint: median -0.006 m, RMSE 0.049 m;
-  - 2018 minus checkpoint: median +0.029 m (+0.008 m as published);
-  - D24 minus 2018 at the checkpoints: median -0.034 m.
+  - D24 minus checkpoint: median -0.011 m, RMSE 0.044 m. USGS's own DEM checkpoint
+    report gives NVA RMSEz 4.50 cm at the same 91 points
+    (`vertical_accuracy/USGS/USGS_PR_PuertoRicoUSVI_D24_PRVD02_dem_checkpoint_report.txt`
+    in the D24 metadata on prd-tnm, T1);
+  - 2018 minus checkpoint: median +0.022 m (+0.010 m as published);
+  - D24 minus 2018 at the checkpoints: median -0.036 m.
 
-  So about 3 cm of the offset is a 2018 bias in open terrain at the checkpoints. The
+  So about 2 cm of the offset is a 2018 bias in open terrain at the checkpoints. The
   checkpoints are D24's own QA points, so they test 2018 independently but D24 only
   against its own control. The 2018 spread there (std 0.36 m) includes ground that
   changed between 2018 and 2024.
 - **Benchmark test.** NGS leveled bench marks test both surveys with heights neither
   produced (see [NGS benchmarks](#ngs-benchmarks)). At 39 ground-level marks D24 reads
-  -0.001 m and 2018 +0.069 m on a GEOID18 basis (medians), so at these sites the whole
-  flat-ground level of D24 - 2018 is a 2018 offset, not the 3 cm the checkpoints give.
+  -0.019 m and 2018 +0.058 m on a GEOID18 basis (medians), so at these sites most of the
+  flat-ground level of D24 - 2018 is a 2018 offset, not the 2 cm the checkpoints give.
 - **The rest grows with slope and canopy.** It is largest in the forested interior and
   smallest in the karst. A horizontal shift would raise some slopes and lower others by
   aspect, so it cannot give one sign on every slope. Better ground detection under
@@ -225,8 +232,8 @@ Confidence:
 |---|---|---|
 | 2018 used GEOID12B and D24 used GEOID18 | Both surveys' own metadata, every sub-project (T1) | High |
 | The geoid change sets the site-to-site pattern of D24 - 2018 | r = 0.76 over 8 sites; spread 0.045 to 0.031 m | Moderate (8 sites) |
-| About 3 cm of the level is a 2018 bias in open terrain | 91 D24 checkpoints (T1 survey heights) | Moderate (checkpoints are D24's own) |
-| At the comparison sites the flat-ground level is a 2018 offset of about 7 cm; D24 sits on the leveling | 39 NGS leveled bench marks (T1), independent of both surveys | Moderate (39 marks at six sites, mostly San Juan and Mayagüez; contradicts the checkpoint split, see below) |
+| About 2 cm of the level is a 2018 bias in open terrain | 91 D24 checkpoints (T1 survey heights); the sampled D24 reproduces USGS's RMSEz (0.044 against 0.045 m) | Moderate (checkpoints are D24's own) |
+| At the comparison sites the flat-ground level is mostly a 2018 offset of about 6 cm; D24 sits within 2 cm of the leveling | 39 NGS leveled bench marks (T1), independent of both surveys | Moderate (39 marks at six sites, mostly San Juan and Mayagüez; contradicts the checkpoint split, see below) |
 | The slope-dependent rest is ground classification | Pattern, plus the 2018 project's own report of degraded ground detection under regrowth (T2) | Low-moderate (on flat ground seen only under Carolina's tree cover; slopes not measured) |
 
 ## NCEI regional DEMs at the sites they cover
@@ -291,7 +298,7 @@ classed by its NGS setting code:
 
 Both 1 m DEMs are sampled bilinearly at each mark, and the 2018 DEM is also put on a
 GEOID18 basis, as at the checkpoints. The receipt
-(`evidence/dem_sources/ngs_benchmarks_2026-12-03/benchmarks.json`) holds each query's
+(`evidence/dem_sources/ngs_benchmarks_2026-12-15/benchmarks.json`) holds each query's
 URL and sha256, and every mark with its NGS fields, DEM values and differences. The
 requests carried Python's default User-Agent: with a project-named one the API
 returned an HTML page instead of JSON (2026-12-03), and the receipt records that.
@@ -300,62 +307,57 @@ Medians in metres, NMAD in brackets:
 
 | Sample | Marks | D24 - benchmark | 2018 - benchmark, as published | 2018 - benchmark, GEOID18 basis | D24 - 2018, GEOID18 basis |
 |---|---|---|---|---|---|
-| Ground level | 39 | -0.001 (0.142) | +0.067 (0.175) | +0.069 (0.182) | -0.069 (0.047) |
-| Ground level, slope under 5 deg | 21 | -0.030 (0.096) | +0.063 (0.125) | +0.064 (0.113) | -0.081 (0.052) |
-| Every usable mark, raised included | 69 | -0.087 (0.258) | +0.005 (0.259) | +0.008 (0.248) | -0.081 (0.061) |
+| Ground level | 39 | -0.019 (0.105) | +0.044 (0.154) | +0.058 (0.141) | -0.077 (0.046) |
+| Ground level, slope under 5 deg | 21 | -0.019 (0.068) | +0.067 (0.117) | +0.064 (0.073) | -0.073 (0.036) |
+| Every usable mark, raised included | 69 | -0.073 (0.237) | -0.009 (0.233) | -0.004 (0.240) | -0.083 (0.083) |
 
 Ground-level marks by site (medians, metres):
 
 | Site | Marks | D24 - benchmark | 2018 - benchmark, GEOID18 basis | D24 - 2018 | Flat-ground D24 - 2018, one geoid (table above) |
 |---|---|---|---|---|---|
-| Urban San Juan | 16 | -0.054 | +0.037 | -0.055 | -0.064 |
-| West coast (Mayagüez) | 11 | -0.031 | +0.064 | -0.096 | -0.108 |
-| North karst belt (Hatillo / Camuy) | 4 | +0.162 | +0.152 | -0.072 | -0.009 |
-| East-central (Cayey) | 4 | +0.198 | +0.278 | -0.081 | -0.088 |
-| North-east (Carolina) | 3 | +0.073 | +0.143 | -0.054 | -0.065 |
-| Dry south coast (Guánica) | 1 | -0.039 | +0.069 | -0.108 | -0.107 |
+| Urban San Juan | 16 | -0.043 | +0.045 | -0.057 | -0.064 |
+| West coast (Mayagüez) | 11 | -0.031 | +0.058 | -0.131 | -0.108 |
+| North karst belt (Hatillo / Camuy) | 4 | -0.196 | -0.072 | -0.040 | -0.009 |
+| East-central (Cayey) | 4 | +0.206 | +0.265 | -0.088 | -0.088 |
+| North-east (Carolina) | 3 | +0.020 | +0.097 | -0.057 | -0.065 |
+| Dry south coast (Guánica) | 1 | -0.063 | +0.041 | -0.104 | -0.107 |
 
 Two marks in Cayey and one raised mark in Carolina have no 2018 value and are left
 out of the paired rows.
 
-- **D24 sits on the leveling.** Its median is -0.001 m at 39 ground-level marks and
-  -0.030 m on flat ground. That agrees with its own checkpoints (-0.006 m) using
+- **D24 sits on the leveling, within 2 cm.** Its median is -0.019 m at 39 ground-level
+  marks and also -0.019 m on flat ground, inside the sampling error of a median over so
+  few marks (about ±0.02 m). That agrees with its own checkpoints (-0.011 m) using
   heights it did not produce.
-- **2018 sits about 7 cm above it:** +0.067 m as published, +0.069 m on a GEOID18 basis.
-  The geoid change does not account for this. GEOID12B - GEOID18 at these marks has a
-  median of 0.001 m (largest 0.089 m).
+- **2018 sits about 6 cm above the leveling:** +0.044 m as published and +0.058 m on a
+  GEOID18 basis (+0.067 and +0.064 m on flat ground). The geoid change does not account
+  for this. GEOID12B - GEOID18 at these marks has a median of 0.000 m (largest 0.092 m).
 - **At the marks the surveys differ by what flat ground shows.** D24 - 2018 is
-  -0.069 m (NMAD 0.047 m). The flat-ground site medians in the D24 section give
-  -0.075 m, and the two sites with most marks agree site by site (San Juan -0.055 and
-  -0.064 m, Mayagüez -0.096 and -0.108 m).
-- **This contradicts the checkpoint split.** At the checkpoints 2018 read +0.029 m and
-  D24 - 2018 was -0.034 m; at the bench marks the figures are +0.069 m and -0.069 m. The
-  0.035 m gap in D24 - 2018 is about 2.7 times the combined sampling error of the two
-  medians (about ±0.013 m, from NMADs of 0.067 m over 91 checkpoints and 0.047 m over
+  -0.077 m (NMAD 0.046 m). The flat-ground site medians in the D24 section give
+  -0.075 m. San Juan agrees site by site (-0.057 and -0.064 m); Mayagüez reads 0.023 m
+  lower at its marks (-0.131 against -0.108 m).
+- **This contradicts the checkpoint split.** At the checkpoints 2018 read +0.022 m and
+  D24 - 2018 was -0.036 m; at the bench marks the figures are +0.058 m and -0.077 m. The
+  0.041 m gap in D24 - 2018 is about 3.2 times the combined sampling error of the two
+  medians (about ±0.013 m, from NMADs of 0.069 m over 91 checkpoints and 0.046 m over
   39 marks), so it is unlikely to be noise. It more likely reflects where each sample
   lies. Only 5 of the 91 checkpoints are inside a site box; they are spread
   across the island. The bench marks sit at six sites, two thirds of them in San Juan
   and Mayagüez, where the area comparison also gives the larger differences. Read
-  together: the 2018 offset against PRVD02 varies across the island, about 3 cm on
-  average at the checkpoints and about 7 cm at these sites.
+  together: the 2018 offset against PRVD02 varies across the island, about 2 cm on
+  average at the checkpoints and about 6 cm at these sites.
 - **Raised marks are reported but not used.** A bare-earth DEM does not model a disk on
-  a bridge pier or a wall. With them included, D24 reads -0.087 m and the spread almost
-  doubles.
-- **Geoid models: seven marks, no test.** Seven usable marks also have an
+  a bridge pier or a wall. With them included, D24 reads -0.073 m and the spread more
+  than doubles.
+- **Geoid models: both fit seven marks.** Seven usable marks also have an
   NAD 83(2011) epoch 2010.00 ellipsoidal height, so the observed geoid height h - H can
-  be compared with the models. It exceeds GEOID12B by a median of 0.122 m and GEOID18
-  by 0.135 m, but three marks agree within 0.05 m and four differ by 0.12 to 0.38 m.
-  Seven marks at two sites, with GNSS and leveling observed years apart, cannot tell a
-  model error from mark motion.
-  - **Correction (2026-12-15): these geoid heights are not reliable.** They come from
-    `sample_raster`, which does not interpolate (see Open leads). At the 213 2016
-    checkpoints, its geoid heights are wrong by 0.13 m RMS and by up to 0.37 m. That is
-    the size of the differences above.
-  - With a correct interpolation, GEOID12B fits 9 leveled marks of the 2016 checkpoint
-    survey to +0.016 m mean (sd 0.044) ("2016 vertical control: what is public").
-  - The DEM results of this section use N(GEOID12B) - N(GEOID18), which the defect moves
-    by only 0.006 m RMS. The DEM values it reads are off by 0.04-0.05 m RMS per point,
-    with a median near zero. That widens the spreads here but hardly moves the medians.
+  be compared with the models. It exceeds GEOID12B by a median of +0.008 m (RMSE
+  0.029 m, all seven within 0.052 m) and GEOID18 by +0.013 m (RMSE 0.027 m). The two
+  models differ by under 0.016 m at these marks, so seven marks at two sites cannot rank
+  them. GEOID12B also fits 9 leveled marks of the 2016 checkpoint survey to +0.016 m mean
+  (sd 0.044) ("2016 vertical control: what is public"). Before the sampler fix this
+  check read +0.122 and +0.135 m; that was the defect (see
+  [Sampler correction](#sampler-correction-2026-12-15)).
 
 Limits:
 
@@ -364,12 +366,12 @@ Limits:
   the mark's condition, not a new height. Motion since the leveling shifts both
   surveys' difference from the mark; only motion between 2018 and 2024 shifts
   D24 - 2018.
-- Guánica has one ground-level mark (DO1309, last recovered 2008). It reads -0.039 m
-  in D24 and +0.069 m in 2018, within the spread elsewhere. One mark cannot test the
+- Guánica has one ground-level mark (DO1309, last recovered 2008). It reads -0.063 m
+  in D24 and +0.041 m in 2018, within the spread elsewhere. One mark cannot test the
   2020 earthquakes there.
 - A disk on a curb or on a monument top is sampled from a 1 m grid. A curb is a
   0.1-0.2 m step, and a monument may stand above the ground around it. This widens the
-  spread (NMAD 0.14-0.18 m). It does not change D24 - 2018, because both surveys are
+  spread (NMAD 0.10-0.15 m). It does not change D24 - 2018, because both surveys are
   sampled the same way.
 - Mark positions are mostly NAD 83(1986), used as NAD 83(2011); the difference is under
   a metre.
@@ -387,9 +389,12 @@ offset between the surveys.
 
 - Script: `scripts/compare_lidar_2016_2018.py`. `select` records each core's 2016 tiles
   in the tile config; `run` writes the receipt.
-- Receipt: `evidence/dem_sources/lidar_2016_vs_2018_2026-12-03/`. The 72 2016 tiles
+- Receipt: `evidence/dem_sources/lidar_2016_vs_2018_2026-12-15/`. The 72 2016 tiles
   (619 MB) were downloaded, hashed, used and deleted. The 2018, D24 and WorldCover
-  rasters were read as windows and are identified by ETag. Run on 2026-12-03.
+  rasters were read as windows and are identified by ETag. First run on 2026-12-03; run
+  again on 2026-12-15 with the corrected sampler. Every 2016 - 2018 figure and every
+  tile hash came out the same; the D24 columns and the checkpoints moved (see
+  [Sampler correction](#sampler-correction-2026-12-15)).
 - **Cores.** A 3 x 3 km core at each site centre, on the 2018 tile's own 1 m grid
   (NAD83(2011) UTM). The 2016 DEM, published only as Original Product Resolution tiles
   (1.5 km, EPSG:6566), is warped onto it bilinearly. D24 is read on the same grid as a
@@ -410,15 +415,15 @@ Open flat ground (median, NMAD in brackets, metres):
 
 | Site | Open flat pixels | 2016 - 2018 | D24 - 2018, GEOID18 basis | 2016 - D24, GEOID18 basis | Beyond 0.5 m, 2016 - 2018 (%) |
 |---|---|---|---|---|---|
-| North karst belt (Hatillo / Camuy) | 539,324 | -0.088 (0.076) | -0.016 (0.072) | -0.072 (0.079) | 0.48 |
-| Central cordillera (Cerro de Punta) | 458 | -0.034 (0.064) | -0.027 (0.081) | -0.010 (0.100) | 0.44 |
+| North karst belt (Hatillo / Camuy) | 539,324 | -0.088 (0.076) | -0.011 (0.073) | -0.077 (0.079) | 0.48 |
+| Central cordillera (Cerro de Punta) | 458 | -0.034 (0.064) | -0.020 (0.079) | -0.015 (0.098) | 0.44 |
 | El Yunque (Sierra de Luquillo) | 0 | | | | |
-| Dry south coast (Guánica) | 530,159 | -0.282 (0.075) | -0.062 (0.067) | -0.229 (0.097) | 0.92 |
-| Urban San Juan | 83,472 | -0.140 (0.080) | -0.102 (0.100) | -0.033 (0.128) | 0.39 |
-| West coast (Mayagüez) | 43,529 | -0.053 (0.033) | -0.093 (0.018) | +0.038 (0.044) | 0.53 |
-| East-central (Cayey) | 13,685 | +0.060 (0.097) | -0.084 (0.024) | +0.150 (0.086) | 0.69 |
-| North-east (Carolina), registered D24 tile | 3,591 | -0.132 (0.075) | -0.057 (0.119) | -0.076 (0.146) | 3.59 |
-| All open flat ground | 1,214,218 | -0.177 (0.147) | -0.044 (0.076) | -0.135 (0.137) | 0.68 |
+| Dry south coast (Guánica) | 530,159 | -0.282 (0.075) | -0.060 (0.067) | -0.231 (0.098) | 0.92 |
+| Urban San Juan | 83,472 | -0.140 (0.080) | -0.095 (0.100) | -0.040 (0.126) | 0.39 |
+| West coast (Mayagüez) | 43,529 | -0.053 (0.033) | -0.090 (0.018) | +0.035 (0.046) | 0.53 |
+| East-central (Cayey) | 13,685 | +0.060 (0.097) | -0.080 (0.023) | +0.145 (0.087) | 0.69 |
+| North-east (Carolina), registered D24 tile | 3,591 | -0.132 (0.075) | -0.062 (0.122) | -0.072 (0.147) | 3.59 |
+| All open flat ground | 1,214,218 | -0.177 (0.147) | -0.040 (0.077) | -0.138 (0.135) | 0.68 |
 
 El Yunque has no open flat ground, and Cerro de Punta and Carolina have too little for a
 site value. Hatillo and Guánica hold 88% of the pooled pixels, so the pooled row is not
@@ -428,15 +433,15 @@ Flat tree cover and flat built-up land (medians, metres):
 
 | Site | Tree cover pixels | 2016 - 2018 | D24 - 2018 | Built-up pixels | 2016 - 2018 | D24 - 2018 |
 |---|---|---|---|---|---|---|
-| North karst belt (Hatillo / Camuy) | 44,990 | -0.085 | -0.015 | 273,021 | -0.020 | -0.013 |
-| Central cordillera (Cerro de Punta) | 7,379 | -0.007 | -0.036 | 64 | +2.455 | +2.421 |
-| El Yunque (Sierra de Luquillo) | 821 | -0.032 | -0.085 | 0 | | |
-| Dry south coast (Guánica) | 158,464 | -0.259 | -0.061 | 475,889 | -0.268 | -0.081 |
-| Urban San Juan | 102,246 | -0.136 | -0.085 | 1,659,793 | -0.165 | -0.064 |
-| West coast (Mayagüez) | 83,589 | -0.066 | -0.098 | 550,019 | -0.076 | -0.102 |
-| East-central (Cayey) | 7,280 | -0.025 | -0.116 | 117,220 | +0.060 | -0.102 |
-| North-east (Carolina), registered D24 tile | 144,525 | -0.400 | -0.878 | 80,482 | -0.125 | -0.075 |
-| All sites | 549,294 | -0.180 | -0.089 | 3,156,488 | -0.137 | -0.076 |
+| North karst belt (Hatillo / Camuy) | 44,990 | -0.085 | -0.010 | 273,021 | -0.020 | -0.010 |
+| Central cordillera (Cerro de Punta) | 7,379 | -0.007 | -0.031 | 64 | +2.455 | +2.426 |
+| El Yunque (Sierra de Luquillo) | 821 | -0.032 | -0.084 | 0 | | |
+| Dry south coast (Guánica) | 158,464 | -0.259 | -0.058 | 475,889 | -0.268 | -0.079 |
+| Urban San Juan | 102,246 | -0.136 | -0.079 | 1,659,793 | -0.165 | -0.059 |
+| West coast (Mayagüez) | 83,589 | -0.066 | -0.096 | 550,019 | -0.076 | -0.098 |
+| East-central (Cayey) | 7,280 | -0.025 | -0.111 | 117,220 | +0.060 | -0.099 |
+| North-east (Carolina), registered D24 tile | 144,525 | -0.400 | -0.888 | 80,482 | -0.125 | -0.078 |
+| All sites | 549,294 | -0.180 | -0.087 | 3,156,488 | -0.137 | -0.072 |
 
 By 2016 tile, on open and built-up flat ground. The table gives the range of the tile
 medians over tiles with at least 1 ha of such ground. Tree cover is left out because
@@ -446,34 +451,34 @@ same tile.
 
 | Site | 2016 tiles counted | 2016 - 2018 | D24 - 2018 | 2016 - D24 | Built-up - open inside tiles (tiles) |
 |---|---|---|---|---|---|
-| North karst belt (Hatillo / Camuy) | 6 of 12 | -0.112 to -0.006 | -0.034 to +0.013 | -0.092 to -0.008 | +0.018 (6) |
-| Dry south coast (Guánica) | 5 of 9 | -0.336 to -0.255 | -0.089 to -0.030 | -0.296 to -0.189 | +0.008 (3) |
-| Urban San Juan | 8 of 9 | -0.403 to -0.071 | -0.139 to -0.023 | -0.302 to +0.033 | +0.004 (5) |
-| West coast (Mayagüez) | 7 of 9 | -0.108 to -0.054 | -0.110 to -0.091 | -0.004 to +0.055 | -0.003 (5) |
-| East-central (Cayey) | 2 of 6 | +0.002 to +0.071 | -0.111 to -0.100 | +0.107 to +0.168 | -0.032 (2) |
-| North-east (Carolina), registered D24 tile | 1 of 9 | -0.124 | -0.075 | -0.050 | |
+| North karst belt (Hatillo / Camuy) | 6 of 12 | -0.112 to -0.006 | -0.029 to +0.018 | -0.096 to -0.013 | +0.018 (6) |
+| Dry south coast (Guánica) | 5 of 9 | -0.336 to -0.255 | -0.087 to -0.028 | -0.299 to -0.191 | +0.008 (3) |
+| Urban San Juan | 8 of 9 | -0.403 to -0.071 | -0.134 to -0.017 | -0.308 to +0.027 | +0.004 (5) |
+| West coast (Mayagüez) | 7 of 9 | -0.108 to -0.054 | -0.102 to -0.090 | -0.008 to +0.041 | -0.003 (5) |
+| East-central (Cayey) | 2 of 6 | +0.002 to +0.071 | -0.107 to -0.097 | +0.103 to +0.165 | -0.032 (2) |
+| North-east (Carolina), registered D24 tile | 1 of 9 | -0.124 | -0.078 | -0.046 | |
 
 Over all 29 counted tiles, the tile medians have a standard deviation of 0.108 m for
-2016 - 2018 (NMAD 0.076 m), 0.039 m for D24 - 2018 (NMAD 0.042 m) and 0.112 m for
-2016 - D24 (NMAD 0.123 m).
+2016 - 2018 (NMAD 0.076 m), 0.039 m for D24 - 2018 (NMAD 0.036 m) and 0.111 m for
+2016 - D24 (NMAD 0.120 m).
 
 Checkpoints within 15 km of each site centre (medians, metres; checkpoint heights on a
 GEOID18 basis):
 
 | Site | Checkpoints | 2016 - 2018 at them | 2016 - checkpoint | 2018 - checkpoint | 2016 - 2018, open flat core |
 |---|---|---|---|---|---|
-| North karst belt (Hatillo / Camuy) | 3 | -0.023 | -0.086 | -0.063 | -0.088 |
-| Central cordillera (Cerro de Punta) | 6 | -0.046 | -0.037 | +0.068 | -0.034 |
-| El Yunque (Sierra de Luquillo) | 8 | +0.002 | -0.020 | +0.032 | |
-| Dry south coast (Guánica) | 5 | -0.119 | +0.020 | +0.139 | -0.282 |
-| Urban San Juan | 5 | -0.062 | -0.048 | +0.014 | -0.140 |
-| West coast (Mayagüez) | 5 | -0.087 | -0.041 | +0.070 | -0.053 |
-| East-central (Cayey) | 4 | -0.013 | +0.111 | +0.105 | +0.060 |
-| North-east (Carolina), registered D24 tile | 7 | -0.005 | -0.037 | +0.015 | -0.132 |
+| North karst belt (Hatillo / Camuy) | 3 | -0.021 | -0.064 | -0.043 | -0.088 |
+| Central cordillera (Cerro de Punta) | 6 | -0.044 | -0.020 | +0.019 | -0.034 |
+| El Yunque (Sierra de Luquillo) | 8 | -0.003 | -0.021 | +0.013 | |
+| Dry south coast (Guánica) | 5 | -0.122 | -0.005 | +0.117 | -0.282 |
+| Urban San Juan | 5 | -0.062 | -0.046 | +0.018 | -0.140 |
+| West coast (Mayagüez) | 5 | -0.091 | -0.047 | +0.044 | -0.053 |
+| East-central (Cayey) | 4 | +0.006 | +0.110 | +0.100 | +0.060 |
+| North-east (Carolina), registered D24 tile | 7 | -0.003 | -0.011 | +0.020 | -0.132 |
 
-Over all 90 checkpoints with a 2016 value, 2016 - 2018 is -0.067 m (NMAD 0.092 m).
-2016 reads -0.041 m against the checkpoints and 2018 reads +0.026 m (NMAD 0.090 and
-0.095 m).
+Over all 90 checkpoints with a 2016 value, 2016 - 2018 is -0.064 m (NMAD 0.096 m).
+2016 reads -0.042 m against the checkpoints and 2018 reads +0.021 m (NMAD 0.101 and
+0.087 m).
 
 - **Place sets the difference, not land cover.** At Guánica, open, tree-covered and
   built-up flat ground read -0.282, -0.259 and -0.268 m. San Juan reads -0.140, -0.136
@@ -487,39 +492,40 @@ Over all 90 checkpoints with a 2016 value, 2016 - 2018 is -0.067 m (NMAD 0.092 m
   a shift that pavement shares is between the surveys.
 - **The movement from tile to tile belongs to 2016.** Of the three pairs, the one
   without 2016 moves least. D24 - 2018 tile medians have a standard deviation of
-  0.039 m, against 0.108 and 0.112 m for the two pairs that include 2016. In San Juan,
+  0.039 m, against 0.108 and 0.111 m for the two pairs that include 2016. In San Juan,
   2016 - 2018 runs from -0.071 to -0.403 m between tiles, while D24 - 2018 stays within
-  -0.023 to -0.139 m. The -0.403 m tile (19QHA39006750) reads -0.101 m in D24 - 2018.
+  -0.017 to -0.134 m. The -0.403 m tile (19QHA39006750) reads -0.095 m in D24 - 2018.
   At Guánica the whole core is low: every counted tile reads -0.255 to -0.336 m.
   Island-wide, about three quarters of the tile-to-tile movement is 2016's and a little
   under a quarter is 2018's (see [2016 place pattern: whose is it](#2016-place-pattern-whose-is-it)).
-- **2016 against PRVD02, through D24.** D24 sits on the NGS leveling (median -0.001 m
-  at 39 ground-level marks; see [NGS benchmarks](#ngs-benchmarks)). So 2016 - D24
-  measures 2016 against PRVD02. On open flat ground it runs from -0.229 m (Guánica) to
-  +0.150 m (Cayey). 2018 reads above D24 at every site with open flat ground, by 0.016
-  to 0.102 m. The direct route agrees at Guánica: 2016 - 2018 is -0.282 m, and 2018
-  sits about 0.07 m above the bench marks, which leaves about -0.21 m.
-- **The checkpoints do not show these departures.** Across the island, 2016 is as close
-  to the checkpoint heights as 2018 (NMAD 0.090 against 0.095 m). That fits the 2016
+- **2016 against PRVD02, through D24.** D24 sits on the NGS leveling within 2 cm
+  (median -0.019 m at 39 ground-level marks; see [NGS benchmarks](#ngs-benchmarks)). So
+  2016 - D24 measures 2016 against PRVD02 to about 2 cm. On open flat ground it runs
+  from -0.231 m (Guánica) to +0.145 m (Cayey). 2018 reads above D24 at every site with
+  open flat ground, by 0.011 to 0.095 m. The direct route agrees at Guánica: 2016 - 2018
+  is -0.282 m, and 2018 sits about 0.06 m above the bench marks, which leaves about
+  -0.22 m.
+- **The checkpoints do not show these departures.** Across the island, 2016 is nearly as
+  close to the checkpoint heights as 2018 (NMAD 0.101 against 0.087 m). That fits the 2016
   DEM's own reported accuracy, NVA RMSEz 9.4 cm at 127 checkpoints (DEM metadata, T1).
   Near the cores the checkpoints do not reproduce the core levels either. At the five
-  near Guánica, 2016 - 2018 is -0.119 m, against -0.282 m in the core, and 2016 reads
-  +0.020 m against them. The 2016 departures are local, a few kilometres across.
+  near Guánica, 2016 - 2018 is -0.122 m, against -0.282 m in the core, and 2016 reads
+  -0.005 m against them. The 2016 departures are local, a few kilometres across.
   Checkpoints are sparse (3 to 8 within 15 km of each site) and mostly miss them.
 - **The vendor's example tile.** The 2018 project's differences report (T2, see the
   D24 section) gives about 35 cm of 2018-over-2016 ground on vegetated land at tile
   19QFA23503900. One of the 2016 tiles at the Mayagüez core carries that name. On its
   open and built-up flat ground (49,233 pixels), 2016 - 2018 is -0.100 m, D24 - 2018
-  is -0.101 m and 2016 - D24 is -0.004 m. So 2016 and D24 agree, and 2018 sits 0.10 m
+  is -0.097 m and 2016 - D24 is -0.007 m. So 2016 and D24 agree, and 2018 sits 0.10 m
   above both. About 0.10 m of the report's 0.35 m is therefore 2018's level on stable
   ground. The rest is on vegetated ground, which this comparison does not split by
   tile.
 - **Where the storm shows: Carolina's flat tree cover.** Tree cover is 80% of the
   Carolina core. On its 144,525 pixels of flat tree cover, 2018 reads 0.400 m above
-  2016 and 0.878 m above D24 (NMAD 0.291 and 0.506 m), and 15.2% of 2016 - 2018 is
+  2016 and 0.888 m above D24 (NMAD 0.291 and 0.502 m), and 15.2% of 2016 - 2018 is
   beyond 0.5 m. 2018 reads highest, 2016 next and D24 lowest. This is the mechanism the
   2018 project reports: debris and regrowth kept in the ground class after Maria. The
-  same core's built-up ground (-0.125 m; D24 - 2018 -0.075 m) behaves like the other
+  same core's built-up ground (-0.125 m; D24 - 2018 -0.078 m) behaves like the other
   sites. At the six other sites with open flat ground, flat tree cover reads within
   0.09 m of the open ground.
 
@@ -528,10 +534,10 @@ Confidence:
 | Finding | Basis | Confidence |
 |---|---|---|
 | On flat ground, 2016 - 2018 is a level difference between the surveys, not land-cover change | Open, tree-covered and built-up ground agree at each site; inside tiles built-up and open differ by a median absolute 0.018 m over 21 tiles (T1 survey DEMs) | High (Carolina's tree cover excepted) |
-| The level moves with location at the scale of the 1.5 km tiles, and the movement is 2016's | 29 tiles: tile-median standard deviation 0.108 and 0.112 m for the pairs with 2016, 0.039 m for D24 - 2018 | Moderate (tiles cluster at five sites). Island-wide, the next section finds the same tile-scale movement and ties it to place, not to 2016's collection; over 3,136 tiles about three quarters of it is 2016's and a little under a quarter 2018's |
-| Against PRVD02, 2016 at these cores reads -0.23 to +0.15 m | 2016 - D24, with D24 on the NGS leveling (median -0.001 m at 39 marks) | Moderate (two steps; D24 post-dates the 2020 earthquakes) |
-| Across the island, 2016 is as close to surveyed heights as 2018 | 90 D24 checkpoints: 2016 -0.041 m, 2018 +0.026 m, NMAD 0.090 and 0.095 m | Moderate (sparse checkpoints miss the core departures) |
-| After Maria, 2018 ground sits high under flat tree cover | Carolina: 0.40 m over 2016 and 0.88 m over D24 on 144,525 pixels; not seen at six other sites | Moderate at Carolina; not supported elsewhere on flat ground |
+| The level moves with location at the scale of the 1.5 km tiles, and the movement is 2016's | 29 tiles: tile-median standard deviation 0.108 and 0.111 m for the pairs with 2016, 0.039 m for D24 - 2018 | Moderate (tiles cluster at five sites). Island-wide, the next section finds the same tile-scale movement and ties it to place, not to 2016's collection; over 3,136 tiles about three quarters of it is 2016's and a little under a quarter 2018's |
+| Against PRVD02, 2016 at these cores reads -0.23 to +0.15 m | 2016 - D24, with D24 within 2 cm of the NGS leveling (median -0.019 m at 39 marks) | Moderate (two steps; D24 post-dates the 2020 earthquakes) |
+| Across the island, 2016 is nearly as close to surveyed heights as 2018 | 90 D24 checkpoints: 2016 -0.042 m, 2018 +0.021 m, NMAD 0.101 and 0.087 m | Moderate (sparse checkpoints miss the core departures) |
+| After Maria, 2018 ground sits high under flat tree cover | Carolina: 0.40 m over 2016 and 0.89 m over D24 on 144,525 pixels; not seen at six other sites | Moderate at Carolina; not supported elsewhere on flat ground |
 | About 0.10 m of the vendor's 0.35 m at tile 19QFA23503900 is 2018's level on stable ground | 49,233 pixels of open and built-up flat ground in that tile (T1), set against the report's figure (T2) | Moderate (one tile; the report's 0.35 m is not re-measured) |
 
 Limits:
@@ -962,15 +968,18 @@ against surveyed ground, follows the tile medians:
 
 | Tile median | Against, at the checkpoint | Spearman |
 |---|---|---|
-| 2016 - 2018 | 2016 - checkpoint | +0.592 |
-| 2016 - 2018 | checkpoint - 2018 | +0.128 |
-| D24 - 2018 | checkpoint - 2018 | +0.602 |
-| D24 - 2018 | D24 - checkpoint | -0.114 |
+| 2016 - 2018 | 2016 - checkpoint | +0.612 |
+| 2016 - 2018 | checkpoint - 2018 | +0.124 |
+| D24 - 2018 | checkpoint - 2018 | +0.596 |
+| D24 - 2018 | D24 - checkpoint | +0.076 |
 
 - The tile pattern of 2016 - 2018 is mostly 2016's error against surveyed ground.
 - The tile pattern of D24 - 2018 is 2018's error, not D24's.
-- The medians at these checkpoints (GEOID18 basis) are -0.041 m for 2016, +0.020 m for
-  2018 and -0.010 m for D24.
+- The medians at these checkpoints (GEOID18 basis) are -0.040 m for 2016, +0.021 m for
+  2018 and -0.012 m for D24.
+- These are the values after the sampler correction of 2026-12-15. Before it, the four
+  correlations read +0.592, +0.128, +0.602 and -0.114: every reading, and the verdict,
+  is the same.
 
 ### Contradiction checks
 
@@ -1048,7 +1057,7 @@ Confidence:
 
 | Finding | Basis | Confidence |
 |---|---|---|
-| The place pattern of 2016 - 2018 is mostly 2016's: about three quarters of its tile-to-tile variance | Three-cornered hat on 3,083 tiles (2016's share 0.777) and 199,081 cells (0.733). At 87 D24 checkpoints, 2016's own error follows the tile pattern (Spearman +0.59) and 2018's hardly does (+0.13). (T1 survey DEMs and checkpoint heights) | Moderate-high (the hat assumes the surveys' errors are independent) |
+| The place pattern of 2016 - 2018 is mostly 2016's: about three quarters of its tile-to-tile variance | Three-cornered hat on 3,083 tiles (2016's share 0.777) and 199,081 cells (0.733). At 87 D24 checkpoints, 2016's own error follows the tile pattern (Spearman +0.61) and 2018's hardly does (+0.12). (T1 survey DEMs and checkpoint heights) | Moderate-high (the hat assumes the surveys' errors are independent) |
 | 2018 holds the rest, a little under a quarter | 2018's share 0.223 [0.197, 0.249]; D24 - 2018 follows 2018's error at the checkpoints (+0.60) | Moderate |
 | Ground motion is not the cause | Spearman +0.34, against the -0.3 or below that motion gives. At 1,039 tiles beside a GNSS station, 99.1% of the stations moved under 1 cm from 2016 to 2018 (median 4 mm), against a tile spread of 0.085 m (T1 GNSS series) | High at the stations; moderate between them (no InSAR) |
 | Each survey's own tile-to-tile spread on flat open ground is 2016 0.075 m, 2018 0.040 m and D24 0.043 m | Three-cornered hat, 3,083 tiles | Moderate |
@@ -1105,7 +1114,9 @@ public record of how 2016 was tied to the ground and tests the parts that can be
   - e24 = D24 + N(GEOID18) - N(GEOID12B) - checkpoint.
 - **Sampling.** Each DEM is read as the value of the pixel that contains the checkpoint
   (Dewberry's ArcMap test, report p57) and bilinearly. The bilinear value is computed
-  here. The shared `sample_raster` is not used (see Open leads).
+  here, because the containing pixel is needed too. When F ran, the shared
+  `sample_raster` did not interpolate; it now computes the position the same way (see
+  [Sampler correction](#sampler-correction-2026-12-15)).
 - **Rules** were fixed before the run. Gate G0 had to pass before F1-F3 were reported.
 
 ### Records
@@ -1330,6 +1341,59 @@ The sign is the opposite of the island-wide bias (DEMs above bare earth), and th
 datum offset is only about 1 m, so this is not a datum error. 30 m radar DEMs flatten
 narrow peaks; the summit is the cell where that shows most.
 
+## Sampler correction (2026-12-15)
+
+The point samples of three receipts came from the shared sampler `sample_raster` in
+`scripts/check_3dep_vertical_realization.py`, which did not interpolate. It was fixed
+and the three receipts were run again.
+
+- **Cause.** `DatasetReader.index(op=float)` casts the pixel position to int (rasterio
+  1.4.4, 1.5.0 and 1.5.2). The sampler therefore returned the mean of the four cells
+  around the top-left corner of the pixel holding the point, not the value at the point.
+  It now takes the fractional position from the inverse geotransform. A test on a plane
+  raster fails on the old code (200.10 against 200.15) and passes on the new one.
+- **TNM API answers.** During the re-runs the TNM API at times answered HTTP 200 with an
+  error object and no items, which the old code read as no tiles. It is also known to
+  answer with fewer items than it holds. Each lookup now rejects an answer without its
+  items, asks again (up to six tries), and takes the union of three answers. In these
+  runs no point or mark got different answers.
+- **Tested against the defect and against PROJ.** At every point of the old and new
+  receipts (91 checkpoints, 72 marks, and the 90 checkpoints with a 2016 value), the old
+  DEM and geoid values equal the fixed sampler evaluated at that pixel corner, and the
+  new values equal the fixed sampler at the point, to the millimetre. The fixed geoid
+  heights equal PROJ `vgridshift` on the same grids exactly. The defect's GEOID12B
+  heights were off by 0.135 m RMS at the checkpoints and 0.197 m RMS at the marks (up to
+  0.37 m). It moved N(GEOID12B) - N(GEOID18) by only 0.006 m RMS (up to 0.03 m), and the
+  1 m DEM values by 0.027-0.029 m RMS at the checkpoints (up to 0.15 m) and 0.21-0.26 m
+  RMS at the marks, where raised marks sit on structures (up to 1.6 m).
+- **What moved** (medians, metres):
+
+  | Figure | Before | After |
+  |---|---|---|
+  | D24 - checkpoint (91), and its RMSE | -0.006, 0.049 | -0.011, 0.044 (USGS reports 0.045) |
+  | 2018 - checkpoint, GEOID18 basis (91) | +0.029 | +0.022 |
+  | D24 - 2018 at the checkpoints | -0.034 | -0.036 |
+  | D24 - bench mark, ground level (39) | -0.001 | -0.019 |
+  | 2018 - bench mark, GEOID18 basis (39) | +0.069 | +0.058 |
+  | D24 - 2018 at the bench marks (39) | -0.069 | -0.077 |
+  | Gap between the two D24 - 2018 figures | 0.035 (2.7 times its error) | 0.041 (3.2 times) |
+  | Observed geoid height - GEOID12B (7 marks) | +0.122 | +0.008 |
+  | D24 - 2018, all open flat ground | -0.044 | -0.040 |
+  | Spearman at 87 checkpoints, 2016's error and 2018's (place pattern) | +0.592, +0.128 | +0.612, +0.124 |
+
+- **What did not move.** Every 2016 - 2018 figure at the eight cores: both surveys are on
+  GEOID12B and are read on grids, not through the sampler. The 72 tile medians that the
+  flight-line section checks against are identical. So are the place-pattern section's
+  3,136 tiles, its GNSS and its verdict, and the vertical-control section, which uses its
+  own sampler. Every finding keeps its direction; the checkpoint-benchmark contradiction
+  is now sharper.
+- **Receipts.** `3dep_vertical_realization_2026-12-15`, `ngs_benchmarks_2026-12-15` and
+  `lidar_2016_vs_2018_2026-12-15` replace `3dep_vertical_realization_2026-11-26`,
+  `ngs_benchmarks_2026-12-03` and `lidar_2016_vs_2018_2026-12-03`, which stay in the git
+  history. The place-pattern receipt was rewritten in place. The flight-line receipt
+  (`lidar_2016_flight_lines_2026-12-13`) still names the 2026-12-03 comparison in its
+  method text; its tile medians are the same in the new one.
+
 ## Caveats
 
 - Surface models against bare earth: the DEM minus lidar difference is mostly canopy
@@ -1351,9 +1415,10 @@ narrow peaks; the summit is the cell where that shows most.
 
 ## Open leads
 
-- The 2018 offset against PRVD02: about 3 cm at the checkpoints, about 7 cm at the
-  bench marks. Map it over the island, using checkpoints and bench marks outside the
-  eight site boxes.
+- The 2018 offset against PRVD02: about 2 cm at the checkpoints, about 6 cm at the
+  bench marks (D24 - 2018 differs by 0.041 m between them, about 3 times its sampling
+  error). Map it over the island, using checkpoints and bench marks outside the eight
+  site boxes.
 - What inside 2016's processing makes its place pattern. About three quarters of the
   pattern is 2016's, and at 2016's own checkpoints it is 2016's error (Spearman +0.73).
   Its collection, a tilt, the geoid change, the GNSS baselines and ground motion are
@@ -1383,21 +1448,13 @@ narrow peaks; the summit is the cell where that shows most.
     GEOID12A grid for Puerto Rico was not reachable, and the PROJ CDN carries only
     GEOID12B. The checkpoints and the DEM state GEOID12B. LEG's base-station orthometric
     heights follow no single geoid (GEOID09 comes closest, sd 0.039 m).
-- The shared bilinear sampler `sample_raster` in
-  `scripts/check_3dep_vertical_realization.py` does not interpolate.
-  - Cause: `DatasetReader.index(op=float)` casts the pixel position to int (rasterio
-    1.4.4, 1.5.0 and 1.5.2). So the sampler returns the mean of the four cells around the
-    containing pixel's top-left corner, not the value at the point.
-  - Size, at the 213 checkpoints:
-    - geoid heights: wrong by 0.13 m RMS, up to 0.37 m;
-    - N(GEOID18) - N(GEOID12B): wrong by only 0.006 m RMS, up to 0.017 m;
-    - 1 m DEM values: off by 0.04-0.05 m RMS, up to 0.49 m, with a median near zero.
-  - Users:
-    - `check_3dep_ngs_benchmarks.py`: the geoid check of the NGS bench-mark section rests
-      on absolute heights.
-    - `check_3dep_vertical_realization.py` and `compare_lidar_2016_2018.py`: these use
-      the difference and 1 m DEM values.
-  - The fix and the re-runs are not done here.
+- `_tnm_items` in `scripts/attribute_lidar_2016_offsets.py` pages through the TNM API
+  without the strict lookup of the sampler correction: a page that comes back without
+  items ends the listing early, with no error. It lists the island's 2018 1 m DEM tiles,
+  against which the flight-line section measures its points, and the USGS 2016 point-cloud
+  tiles of the copies check. (The 4,452 2016 tiles themselves come from NOAA's S3
+  listing.) Check its 2018 tile list against the USGS staged-products listing, and give
+  it the strict lookup.
 - Why the KEYNET VRS realization of the 2016 checkpoints sits 2 to 3 cm below leveled
   PRVD02 at 12 NGS monuments, and why GEOID12B misfits COCO by +0.107 m.
   - InSAR (OPERA DISP-S1) for motion between the GNSS stations, from July 2016. It needs

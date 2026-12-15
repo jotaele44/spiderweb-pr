@@ -32,6 +32,7 @@ import argparse
 import hashlib
 import json
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -46,12 +47,14 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from scripts.check_3dep_vertical_realization import (  # noqa: E402
+    DEM_SAMPLING,
     GEOID_GRIDS,
+    TNM_ANSWERS,
     _dem_value,
     _gdal_env,
     _ssl,
-    _tnm_tiles,
     sample_raster,
+    tnm_tiles_union,
 )
 from scripts.run_dem_vs_3dep_lidar import summarize  # noqa: E402
 
@@ -262,22 +265,27 @@ def _slope_at(urls: list[str], lon: float, lat: float) -> float | None:
     return None
 
 
-def measure(marks: list[dict], events: list[Mapping]) -> list[dict]:
+def measure(marks: list[dict], events: list[Mapping], differed: list[str] | None = None) -> list[dict]:
+    """DEM, slope and geoid values at each usable mark; ``differed`` collects the marks whose TNM answers differed."""
     import rasterio
 
     _gdal_env()
     grids = {k: rasterio.open("/vsicurl/" + u) for k, u in GEOID_GRIDS.items()}
+    grid_lock = threading.Lock()  # the geoid grid handles are shared by the threads; GDAL handles are not thread-safe
 
     def one(m: dict) -> dict:
         m["events_since_last_recovery"] = events_since(m["last_recovered"], events)
         if not m["usable"]:
             return m
         lon, lat = m["lon"], m["lat"]
-        u18, u24 = _tnm_tiles(lon, lat)
+        u18, u24, answers_differed = tnm_tiles_union(lon, lat)
+        if answers_differed and differed is not None:
+            differed.append(m["pid"])
         h18, k18 = _dem_value(u18, lon, lat)
         h24, k24 = _dem_value(u24, lon, lat)
-        n12 = sample_raster(grids["GEOID12B"], lon % 360, lat)
-        n18 = sample_raster(grids["GEOID18"], lon % 360, lat)
+        with grid_lock:
+            n12 = sample_raster(grids["GEOID12B"], lon % 360, lat)
+            n18 = sample_raster(grids["GEOID18"], lon % 360, lat)
         m.update({
             "dem_2018_m": None if h18 is None else round(h18, 3), "tiles_2018": k18,
             "dem_d24_m": None if h24 is None else round(h24, 3), "tiles_d24": k24,
@@ -315,7 +323,8 @@ def main(argv=None) -> int:
             m["site_id"] = site_id
             m["usable"] = usable(m)
             marks.append(m)
-    marks = measure(marks, events)
+    differed: list[str] = []
+    marks = measure(marks, events, differed)
     receipt = {
         "generated": generated,
         "source": {
@@ -334,8 +343,9 @@ def main(argv=None) -> int:
             "raised_settings": {str(k): v for k, v in RAISED_SETTINGS.items()},
         },
         "geoid_grids": GEOID_GRIDS,
-        "dem_sampling": ("Bilinear at the mark in every 3DEP 1 m tile that covers it (median across tiles), read as "
-                         "/vsicurl/ windows; slope is Horn 3x3 on the D24 DEM. 2018 on GEOID18 = DEM + (GEOID12B - GEOID18)."),
+        "dem_sampling": (f"DEM and geoid grids: {DEM_SAMPLING}. Slope is Horn 3x3 around the D24 pixel holding the "
+                         "mark. 2018 on GEOID18 = DEM + (GEOID12B - GEOID18)."),
+        "tnm_lookups": {"answers_per_lookup": TNM_ANSWERS, "marks_where_answers_differed": sorted(differed)},
         "summary": summary(marks),
         "marks": marks,
     }
