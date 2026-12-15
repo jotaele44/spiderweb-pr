@@ -1,0 +1,23 @@
+{
+  "schema": "flat_floor_check_rule/1.0",
+  "declared_utc": "2026-12-15T17:30Z, before any statistic below was computed",
+  "question": "Are the three W00247 depressions' flat floors (-78.30, -78.51, -78.44 m in the 64 m run) a gridding artefact rather than three real basins?",
+  "inputs": [
+    "evidence/access_points/real_survey/2026-11-18-offshore/seabed_report.json (the three detections: bbox, deepest point, floor and spill elevations)",
+    "evidence/access_points/real_survey/2026-11-19-offshore-8m/subsets/grid_8m.tif (8 m elevation and uncertainty, read from the same BAG; no new download)",
+    "evidence/access_points/real_survey/2026-11-19-offshore-8m/subsets/finer_grid_spacing.tif (node spacing of the BAG's finer grids per 64 m cell)"
+  ],
+  "tests": {
+    "T1_floor_flatness_8m": "Per basin: among 8 m cells in its 64 m bounding box that lie below its spill elevation, the fraction within 0.25 m of that basin's 64 m floor elevation, and the standard deviation of the cells within 0.5 m of the 8 m minimum. Reported, not scored.",
+    "T2_common_level_spike": "Histogram, in 0.1 m bins, of 8 m elevations in a box covering all three basins' bounding boxes expanded by 500 m. FLAGGED if the most populated bin between -78.6 and -78.2 m holds at least 3 times the median count of the bins 0.5 to 1.5 m above and below it.",
+    "T3_connected_flat_level": "Cells within 0.25 m of the median of the three floors (8 m). FLAGGED if one 8-connected component touches two or more basins' bounding boxes, or if more than half of all such cells lie outside every basin's bounding box.",
+    "T4_source_spacing": "Median finer-grid node spacing in the 64 m cells of each basin's floor (within 0.5 m of its floor elevation) against the ring of 64 m cells just outside its bounding box. FLAGGED if the floor median is at least 1.5 times the ring median in two or more basins.",
+    "T5_uncertainty": "Median 8 m uncertainty on floor cells (within 0.5 m of the basin's 8 m minimum) against cells on the bounding-box edge. FLAGGED if at least 1.5 times in two or more basins."
+  },
+  "decision": {
+    "ARTEFACT_LIKELY": "T2 flagged and at least one of T3, T4, T5 flagged",
+    "REAL_LIKELY": "T2, T3, T4 and T5 all not flagged",
+    "UNDECIDED": "anything else"
+  },
+  "limits": "The BAG itself is not held in this container; the check uses the committed subsets read from it, which were verified against the BAG when they were written. A gridding artefact cannot be proven from the grid alone; ARTEFACT_LIKELY is an INFERENCE."
+}
