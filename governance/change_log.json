@@ -263,6 +263,15 @@
         "CHANGELOG.md",
         "evidence/access_points/real_survey/2026-12-15-flat-floor-check/"
       ]
+    },
+    {
+      "date": "2026-12-15",
+      "summary": "Explained why GMRT 4.5.1 reads about 5 m shallower than W00247 at the three depression floors, under a test rule committed before computing. Phase A used held data only; phase B ran under the owner's grant for www.gmrt.org: a re-fetch of the identical grid (SHA-256 matched the earlier file) and four attribution requests. GMRT credits no cruise around the three deepest points; its values there come from contributed compilations (NOAA Coastal Relief, max 122.30 m; USGS Puerto Rico). Resolution and source: SUPPORTED. Uniform offset: NOT SUPPORTED (shelf median -0.96 m). The difference sits inside the basin outlines. The 2026-12-09 GMRT comparison is withdrawn as evidence against the depressions; they remain untested by an independent high-resolution source, and replication stays BLOCKED. No code, registry record or hub export changed.",
+      "files": [
+        "docs/ACCESS_POINT_REGISTRIES.md",
+        "CHANGELOG.md",
+        "evidence/access_points/real_survey/2026-12-15-gmrt-offset/"
+      ]
     }
   ]
 }

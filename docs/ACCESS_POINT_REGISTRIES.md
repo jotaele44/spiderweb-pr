@@ -745,7 +745,9 @@ at most 5 MB), everything is frozen in
 What this does and does not settle:
 
 - **The depressions are not replicated.** An independent processed synthesis
-  covers them and shows none. [SUPPORTING]
+  covers them and shows none. [SUPPORTING] *Corrected on 2026-12-15, below: at
+  the depressions themselves GMRT credits no cruise; its values there come from
+  coarse contributed compilations, so this absence is weak evidence.*
 - GMRT is gridded at about 61 m, states no per-cell uncertainty, does not say
   which cells are soundings and which are interpolation, and states no vertical
   datum. A constant datum offset cannot make or remove a closed basin, nor
@@ -759,7 +761,7 @@ What this does and does not settle:
 
 No registry record, status or detection changed. Replication is no longer merely
 BLOCKED: the one independent processed source found does not show the
-depressions.
+depressions. *(Superseded on 2026-12-15: see the GMRT offset check below.)*
 
 **The flat-floor check (2026-12-15): no sign of a gridding artefact.** At the
 owner's request, the reading above was tested on W00247's own data. The BAG is
@@ -782,7 +784,38 @@ artefact: the floors are as densely sounded and as certain as their
 surroundings, no flat plane at the shared depth links them, and at 8 m they are
 not flat. The shared floor depth is best read as the shelf's common depth.
 [INFERENCE] The conflict with GMRT, which is about 5 m shallower at the floors,
-stays unexplained. No registry record, status or detection changed.
+is explained below. No registry record, status or detection changed.
+
+**Why GMRT reads about 5 m shallower at the floors (2026-12-15): it does not
+sound them.** The test rule was committed (`1946b67`) before anything was
+computed. Phase A used held data only; phase B ran under the owner's grant of
+2026-12-15, for host www.gmrt.org only:
+- a re-fetch of the identical grid, byte-for-byte the same as on 2026-12-09
+  (SHA-256 `5bcf210d…f683ad9aa`);
+- four attribution requests.
+
+Everything is in `evidence/access_points/real_survey/2026-12-15-gmrt-offset/`.
+
+| Hypothesis | Evidence | Status |
+|---|---|---|
+| H1 Resolution and source | GMRT credits **no cruise** in a ±0.003° box around any of the three deepest points. For the wider box it credits two contributed grids: "Puerto Rico (USGS)" (USGS OFR 2013-1125) and "Puerto Rico Coastal Relief (NOAA)", maximum resolution 122.30 m. RB0604 and EX1502L3 are credited elsewhere in the box, not at the depressions. W00247's basins span 13 to 178 GMRT cells, so 61 m nodes could show them. Averaging W00247 over blocks of up to 256 m still leaves it 2.9 to 3.6 m deeper than GMRT, so GMRT's values there behave like a compilation from sparse soundings, not a resampled survey | SUPPORTED (clause c) |
+| H2 Uniform offset | GMRT minus W00247 over 2,347 shelf cells away from the basins: median −0.96 m, interquartile range 13.8 m. There is no shelf-wide offset of about 5 m | NOT SUPPORTED |
+| H3 Different survey or epoch | GMRT is 1.8, 3.2 and 3.3 m shallower than W00247 inside the three basin outlines, against −0.8, 0.0 and +1.1 m in a 200 m ring around each. The difference sits on the basins, as a compilation that never sampled them would produce. A 3 to 5 m change of the seabed itself cannot be excluded without a third survey | Not separable; real change judged unlikely |
+
+What this changes:
+- **The GMRT comparison of 2026-12-09 is withdrawn as evidence against the
+  depressions.** GMRT's values at the depressions are not RB0604 or any other
+  multibeam survey. The depressions are therefore **not tested** by an
+  independent high-resolution source, rather than "not replicated by" one.
+  Replication stays BLOCKED for the original reason: the independent cruises
+  that cross the depressions are held only as raw pings.
+- Not checked:
+  - which of the two contributed grids GMRT uses at each point (only the wider
+    box was asked);
+  - the date and spacing of the soundings behind those compilations;
+  - whether RB0604's swaths actually crossed the basins.
+
+No registry record, status or detection changed.
 
 ## Reference maps and the comparison with them
 
