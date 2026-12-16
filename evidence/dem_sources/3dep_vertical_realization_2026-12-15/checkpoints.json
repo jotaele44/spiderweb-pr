@@ -1,10 +1,15 @@
 {
-  "generated": "2026-11-26",
+  "generated": "2026-12-15",
   "checkpoints": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRicoUSVI_D24/vertical_accuracy/USGS/USGS_standard_PR_PuertoRicoUSVI_D24_PRVD02.gpkg",
   "checkpoints_etag": "bb1f044c58604b1fd778ebcb5f3a6bf2",
   "geoid_grids": {
     "GEOID12B": "https://cdn.proj.org/us_noaa_g2012bp0.tif",
     "GEOID18": "https://cdn.proj.org/us_noaa_g2018p0.tif"
+  },
+  "dem_sampling": "DEM and geoid grids: bilinear between the four pixel centres around the point, its position from the inverse geotransform; for a DEM, the median across every 3DEP 1 m tile that covers the point, read as /vsicurl/ windows",
+  "tnm_lookups": {
+    "answers_per_lookup": 3,
+    "points_where_answers_differed": []
   },
   "note": "NVA checkpoints surveyed for D24 in 2024 on PRVD02 through GEOID18. The 2018 DEM is on PRVD02 through GEOID12B, so it is moved to a GEOID18 basis by adding GEOID12B - GEOID18 (same ellipsoidal height). The checkpoints test 2018 independently and D24 only against its own QA points.",
   "summary": {
@@ -12,48 +17,48 @@
     "points_with_both_surveys": 91,
     "d24_minus_checkpoint": {
       "samples": 91,
-      "mean_m": -0.003,
-      "median_m": -0.006,
-      "std_m": 0.049,
-      "rmse_m": 0.049,
-      "min_m": -0.155,
-      "max_m": 0.132
+      "mean_m": -0.005,
+      "median_m": -0.011,
+      "std_m": 0.044,
+      "rmse_m": 0.044,
+      "min_m": -0.157,
+      "max_m": 0.119
     },
     "dem_2018_minus_checkpoint_as_published": {
       "samples": 91,
-      "mean_m": -0.027,
-      "median_m": 0.008,
-      "std_m": 0.357,
-      "rmse_m": 0.356,
-      "min_m": -3.28,
-      "max_m": 0.27
+      "mean_m": -0.029,
+      "median_m": 0.01,
+      "std_m": 0.356,
+      "rmse_m": 0.355,
+      "min_m": -3.288,
+      "max_m": 0.241
     },
     "dem_2018_minus_checkpoint_on_geoid18": {
       "samples": 91,
-      "mean_m": -0.005,
-      "median_m": 0.029,
-      "std_m": 0.36,
-      "rmse_m": 0.359,
-      "min_m": -3.305,
-      "max_m": 0.273
+      "mean_m": -0.007,
+      "median_m": 0.022,
+      "std_m": 0.359,
+      "rmse_m": 0.358,
+      "min_m": -3.315,
+      "max_m": 0.248
     },
     "d24_minus_2018_on_geoid18": {
       "samples": 91,
       "mean_m": 0.002,
-      "median_m": -0.034,
-      "std_m": 0.35,
-      "rmse_m": 0.348,
-      "min_m": -0.184,
-      "max_m": 3.249
+      "median_m": -0.036,
+      "std_m": 0.353,
+      "rmse_m": 0.351,
+      "min_m": -0.188,
+      "max_m": 3.277
     },
     "geoid12b_minus_geoid18": {
       "samples": 91,
       "mean_m": 0.022,
-      "median_m": 0.02,
-      "std_m": 0.042,
-      "rmse_m": 0.047,
-      "min_m": -0.08,
-      "max_m": 0.132
+      "median_m": 0.017,
+      "std_m": 0.043,
+      "rmse_m": 0.048,
+      "min_m": -0.081,
+      "max_m": 0.128
     }
   },
   "points": [
@@ -64,11 +69,11 @@
       "lat": 18.045697,
       "checkpoint_prvd02_m": 34.502,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 34.525,
-      "dem_d24_m": 34.473,
+      "dem_2018_m": 34.517,
+      "dem_d24_m": 34.472,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0179
+      "geoid12b_minus_geoid18_m": 0.0224
     },
     {
       "id": "NVA02",
@@ -77,11 +82,11 @@
       "lat": 18.1755,
       "checkpoint_prvd02_m": 458.523,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 458.507,
-      "dem_d24_m": 458.475,
+      "dem_2018_m": 458.506,
+      "dem_d24_m": 458.489,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0223
+      "geoid12b_minus_geoid18_m": 0.0224
     },
     {
       "id": "NVA03",
@@ -90,11 +95,11 @@
       "lat": 18.415932,
       "checkpoint_prvd02_m": 32.893,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 32.856,
-      "dem_d24_m": 32.87,
+      "dem_2018_m": 32.84,
+      "dem_d24_m": 32.865,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0477
+      "geoid12b_minus_geoid18_m": 0.0453
     },
     {
       "id": "NVA04",
@@ -103,11 +108,11 @@
       "lat": 18.122483,
       "checkpoint_prvd02_m": 8.377,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 8.417,
-      "dem_d24_m": 8.375,
+      "dem_2018_m": 8.434,
+      "dem_d24_m": 8.393,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": -0.0284
+      "geoid12b_minus_geoid18_m": -0.03
     },
     {
       "id": "NVA05",
@@ -116,11 +121,11 @@
       "lat": 18.0283,
       "checkpoint_prvd02_m": 12.161,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 12.28,
-      "dem_d24_m": 12.209,
+      "dem_2018_m": 12.27,
+      "dem_d24_m": 12.201,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0199
+      "geoid12b_minus_geoid18_m": 0.0077
     },
     {
       "id": "NVA07",
@@ -129,11 +134,11 @@
       "lat": 18.068811,
       "checkpoint_prvd02_m": 807.857,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 808.031,
-      "dem_d24_m": 807.922,
+      "dem_2018_m": 808.005,
+      "dem_d24_m": 807.899,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0106
+      "geoid12b_minus_geoid18_m": 0.0088
     },
     {
       "id": "NVA08",
@@ -142,11 +147,11 @@
       "lat": 18.275244,
       "checkpoint_prvd02_m": 488.342,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 488.472,
-      "dem_d24_m": 488.388,
+      "dem_2018_m": 488.473,
+      "dem_d24_m": 488.397,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": -0.0167
+      "geoid12b_minus_geoid18_m": -0.0189
     },
     {
       "id": "NVA09",
@@ -155,11 +160,11 @@
       "lat": 18.137697,
       "checkpoint_prvd02_m": 185.504,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 185.567,
-      "dem_d24_m": 185.555,
+      "dem_2018_m": 185.592,
+      "dem_d24_m": 185.581,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.1081
+      "geoid12b_minus_geoid18_m": 0.1047
     },
     {
       "id": "NVA10",
@@ -168,11 +173,11 @@
       "lat": 18.45374,
       "checkpoint_prvd02_m": 43.505,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 43.377,
-      "dem_d24_m": 43.459,
+      "dem_2018_m": 43.413,
+      "dem_d24_m": 43.498,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0009
+      "geoid12b_minus_geoid18_m": 0.0026
     },
     {
       "id": "NVA11",
@@ -181,11 +186,11 @@
       "lat": 17.978372,
       "checkpoint_prvd02_m": 37.005,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 36.805,
-      "dem_d24_m": 36.941,
+      "dem_2018_m": 36.817,
+      "dem_d24_m": 36.949,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0264
+      "geoid12b_minus_geoid18_m": 0.0151
     },
     {
       "id": "NVA12",
@@ -194,11 +199,11 @@
       "lat": 18.433569,
       "checkpoint_prvd02_m": 3.614,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 3.492,
-      "dem_d24_m": 3.576,
+      "dem_2018_m": 3.502,
+      "dem_d24_m": 3.584,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0619
+      "geoid12b_minus_geoid18_m": 0.0643
     },
     {
       "id": "NVA13",
@@ -207,11 +212,11 @@
       "lat": 18.417598,
       "checkpoint_prvd02_m": 1.71,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 1.731,
-      "dem_d24_m": 1.734,
+      "dem_2018_m": 1.737,
+      "dem_d24_m": 1.735,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": -0.0058
+      "geoid12b_minus_geoid18_m": -0.0075
     },
     {
       "id": "NVA14",
@@ -220,11 +225,11 @@
       "lat": 18.315247,
       "checkpoint_prvd02_m": 290.544,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 290.476,
-      "dem_d24_m": 290.502,
+      "dem_2018_m": 290.495,
+      "dem_d24_m": 290.518,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0279
+      "geoid12b_minus_geoid18_m": 0.0283
     },
     {
       "id": "NVA16",
@@ -233,11 +238,11 @@
       "lat": 18.091158,
       "checkpoint_prvd02_m": 134.523,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 134.524,
-      "dem_d24_m": 134.559,
+      "dem_2018_m": 134.466,
+      "dem_d24_m": 134.501,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0628
+      "geoid12b_minus_geoid18_m": 0.0638
     },
     {
       "id": "NVA17",
@@ -246,11 +251,11 @@
       "lat": 18.306532,
       "checkpoint_prvd02_m": 378.778,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 378.791,
-      "dem_d24_m": 378.842,
+      "dem_2018_m": 378.762,
+      "dem_d24_m": 378.814,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0486
+      "geoid12b_minus_geoid18_m": 0.0491
     },
     {
       "id": "NVA18",
@@ -259,11 +264,11 @@
       "lat": 17.967886,
       "checkpoint_prvd02_m": 3.252,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 3.318,
-      "dem_d24_m": 3.258,
+      "dem_2018_m": 3.307,
+      "dem_d24_m": 3.25,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.091
+      "geoid12b_minus_geoid18_m": 0.0881
     },
     {
       "id": "NVA19",
@@ -272,11 +277,11 @@
       "lat": 18.39125,
       "checkpoint_prvd02_m": 248.903,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 248.847,
-      "dem_d24_m": 248.902,
+      "dem_2018_m": 248.83,
+      "dem_d24_m": 248.903,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.029
+      "geoid12b_minus_geoid18_m": 0.0286
     },
     {
       "id": "NVA20",
@@ -285,11 +290,11 @@
       "lat": 18.299631,
       "checkpoint_prvd02_m": 145.027,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 144.935,
-      "dem_d24_m": 144.951,
+      "dem_2018_m": 145.089,
+      "dem_d24_m": 145.101,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0434
+      "geoid12b_minus_geoid18_m": 0.0478
     },
     {
       "id": "NVA21",
@@ -298,11 +303,11 @@
       "lat": 18.373545,
       "checkpoint_prvd02_m": 25.145,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 25.216,
+      "dem_2018_m": 25.219,
       "dem_d24_m": 25.121,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": -0.0413
+      "geoid12b_minus_geoid18_m": -0.0409
     },
     {
       "id": "NVA22",
@@ -311,11 +316,11 @@
       "lat": 18.176275,
       "checkpoint_prvd02_m": 62.708,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 62.763,
-      "dem_d24_m": 62.729,
+      "dem_2018_m": 62.748,
+      "dem_d24_m": 62.705,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0471
+      "geoid12b_minus_geoid18_m": 0.0171
     },
     {
       "id": "NVA23",
@@ -324,11 +329,11 @@
       "lat": 18.013999,
       "checkpoint_prvd02_m": 12.367,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 12.173,
-      "dem_d24_m": 12.212,
+      "dem_2018_m": 12.165,
+      "dem_d24_m": 12.21,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0277
+      "geoid12b_minus_geoid18_m": 0.0174
     },
     {
       "id": "NVA24",
@@ -337,11 +342,11 @@
       "lat": 18.381606,
       "checkpoint_prvd02_m": 144.356,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 144.243,
-      "dem_d24_m": 144.371,
+      "dem_2018_m": 144.235,
+      "dem_d24_m": 144.37,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0142
+      "geoid12b_minus_geoid18_m": 0.0214
     },
     {
       "id": "NVA25",
@@ -350,11 +355,11 @@
       "lat": 18.136189,
       "checkpoint_prvd02_m": 650.287,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 650.36,
-      "dem_d24_m": 650.347,
+      "dem_2018_m": 650.348,
+      "dem_d24_m": 650.328,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.019
+      "geoid12b_minus_geoid18_m": 0.0162
     },
     {
       "id": "NVA26",
@@ -363,11 +368,11 @@
       "lat": 18.023329,
       "checkpoint_prvd02_m": 52.634,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 52.611,
-      "dem_d24_m": 52.609,
+      "dem_2018_m": 52.609,
+      "dem_d24_m": 52.611,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0264
+      "geoid12b_minus_geoid18_m": 0.0232
     },
     {
       "id": "NVA27",
@@ -376,11 +381,11 @@
       "lat": 18.075167,
       "checkpoint_prvd02_m": 3.253,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 3.261,
-      "dem_d24_m": 3.232,
+      "dem_2018_m": 3.268,
+      "dem_d24_m": 3.242,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": -0.0801
+      "geoid12b_minus_geoid18_m": -0.0808
     },
     {
       "id": "NVA28",
@@ -389,11 +394,11 @@
       "lat": 18.253396,
       "checkpoint_prvd02_m": 57.335,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 57.407,
-      "dem_d24_m": 57.315,
+      "dem_2018_m": 57.427,
+      "dem_d24_m": 57.332,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": -0.0023
+      "geoid12b_minus_geoid18_m": -0.0019
     },
     {
       "id": "NVA29",
@@ -402,11 +407,11 @@
       "lat": 18.372832,
       "checkpoint_prvd02_m": 38.049,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 38.07,
-      "dem_d24_m": 38.025,
+      "dem_2018_m": 38.079,
+      "dem_d24_m": 38.033,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": -0.0069
+      "geoid12b_minus_geoid18_m": -0.0078
     },
     {
       "id": "NVA30",
@@ -415,11 +420,11 @@
       "lat": 17.940696,
       "checkpoint_prvd02_m": 7.848,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 8.016,
-      "dem_d24_m": 7.969,
+      "dem_2018_m": 8.002,
+      "dem_d24_m": 7.95,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": -0.0128
+      "geoid12b_minus_geoid18_m": -0.0118
     },
     {
       "id": "NVA31",
@@ -428,11 +433,11 @@
       "lat": 17.954107,
       "checkpoint_prvd02_m": 2.229,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 2.499,
-      "dem_d24_m": 2.318,
+      "dem_2018_m": 2.47,
+      "dem_d24_m": 2.289,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0026
+      "geoid12b_minus_geoid18_m": 0.0065
     },
     {
       "id": "NVA32",
@@ -441,11 +446,11 @@
       "lat": 18.180369,
       "checkpoint_prvd02_m": 714.304,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 714.33,
-      "dem_d24_m": 714.293,
+      "dem_2018_m": 714.304,
+      "dem_d24_m": 714.255,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.007
+      "geoid12b_minus_geoid18_m": 0.0066
     },
     {
       "id": "NVA33",
@@ -454,11 +459,11 @@
       "lat": 18.14358,
       "checkpoint_prvd02_m": 40.387,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 40.311,
-      "dem_d24_m": 40.357,
+      "dem_2018_m": 40.31,
+      "dem_d24_m": 40.374,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0059
+      "geoid12b_minus_geoid18_m": -0.0122
     },
     {
       "id": "NVA34",
@@ -467,11 +472,11 @@
       "lat": 18.140259,
       "checkpoint_prvd02_m": 834.2,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 834.305,
-      "dem_d24_m": 834.277,
+      "dem_2018_m": 834.292,
+      "dem_d24_m": 834.267,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.024
+      "geoid12b_minus_geoid18_m": 0.026
     },
     {
       "id": "NVA35",
@@ -480,11 +485,11 @@
       "lat": 18.026152,
       "checkpoint_prvd02_m": 34.806,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 34.831,
-      "dem_d24_m": 34.779,
+      "dem_2018_m": 34.827,
+      "dem_d24_m": 34.773,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0647
+      "geoid12b_minus_geoid18_m": 0.0692
     },
     {
       "id": "NVA37",
@@ -493,11 +498,11 @@
       "lat": 18.452381,
       "checkpoint_prvd02_m": 6.361,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 6.207,
-      "dem_d24_m": 6.317,
+      "dem_2018_m": 6.219,
+      "dem_d24_m": 6.33,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0139
+      "geoid12b_minus_geoid18_m": 0.0114
     },
     {
       "id": "NVA38",
@@ -506,11 +511,11 @@
       "lat": 18.181821,
       "checkpoint_prvd02_m": 593.064,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 593.02,
-      "dem_d24_m": 593.091,
+      "dem_2018_m": 593.033,
+      "dem_d24_m": 593.108,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0252
+      "geoid12b_minus_geoid18_m": 0.0265
     },
     {
       "id": "NVA39",
@@ -519,11 +524,11 @@
       "lat": 18.413845,
       "checkpoint_prvd02_m": 160.414,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 160.355,
-      "dem_d24_m": 160.382,
+      "dem_2018_m": 160.375,
+      "dem_d24_m": 160.397,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": -0.0036
+      "geoid12b_minus_geoid18_m": -0.0038
     },
     {
       "id": "NVA40",
@@ -532,11 +537,11 @@
       "lat": 18.343411,
       "checkpoint_prvd02_m": 131.833,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 131.873,
-      "dem_d24_m": 131.801,
+      "dem_2018_m": 131.896,
+      "dem_d24_m": 131.824,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": -0.0234
+      "geoid12b_minus_geoid18_m": -0.0132
     },
     {
       "id": "NVA41",
@@ -545,11 +550,11 @@
       "lat": 18.421854,
       "checkpoint_prvd02_m": 206.903,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 206.824,
-      "dem_d24_m": 206.85,
+      "dem_2018_m": 206.858,
+      "dem_d24_m": 206.871,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0036
+      "geoid12b_minus_geoid18_m": 0.0026
     },
     {
       "id": "NVA42",
@@ -558,11 +563,11 @@
       "lat": 18.430266,
       "checkpoint_prvd02_m": 1.948,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 1.972,
-      "dem_d24_m": 1.962,
+      "dem_2018_m": 1.983,
+      "dem_d24_m": 1.98,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": -0.0045
+      "geoid12b_minus_geoid18_m": -0.0164
     },
     {
       "id": "NVA43",
@@ -571,11 +576,11 @@
       "lat": 18.429153,
       "checkpoint_prvd02_m": 3.41,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 3.411,
-      "dem_d24_m": 3.292,
+      "dem_2018_m": 3.423,
+      "dem_d24_m": 3.275,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0014
+      "geoid12b_minus_geoid18_m": 0.0053
     },
     {
       "id": "NVA44",
@@ -584,11 +589,11 @@
       "lat": 18.340896,
       "checkpoint_prvd02_m": 41.645,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 41.758,
-      "dem_d24_m": 41.594,
+      "dem_2018_m": 41.772,
+      "dem_d24_m": 41.601,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": -0.0576
+      "geoid12b_minus_geoid18_m": -0.0599
     },
     {
       "id": "NVA45",
@@ -597,11 +602,11 @@
       "lat": 18.377128,
       "checkpoint_prvd02_m": 194.215,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 194.086,
-      "dem_d24_m": 194.214,
+      "dem_2018_m": 194.073,
+      "dem_d24_m": 194.19,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0236
+      "geoid12b_minus_geoid18_m": 0.0249
     },
     {
       "id": "NVA46",
@@ -610,11 +615,11 @@
       "lat": 18.393155,
       "checkpoint_prvd02_m": 3.591,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 0.311,
-      "dem_d24_m": 3.535,
+      "dem_2018_m": 0.303,
+      "dem_d24_m": 3.553,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": -0.0252
+      "geoid12b_minus_geoid18_m": -0.0267
     },
     {
       "id": "NVA47",
@@ -623,11 +628,11 @@
       "lat": 18.262143,
       "checkpoint_prvd02_m": 269.537,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 269.563,
-      "dem_d24_m": 269.484,
+      "dem_2018_m": 269.589,
+      "dem_d24_m": 269.494,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": -0.0321
+      "geoid12b_minus_geoid18_m": -0.0311
     },
     {
       "id": "NVA48",
@@ -636,11 +641,11 @@
       "lat": 18.330719,
       "checkpoint_prvd02_m": 325.83,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 325.763,
-      "dem_d24_m": 325.766,
+      "dem_2018_m": 325.773,
+      "dem_d24_m": 325.785,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": -0.0007
+      "geoid12b_minus_geoid18_m": -0.0054
     },
     {
       "id": "NVA49",
@@ -649,11 +654,11 @@
       "lat": 18.083226,
       "checkpoint_prvd02_m": 35.479,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 35.614,
-      "dem_d24_m": 35.488,
+      "dem_2018_m": 35.6,
+      "dem_d24_m": 35.478,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": -0.0334
+      "geoid12b_minus_geoid18_m": -0.039
     },
     {
       "id": "NVA50",
@@ -662,11 +667,11 @@
       "lat": 18.080627,
       "checkpoint_prvd02_m": 162.005,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 161.982,
-      "dem_d24_m": 162.006,
+      "dem_2018_m": 161.975,
+      "dem_d24_m": 161.995,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0712
+      "geoid12b_minus_geoid18_m": 0.0776
     },
     {
       "id": "NVA51",
@@ -675,11 +680,11 @@
       "lat": 18.480141,
       "checkpoint_prvd02_m": 71.313,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 71.249,
-      "dem_d24_m": 71.301,
+      "dem_2018_m": 71.256,
+      "dem_d24_m": 71.31,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": -0.0123
+      "geoid12b_minus_geoid18_m": -0.0071
     },
     {
       "id": "NVA52",
@@ -688,11 +693,11 @@
       "lat": 18.265933,
       "checkpoint_prvd02_m": 62.007,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 61.917,
-      "dem_d24_m": 62.001,
+      "dem_2018_m": 61.905,
+      "dem_d24_m": 61.993,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0638
+      "geoid12b_minus_geoid18_m": 0.0755
     },
     {
       "id": "NVA53",
@@ -701,11 +706,11 @@
       "lat": 18.276548,
       "checkpoint_prvd02_m": 129.899,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 129.97,
-      "dem_d24_m": 129.941,
+      "dem_2018_m": 129.977,
+      "dem_d24_m": 129.956,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": -0.0006
+      "geoid12b_minus_geoid18_m": 0.0022
     },
     {
       "id": "NVA54",
@@ -714,11 +719,11 @@
       "lat": 18.121658,
       "checkpoint_prvd02_m": 809.621,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 809.692,
-      "dem_d24_m": 809.677,
+      "dem_2018_m": 809.625,
+      "dem_d24_m": 809.608,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0139
+      "geoid12b_minus_geoid18_m": 0.0161
     },
     {
       "id": "NVA55",
@@ -727,11 +732,11 @@
       "lat": 18.450181,
       "checkpoint_prvd02_m": 9.102,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 9.17,
-      "dem_d24_m": 9.136,
+      "dem_2018_m": 9.179,
+      "dem_d24_m": 9.147,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": -0.0034
+      "geoid12b_minus_geoid18_m": -0.0003
     },
     {
       "id": "NVA56",
@@ -740,11 +745,11 @@
       "lat": 18.04342,
       "checkpoint_prvd02_m": 66.647,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 66.684,
-      "dem_d24_m": 66.653,
+      "dem_2018_m": 66.657,
+      "dem_d24_m": 66.629,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0351
+      "geoid12b_minus_geoid18_m": 0.0484
     },
     {
       "id": "NVA57",
@@ -753,11 +758,11 @@
       "lat": 18.23588,
       "checkpoint_prvd02_m": 31.837,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 31.708,
-      "dem_d24_m": 31.811,
+      "dem_2018_m": 31.72,
+      "dem_d24_m": 31.822,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0923
+      "geoid12b_minus_geoid18_m": 0.0919
     },
     {
       "id": "NVA58",
@@ -766,11 +771,11 @@
       "lat": 18.392737,
       "checkpoint_prvd02_m": 107.917,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 107.891,
-      "dem_d24_m": 107.889,
+      "dem_2018_m": 107.927,
+      "dem_d24_m": 107.926,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0122
+      "geoid12b_minus_geoid18_m": 0.0154
     },
     {
       "id": "NVA59",
@@ -779,11 +784,11 @@
       "lat": 18.29873,
       "checkpoint_prvd02_m": 12.159,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 12.256,
-      "dem_d24_m": 12.168,
+      "dem_2018_m": 12.224,
+      "dem_d24_m": 12.144,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": -0.024
+      "geoid12b_minus_geoid18_m": -0.0211
     },
     {
       "id": "NVA60",
@@ -792,11 +797,11 @@
       "lat": 18.044504,
       "checkpoint_prvd02_m": 115.465,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 115.592,
-      "dem_d24_m": 115.44,
+      "dem_2018_m": 115.58,
+      "dem_d24_m": 115.424,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": -0.0084
+      "geoid12b_minus_geoid18_m": -0.0049
     },
     {
       "id": "NVA61",
@@ -805,11 +810,11 @@
       "lat": 17.965888,
       "checkpoint_prvd02_m": 4.786,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 4.675,
-      "dem_d24_m": 4.736,
+      "dem_2018_m": 4.664,
+      "dem_d24_m": 4.73,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0326
+      "geoid12b_minus_geoid18_m": 0.0378
     },
     {
       "id": "NVA62",
@@ -818,11 +823,11 @@
       "lat": 18.149985,
       "checkpoint_prvd02_m": 739.859,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 739.817,
-      "dem_d24_m": 739.872,
+      "dem_2018_m": 739.831,
+      "dem_d24_m": 739.882,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0244
+      "geoid12b_minus_geoid18_m": 0.0242
     },
     {
       "id": "NVA64",
@@ -831,11 +836,11 @@
       "lat": 18.203511,
       "checkpoint_prvd02_m": 16.578,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 16.535,
-      "dem_d24_m": 16.568,
+      "dem_2018_m": 16.523,
+      "dem_d24_m": 16.562,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0605
+      "geoid12b_minus_geoid18_m": 0.0553
     },
     {
       "id": "NVA65",
@@ -844,11 +849,11 @@
       "lat": 18.156101,
       "checkpoint_prvd02_m": 658.953,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 658.94,
-      "dem_d24_m": 658.958,
+      "dem_2018_m": 658.925,
+      "dem_d24_m": 658.937,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0415
+      "geoid12b_minus_geoid18_m": 0.0469
     },
     {
       "id": "NVA66",
@@ -857,11 +862,11 @@
       "lat": 18.015329,
       "checkpoint_prvd02_m": 19.082,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 19.16,
-      "dem_d24_m": 19.048,
+      "dem_2018_m": 19.144,
+      "dem_d24_m": 19.032,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": -0.0782
+      "geoid12b_minus_geoid18_m": -0.0746
     },
     {
       "id": "NVA67",
@@ -870,11 +875,11 @@
       "lat": 18.139161,
       "checkpoint_prvd02_m": 58.412,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 58.325,
-      "dem_d24_m": 58.3,
+      "dem_2018_m": 58.379,
+      "dem_d24_m": 58.355,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0288
+      "geoid12b_minus_geoid18_m": 0.0309
     },
     {
       "id": "NVA68",
@@ -883,11 +888,11 @@
       "lat": 18.20089,
       "checkpoint_prvd02_m": 1.716,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 1.832,
-      "dem_d24_m": 1.71,
+      "dem_2018_m": 1.846,
+      "dem_d24_m": 1.704,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": -0.019
+      "geoid12b_minus_geoid18_m": -0.025
     },
     {
       "id": "NVA69",
@@ -896,11 +901,11 @@
       "lat": 18.343795,
       "checkpoint_prvd02_m": 81.262,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 81.407,
+      "dem_2018_m": 81.41,
       "dem_d24_m": 81.242,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": -0.0079
+      "geoid12b_minus_geoid18_m": -0.0035
     },
     {
       "id": "NVA70",
@@ -909,11 +914,11 @@
       "lat": 18.223959,
       "checkpoint_prvd02_m": 506.789,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 506.92,
-      "dem_d24_m": 506.848,
+      "dem_2018_m": 506.872,
+      "dem_d24_m": 506.794,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0274
+      "geoid12b_minus_geoid18_m": 0.0278
     },
     {
       "id": "NVA71",
@@ -922,11 +927,11 @@
       "lat": 17.99108,
       "checkpoint_prvd02_m": 8.302,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 8.31,
-      "dem_d24_m": 8.312,
+      "dem_2018_m": 8.304,
+      "dem_d24_m": 8.306,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0862
+      "geoid12b_minus_geoid18_m": 0.0932
     },
     {
       "id": "NVA72",
@@ -935,8 +940,8 @@
       "lat": 17.952552,
       "checkpoint_prvd02_m": 1.86,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 1.827,
-      "dem_d24_m": 1.849,
+      "dem_2018_m": 1.832,
+      "dem_d24_m": 1.851,
       "tiles_2018": 2,
       "tiles_d24": 2,
       "geoid12b_minus_geoid18_m": 0.1043
@@ -948,11 +953,11 @@
       "lat": 18.189688,
       "checkpoint_prvd02_m": 165.766,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 165.677,
-      "dem_d24_m": 165.803,
+      "dem_2018_m": 165.654,
+      "dem_d24_m": 165.775,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.1315
+      "geoid12b_minus_geoid18_m": 0.1275
     },
     {
       "id": "NVA74",
@@ -961,11 +966,11 @@
       "lat": 18.351034,
       "checkpoint_prvd02_m": 253.228,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 253.276,
-      "dem_d24_m": 253.242,
+      "dem_2018_m": 253.296,
+      "dem_d24_m": 253.266,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0228
+      "geoid12b_minus_geoid18_m": 0.0161
     },
     {
       "id": "NVA75",
@@ -974,11 +979,11 @@
       "lat": 18.339369,
       "checkpoint_prvd02_m": 175.593,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 175.648,
-      "dem_d24_m": 175.595,
+      "dem_2018_m": 175.634,
+      "dem_d24_m": 175.59,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": -0.0098
+      "geoid12b_minus_geoid18_m": -0.0143
     },
     {
       "id": "NVA76",
@@ -987,11 +992,11 @@
       "lat": 17.979498,
       "checkpoint_prvd02_m": 15.145,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 15.194,
-      "dem_d24_m": 15.185,
+      "dem_2018_m": 15.204,
+      "dem_d24_m": 15.193,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0892
+      "geoid12b_minus_geoid18_m": 0.0907
     },
     {
       "id": "NVA77",
@@ -1000,11 +1005,11 @@
       "lat": 18.290915,
       "checkpoint_prvd02_m": 260.595,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 260.746,
-      "dem_d24_m": 260.653,
+      "dem_2018_m": 260.716,
+      "dem_d24_m": 260.621,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": -0.0206
+      "geoid12b_minus_geoid18_m": -0.0197
     },
     {
       "id": "NVA79",
@@ -1013,11 +1018,11 @@
       "lat": 18.269149,
       "checkpoint_prvd02_m": 266.925,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 266.802,
-      "dem_d24_m": 266.913,
+      "dem_2018_m": 266.822,
+      "dem_d24_m": 266.933,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0859
+      "geoid12b_minus_geoid18_m": 0.0947
     },
     {
       "id": "NVA80",
@@ -1026,11 +1031,11 @@
       "lat": 18.100605,
       "checkpoint_prvd02_m": 21.058,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 20.986,
-      "dem_d24_m": 20.977,
+      "dem_2018_m": 20.987,
+      "dem_d24_m": 20.983,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0507
+      "geoid12b_minus_geoid18_m": 0.058
     },
     {
       "id": "NVA81",
@@ -1039,11 +1044,11 @@
       "lat": 18.211653,
       "checkpoint_prvd02_m": 79.641,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 79.621,
-      "dem_d24_m": 79.68,
+      "dem_2018_m": 79.611,
+      "dem_d24_m": 79.674,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.1085
+      "geoid12b_minus_geoid18_m": 0.1131
     },
     {
       "id": "NVA82",
@@ -1052,11 +1057,11 @@
       "lat": 18.273961,
       "checkpoint_prvd02_m": 54.296,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 54.384,
-      "dem_d24_m": 54.262,
+      "dem_2018_m": 54.372,
+      "dem_d24_m": 54.237,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0412
+      "geoid12b_minus_geoid18_m": 0.0341
     },
     {
       "id": "NVA83",
@@ -1065,11 +1070,11 @@
       "lat": 18.463595,
       "checkpoint_prvd02_m": 131.793,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 131.758,
-      "dem_d24_m": 131.779,
+      "dem_2018_m": 131.795,
+      "dem_d24_m": 131.817,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0021
+      "geoid12b_minus_geoid18_m": 0.001
     },
     {
       "id": "NVA84",
@@ -1078,11 +1083,11 @@
       "lat": 18.369089,
       "checkpoint_prvd02_m": 29.895,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 29.895,
-      "dem_d24_m": 29.88,
+      "dem_2018_m": 29.891,
+      "dem_d24_m": 29.879,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0099
+      "geoid12b_minus_geoid18_m": 0.0165
     },
     {
       "id": "NVA85",
@@ -1091,11 +1096,11 @@
       "lat": 18.300153,
       "checkpoint_prvd02_m": 125.819,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 125.771,
-      "dem_d24_m": 125.809,
+      "dem_2018_m": 125.754,
+      "dem_d24_m": 125.792,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0713
+      "geoid12b_minus_geoid18_m": 0.0762
     },
     {
       "id": "NVA86",
@@ -1104,11 +1109,11 @@
       "lat": 18.165539,
       "checkpoint_prvd02_m": 454.204,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 454.322,
-      "dem_d24_m": 454.297,
+      "dem_2018_m": 454.266,
+      "dem_d24_m": 454.241,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0562
+      "geoid12b_minus_geoid18_m": 0.0604
     },
     {
       "id": "NVA87",
@@ -1117,11 +1122,11 @@
       "lat": 18.047155,
       "checkpoint_prvd02_m": 90.077,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 90.16,
-      "dem_d24_m": 90.156,
+      "dem_2018_m": 90.106,
+      "dem_d24_m": 90.101,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0472
+      "geoid12b_minus_geoid18_m": 0.0398
     },
     {
       "id": "NVA88",
@@ -1130,11 +1135,11 @@
       "lat": 18.219213,
       "checkpoint_prvd02_m": 658.568,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 658.627,
-      "dem_d24_m": 658.7,
+      "dem_2018_m": 658.608,
+      "dem_d24_m": 658.687,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0444
+      "geoid12b_minus_geoid18_m": 0.0398
     },
     {
       "id": "NVA89",
@@ -1143,11 +1148,11 @@
       "lat": 18.243814,
       "checkpoint_prvd02_m": 592.026,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 592.034,
-      "dem_d24_m": 592.028,
+      "dem_2018_m": 592.048,
+      "dem_d24_m": 592.04,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0455
+      "geoid12b_minus_geoid18_m": 0.046
     },
     {
       "id": "NVA91",
@@ -1156,11 +1161,11 @@
       "lat": 18.032042,
       "checkpoint_prvd02_m": 88.959,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 88.976,
-      "dem_d24_m": 88.993,
+      "dem_2018_m": 88.965,
+      "dem_d24_m": 88.977,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0734
+      "geoid12b_minus_geoid18_m": 0.0836
     },
     {
       "id": "NVA92",
@@ -1169,11 +1174,11 @@
       "lat": 18.098992,
       "checkpoint_prvd02_m": 231.511,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 231.65,
-      "dem_d24_m": 231.523,
+      "dem_2018_m": 231.623,
+      "dem_d24_m": 231.486,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": 0.0068
+      "geoid12b_minus_geoid18_m": -0.0078
     },
     {
       "id": "NVA93",
@@ -1182,11 +1187,11 @@
       "lat": 18.316976,
       "checkpoint_prvd02_m": 29.067,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 28.985,
-      "dem_d24_m": 29.087,
+      "dem_2018_m": 28.99,
+      "dem_d24_m": 29.091,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0767
+      "geoid12b_minus_geoid18_m": 0.0797
     },
     {
       "id": "NVA94",
@@ -1195,11 +1200,11 @@
       "lat": 18.087445,
       "checkpoint_prvd02_m": 2.138,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 2.139,
-      "dem_d24_m": 2.094,
+      "dem_2018_m": 2.173,
+      "dem_d24_m": 2.118,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": -0.0801
+      "geoid12b_minus_geoid18_m": -0.0798
     },
     {
       "id": "NVA95",
@@ -1208,11 +1213,11 @@
       "lat": 18.306796,
       "checkpoint_prvd02_m": 23.404,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 23.258,
-      "dem_d24_m": 23.367,
+      "dem_2018_m": 23.238,
+      "dem_d24_m": 23.344,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.065
+      "geoid12b_minus_geoid18_m": 0.0674
     },
     {
       "id": "NVA96",
@@ -1221,11 +1226,11 @@
       "lat": 18.357122,
       "checkpoint_prvd02_m": 81.817,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 81.979,
-      "dem_d24_m": 81.828,
+      "dem_2018_m": 81.954,
+      "dem_d24_m": 81.799,
       "tiles_2018": 2,
       "tiles_d24": 2,
-      "geoid12b_minus_geoid18_m": -0.0148
+      "geoid12b_minus_geoid18_m": -0.0075
     },
     {
       "id": "NVA97",
@@ -1234,11 +1239,11 @@
       "lat": 18.311336,
       "checkpoint_prvd02_m": 320.812,
       "checkpoint_geoid": "GEOID18",
-      "dem_2018_m": 320.731,
-      "dem_d24_m": 320.733,
+      "dem_2018_m": 320.738,
+      "dem_d24_m": 320.729,
       "tiles_2018": 1,
       "tiles_d24": 1,
-      "geoid12b_minus_geoid18_m": 0.0131
+      "geoid12b_minus_geoid18_m": 0.0105
     }
   ]
 }

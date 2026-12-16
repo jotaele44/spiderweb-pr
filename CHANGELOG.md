@@ -89,6 +89,32 @@ GitHub Release using the matching section below (T6-53).
   (`UNSUPPORTED_VERTICAL_UNIT`); a 3D run without a DEM reports `NO_RASTER` instead of
   crashing; and the selected measurement date also filters connections in the section and
   3D views. See `docs/GEOSPATIAL_VISUALIZATION_ENGINE.md`.
+- **`sample_raster` now interpolates at the point.** The shared sampler in
+  `scripts/check_3dep_vertical_realization.py` took the pixel position from
+  `DatasetReader.index(op=float)`, which casts it to int (rasterio 1.4.4, 1.5.0, 1.5.2).
+  So it returned the mean of the four cells around the containing pixel's top-left
+  corner. It now uses the inverse geotransform (`fractional_pixel`).
+  - TNM API lookups now reject an answer that has no items (HTTP 200 error objects were
+    read as "no tiles"), retry up to six times, and take the union of three answers.
+  - Geoid grids shared between threads are read under a lock.
+  - Re-run receipts:
+    - `3dep_vertical_realization_2026-12-15` replaces `_2026-11-26`;
+    - `ngs_benchmarks_2026-12-15` replaces `_2026-12-03`;
+    - `lidar_2016_vs_2018_2026-12-15` replaces `_2026-12-03`.
+
+    Each records its sampling and its lookups. The place-pattern receipt's checkpoint
+    block was rewritten in place.
+  - Validation: every old value equals the defect reproduced at the pixel corner. Every
+    new value equals the fixed sampler. The fixed geoid heights equal PROJ `vgridshift`.
+  - Results:
+    - D24 - checkpoint is now -0.011 m (RMSE 0.044 m; USGS reports 4.50 cm), was -0.006 m.
+    - 2018 - checkpoint is +0.022 m, was +0.029 m.
+    - At 39 bench marks, D24 reads -0.019 m (was -0.001 m) and 2018 +0.058 m (was
+      +0.069 m).
+    - The checkpoint-benchmark gap in D24 - 2018 grows from 0.035 to 0.041 m.
+    - The NGS geoid check now fits both models: GEOID12B +0.008 m, was +0.122 m.
+    - Every 2016 - 2018 figure is unchanged, and so is the place-pattern verdict. See
+      "Sampler correction" in `docs/sources/dem_lidar_comparison.md`.
 
 ### Added
 - **Persistent cache for NOAA imagery tiles.** Rendered tiles are now kept on
@@ -139,27 +165,31 @@ GitHub Release using the matching section below (T6-53).
   PR_PRVI_A_2018 to PR_PRVI_H_2018).
 - Each 3DEP survey's geoid realization, from its own project metadata
   (`scripts/check_3dep_vertical_realization.py`, receipt under
-  `evidence/dem_sources/3dep_vertical_realization_2026-11-26/`): 2018 is PRVD02
+  `evidence/dem_sources/3dep_vertical_realization_2026-12-15/`, re-run after the
+  `sample_raster` fix under Fixed): 2018 is PRVD02
   through GEOID12B (vendor FGDC metadata of blocks A, D, E, F, H), D24 is PRVD02
   through GEOID18 (LPC reports of all six parts). The catalog now records PRVD02
   with a new optional `geoid_model` for the 2018 and D24 DEMs and the 2018 point
   cloud, keeps the NAVD88 wording as stated, and holds conflict
-  `3dep_vertical_datum_label` open. At USGS's 91 D24 checkpoints, D24 is -0.006 m
-  (median) and 2018 on a GEOID18 basis +0.029 m. The merge policy keeps products on
+  `3dep_vertical_datum_label` open. At USGS's 91 D24 checkpoints, D24 is -0.011 m
+  (median) and 2018 on a GEOID18 basis +0.022 m (-0.006 and +0.029 m before that fix).
+  The merge policy keeps products on
   one datum but different geoids in one group as separate layers
   (`same_group_separate_layers`, with `layer_groups()`), so their difference
   stays measurable.
 - Both 3DEP surveys tested against NGS leveled PRVD02 bench marks, heights neither
   survey produced (`scripts/check_3dep_ngs_benchmarks.py`, receipt
-  `evidence/dem_sources/ngs_benchmarks_2026-12-03/benchmarks.json`). The NGS Data
-  Explorer returns 72 usable adjusted marks at six of the eight comparison sites. At
-  the 39 ground-level marks, D24 reads -0.001 m and 2018 +0.069 m on a GEOID18 basis
-  (medians), against +0.029 m for 2018 at the D24 checkpoints. The bench marks are
+  `evidence/dem_sources/ngs_benchmarks_2026-12-15/benchmarks.json`, re-run after the
+  `sample_raster` fix). The NGS Data Explorer returns 72 usable adjusted marks at six of
+  the eight comparison sites. At the 39 ground-level marks, D24 reads -0.019 m and 2018
+  +0.058 m on a GEOID18 basis (medians), against +0.022 m for 2018 at the D24
+  checkpoints (-0.001, +0.069 and +0.029 m before the fix). The bench marks are
   added to both DEMs' vertical-datum basis. `docs/sources/dem_lidar_comparison.md`
   gains a section and logs the island-wide 2018 offset as an open lead.
 - The 2016 Commonwealth lidar DEM compared with the 2018 lidar on flat ground
   (`scripts/compare_lidar_2016_2018.py`, receipt
-  `evidence/dem_sources/lidar_2016_vs_2018_2026-12-03/`). The DEM is registered as a
+  `evidence/dem_sources/lidar_2016_vs_2018_2026-12-15/`, re-run after the
+  `sample_raster` fix with the same 2016 - 2018 results). The DEM is registered as a
   31st catalog product, `usgs_3dep_opr_pr_puertorico_2015` (PRVD02 through GEOID12B,
   published only as Original Product Resolution tiles). The tile config records its 72
   tiles over a 3 x 3 km core at each site. The catalog now accounts for 72 elevation
@@ -210,13 +240,39 @@ GitHub Release using the matching section below (T6-53).
   - Verdict under the rule fixed before the run: mixed. About three quarters of the
     tile-to-tile variance of 2016 - 2018 is 2016's. A little under a quarter is 2018's
     (0.223, 95% CI 0.197 to 0.249, three-cornered hat over 3,083 tiles). At 87
-    checkpoints, 2016's own error follows the pattern (Spearman +0.59) and 2018's hardly
-    does (+0.13).
+    checkpoints, 2016's own error follows the pattern (Spearman +0.61) and 2018's hardly
+    does (+0.12; +0.59 and +0.13 before the `sample_raster` fix under Fixed).
   - Not ground motion: the two differences move together, not apart. At 1,039 tiles
     beside a GNSS station, 99.1% of the stations moved under 1 cm between the surveys.
   - D24 shows structure of its own. It steps 2-3 cm at the seam of its work units 4 and 6
     and reads about 0.11 m per 100 km higher to the north than both older surveys. Ground
     above 300 m reading higher is 2016's.
+- What is public about the 2016 lidar's vertical control, tested
+  (`scripts/check_lidar_2016_control.py`, receipt
+  `evidence/dem_sources/lidar_2016_control_2026-12-15/`).
+  - Method:
+    - The USGS records read are the checkpoint survey report, the checkpoint, interim
+      and ground-control files, and the vendor FGDC metadata.
+    - Also read are NGS's CORS coordinates and NGS Data Explorer records of the 13
+      monuments.
+    - The 2016, 2018 and D24 DEMs are sampled at the 213 checkpoints.
+    - `docs/sources/dem_lidar_comparison.md` gains a section.
+  - The public data reproduce Dewberry's DEM test exactly: 126 NVA points match Table 14
+    to the millimetre.
+  - At 2016's own checkpoints, the 2016 - 2018 tile pattern is 2016's error: Spearman
+    +0.73 [+0.61, +0.82], against -0.07 for 2018's.
+  - The level differs from the pattern. 2016 reads -0.026 m against the checkpoints and
+    2018 +0.046 m (medians), which closes the island-wide -0.062 m within 0.01 m.
+  - Whether 2016's error comes in blocks or as a smooth field is undetermined. The
+    candidate groupings and a smooth surface each take 12-20% of it. Height bands, the
+    proxy for the vendor's three height areas, take under 4%.
+  - The records that would show the mechanism are not public. They are Appendix B, the
+    82 calibration points, the vendor's 837 GPS check points and its adjustment report.
+    The open lead now names them, with revised odds.
+  - The shared `sample_raster` in `scripts/check_3dep_vertical_realization.py` does not
+    interpolate (rasterio's `index()` returns whole pixels). The new script does not use
+    it. The bench-mark section's geoid-height comparison rested on it. The repair and
+    the re-runs are under Fixed.
 - DEM sources broken down by acquisition platform
   (`docs/sources/dem_sources_by_platform.md`). The catalog
   `data_sources/elevation/dem_platform_catalog.yml` holds 30 products in four

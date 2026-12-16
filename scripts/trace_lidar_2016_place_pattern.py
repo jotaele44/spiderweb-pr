@@ -46,8 +46,8 @@ Method
   window, and from there to the middle of the D24 window (medians of the days within
   GNSS_HALF_WINDOW_D of each epoch).
   Checkpoints: the 91 D24 NVA checkpoints (surveyed 2024), with the 2016 and 2018 DEMs already
-  sampled at each (``evidence/dem_sources/lidar_2016_vs_2018_2026-12-03``) and D24
-  (``evidence/dem_sources/3dep_vertical_realization_2026-11-26``), set against the tile they lie in.
+  sampled at each (``evidence/dem_sources/lidar_2016_vs_2018_2026-12-15``) and D24
+  (``evidence/dem_sources/3dep_vertical_realization_2026-12-15``), set against the tile they lie in.
 
   Tests (reported whatever they show; thresholds in VERDICT_RULE were fixed before the run):
     pairs      -- 2016 - 2018 against D24 - 2018 per tile and on shared 100 m cells: Spearman,
@@ -136,8 +136,8 @@ from scripts.compare_lidar_2016_2018 import (  # noqa: E402
 WORK_DIR = REPO_ROOT / "outputs" / "lidar_2016_place_pattern"
 D_RECEIPT = REPO_ROOT / "evidence" / "dem_sources" / "lidar_2016_flight_lines_2026-12-13"
 D_CACHE = REPO_ROOT / "outputs" / "lidar_2016_flight_lines_noaa" / "tiles"
-C_RECEIPT = REPO_ROOT / "evidence" / "dem_sources" / "lidar_2016_vs_2018_2026-12-03" / "comparison.json"
-CHECKPOINTS_D24 = REPO_ROOT / "evidence" / "dem_sources" / "3dep_vertical_realization_2026-11-26" / "checkpoints.json"
+C_RECEIPT = REPO_ROOT / "evidence" / "dem_sources" / "lidar_2016_vs_2018_2026-12-15" / "comparison.json"
+CHECKPOINTS_D24 = REPO_ROOT / "evidence" / "dem_sources" / "3dep_vertical_realization_2026-12-15" / "checkpoints.json"
 CATALOG_PATH = REPO_ROOT / "data_sources" / "elevation" / "dem_platform_catalog.yml"
 
 TNM_BUCKET = "https://prd-tnm.s3.amazonaws.com"

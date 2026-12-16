@@ -12,7 +12,7 @@ Two samples:
 
 - **Checkpoints.** USGS's 91 D24 NVA checkpoints (surveyed 2024 on PRVD02 through
   GEOID18), already sampled in the 2018 and D24 DEMs
-  (``evidence/dem_sources/3dep_vertical_realization_2026-11-26/checkpoints.json``).
+  (``evidence/dem_sources/3dep_vertical_realization_2026-12-15/checkpoints.json``).
   The 2016 OPR DEM is sampled at each (bilinear), and both older surveys are also put
   on a GEOID18 basis (+ GEOID12B - GEOID18) to compare with the checkpoint height.
 - **Site cores.** A 3 x 3 km core at each comparison site's centre, on the 2018 tile's
@@ -47,7 +47,6 @@ import shutil
 import sys
 import tempfile
 import time
-import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Mapping, Sequence
@@ -59,19 +58,21 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from scripts.check_3dep_vertical_realization import (  # noqa: E402
+    DEM_SAMPLING,
     GEOID_GRIDS,
+    TNM_ANSWERS,
     TNM_API,
     _dem_value,
     _gdal_env,
     _request,
-    get,
     sample_raster,
+    tnm_items,
 )
 from scripts.run_dem_vs_3dep_lidar import download, summarize  # noqa: E402
 
 CONFIG_PATH = REPO_ROOT / "data_sources" / "elevation" / "lidar_comparison_tiles.json"
 CATALOG_PATH = REPO_ROOT / "data_sources" / "elevation" / "dem_platform_catalog.yml"
-CHECKPOINTS = REPO_ROOT / "evidence" / "dem_sources" / "3dep_vertical_realization_2026-11-26" / "checkpoints.json"
+CHECKPOINTS = REPO_ROOT / "evidence" / "dem_sources" / "3dep_vertical_realization_2026-12-15" / "checkpoints.json"
 STATEMENTS_2016 = REPO_ROOT / "evidence" / "dem_sources" / "3dep_vertical_realization_2026-11-30" / "geoid_statements_2016.json"
 WORK_DIR = REPO_ROOT / "outputs" / "lidar_2016_vs_2018"
 
@@ -300,8 +301,7 @@ def _head(url: str) -> dict:
 
 
 def _opr_2016(w: float, s: float, e: float, n: float) -> list[dict]:
-    q = urllib.parse.urlencode({"datasets": OPR_DATASET, "prodFormats": "GeoTIFF", "max": "200", "bbox": f"{w},{s},{e},{n}"})
-    items = json.loads(get(f"{TNM_API}?{q}")).get("items", [])
+    items = tnm_items({"datasets": OPR_DATASET, "prodFormats": "GeoTIFF", "max": "200", "bbox": f"{w},{s},{e},{n}"})
     return sorted((it for it in items if f"/{PROJECT_2016}/" in str(it.get("downloadURL", ""))
                    and str(it["downloadURL"]).endswith(".tif")), key=lambda it: it["downloadURL"])
 
@@ -520,10 +520,16 @@ def checkpoints() -> dict:
 
     _gdal_env()
     cp = json.loads(CHECKPOINTS.read_text())
+    differed = []
 
     def one(p: dict) -> dict:
         lon, lat = p["lon"], p["lat"]
-        urls = [it["downloadURL"] for it in _opr_2016(lon - 0.0003, lat - 0.0003, lon + 0.0003, lat + 0.0003)]
+        # The TNM API at times answers with fewer items than it holds: take the union of several answers.
+        answers = [[it["downloadURL"] for it in _opr_2016(lon - 0.0003, lat - 0.0003, lon + 0.0003, lat + 0.0003)]
+                   for _ in range(TNM_ANSWERS)]
+        if len({len(a) for a in answers}) > 1:
+            differed.append(p["id"])
+        urls = sorted({u for a in answers for u in a})
         h16, k16 = _dem_value(urls, lon, lat)
         return {"id": p["id"], "collected": p["collected"], "lon": lon, "lat": lat,
                 "checkpoint_prvd02_m": p["checkpoint_prvd02_m"], "dem_2018_m": p["dem_2018_m"],
@@ -532,7 +538,9 @@ def checkpoints() -> dict:
 
     with ThreadPoolExecutor(6) as pool:
         points = list(pool.map(one, cp["points"]))
-    return {"source": str(CHECKPOINTS.relative_to(REPO_ROOT)), "summary": checkpoint_summary(points), "points": points}
+    return {"source": str(CHECKPOINTS.relative_to(REPO_ROOT)), "dem_sampling": DEM_SAMPLING,
+            "tnm_lookups": {"answers_per_lookup": TNM_ANSWERS, "points_where_answers_differed": sorted(differed)},
+            "summary": checkpoint_summary(points), "points": points}
 
 
 def merge_policy() -> dict:

@@ -42,6 +42,7 @@ import os
 import re
 import sqlite3
 import ssl
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -52,7 +53,7 @@ import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = REPO_ROOT / "data_sources" / "elevation" / "lidar_comparison_tiles.json"
-DEFAULT_RECEIPT = REPO_ROOT / "evidence" / "dem_sources" / "3dep_vertical_realization_2026-11-26"
+DEFAULT_RECEIPT = REPO_ROOT / "evidence" / "dem_sources" / "3dep_vertical_realization_2026-12-15"
 BUCKET = "https://prd-tnm.s3.amazonaws.com"
 METADATA = "StagedProducts/Elevation/metadata"
 PROJECT_2018 = "PR_PuertoRico_VirginIslands_2018_D18"
@@ -62,6 +63,9 @@ CHECKPOINTS_URL = f"{BUCKET}/{METADATA}/{PROJECT_D24}/vertical_accuracy/USGS/USG
 CHECKPOINT_CRS = "EPSG:6566"  # NAD83(2011) / Puerto Rico and Virgin Is., metres
 GEOID_GRIDS = {"GEOID12B": "https://cdn.proj.org/us_noaa_g2012bp0.tif", "GEOID18": "https://cdn.proj.org/us_noaa_g2018p0.tif"}
 TNM_API = "https://tnmaccess.nationalmap.gov/api/v1/products"
+TNM_ANSWERS = 3  # each tile lookup takes the union of this many TNM API answers (see tnm_tiles_union)
+DEM_SAMPLING = ("bilinear between the four pixel centres around the point, its position from the inverse geotransform; "
+                "for a DEM, the median across every 3DEP 1 m tile that covers the point, read as /vsicurl/ windows")
 USER_AGENT = "spiderweb-pr-3dep-vertical-realization/1.0"
 CA_BUNDLE = "/root/.ccr/ca-bundle.crt"
 RECEIPT_2016 = REPO_ROOT / "evidence" / "dem_sources" / "3dep_vertical_realization_2026-11-30"
@@ -147,6 +151,18 @@ def bilinear(window: np.ndarray, frac_row: float, frac_col: float) -> float:
                  + a[1, 0] * frac_row * (1 - frac_col) + a[1, 1] * frac_row * frac_col)
 
 
+def fractional_pixel(transform, x: float, y: float) -> tuple[float, float]:
+    """(row, col) of (x, y) in pixels, with fractions, from the inverse of an affine geotransform.
+
+    Pixel (r, c) covers rows r..r+1 and columns c..c+1, so its centre is at (r + 0.5, c + 0.5).
+    ``DatasetReader.index(x, y, op=float)`` cannot be used for this: it casts its result to int
+    (rasterio 1.4.4, 1.5.0 and 1.5.2 checked), so the fractions are lost.
+    """
+    a, b, c, d, e, f = tuple(transform)[:6]
+    det = a * e - b * d
+    return (a * (y - f) - d * (x - c)) / det, (e * (x - c) - b * (y - f)) / det
+
+
 def summarize(values) -> dict:
     v = np.asarray([x for x in values if x is not None and np.isfinite(x)], dtype="float64")
     if v.size == 0:
@@ -213,13 +229,19 @@ def _gdal_env() -> None:
 
 
 def sample_raster(src, x: float, y: float) -> float | None:
-    """Bilinear value of a single-band raster at (x, y) in its own CRS, or None outside/nodata."""
+    """Bilinear value of a single-band raster at (x, y) in its own CRS, or None outside/nodata.
+
+    Interpolates between the four pixel centres around (x, y). An earlier version took the
+    position from ``src.index(op=float)``, which returns whole pixels, so it gave the mean of the
+    four cells around the containing pixel's top-left corner instead (see ``fractional_pixel``
+    and docs/sources/dem_lidar_comparison.md).
+    """
     from rasterio.windows import Window
 
     b = src.bounds
     if not (b.left <= x <= b.right and b.bottom <= y <= b.top):
         return None
-    r, c = src.index(x, y, op=float)
+    r, c = fractional_pixel(src.transform, x, y)
     r0, c0 = int(np.floor(r - 0.5)), int(np.floor(c - 0.5))
     a = src.read(1, window=Window(c0, r0, 2, 2), boundless=True, fill_value=np.nan).astype("float64")
     if src.nodata is not None:
@@ -345,12 +367,58 @@ def update_config(config: dict, stated: dict) -> dict:
 
 # -- checkpoints ---------------------------------------------------------------------
 
+def tnm_answer_items(answer: object) -> list[dict] | None:
+    """The items of a TNM API products answer, or None when the answer is not a complete list.
+
+    The API at times answers HTTP 200 with ``{"error": ...}`` and no items; read as an empty
+    list, that would silently drop every tile. ``total`` above the item count means the answer
+    was cut at ``max``.
+    """
+    if not isinstance(answer, dict) or "error" in answer or not isinstance(answer.get("items"), list):
+        return None
+    items, total = answer["items"], answer.get("total")
+    return items if total is None or total <= len(items) else None
+
+
+def tnm_items(params: dict, attempts: int = 6) -> list[dict]:
+    """Items of a TNM API products query; an incomplete answer is asked again, and raises after ``attempts``."""
+    url = f"{TNM_API}?{urllib.parse.urlencode(params)}"
+    last: object = None
+    for attempt in range(1, attempts + 1):
+        try:
+            answer = json.loads(get(url))
+        except (OSError, ValueError) as exc:
+            last = exc
+        else:
+            items = tnm_answer_items(answer)
+            if items is not None:
+                return items
+            last = str(answer)[:200]
+        if attempt < attempts:
+            time.sleep(min(60, 5 * 2 ** (attempt - 1)))
+    raise RuntimeError(f"TNM API gave no complete answer in {attempts} tries ({last}): {url}")
+
+
 def _tnm_tiles(lon: float, lat: float) -> tuple[list[str], list[str]]:
-    q = urllib.parse.urlencode({"datasets": "Digital Elevation Model (DEM) 1 meter", "prodFormats": "GeoTIFF", "max": "50",
-                                "bbox": f"{lon - 0.0003},{lat - 0.0003},{lon + 0.0003},{lat + 0.0003}"})
-    items = json.loads(get(f"{TNM_API}?{q}")).get("items", [])
+    items = tnm_items({"datasets": "Digital Elevation Model (DEM) 1 meter", "prodFormats": "GeoTIFF", "max": "50",
+                       "bbox": f"{lon - 0.0003},{lat - 0.0003},{lon + 0.0003},{lat + 0.0003}"})
     urls = sorted({it["downloadURL"] for it in items if str(it.get("downloadURL", "")).endswith(".tif")})
     return [u for u in urls if "_PR_PRVI_" in u and u.endswith("_2018.tif")], [u for u in urls if PROJECT_D24 in u]
+
+
+def tnm_tiles_union(lon: float, lat: float, answers: int = TNM_ANSWERS) -> tuple[list[str], list[str], bool]:
+    """2018 and D24 1 m DEM tiles at (lon, lat): the union of ``answers`` TNM API answers.
+
+    The API at times answers with fewer items than it holds, without an error. The third value
+    says whether the answers listed different numbers of tiles, so a receipt can list the points
+    where that happened.
+    """
+    u18, u24, sizes = set(), set(), set()
+    for _ in range(answers):
+        a, b = _tnm_tiles(lon, lat)
+        u18.update(a), u24.update(b)
+        sizes.add((len(a), len(b)))
+    return sorted(u18), sorted(u24), len(sizes) > 1
 
 
 def _dem_value(urls: list[str], lon: float, lat: float) -> tuple[float | None, int]:
@@ -378,15 +446,20 @@ def checkpoints() -> dict:
                        "source_elevation, source_geoid from standard where point_type = 'NVA' order by unique_identifier").fetchall()
     to_ll = Transformer.from_crs(CHECKPOINT_CRS, "EPSG:6318", always_xy=True)
     grids = {k: rasterio.open("/vsicurl/" + u) for k, u in GEOID_GRIDS.items()}
+    grid_lock = threading.Lock()  # the geoid grid handles are shared by the threads; GDAL handles are not thread-safe
+    differed = []
 
     def one(row):
         pid, _, date, e, n, z, geoid = row
         lon, lat = to_ll.transform(e, n)
-        u18, u24 = _tnm_tiles(lon, lat)
+        u18, u24, answers_differed = tnm_tiles_union(lon, lat)
+        if answers_differed:
+            differed.append(pid)
         h18, k18 = _dem_value(u18, lon, lat)
         h24, k24 = _dem_value(u24, lon, lat)
-        n12 = sample_raster(grids["GEOID12B"], lon % 360, lat)
-        n18 = sample_raster(grids["GEOID18"], lon % 360, lat)
+        with grid_lock:
+            n12 = sample_raster(grids["GEOID12B"], lon % 360, lat)
+            n18 = sample_raster(grids["GEOID18"], lon % 360, lat)
         return {"id": pid, "collected": date[:10], "lon": round(lon, 6), "lat": round(lat, 6), "checkpoint_prvd02_m": z,
                 "checkpoint_geoid": geoid, "dem_2018_m": None if h18 is None else round(h18, 3),
                 "dem_d24_m": None if h24 is None else round(h24, 3), "tiles_2018": k18, "tiles_d24": k24,
@@ -401,6 +474,8 @@ def checkpoints() -> dict:
         "checkpoints": CHECKPOINTS_URL,
         "checkpoints_etag": etag(CHECKPOINTS_URL),
         "geoid_grids": GEOID_GRIDS,
+        "dem_sampling": f"DEM and geoid grids: {DEM_SAMPLING}",
+        "tnm_lookups": {"answers_per_lookup": TNM_ANSWERS, "points_where_answers_differed": sorted(differed)},
         "note": ("NVA checkpoints surveyed for D24 in 2024 on PRVD02 through GEOID18. The 2018 DEM is on PRVD02 through "
                  "GEOID12B, so it is moved to a GEOID18 basis by adding GEOID12B - GEOID18 (same ellipsoidal height). "
                  "The checkpoints test 2018 independently and D24 only against its own QA points."),
