@@ -1,0 +1,55 @@
+{
+  "what": "Qualification of the 2026-12-16 H1 settlement, made after an automated review of PR #554. No number changed; the rule and the declared reading are unchanged.",
+  "rule_verdict": "H1 stays SUPPORTED under declared_rule.json: clause (c) is met, because every grid GMRT uses at the points has a stated cell size of 122 m or coarser.",
+  "what_was_wrong": "declared_reading.json gave the reason for withdrawing the 2026-12-09 comparison as 'GMRT could not have shown the basins'. The rule's own resolvability test (clause a: area >= 4 cells and equivalent diameter >= 3 cells) contradicts that for the two larger basins.",
+  "resolvability_at_source_cell_sizes": {
+    "6.50_m_basin": {
+      "area_m2": 663552,
+      "equivalent_diameter_m": 919,
+      "cells_at_122.3_m": 44.4,
+      "cells_at_150_m": 29.5,
+      "diameter_cells_at_122.3_m": 7.5,
+      "diameter_cells_at_150_m": 6.1,
+      "resolvable": true
+    },
+    "4.78_m_basin": {
+      "area_m2": 667648,
+      "equivalent_diameter_m": 922,
+      "cells_at_122.3_m": 44.6,
+      "cells_at_150_m": 29.7,
+      "diameter_cells_at_122.3_m": 7.5,
+      "diameter_cells_at_150_m": 6.1,
+      "resolvable": true
+    },
+    "2.78_m_basin": {
+      "area_m2": 49152,
+      "equivalent_diameter_m": 250,
+      "cells_at_122.3_m": 3.3,
+      "cells_at_150_m": 2.2,
+      "diameter_cells_at_122.3_m": 2.0,
+      "diameter_cells_at_150_m": 1.7,
+      "resolvable": false
+    }
+  },
+  "smoothing_evidence": "phase_a_result.json H1b: averaging W00247 over 256 m blocks, coarser than either source grid, still leaves the floors 3.58, 3.52 and 2.93 m deeper than GMRT. Grid spacing alone does not account for the gap at any basin.",
+  "consequence_for_2026_12_09_comparison": {
+    "2.78_m_basin": "withdrawn: a 122 to 150 m grid cannot resolve it",
+    "6.50_m_and_4.78_m_basins": "stays suspended, neither withdrawn nor reinstated. A grid of this spacing could show them. GMRT not showing them would count against them only if the soundings behind the grids there are dense enough to have seen them, which is not checked.",
+    "departure": "This departs from the declared consequence mapping ('withdrawn' when all three points are not covered) because the reason that mapping gave is contradicted by the rule's own clause (a). The departure is recorded here rather than applied silently."
+  },
+  "remaining_explanation_unchecked": "For the two larger basins, the 5 m gap is consistent with grids interpolated from sparse soundings: on the shelf, NOAA Coastal Relief draws on hydrographic surveys, and the USGS grid is deep-water multibeam with gaps interpolated. Neither the sounding density nor the USGS coverage at these points has been checked (the USGS PRBathSource layer would show the latter).",
+  "would_settle": [
+    {
+      "host": "pubs.usgs.gov",
+      "file": "ofr2013-1125_prbathSource.zip (the PRBathSource layer named in the report's Data Catalog)",
+      "answers": "whether the USGS grid has its own survey cells at the points or interpolated gap fill",
+      "grant": "none held"
+    },
+    {
+      "host": "www.ngdc.noaa.gov",
+      "file": "the NOS hydrographic survey index for the Coastal Relief Model tile covering 17.80 N, 65.93 W",
+      "answers": "the date and spacing of the soundings behind NOAA's values at the points",
+      "grant": "none held"
+    }
+  ]
+}
