@@ -272,6 +272,16 @@
         "CHANGELOG.md",
         "evidence/access_points/real_survey/2026-12-15-gmrt-offset/"
       ]
+    },
+    {
+      "date": "2026-12-16",
+      "summary": "Settled clause (c) of H1 in the GMRT-offset check under the owner's grant: three per-point GridServer/attribution/grids requests to www.gmrt.org and one file from pubs.usgs.gov (USGS OFR 2013-1125, held outside the repository, manifest committed). The reading of the answers was committed before the fetches; the rule's thresholds did not change. GMRT's values at the 6.50 m point come only from NOAA Coastal Relief (122.30 m); at the 4.78 m and 2.78 m points from that grid and the USGS Puerto Rico grid (multibeam, published at 150 m). H1: SUPPORTED under the rule. That explains the 2.78 m basin, which a 122-150 m grid cannot resolve; the 6.50 m and 4.78 m basins could be resolved at that spacing and stay 3.5 m deeper even when W00247 is averaged to 256 m, so spacing alone does not explain them (corrected after review). The 2026-12-09 GMRT comparison is withdrawn for the 2.78 m basin and stays suspended for the other two; no depression is confirmed or refuted by an independent high-resolution source, and replication stays BLOCKED. From held responses, GMRT uses no EX1502L3 data in the 2.78 m basin or the centres of the other two; their outer parts are not checked. No code, registry record or hub export changed.",
+      "files": [
+        "docs/ACCESS_POINT_REGISTRIES.md",
+        "CHANGELOG.md",
+        "governance/change_log.json",
+        "evidence/access_points/real_survey/2026-12-16-h1-provenance/"
+      ]
     }
   ]
 }

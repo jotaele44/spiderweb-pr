@@ -329,6 +329,20 @@ GitHub Release using the matching section below (T6-53).
   `tools/pr_dem_batch_runner.py` forwards the flag.
 
 ### Notes
+- H1 of the GMRT-offset check is settled as SUPPORTED under its rule
+  (2026-12-16). The 2026-12-09 GMRT result is withdrawn as evidence against
+  the 2.78 m depression and stays suspended for the 6.50 m and 4.78 m ones,
+  which a 122 to 150 m grid could resolve (corrected after review). Per-point grid attribution shows GMRT's values at the 6.50 m
+  point come only from NOAA Coastal Relief (122.30 m), and at the other two
+  from that grid and the USGS Puerto Rico grid, which USGS OFR 2013-1125
+  describes as multibeam published at 150 m. Every source at the points is
+  122 m or coarser; that explains the 2.78 m basin, but not by itself the
+  two larger ones, whose floors stay 3.5 m deeper even when W00247 is
+  averaged to 256 m. How the answers would be read was committed before the
+  fetches; the rule's thresholds did not change. GMRT uses no EX1502L3 data
+  in the 2.78 m basin or the centres of the other two; their outer parts are
+  not checked. Evidence is in
+  `evidence/access_points/real_survey/2026-12-16-h1-provenance/`.
 - GMRT's 5 m shallower reading at the W00247 depression floors is probably a
   coarse source, not yet proven, and the 2026-12-09 GMRT result is suspended
   provisionally as evidence against the depressions. GMRT credits no cruise

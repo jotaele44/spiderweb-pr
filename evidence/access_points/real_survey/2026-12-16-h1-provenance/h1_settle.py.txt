@@ -1,0 +1,37 @@
+"""Settle H1 clause (c) per declared_reading.json (committed before the fetches).
+Inputs: the three frozen attribution/grids responses in this directory, and the
+text of USGS OFR 2013-1125 (held outside the repository; its manifest is here).
+Usage: python h1_settle.py <this directory> <ofr2013-1125.txt from pdftotext -layout>
+"""
+import json, re, sys, xml.etree.ElementTree as ET
+from pathlib import Path
+D = Path(sys.argv[1]); TXT = Path(sys.argv[2]).read_text()
+usgs_cell = re.search(r"prbathofr150\s+(\d+)-meter gridded bathymetry", TXT)
+usgs_multibeam = "Multibeam bathymetric data collected in the Puerto Rico Trench" in TXT
+usgs_has_rb0604 = re.search(r"2006-008-FA\s+NOAA Ship Ronald H\.\s+RB0604", TXT) is not None
+STATED = {"Puerto Rico (USGS)": {"cell_m": float(usgs_cell.group(1)) if usgs_cell else None,
+                                 "source": "multibeam swath, 8 surveys 2002-2013, gaps interpolated" if usgs_multibeam else None,
+                                 "stated_by": "USGS OFR 2013-1125, Data Catalog (layer prbathofr150) and Abstract"}}
+points = {}
+for tag, depth in (("6p5", 6.499), ("4p8", 4.782), ("2p8", 2.78)):
+    root = ET.parse(D / f"attribution_grids_point_{tag}.bin").getroot()
+    grids = []
+    for g in root.iter("gmrt_grid"):
+        name = g.findtext("display_name"); res = g.get("max_resolution_meters")
+        cell = float(res) if res else STATED.get(name, {}).get("cell_m")
+        grids.append({"name": name, "cell_m": cell,
+                      "cell_stated_by": "GMRT max_resolution_meters" if res else STATED.get(name, {}).get("stated_by")})
+    unstated = any(g["cell_m"] is None for g in grids)
+    reading = ("unstated" if unstated else
+               "covered_by_high_resolution_swath" if any(g["cell_m"] <= 64 for g in grids) else
+               "not_covered" if all(g["cell_m"] >= 122 for g in grids) else "unstated")
+    points[tag] = {"w00247_max_depth_m": depth, "grids_credited": grids,
+                   "grid_at_point": grids[0]["name"] if len(grids) == 1 else "unknown (two credited)", "reading": reading}
+readings = {p["reading"] for p in points.values()}
+status = "SUPPORTED" if readings == {"not_covered"} else "UNDECIDED"
+cmp = ("withdrawn" if readings == {"not_covered"} else
+       "reinstated" if "covered_by_high_resolution_swath" in readings else "stays_suspended")
+out = {"points": points, "usgs_grid_includes_rb0604": usgs_has_rb0604, "clause_c": readings,
+       "H1_status": status, "comparison_2026_12_09": cmp}
+out["clause_c"] = sorted(out["clause_c"])
+(D / "h1_settle_result.json").write_text(json.dumps(out, indent=2, sort_keys=True) + "\n"); print(json.dumps(out, indent=1))
