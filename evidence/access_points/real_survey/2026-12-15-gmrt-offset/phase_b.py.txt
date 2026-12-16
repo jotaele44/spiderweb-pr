@@ -1,0 +1,38 @@
+"""Phase B of the GMRT-offset check (H2, H3), per declared_rule.json."""
+import json, sys
+from pathlib import Path
+import numpy as np, rasterio
+from rasterio.warp import calculate_default_transform, reproject, Resampling
+R = Path(sys.argv[1]); G = sys.argv[2]; OUT = Path(sys.argv[3])
+DST = "EPSG:26920"; CELL = 61.15
+with rasterio.open(G) as s:
+    T, w, h = calculate_default_transform(s.crs, DST, s.width, s.height, *s.bounds, resolution=CELL)
+    g = np.full((h, w), np.nan); reproject(s.read(1).astype(float), g, src_transform=s.transform, src_crs=s.crs, src_nodata=np.nan,
+                                           dst_transform=T, dst_crs=DST, dst_nodata=np.nan, resampling=Resampling.nearest)
+with rasterio.open(R/"evidence/access_points/real_survey/2026-11-19-offshore-8m/subsets/grid_8m.tif") as s:
+    z8 = s.read(1).astype(float); z8[z8 == s.nodata] = np.nan
+    w_ = np.full((h, w), np.nan); reproject(z8, w_, src_transform=s.transform, src_crs=s.crs, src_nodata=np.nan,
+                                            dst_transform=T, dst_crs=DST, dst_nodata=np.nan, resampling=Resampling.average)
+base = json.loads((R/"evidence/access_points/real_survey/2026-11-18-offshore/seabed_report.json").read_text())["products"][0]["result"]["detections"]
+inv = ~T; rr, cc = np.mgrid[0:h, 0:w]; X = T.c + (cc + 0.5) * T.a; Y = T.f + (rr + 0.5) * T.e
+diff = g - w_; both = np.isfinite(diff)
+def boxmask(b, pad):
+    return (X >= b[0] - pad) & (X <= b[2] + pad) & (Y >= b[1] - pad) & (Y <= b[3] + pad)
+near = np.zeros((h, w), bool)
+for d in base: near |= boxmask(d["bbox_xy"], 200.0)
+shelf = both & (w_ >= -90) & (w_ <= -60) & ~near
+q = np.percentile(diff[shelf], [25, 50, 75]) if shelf.any() else [np.nan] * 3
+floor_diff = float(np.median([5.03, 5.22, 5.35]))
+h2 = {"shelf_cells": int(shelf.sum()), "median_gmrt_minus_w00247_m": round(float(q[1]), 2), "iqr_m": round(float(q[2] - q[0]), 2),
+      "p25_m": round(float(q[0]), 2), "p75_m": round(float(q[2]), 2), "floor_difference_m": floor_diff}
+h2["status"] = ("SUPPORTED" if abs(q[1] - floor_diff) <= 1.0 and (q[2] - q[0]) < 1.5 else
+                "NOT_SUPPORTED" if abs(q[1]) < 1.5 else "UNDECIDED")
+h3 = []
+for d in base:
+    inside = both & boxmask(d["bbox_xy"], 0.0) & (w_ < d["spill_elevation_m"])
+    ring = both & boxmask(d["bbox_xy"], 200.0) & ~boxmask(d["bbox_xy"], 0.0) & (w_ >= -90) & (w_ <= -60)
+    h3.append({"w00247_max_depth_m": d["max_depth_m"], "inside_cells": int(inside.sum()), "ring_cells": int(ring.sum()),
+               "median_diff_inside_m": round(float(np.median(diff[inside])), 2) if inside.any() else None,
+               "median_diff_ring_m": round(float(np.median(diff[ring])), 2) if ring.any() else None})
+res = {"grid_cells_compared": int(both.sum()), "H2": h2, "H3": h3}
+OUT.write_text(json.dumps(res, indent=2, sort_keys=True) + "\n"); print(json.dumps(res, indent=1))

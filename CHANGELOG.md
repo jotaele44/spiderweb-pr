@@ -329,6 +329,20 @@ GitHub Release using the matching section below (T6-53).
   `tools/pr_dem_batch_runner.py` forwards the flag.
 
 ### Notes
+- GMRT's 5 m shallower reading at the W00247 depression floors is probably a
+  coarse source, not yet proven, and the 2026-12-09 GMRT result is suspended
+  provisionally as evidence against the depressions. GMRT credits no cruise
+  around the three deepest points; for the wider box it credits two
+  contributed grids (NOAA Coastal Relief at up to 122 m, and a USGS Puerto
+  Rico grid with no stated resolution). Which grid applies at each point is
+  not known, so resolution and source is UNDECIDED under the rule (first
+  written up as SUPPORTED; corrected after review). There is no shelf-wide offset
+  (median −0.96 m), and the difference sits inside the basins (1.8–3.3 m
+  against −0.8 to +1.1 m around them). The rule was committed before
+  computing, and the grid re-fetch matched the earlier file byte for byte.
+  Replication stays BLOCKED: the independent cruises are held only as raw
+  pings. Evidence is in
+  `evidence/access_points/real_survey/2026-12-15-gmrt-offset/`.
 - The W00247 flat-floor check (2026-12-15), run on the committed 8 m subsets
   with its rule declared first, finds no sign of a gridding artefact. At 8 m
   the floors are not flat, there is no spike or connected plane at the shared

@@ -1,0 +1,11 @@
+{
+  "headers": {
+    "Content-Type": "text/xml;charset=UTF-8",
+    "Date": "Tue, 15 Dec 2026 22:50:53 GMT"
+  },
+  "request_url": "https://www.gmrt.org/services/GridServer/attribution/cruises?minlongitude=-65.935078&maxlongitude=-65.929078&minlatitude=17.812426&maxlatitude=17.818426&format=geotiff&resolution=max",
+  "response_sha256": "93c953448418340dd4560888c534cb49fb45a545870b7ce819b1b6e066b56f29",
+  "response_size": 863,
+  "retrieved_utc": "2026-12-15T22:50:53.023153+00:00",
+  "status": 200
+}
