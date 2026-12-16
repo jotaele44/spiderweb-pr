@@ -1,0 +1,11 @@
+{
+  "headers": {
+    "Content-Type": "text/xml;charset=UTF-8",
+    "Date": "Wed, 16 Dec 2026 03:14:44 GMT"
+  },
+  "request_url": "https://www.gmrt.org/services/GridServer/attribution/grids?minlongitude=-65.927774&maxlongitude=-65.921774&minlatitude=17.808491&maxlatitude=17.814491&format=geotiff&resolution=max",
+  "response_sha256": "bea8b17e3e1299370550f0a229c932142a2a145e2676fd53835b23b46278d076",
+  "response_size": 1289,
+  "retrieved_utc": "2026-12-16T03:14:44.822082+00:00",
+  "status": 200
+}

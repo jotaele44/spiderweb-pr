@@ -1,0 +1,32 @@
+{
+  "question": "Does the 2015 Okeanos Explorer swath dataset EX1502L3 cross any of the three W00247 basins? Answered from held GMRT responses only; no EX1502L3 file was fetched.",
+  "held_inputs": [
+    "evidence/access_points/real_survey/2026-12-09-gmrt/gmrt_attribution_cruises.bin (box-level: credits EX1502L3, MGDS data_set_uid 26173, EM302 multibeam, geographic extent -67.849994 to -64.055757 E, 17.246475 to 19.180827 N)",
+    "evidence/access_points/real_survey/2026-12-15-gmrt-offset/attribution_cruises_point_{6p5,4p8,2p8}.bin (+/-0.003 degree around each deepest point: no cruise credited)"
+  ],
+  "basin_extents_vs_point_boxes": {
+    "2p8": "basin bbox lon -65.93477 to -65.93118, lat 17.81394 to 17.81573 lies wholly inside its point box (lon -65.935078 to -65.929078, lat 17.812426 to 17.818426)",
+    "6p5": "basin bbox lon -65.93996 to -65.92196 extends beyond its point box (lon -65.933673 to -65.927673); only the centre is covered",
+    "4p8": "basin bbox lon -65.9304 to -65.91365 extends beyond its point box (lon -65.927774 to -65.921774); only the centre is covered"
+  },
+  "finding": {
+    "2p8": "GMRT uses no EX1502L3 data anywhere in the 2.78 m basin.",
+    "6p5_and_4p8": "GMRT uses no EX1502L3 data in the centre of either basin; their outer parts are not checked.",
+    "limit": "Attribution lists the cruises GMRT uses, not every track that passed. EX1502L3 could have crossed a basin and been left out of GMRT. Its dataset extent (the whole Puerto Rico region) does not settle this."
+  },
+  "would_settle": [
+    {
+      "host": "www.gmrt.org",
+      "file": "GridServer/attribution/cruises over the bounding boxes of the 6.50 m and 4.78 m basins (2 requests)",
+      "answers": "whether GMRT uses EX1502L3 anywhere in those basins",
+      "grant": "none held"
+    },
+    {
+      "host": "www.marine-geo.org",
+      "file": "the EX1502L3 navigation/track file for data_set_uid 26173",
+      "answers": "whether the ship's swath physically crossed a basin",
+      "grant": "none held; not fetched as instructed"
+    }
+  ],
+  "answer": "No for the 2.78 m basin in GMRT's data; not established for the outer parts of the 6.50 m and 4.78 m basins."
+}
