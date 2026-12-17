@@ -102,13 +102,14 @@ const mapBox = (page) =>
     return { x: r.x, y: r.y, width: r.width, height: r.height, vw: innerWidth, vh: innerHeight }
   })
 
-// Federation GUI standard 4.1: the map fills the window under the 18px
-// classification banner, and no overlay changes its size.
+// Federation GUI standard 4.1: the map fills the whole window, with the 18px
+// classification banner and all other chrome overlaid on it, and no overlay
+// changes its size.
 async function checkSpatialFirst(page) {
   const sameBox = (a, b) => a && b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
   const before = await mapBox(page)
   const fillsViewport = Boolean(
-    before && before.x === 0 && before.y === 18 && before.width === before.vw && before.height === before.vh - 18,
+    before && before.x === 0 && before.y === 0 && before.width === before.vw && before.height === before.vh,
   )
   let unchanged = true
   // Below 768px the rail is a modal sheet and the inspector a drawer; both have

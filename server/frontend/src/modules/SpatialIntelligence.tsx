@@ -36,6 +36,9 @@ import { BUILTIN_LAYER_DEFS, addPaintLayers, groupLayers, layerDefs, removePaint
 import { LayerTree, layerStatusText, type LayerStatus } from "../spatial/layers/LayerTree";
 
 import { boundaryLines, type SceneLine, type SceneSite } from "../spatial/runtime/sceneOverlays";
+import { PinInfoPanel } from "../components/pin-info";
+import type { PinRecordOptions } from "../components/pin-info";
+import { useMapPinPanel, type PinLayer } from "../spatial/pins/useMapPinPanel";
 
 export { layerStatusText };
 export type { LayerStatus };
@@ -111,6 +114,9 @@ export function densityStatusText(enabled: boolean, state: DensityLoadState) {
 const TERRAIN_DEM_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
 const TERRAIN_SOURCE_ID = "terrain-dem";
 const TERRAIN_ATTRIBUTION = "Terrain: AWS Terrarium (Mapzen/Joerd)";
+
+/** How the pin panel titles a site: its name, then its kind. */
+const SITE_RECORD: PinRecordOptions = { titleKey: "name", subtitleKey: "kind" };
 
 const MARKER_LABELS: Record<MarkerLayerKey, string> = {
   contracts: "Contracts",
@@ -443,62 +449,6 @@ export function SpatialIntelligence({
   });
   const municipiosSourceId = municipiosViaMartin ? "mvt-municipios" : "geo-municipios";
 
-  // Map lifecycle (init/destroy/basemap-error) lives in useSpatialRuntime; this
-  // effect owns the markers, including their teardown. `mapReady` is in the
-  // deps on purpose: a 2D/3D switch swaps mapRef.current behind the same ref
-  // object, which would not re-trigger this effect on its own — markers would
-  // be missing on the rebuilt MapLibre map until some unrelated state changed,
-  // and the ones bound to the destroyed map would leak.
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady) return;
-    markersRef.current.forEach((m) => m.remove());
-    markersRef.current = [];
-    data.sites.forEach((site) => {
-      const contractTotal = data.contracts
-        .filter((c) => c.site === site.id)
-        .reduce((sum, c) => sum + c.amount, 0);
-      const anomaly = data.anomalies.find((a) => a.siteId === site.id);
-      const visible =
-        (markerLayers.sensitive && (site.sensitive ?? false)) ||
-        (markerLayers.infrastructure && !!site.infrastructure_class) ||
-        (markerLayers.contracts && contractTotal > 0) ||
-        (markerLayers.anomaly && !!anomaly);
-      if (!visible) return;
-      const el = document.createElement("button");
-      el.type = "button";
-      el.className = "map-marker";
-      const size = `${Math.max(14, Math.sqrt(contractTotal / 1_000_000) * 5)}px`;
-      Object.assign(el.style, {
-        width: size,
-        height: size,
-        borderRadius: "999px",
-        border: "2px solid var(--surface-2)",
-        background: anomaly ? "var(--alert)" : site.sensitive ? "var(--warn)" : "var(--t1)",
-        boxShadow: "0 0 0 1px var(--ink)",
-      });
-      const markerLabel = `${site.name} · ${fmtMoney(contractTotal)} · ${anomaly?.id ?? "no anomaly"}`;
-      el.title = markerLabel;
-      el.setAttribute("aria-label", markerLabel);
-      el.onclick = () => {
-        if (spatialToolActiveRef.current) return;
-        setSelection({
-          kind: anomaly && markerLayers.anomaly ? "anomaly" : "site",
-          id: anomaly && markerLayers.anomaly ? anomaly.id : site.id,
-        });
-      };
-      const marker = new maplibregl.Marker({ element: el })
-        .setLngLat([site.lng, site.lat])
-        .addTo(map);
-      markersRef.current.push(marker);
-    });
-
-    return () => {
-      markersRef.current.forEach((m) => m.remove());
-      markersRef.current = [];
-    };
-  }, [data, markerLayers, setSelection, mapRef, mapReady]);
-
   // 3D view: the Cesium runtime has no raw map to draw on, so it is handed the
   // same sites the 2D markers show (by the same marker toggles) and, while the
   // Municipios layer is on, the municipio outlines.
@@ -616,6 +566,15 @@ export function SpatialIntelligence({
     [catalogDefs, layers],
   );
   const layerGroups = useMemo(() => groupLayers(catalogDefs), [catalogDefs]);
+  // Point layers that get the pin panel: every point or mixed catalog layer
+  // switched on, by the circle layer addPaintLayers draws for it.
+  const pinLayers = useMemo<PinLayer[]>(
+    () =>
+      catalogDefs
+        .filter((def) => layers[def.id] && def.shape !== "polygon")
+        .map((def) => ({ id: `${sourceIdFor(def.id)}-circle`, title: def.title })),
+    [catalogDefs, layers],
+  );
   const toggleLayer = useCallback(
     (layerId: string) => {
       setLayers((current) => ({ ...current, [layerId]: !current[layerId] }));
@@ -856,9 +815,6 @@ export function SpatialIntelligence({
     }),
     [chromeInsets, toolInsets],
   );
-  useEffect(() => {
-    runtimeRef.current?.setInsets(insets);
-  }, [insets, runtimeRef, mapReady, activeMode]);
   const insetStyle = {
     "--map-inset-top": `${insets.top}px`,
     "--map-inset-right": `${insets.right}px`,
@@ -870,6 +826,97 @@ export function SpatialIntelligence({
 
   const flat = activeMode === "maplibre";
   const full = mode === "full";
+
+  // Pin information panel: hover a site marker or a catalog point for the
+  // preview, click it for the full panel. 2D map only, and not while hidden.
+  const { frameRef: pinFrameRef, bindMarker, panelProps: pinPanelProps, cameraInsets } = useMapPinPanel({
+    mapRef,
+    ready: mapReady && flat,
+    enabled: mapReady && flat && mode !== "hidden",
+    view: `${mode}:${activeMode}`,
+    insets,
+    pinLayers,
+    onSelect: setSelection,
+    lockedRef: spatialToolActiveRef,
+  });
+  // The camera also keeps clear of the open full panel. A layout effect, so a
+  // click that opens the panel and selects a site has its insets in place
+  // before the selection's camera move (a passive effect) runs.
+  useLayoutEffect(() => {
+    runtimeRef.current?.setInsets(cameraInsets);
+  }, [cameraInsets, runtimeRef, mapReady, activeMode]);
+
+  // Map lifecycle (init/destroy/basemap-error) lives in useSpatialRuntime; this
+  // effect owns the markers, including their teardown. `mapReady` is in the
+  // deps on purpose: a 2D/3D switch swaps mapRef.current behind the same ref
+  // object, which would not re-trigger this effect on its own — markers would
+  // be missing on the rebuilt MapLibre map until some unrelated state changed,
+  // and the ones bound to the destroyed map would leak.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    markersRef.current.forEach((m) => m.remove());
+    markersRef.current = [];
+    const unbind: (() => void)[] = [];
+    data.sites.forEach((site) => {
+      const siteContracts = data.contracts.filter((c) => c.site === site.id);
+      const contractTotal = siteContracts.reduce((sum, c) => sum + c.amount, 0);
+      const anomaly = data.anomalies.find((a) => a.siteId === site.id);
+      const visible =
+        (markerLayers.sensitive && (site.sensitive ?? false)) ||
+        (markerLayers.infrastructure && !!site.infrastructure_class) ||
+        (markerLayers.contracts && contractTotal > 0) ||
+        (markerLayers.anomaly && !!anomaly);
+      if (!visible) return;
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "map-marker";
+      const sizePx = Math.max(14, Math.sqrt(contractTotal / 1_000_000) * 5);
+      const size = `${sizePx}px`;
+      Object.assign(el.style, {
+        width: size,
+        height: size,
+        borderRadius: "999px",
+        border: "2px solid var(--surface-2)",
+        background: anomaly ? "var(--alert)" : site.sensitive ? "var(--warn)" : "var(--t1)",
+        boxShadow: "0 0 0 1px var(--ink)",
+      });
+      const markerLabel = `${site.name} · ${fmtMoney(contractTotal)} · ${anomaly?.id ?? "no anomaly"}`;
+      el.title = markerLabel;
+      el.setAttribute("aria-label", markerLabel);
+      // Hover previews the site in the pin panel; click opens it in full and
+      // selects it, so the inspector follows as it always has.
+      unbind.push(bindMarker(el, {
+        item: {
+          id: `site:${site.id}`,
+          title: site.name,
+          layer: "Site",
+          // The whole record: the site and everything the workbench ties to it.
+          properties: {
+            ...site,
+            contract_total: contractTotal,
+            contracts: siteContracts,
+            events: data.events.filter((event) => event.siteId === site.id),
+            anomalies: data.anomalies.filter((a) => a.siteId === site.id),
+          },
+          selection: anomaly && markerLayers.anomaly ? { kind: "anomaly", id: anomaly.id } : { kind: "site", id: site.id },
+          recordOptions: SITE_RECORD,
+        },
+        lngLat: [site.lng, site.lat],
+        radius: sizePx / 2,
+      }));
+      const marker = new maplibregl.Marker({ element: el })
+        .setLngLat([site.lng, site.lat])
+        .addTo(map);
+      markersRef.current.push(marker);
+    });
+
+    return () => {
+      unbind.forEach((release) => release());
+      markersRef.current.forEach((m) => m.remove());
+      markersRef.current = [];
+    };
+  }, [data, markerLayers, bindMarker, mapRef, mapReady]);
 
   const panelBody: Record<SpatialPanelId, React.ReactNode> = {
     search: flat ? <GisViewerControls {...gisViewer} /> : null,
@@ -961,8 +1008,9 @@ export function SpatialIntelligence({
 
   return (
     <div className="spatial-root" data-mode={mode}>
-      {/* The map is the backdrop: it fills the window under the workbench chrome
-          and is never resized by it. Everything else here floats on top. */}
+      {/* The map is the backdrop: it fills the whole window, beneath the
+          classification banner and the workbench chrome, and is never resized
+          by them. Everything else here floats on top. */}
       <div
         className="map-col"
         role="region"
@@ -970,6 +1018,7 @@ export function SpatialIntelligence({
         data-mode={mode}
         inert={mode === "hidden" || undefined}
         style={insetStyle}
+        ref={pinFrameRef}
       >
         <div ref={hostRef} className="map-host" />
         {flat && mapReady && imagery.dataset && imagery.compareDataset && (
@@ -1013,6 +1062,9 @@ export function SpatialIntelligence({
             <button className="linklike" onClick={() => setTilesFailed(false)} aria-label="Dismiss base map note">dismiss</button>
           </div>
         )}
+        {/* In the map's box, not MapLibre's canvas container, so it stacks
+            above the map and below every piece of chrome. */}
+        {pinPanelProps && <PinInfoPanel {...pinPanelProps} />}
       </div>
       {full && (
         <>

@@ -10,6 +10,16 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Added
+- **Pin information panel on the Spatial map.** Hovering a site marker, or a
+  point of a catalog layer that is switched on, opens a preview at once on the
+  side of the map with fewer pins, or on the other side where it would cover
+  the hovered pin. It lists every pin under the pointer (arrows
+  and a picker step between overlapping ones) and scrolls through all of the
+  pin's fields with their data types, its sources and its content previews.
+  Clicking opens the full panel and still selects the site, so the inspector
+  follows as before. 2D map only, and not while a spatial tool holds the map
+  (`server/frontend/src/spatial/pins/`; the panel is the federation's shared
+  `src/components/pin-info/`, ported to TypeScript).
 - **Infrastructure types in the producer federation schemas.** Entity types
   `infrastructure_facility` and `infrastructure_component`, and relationship
   type `located_at`, at aguayluz-pr's request. Additive: nothing emits them
@@ -304,6 +314,11 @@ GitHub Release using the matching section below (T6-53).
   +1.09 m; receipt `evidence/dem_sources/vertical_datums_2026-11-24/`.
 
 ### Changed
+- **The Spatial map covers the whole window.** The map backdrop used to start
+  below the 18 px classification banner; it now fills the window and the banner
+  is overlaid on it like the rest of the chrome. The measured top inset includes
+  the banner, so the map's controls, camera framing, rail and inspector stay
+  where they were on screen.
 - `spiderweb/access_points/products.DownloadSession` takes an opt-in
   `allow_undeclared_length`. Off by default, so a response with no declared
   length is still refused. When on, the body is streamed and aborted, the
