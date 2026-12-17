@@ -6,6 +6,7 @@ on:
       - ".github/workflows/imagery-runtime-qualification.yml"
       - "imagery/**"
       - "tests/test_imagery_server.py"
+      - "tests/test_imagery_transports.py"
       - "pyproject.toml"
       - "uv.lock"
       - "constraints-desktop.txt"
@@ -42,18 +43,19 @@ jobs:
           mkdir -p "$RUNNER_TEMP/imagery-wheels"
           python -m pip --isolated download --require-hashes --only-binary=:all: --dest "$RUNNER_TEMP/imagery-wheels" -r "$RUNNER_TEMP/imagery-requirements.txt"
           python -m pip --isolated install --no-index --find-links "$RUNNER_TEMP/imagery-wheels" --require-hashes --only-binary=:all: -r "$RUNNER_TEMP/imagery-requirements.txt"
-      - name: Exercise mocked imagery and FastMCP tool registration without skips
+      - name: Exercise mocked imagery, stdio, and loopback SSE without skips
         shell: bash
         run: |
           set -euo pipefail
-          python -m pytest tests/test_imagery_server.py -q -rs --junitxml="$RUNNER_TEMP/imagery-results.xml"
+          python -m pytest tests/test_imagery_server.py tests/test_imagery_transports.py -q -rs --junitxml="$RUNNER_TEMP/imagery-results.xml"
           python - "$RUNNER_TEMP/imagery-results.xml" <<'PY'
           import sys
           from xml.etree import ElementTree
           root = ElementTree.parse(sys.argv[1]).getroot()
           cases = list(root.iter("testcase"))
-          if not cases or not any(case.get("name") == "test_build_server_registers_three_tools" for case in cases):
-              raise SystemExit("FastMCP registration test did not run")
+          required = {"test_build_server_registers_three_tools", "test_imagery_stdio_cli", "test_imagery_loopback_sse_cli"}
+          if not required <= {case.get("name") for case in cases}:
+              raise SystemExit("FastMCP registration or transport smoke test did not run")
           if any(case.find("skipped") is not None for case in cases):
               raise SystemExit("Imagery qualification does not allow skipped tests")
           print(f"Verified {len(cases)} executed imagery tests")
