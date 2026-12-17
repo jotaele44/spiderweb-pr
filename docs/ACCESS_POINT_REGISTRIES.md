@@ -745,7 +745,9 @@ at most 5 MB), everything is frozen in
 What this does and does not settle:
 
 - **The depressions are not replicated.** An independent processed synthesis
-  covers them and shows none. [SUPPORTING]
+  covers them and shows none. [SUPPORTING] *Corrected on 2026-12-15, below: at
+  the depressions themselves GMRT credits no cruise; its values there come from
+  coarse contributed compilations, so this absence is weak evidence.*
 - GMRT is gridded at about 61 m, states no per-cell uncertainty, does not say
   which cells are soundings and which are interpolation, and states no vertical
   datum. A constant datum offset cannot make or remove a closed basin, nor
@@ -759,7 +761,7 @@ What this does and does not settle:
 
 No registry record, status or detection changed. Replication is no longer merely
 BLOCKED: the one independent processed source found does not show the
-depressions.
+depressions. *(Superseded on 2026-12-15: see the GMRT offset check below.)*
 
 **The flat-floor check (2026-12-15): no sign of a gridding artefact.** At the
 owner's request, the reading above was tested on W00247's own data. The BAG is
@@ -782,7 +784,77 @@ artefact: the floors are as densely sounded and as certain as their
 surroundings, no flat plane at the shared depth links them, and at 8 m they are
 not flat. The shared floor depth is best read as the shelf's common depth.
 [INFERENCE] The conflict with GMRT, which is about 5 m shallower at the floors,
-stays unexplained. No registry record, status or detection changed.
+is explained below. No registry record, status or detection changed.
+
+**Why GMRT reads about 5 m shallower at the floors: its sources there are 122
+to 150 m grids, which explains the smallest basin but not yet the two larger
+ones (2026-12-15, settled under the rule 2026-12-16).** The test rule was committed
+(`1946b67`) before anything was computed. Phase A used held data only; phase B
+ran under the owner's grant of 2026-12-15, for host www.gmrt.org only:
+- a re-fetch of the identical grid, byte-for-byte the same as on 2026-12-09
+  (SHA-256 `5bcf210d…f683ad9aa`);
+- four attribution requests.
+
+Clause (c) of H1 was settled on 2026-12-16 under the owner's second grant:
+three per-point grid-attribution requests to www.gmrt.org and one file from
+pubs.usgs.gov (USGS Open-File Report 2013-1125, 1,589,490 bytes, SHA-256
+`3e304f3d…6d317e`; held outside the repository, manifest committed). How the
+answers would be read was committed first (`d34430d`), without changing the
+rule's thresholds.
+
+Evidence is in `evidence/access_points/real_survey/2026-12-15-gmrt-offset/` and
+`evidence/access_points/real_survey/2026-12-16-h1-provenance/`.
+
+| Hypothesis | Evidence | Status |
+|---|---|---|
+| H1 Resolution and source | GMRT credits **no cruise** in a ±0.003° box around any of the three deepest points. At the 6.50 m point it credits only "Puerto Rico Coastal Relief (NOAA)", maximum resolution 122.30 m. At the 4.78 m and 2.78 m points it credits that grid and "Puerto Rico (USGS)". The USGS report describes that grid as multibeam from eight surveys (2002 to 2013, gaps interpolated) published as **150 m** gridded bathymetry. Every grid GMRT uses at the points is therefore 122 m or coarser, so clause (c) is met. Averaging W00247 over blocks of up to 256 m still leaves it 2.9 to 3.6 m deeper than GMRT, so clause (b) fails and clause (c) decides (`h1_settle_result.json`). At 122 to 150 m the 2.78 m basin spans 2 to 3 cells and cannot be resolved; the 6.50 m and 4.78 m basins span 30 to 45 cells, 6 to 7.5 across, and could be (`h1_review_qualification.json`) | SUPPORTED under the rule; explains the 2.78 m basin, not by itself the two larger ones |
+| H2 Uniform offset | GMRT minus W00247 over 2,347 shelf cells away from the basins: median −0.96 m, interquartile range 13.8 m. There is no shelf-wide offset of about 5 m | NOT SUPPORTED |
+| H3 Different survey or epoch | GMRT is 1.8, 3.2 and 3.3 m shallower than W00247 inside the three basin outlines, against −0.8, 0.0 and +1.1 m in a 200 m ring around each. The difference sits on the basins, as a coarse source that never resolved them would produce. A 3 to 5 m change of the seabed itself cannot be excluded without a third survey | Not separable; real change judged unlikely |
+
+What this changes:
+- **The GMRT comparison of 2026-12-09 is withdrawn for the 2.78 m basin and
+  stays suspended for the 6.50 m and 4.78 m basins.** A 122 to 150 m grid
+  cannot resolve the 2.78 m basin. It could resolve the two larger ones by
+  the rule's own clause (a) test, and averaging W00247 to 256 m still leaves
+  their floors 3.5 m deeper than GMRT, so grid spacing alone does not explain
+  why GMRT misses them. GMRT's reading counts against them only if the
+  soundings behind its grids there were dense enough to see them; that is not
+  checked. This departs from the reading committed before the fetches, which
+  said "withdrawn" on the stated ground that GMRT could not have shown the
+  basins; an automated review showed that ground fails for the two larger
+  ones. No depression is confirmed or refuted by an independent
+  high-resolution source. Replication stays BLOCKED for the original reason:
+  the independent cruises that cross the depressions are held only as raw
+  pings.
+- The USGS grid includes RB0604 (2006-008-FA) among its eight surveys. Nothing
+  fetched shows RB0604 supplying the cells at the points, so the rule's
+  NOT SUPPORTED clause does not apply. Even if it did, GMRT would see that
+  survey only at 150 m.
+- History: the first write-up (`21068f2`) called H1 SUPPORTED by reading the
+  absence of a credited cruise as the absence of high-resolution data. An
+  automated review pointed this out, and the verdict was UNDECIDED until the
+  sources were identified. The 2026-12-15 text said a USGS grid of
+  "multibeam data" would reinstate the comparison; the reading committed
+  before the 2026-12-16 fetches made that precise as multibeam at 64 m or
+  finer, matching the rule's resolution test.
+- EX1502L3 (2015) and the basins, from held GMRT responses only: GMRT uses no
+  EX1502L3 data anywhere in the 2.78 m basin, which lies wholly inside its
+  point box, nor in the centres of the other two. The outer parts of the
+  6.50 m and 4.78 m basins are not checked, and attribution lists only the
+  cruises GMRT uses, not every track that passed (`ex1502l3_check.json`).
+- Not checked:
+  - which of the two grids GMRT uses at the 4.78 m and 2.78 m points (both
+    are 122 m or coarser, so the verdict does not depend on it);
+  - whether GMRT ingested the USGS grid at its published 150 m or at a finer
+    cell size that GMRT does not state;
+  - the USGS source-polygon layer (PRBathSource), which names the survey
+    behind each cell and so shows whether the USGS grid has its own soundings
+    at the points or interpolated gap fill;
+  - the date and spacing of the hydrographic soundings behind NOAA's Coastal
+    Relief values at the points;
+  - whether RB0604's or EX1502L3's swaths physically crossed the basins.
+
+No registry record, status or detection changed.
 
 ## Reference maps and the comparison with them
 

@@ -216,7 +216,7 @@ def test_tile_config_geoids_match_the_catalog(catalog: dict) -> None:
 
 
 def test_geoid_statements_receipt_names_one_geoid_per_survey() -> None:
-    receipt = REPO_ROOT / "evidence" / "dem_sources" / "3dep_vertical_realization_2026-11-26"
+    receipt = REPO_ROOT / "evidence" / "dem_sources" / "3dep_vertical_realization_2026-12-15"
     stated = json.loads((receipt / "geoid_statements.json").read_text())
     assert stated["surveys"]["2018"]["geoid_models"] == ["GEOID12B"]
     assert stated["surveys"]["d24"]["geoid_models"] == ["GEOID18"]

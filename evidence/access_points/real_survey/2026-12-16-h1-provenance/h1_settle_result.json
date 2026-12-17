@@ -1,0 +1,56 @@
+{
+  "H1_status": "SUPPORTED",
+  "clause_c": [
+    "not_covered"
+  ],
+  "comparison_2026_12_09": "withdrawn",
+  "points": {
+    "2p8": {
+      "grid_at_point": "unknown (two credited)",
+      "grids_credited": [
+        {
+          "cell_m": 150.0,
+          "cell_stated_by": "USGS OFR 2013-1125, Data Catalog (layer prbathofr150) and Abstract",
+          "name": "Puerto Rico (USGS)"
+        },
+        {
+          "cell_m": 122.3,
+          "cell_stated_by": "GMRT max_resolution_meters",
+          "name": "Puerto Rico Coastal Relief (NOAA)"
+        }
+      ],
+      "reading": "not_covered",
+      "w00247_max_depth_m": 2.78
+    },
+    "4p8": {
+      "grid_at_point": "unknown (two credited)",
+      "grids_credited": [
+        {
+          "cell_m": 150.0,
+          "cell_stated_by": "USGS OFR 2013-1125, Data Catalog (layer prbathofr150) and Abstract",
+          "name": "Puerto Rico (USGS)"
+        },
+        {
+          "cell_m": 122.3,
+          "cell_stated_by": "GMRT max_resolution_meters",
+          "name": "Puerto Rico Coastal Relief (NOAA)"
+        }
+      ],
+      "reading": "not_covered",
+      "w00247_max_depth_m": 4.782
+    },
+    "6p5": {
+      "grid_at_point": "Puerto Rico Coastal Relief (NOAA)",
+      "grids_credited": [
+        {
+          "cell_m": 122.3,
+          "cell_stated_by": "GMRT max_resolution_meters",
+          "name": "Puerto Rico Coastal Relief (NOAA)"
+        }
+      ],
+      "reading": "not_covered",
+      "w00247_max_depth_m": 6.499
+    }
+  },
+  "usgs_grid_includes_rb0604": true
+}

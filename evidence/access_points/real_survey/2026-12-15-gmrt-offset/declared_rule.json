@@ -1,0 +1,37 @@
+{
+  "schema": "gmrt_offset_rule/1.0",
+  "declared_utc": "2026-12-15, committed before any statistic below was computed",
+  "question": "Why does GMRT 4.5.1 read about 5 m shallower than W00247 at the three depression floors (-73.1 to -73.3 m against -78.3 to -78.5 m) while the rims roughly agree?",
+  "inputs_held": [
+    "evidence/access_points/real_survey/2026-11-18-offshore/seabed_report.json (three W00247 detections)",
+    "evidence/access_points/real_survey/2026-11-19-offshore-8m/subsets/grid_8m.tif (W00247 8 m elevation and uncertainty)",
+    "evidence/access_points/real_survey/2026-12-09-gmrt/gmrt_attribution_cruises.bin (GMRT box-level cruises)",
+    "evidence/access_points/real_survey/2026-12-09-gmrt/gmrt_comparison.json (GMRT at the three deepest points and box edges)"
+  ],
+  "inputs_needing_a_grant": [
+    "the GMRT grid itself (re-fetch of the identical file; SHA-256 must equal the held manifest's)",
+    "GridServer/attribution/grids for the box, and attribution/cruises around each deepest point"
+  ],
+  "hypotheses": {
+    "H1_resolution": {
+      "a": "Basin resolvability at GMRT's 61.15 m: area >= 4 cells (14,957 m2) and equivalent diameter >= 3 cells (183.45 m).",
+      "b": "Block-mean W00247's 8 m grid to 61.15 m (8x8 blocks of 8 m, 64 m), 128 m and 256 m. At each W00247 deepest point read the block value. Report the smallest block size at which all three values are within 1 m of GMRT's value at that point.",
+      "c": "Phase B: the GMRT source credited around each deepest point.",
+      "SUPPORTED": "(b) reaches within 1 m at a block size of 128 m or less, or (c) shows the points are not covered by a high-resolution swath",
+      "NOT_SUPPORTED": "(b) leaves the 64 m block values more than 3 m deeper than GMRT at two or more points and (c) shows RB0604 covering them",
+      "UNDECIDED": "anything else, including (c) not yet checked"
+    },
+    "H2_uniform_offset": {
+      "test": "Phase B: GMRT minus W00247 on a common 61.15 m grid over shelf cells (W00247 between -90 and -60 m), outside the three basin boxes widened by 200 m. Median and interquartile range.",
+      "SUPPORTED": "median within 1 m of the floor difference (about +5 m) and IQR under 1.5 m",
+      "NOT_SUPPORTED": "absolute shelf median under 1.5 m",
+      "UNDECIDED": "anything else",
+      "preliminary_held": "The three box-edge medians against the W00247 spill elevations in gmrt_comparison.json, reported as PRELIMINARY only; they do not decide H2."
+    },
+    "H3_different_survey_or_epoch": {
+      "test": "Phase B: median GMRT minus W00247 inside the W00247 basin outlines (cells below spill) against a 200 m ring around each.",
+      "reading": "A difference confined to the basin outlines fits either real seabed change between 2006 (RB0604) and 2013 (W00247) or an error in one survey; the two cannot be separated without a third epoch, so confidence in either is capped at 50 percent."
+    }
+  },
+  "reporting": "A confidence percentage for each hypothesis, what remains unexplained, and what could not be checked."
+}

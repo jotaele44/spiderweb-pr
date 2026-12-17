@@ -150,7 +150,7 @@ checks that each observation still holds; when one is fixed, mark the conflict
 | `ncei_dataset_ids` | The YAML and CSV name 8 of their 9 shared products differently; only san_juan_19_prvd02_2015 matches. |
 | `ncei_usvi_csv_only` | The St Croix and St Thomas/St John DEMs are in the CSV but not in the YAML manifest. |
 | `cudem_m9525_tile_count` | The YAML says CUDEM m9525 has 25 tiles. TheHub's reader (thehub-pr docs/federation/DIGITAL_TWIN_V1.md) copied urllist9525.txt verbatim and found 26. |
-| `3dep_vertical_datum_label` | The ScienceBase abstract of every 3DEP 1 m tile used in the lidar comparison (2018 projects A, D, E, F, H, and D24) and the 2018 ground control report say the heights are referenced to NAVD88, which is not realized in Puerto Rico. The surveys' project metadata says PRVD02: the 2018 vendor metadata 'PRVD02 (GEOID12B)', the D24 LPC reports 'PRVD02 height - Geoid18'. The heights agree: 2018 lidar minus CUDEM 1/9" (PRVD02) on low slopes has medians -0.015 to +0.062 m at all eight sites, and D24 meets its PRVD02 checkpoints (median -0.006 m). The catalog records PRVD02 with each survey's geoid and keeps the NAVD88 wording in vertical_datum_as_stated. |
+| `3dep_vertical_datum_label` | The ScienceBase abstract of every 3DEP 1 m tile used in the lidar comparison (2018 projects A, D, E, F, H, and D24) and the 2018 ground control report say the heights are referenced to NAVD88, which is not realized in Puerto Rico. The surveys' project metadata says PRVD02: the 2018 vendor metadata 'PRVD02 (GEOID12B)', the D24 LPC reports 'PRVD02 height - Geoid18'. The heights agree: 2018 lidar minus CUDEM 1/9" (PRVD02) on low slopes has medians -0.015 to +0.062 m at all eight sites, and D24 meets its PRVD02 checkpoints (median -0.011 m). The catalog records PRVD02 with each survey's geoid and keeps the NAVD88 wording in vertical_datum_as_stated. |
 
 ## Merge policy and independence
 
@@ -293,7 +293,7 @@ Every gridded DEM was compared against the 2018 3DEP 1 m bare-earth lidar at eig
 sites chosen for terrain variety (2026-11-26; method, per-site and per-slope tables
 in [`dem_lidar_comparison.md`](dem_lidar_comparison.md); receipts
 `evidence/dem_sources/lidar_comparison_2026-11-26/` and
-`evidence/dem_sources/3dep_vertical_realization_2026-11-26/`). Differences are DEM minus
+`evidence/dem_sources/3dep_vertical_realization_2026-12-15/`). Differences are DEM minus
 lidar, with the lidar moved to each DEM's vertical datum through its own survey's geoid:
 
 | DEM | Platform | Samples | Median | NMAD | Within 5 m |
@@ -316,13 +316,13 @@ names no source surveys).
 metadata says PRVD02, reached through GEOID12B (2018) and GEOID18 (D24). The heights
 agree: against CUDEM (PRVD02) the 2018 lidar is within -0.015 to +0.062 m (median, low
 slopes) at all eight sites, and D24 meets USGS's 91 PRVD02 checkpoints (median
--0.006 m). The catalog records PRVD02 with each geoid; conflict
+-0.011 m). The catalog records PRVD02 with each geoid; conflict
 `3dep_vertical_datum_label` keeps the NAVD88 wording on record. D24 reads 0.14 m below
 2018 as published and 0.15 m below on one geoid; the geoid change sets the pattern
-between sites, and about 3 cm of the rest is a 2018 bias at the checkpoints.
+between sites, and about 2 cm of the rest is a 2018 bias at the checkpoints.
 At 39 NGS leveled bench marks at six of the sites, which neither survey supplied, D24
-reads -0.001 m and 2018 +0.069 m on a GEOID18 basis (medians): there the 2018 offset is
-about 7 cm.
+reads -0.019 m and 2018 +0.058 m on a GEOID18 basis (medians): there the 2018 offset is
+about 6 cm.
 The two surveys are kept as separate layers of one PRVD02 group.
 
 ## Landsat terrain correction: a geolocation dependency

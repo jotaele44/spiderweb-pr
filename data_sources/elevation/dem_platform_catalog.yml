@@ -435,16 +435,16 @@
           {
             "source": "D24 NVA checkpoints (USGS, PRVD02 through GEOID18) sampled in both DEMs",
             "location": "checkpoints.json summary",
-            "statement": "91 NVA checkpoints: D24 minus checkpoint median -0.006 m (RMSE 0.049 m); 2018 minus checkpoint on a GEOID18 basis median +0.029 m."
+            "statement": "91 NVA checkpoints: D24 minus checkpoint median -0.011 m (RMSE 0.044 m; USGS reports NVA RMSEz 4.50 cm); 2018 minus checkpoint on a GEOID18 basis median +0.022 m."
           },
           {
-            "source": "NGS Data Explorer leveled PRVD02 bench mark heights (vertSource ADJUSTED) in the eight comparison site boxes, sampled in both DEMs (evidence/dem_sources/ngs_benchmarks_2026-12-03/benchmarks.json, read 2026-12-03)",
+            "source": "NGS Data Explorer leveled PRVD02 bench mark heights (vertSource ADJUSTED) in the eight comparison site boxes, sampled in both DEMs (evidence/dem_sources/ngs_benchmarks_2026-12-15/benchmarks.json, read 2026-12-15)",
             "location": "benchmarks.json summary.ground",
-            "statement": "39 ground-level marks at six sites: D24 minus benchmark median -0.001 m (NMAD 0.142 m); 2018 minus benchmark median +0.067 m as published, +0.069 m on a GEOID18 basis (NMAD 0.18 m)."
+            "statement": "39 ground-level marks at six sites: D24 minus benchmark median -0.019 m (NMAD 0.105 m); 2018 minus benchmark median +0.044 m as published, +0.058 m on a GEOID18 basis (NMAD 0.14 m)."
           }
         ],
         "receipt": "evidence/dem_sources/lidar_comparison_2026-11-26/comparison.json",
-        "checked": "2026-11-26"
+        "checked": "2026-12-15"
       }
     },
     {
@@ -461,7 +461,7 @@
         "USGS The National Map (prd-tnm S3)"
       ],
       "platform_status": "verified",
-      "notes": "No lidar collection project is registered for D24, so its root is the TNM item itself.",
+      "notes": "No lidar collection project is registered for D24, so its root is the TNM item itself. Against the 2016 and 2018 surveys over 3,136 flat open tiles, D24 steps 2-3 cm at the seam of its work units 4 and 6 (EPSG:6566 x = 199,000 m) and reads about 0.11 m per 100 km higher to the north; a tilt shared by both older surveys would look the same (receipt evidence/dem_sources/lidar_2016_place_pattern_2026-12-15/).",
       "source_id": "usgs_3dep_1m_pr_puertoricousvi_d24",
       "name": "USGS 3DEP 1 m DEM, PR_PuertoRicoUSVI_D24",
       "platform_class": "airborne",
@@ -529,16 +529,16 @@
           {
             "source": "D24 NVA checkpoints (USGS, PRVD02 through GEOID18) sampled in both DEMs",
             "location": "checkpoints.json summary",
-            "statement": "91 NVA checkpoints: D24 minus checkpoint median -0.006 m (RMSE 0.049 m); 2018 minus checkpoint on a GEOID18 basis median +0.029 m."
+            "statement": "91 NVA checkpoints: D24 minus checkpoint median -0.011 m (RMSE 0.044 m; USGS reports NVA RMSEz 4.50 cm); 2018 minus checkpoint on a GEOID18 basis median +0.022 m."
           },
           {
-            "source": "NGS Data Explorer leveled PRVD02 bench mark heights (vertSource ADJUSTED) in the eight comparison site boxes, sampled in both DEMs (evidence/dem_sources/ngs_benchmarks_2026-12-03/benchmarks.json, read 2026-12-03)",
+            "source": "NGS Data Explorer leveled PRVD02 bench mark heights (vertSource ADJUSTED) in the eight comparison site boxes, sampled in both DEMs (evidence/dem_sources/ngs_benchmarks_2026-12-15/benchmarks.json, read 2026-12-15)",
             "location": "benchmarks.json summary.ground",
-            "statement": "39 ground-level marks at six sites: D24 minus benchmark median -0.001 m (NMAD 0.142 m); 2018 minus benchmark median +0.067 m as published, +0.069 m on a GEOID18 basis (NMAD 0.18 m)."
+            "statement": "39 ground-level marks at six sites: D24 minus benchmark median -0.019 m (NMAD 0.105 m); 2018 minus benchmark median +0.044 m as published, +0.058 m on a GEOID18 basis (NMAD 0.14 m)."
           }
         ],
-        "receipt": "evidence/dem_sources/3dep_vertical_realization_2026-11-26/checkpoints.json",
-        "checked": "2026-11-26"
+        "receipt": "evidence/dem_sources/3dep_vertical_realization_2026-12-15/checkpoints.json",
+        "checked": "2026-12-15"
       }
     },
     {
@@ -667,7 +667,7 @@
         "NOAA Digital Coast (dataset 8630, point cloud re-referenced to PRVD02 via GEOID18)"
       ],
       "platform_status": "verified",
-      "notes": "USGS project PR_PuertoRico_2015, NOAA InPort 54852 (\"2015-2017 USGS Puerto Rico Lidar\"), NOAA Digital Coast 8630. The vendor (Leading Edge Geomatics) states two campaigns, 2016-01-26 to 2016-05-15 and 2016-12-08 to 2017-03-16; the elevation inventory and InPort give a start of 2015-09-19. The point GPS times settle it: ground points in 320 western tiles (zones 19QFA, 19QFV, 19QGA, 19QGV) were flown on 2015-09-19, 2015-09-27 and 2015-10-04, before the first campaign, in both the USGS and the NOAA copy (scripts/attribute_lidar_2016_offsets.py, receipt evidence/dem_sources/lidar_2016_flight_lines_2026-12-13/), so the window starts on 2015-09-19. NOAA's bulk LAZ copy is re-referenced to PRVD02 through GEOID18 (InPort: \"the vertical datum (hence elevations) of the files here are different than described in this document\"); the USGS deliverables stay PRVD02 through GEOID12B.",
+      "notes": "USGS project PR_PuertoRico_2015, NOAA InPort 54852 (\"2015-2017 USGS Puerto Rico Lidar\"), NOAA Digital Coast 8630. The vendor (Leading Edge Geomatics) states two campaigns, 2016-01-26 to 2016-05-15 and 2016-12-08 to 2017-03-16; the elevation inventory and InPort give a start of 2015-09-19. The point GPS times settle it: ground points in 320 western tiles (zones 19QFA, 19QFV, 19QGA, 19QGV) were flown on 2015-09-19, 2015-09-27 and 2015-10-04, before the first campaign, in both the USGS and the NOAA copy (scripts/attribute_lidar_2016_offsets.py, receipt evidence/dem_sources/lidar_2016_flight_lines_2026-12-13/), so the window starts on 2015-09-19. NOAA's bulk LAZ copy is re-referenced to PRVD02 through GEOID18 (InPort: \"the vertical datum (hence elevations) of the files here are different than described in this document\"); the USGS deliverables stay PRVD02 through GEOID12B. Its offset from the 2018 lidar follows place, and about three quarters of that place pattern is 2016's own: with D24 as a third survey, the three-cornered hat over 3,136 flat open tiles gives 2016 a tile-to-tile spread of 0.075 m against 0.040 m for 2018 and 0.043 m for D24, and at 87 D24 checkpoints 2016's own error follows the pattern (Spearman +0.61) while 2018's hardly does (+0.12). GNSS excludes ground motion between the surveys at the stations (scripts/trace_lidar_2016_place_pattern.py, receipt evidence/dem_sources/lidar_2016_place_pattern_2026-12-15/). Vertical control: the public records reproduce Dewberry's DEM test exactly (126 NVA checkpoints, Table 14), and at 2016's own checkpoints the 2016 - 2018 tile pattern is 2016's error (Spearman +0.73) while 2016 reads -0.026 m and 2018 +0.046 m against them. The control records that would show the mechanism (Appendix B, the 82 calibration points, the vendor's 837 GPS check points and adjustment report) are not public (scripts/check_lidar_2016_control.py, receipt evidence/dem_sources/lidar_2016_control_2026-12-15/).",
       "source_id": "pr_commonwealth_lidar_2016",
       "name": "2016 Commonwealth of Puerto Rico Project Lidar",
       "platform_class": "airborne",
@@ -787,8 +787,8 @@
             "statement": "Final Vertical elevations are referenced to NAVD88 in meters using Geoid model 2012B (Geoid12B)."
           }
         ],
-        "receipt": "evidence/dem_sources/3dep_vertical_realization_2026-11-26/geoid_statements.json",
-        "checked": "2026-11-26"
+        "receipt": "evidence/dem_sources/3dep_vertical_realization_2026-12-15/geoid_statements.json",
+        "checked": "2026-12-15"
       }
     },
     {
@@ -2044,7 +2044,7 @@
     {
       "conflict_id": "3dep_vertical_datum_label",
       "status": "open",
-      "description": "The ScienceBase abstract of every 3DEP 1 m tile used in the lidar comparison (2018 projects A, D, E, F, H, and D24) and the 2018 ground control report say the heights are referenced to NAVD88, which is not realized in Puerto Rico. The surveys' project metadata says PRVD02: the 2018 vendor metadata 'PRVD02 (GEOID12B)', the D24 LPC reports 'PRVD02 height - Geoid18'. The heights agree: 2018 lidar minus CUDEM 1/9\" (PRVD02) on low slopes has medians -0.015 to +0.062 m at all eight sites, and D24 meets its PRVD02 checkpoints (median -0.006 m). The catalog records PRVD02 with each survey's geoid and keeps the NAVD88 wording in vertical_datum_as_stated.",
+      "description": "The ScienceBase abstract of every 3DEP 1 m tile used in the lidar comparison (2018 projects A, D, E, F, H, and D24) and the 2018 ground control report say the heights are referenced to NAVD88, which is not realized in Puerto Rico. The surveys' project metadata says PRVD02: the 2018 vendor metadata 'PRVD02 (GEOID12B)', the D24 LPC reports 'PRVD02 height - Geoid18'. The heights agree: 2018 lidar minus CUDEM 1/9\" (PRVD02) on low slopes has medians -0.015 to +0.062 m at all eight sites, and D24 meets its PRVD02 checkpoints (median -0.011 m). The catalog records PRVD02 with each survey's geoid and keeps the NAVD88 wording in vertical_datum_as_stated.",
       "observations": [
         {
           "path": "data_sources/elevation/lidar_comparison_tiles.json",

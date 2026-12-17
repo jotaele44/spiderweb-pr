@@ -1,0 +1,25 @@
+{
+  "purpose": "Settle clause (c) of H1 in evidence/access_points/real_survey/2026-12-15-gmrt-offset/declared_rule.json. That rule and its thresholds are unchanged; this file fixes, before any fetch, how the new responses will be read.",
+  "fetches": {
+    "grant": "owner, relayed 2026-12-16 via the session handoff queue: these fetches only",
+    "metadata": "www.gmrt.org GridServer/attribution/grids, one +/-0.003 degree box around each W00247 deepest point, the same boxes as the 2026-12-15 cruise requests: 3 requests",
+    "product": "pubs.usgs.gov /of/2013/1125/pdf/ofr2013-1125.pdf: 1 file, byte ceiling 25,000,000; refused rather than read if larger"
+  },
+  "reading": {
+    "grid_at_point": "If a point's box credits one contributed grid, that grid supplies GMRT's values there. If it credits both, which one applies stays unknown.",
+    "covered_by_high_resolution_swath": "A grid that applies at the point is built there from multibeam swath data at a cell size of 64 m or finer, as its documentation states for this area.",
+    "not_covered": "Every grid that applies at the point has a stated cell size of 122 m or coarser, or is built there from non-swath soundings (single-beam, lead-line, digitised charts) or interpolation, as its documentation states.",
+    "unstated": "If the documentation does not state the cell size or the source data for this area, clause (c) stays not established at that point."
+  },
+  "verdict_mapping": {
+    "SUPPORTED": "all three points not_covered (clause b already failed, so c alone decides)",
+    "NOT_SUPPORTED": "the rule's own clause: RB0604 shown covering the points",
+    "UNDECIDED": "anything else, including a covering swath that is not RB0604"
+  },
+  "consequence_for_2026_12_09_comparison": {
+    "withdrawn": "all three points not_covered: GMRT could not have shown the basins",
+    "reinstated": "any point covered_by_high_resolution_swath: GMRT's shallower reading there counts against that depression",
+    "stays_suspended": "otherwise"
+  },
+  "ex1502l3_question": "Whether EX1502L3 crosses a basin is read from held GMRT cruise-attribution responses only; no EX1502L3 file is fetched. The 2026-12-15 per-point boxes (+/-0.003 degree) contain the whole 2.78 m basin but only the centres of the 6.50 m and 4.78 m basins."
+}

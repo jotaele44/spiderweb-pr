@@ -1,0 +1,2147 @@
+{
+ "generated": "2026-12-15",
+ "question": "Whose is the place pattern of the 2016 - 2018 lidar offset: 2016's, 2018's, or the ground's?",
+ "inputs": {
+  "lidar2016_minus_2018": "evidence/dem_sources/lidar_2016_flight_lines_2026-12-13/tiles.json kept_median_m: 2016 ground points minus the 2018 DEM, tiles with at least 500 kept points",
+  "cells_2016_minus_2018": "outputs/lidar_2016_flight_lines_noaa/tiles (100 m cell medians of each flight-line segment)",
+  "dem_2018": [
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_A_2018/TIFF/",
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_B_2018/TIFF/",
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_C_2018/TIFF/",
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_D_2018/TIFF/",
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_E_2018/TIFF/",
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_F_2018/TIFF/",
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_G_2018/TIFF/",
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PRVI_H_2018/TIFF/"
+  ],
+  "dem_d24": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/PR_PuertoRicoUSVI_D24/TIFF/",
+  "d24_parts": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRicoUSVI_D24/PR_PuertoRicoUSVI_{part}_D24/spatial_metadata/USGS/USGS_PR_PuertoRicoUSVI_{part}_D24_WUBoundary.gpkg",
+  "gnss": [
+   "https://geodesy.unr.edu/NGLStationPages/llh.out",
+   "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/{station}.tenv3"
+  ],
+  "checkpoints": [
+   "evidence/dem_sources/lidar_2016_vs_2018_2026-12-15/comparison.json",
+   "evidence/dem_sources/3dep_vertical_realization_2026-12-15/checkpoints.json"
+  ],
+  "acquisition_windows": {
+   "2016": {
+    "start": "2015-09-19",
+    "end": "2017-03-16"
+   },
+   "2018": {
+    "start": "2018-04-17",
+    "end": "2019-04-19"
+   },
+   "d24": {
+    "start": "2023-12-27",
+    "end": "2025-03-20"
+   }
+  }
+ },
+ "method": {
+  "mask": "2018 Horn slope under 2 degrees; ESA WorldCover 2021 open (30, 40, 60) or built-up (50), eroded by one 10 m cell; 2018 and D24 valid",
+  "difference": "D24 - (2018 + GEOID12B - GEOID18): both on a GEOID18 basis",
+  "grids": "2018 and D24 read in the same windows of their shared 1 m UTM grid; no resampling",
+  "zone": "each 2016 square in the zone its name carries; the other zone when that gives under 500 pixels",
+  "tiles": "2016 squares with at least 500 pixels; cells are 100 m EPSG:6566 cells with at least 30 pixels (and the 2016 - 2018 cell at least 30 points per segment)",
+  "outliers": "pair statistics use tiles (cells) within 5 NMAD of the median on both differences",
+  "three_cornered_hat": "survey_std_m from the three pairwise differences: var(2018) = cov(2016 - 2018, D24 - 2018), var(2016) = var(2016 - 2018) - cov, var(D24) = var(D24 - 2018) - cov; a negative variance is shown with a minus sign",
+  "share_2018": "cov / var(2016 - 2018): the share of the 2016 - 2018 tile variance that recurs in D24 - 2018"
+ },
+ "coverage": {
+  "tiles_2016": 3137,
+  "read": 3137,
+  "missing": [],
+  "under_min_pixels": [
+   "20QKF85505550"
+  ],
+  "paired": 3136,
+  "zone_fallback": 0,
+  "shared_cells": 207769
+ },
+ "pairs": {
+  "tiles": {
+   "n": 3083,
+   "spearman": 0.337,
+   "pearson": 0.322,
+   "r2": 0.104,
+   "share_2018": 0.223,
+   "slope_2016_minus_2018_on_d24_minus_2018": 0.464,
+   "std_m": {
+    "2016_minus_2018": 0.085,
+    "d24_minus_2018": 0.059,
+    "2016_minus_d24": 0.087
+   },
+   "nmad_m": {
+    "2016_minus_2018": 0.085,
+    "d24_minus_2018": 0.049,
+    "2016_minus_d24": 0.085
+   },
+   "median_m": {
+    "2016_minus_2018": -0.062,
+    "d24_minus_2018": -0.039,
+    "2016_minus_d24": -0.029
+   },
+   "survey_std_m": {
+    "2016": 0.075,
+    "2018": 0.04,
+    "d24": 0.043
+   },
+   "left_out": 53,
+   "ci95": {
+    "spearman": [
+     0.305,
+     0.368
+    ],
+    "r2": [
+     0.083,
+     0.126
+    ],
+    "share_2018": [
+     0.197,
+     0.249
+    ]
+   },
+   "resamples": 2000,
+   "seed": 20161
+  },
+  "tiles_on_shared_cells": {
+   "n": 2992,
+   "spearman": 0.343,
+   "pearson": 0.333,
+   "r2": 0.111,
+   "share_2018": 0.231,
+   "slope_2016_minus_2018_on_d24_minus_2018": 0.479,
+   "std_m": {
+    "2016_minus_2018": 0.085,
+    "d24_minus_2018": 0.059,
+    "2016_minus_d24": 0.086
+   },
+   "nmad_m": {
+    "2016_minus_2018": 0.082,
+    "d24_minus_2018": 0.047,
+    "2016_minus_d24": 0.083
+   },
+   "median_m": {
+    "2016_minus_2018": -0.061,
+    "d24_minus_2018": -0.039,
+    "2016_minus_d24": -0.028
+   },
+   "survey_std_m": {
+    "2016": 0.074,
+    "2018": 0.041,
+    "d24": 0.043
+   },
+   "left_out": 48,
+   "ci95": {
+    "spearman": [
+     0.31,
+     0.374
+    ],
+    "r2": [
+     0.09,
+     0.133
+    ],
+    "share_2018": [
+     0.205,
+     0.257
+    ]
+   },
+   "resamples": 2000,
+   "seed": 20161
+  },
+  "cells": {
+   "n": 199081,
+   "spearman": 0.338,
+   "pearson": 0.308,
+   "r2": 0.095,
+   "share_2018": 0.267,
+   "slope_2016_minus_2018_on_d24_minus_2018": 0.354,
+   "std_m": {
+    "2016_minus_2018": 0.101,
+    "d24_minus_2018": 0.088,
+    "2016_minus_d24": 0.112
+   },
+   "nmad_m": {
+    "2016_minus_2018": 0.088,
+    "d24_minus_2018": 0.068,
+    "2016_minus_d24": 0.09
+   },
+   "median_m": {
+    "2016_minus_2018": -0.059,
+    "d24_minus_2018": -0.04,
+    "2016_minus_d24": -0.026
+   },
+   "survey_std_m": {
+    "2016": 0.087,
+    "2018": 0.052,
+    "d24": 0.071
+   },
+   "left_out": 8688
+  }
+ },
+ "verdict": {
+  "label": "mixed",
+  "checks": {
+   "2018": {
+    "share_2018": 0.223,
+    "r2": 0.104,
+    "nmad_ratio_2016_minus_d24": 1.0
+   },
+   "2016": {
+    "spearman": 0.337,
+    "nmad_ratio_d24_minus_2018": 0.576
+   },
+   "ground motion": {
+    "spearman": 0.337
+   }
+  },
+  "rule": {
+   "2018": {
+    "min_share": 0.5,
+    "min_r2": 0.5,
+    "max_nmad_ratio_2016_minus_d24": 0.5
+   },
+   "2016": {
+    "max_abs_spearman": 0.2,
+    "max_nmad_ratio_d24_minus_2018": 0.5
+   },
+   "ground motion": {
+    "max_spearman": -0.3
+   }
+  }
+ },
+ "verdict_on_shared_cells": {
+  "label": "mixed",
+  "checks": {
+   "2018": {
+    "share_2018": 0.231,
+    "r2": 0.111,
+    "nmad_ratio_2016_minus_d24": 1.012
+   },
+   "2016": {
+    "spearman": 0.343,
+    "nmad_ratio_d24_minus_2018": 0.573
+   },
+   "ground motion": {
+    "spearman": 0.343
+   }
+  },
+  "rule": {
+   "2018": {
+    "min_share": 0.5,
+    "min_r2": 0.5,
+    "max_nmad_ratio_2016_minus_d24": 0.5
+   },
+   "2016": {
+    "max_abs_spearman": 0.2,
+    "max_nmad_ratio_d24_minus_2018": 0.5
+   },
+   "ground motion": {
+    "max_spearman": -0.3
+   }
+  }
+ },
+ "spread": {
+  "lidar2016_minus_2018_m": {
+   "nmad_m": 0.085,
+   "offset_by_distance": [
+    {
+     "km": [
+      0,
+      2
+     ],
+     "pairs": 6551,
+     "median_abs_diff_m": 0.027,
+     "p90_abs_diff_m": 0.092
+    },
+    {
+     "km": [
+      2,
+      4
+     ],
+     "pairs": 19088,
+     "median_abs_diff_m": 0.041,
+     "p90_abs_diff_m": 0.134
+    },
+    {
+     "km": [
+      4,
+      8
+     ],
+     "pairs": 75500,
+     "median_abs_diff_m": 0.055,
+     "p90_abs_diff_m": 0.171
+    },
+    {
+     "km": [
+      8,
+      16
+     ],
+     "pairs": 236807,
+     "median_abs_diff_m": 0.068,
+     "p90_abs_diff_m": 0.193
+    },
+    {
+     "km": [
+      16,
+      32
+     ],
+     "pairs": 737497,
+     "median_abs_diff_m": 0.076,
+     "p90_abs_diff_m": 0.209
+    },
+    {
+     "km": [
+      32,
+      64
+     ],
+     "pairs": 1708587,
+     "median_abs_diff_m": 0.079,
+     "p90_abs_diff_m": 0.207
+    },
+    {
+     "km": [
+      64,
+      250
+     ],
+     "pairs": 2130918,
+     "median_abs_diff_m": 0.087,
+     "p90_abs_diff_m": 0.205
+    }
+   ]
+  },
+  "d24_minus_2018_m": {
+   "nmad_m": 0.049,
+   "offset_by_distance": [
+    {
+     "km": [
+      0,
+      2
+     ],
+     "pairs": 6551,
+     "median_abs_diff_m": 0.021,
+     "p90_abs_diff_m": 0.08
+    },
+    {
+     "km": [
+      2,
+      4
+     ],
+     "pairs": 19088,
+     "median_abs_diff_m": 0.03,
+     "p90_abs_diff_m": 0.102
+    },
+    {
+     "km": [
+      4,
+      8
+     ],
+     "pairs": 75500,
+     "median_abs_diff_m": 0.037,
+     "p90_abs_diff_m": 0.112
+    },
+    {
+     "km": [
+      8,
+      16
+     ],
+     "pairs": 236807,
+     "median_abs_diff_m": 0.043,
+     "p90_abs_diff_m": 0.12
+    },
+    {
+     "km": [
+      16,
+      32
+     ],
+     "pairs": 737497,
+     "median_abs_diff_m": 0.049,
+     "p90_abs_diff_m": 0.134
+    },
+    {
+     "km": [
+      32,
+      64
+     ],
+     "pairs": 1708587,
+     "median_abs_diff_m": 0.059,
+     "p90_abs_diff_m": 0.158
+    },
+    {
+     "km": [
+      64,
+      250
+     ],
+     "pairs": 2130918,
+     "median_abs_diff_m": 0.053,
+     "p90_abs_diff_m": 0.151
+    }
+   ]
+  },
+  "lidar2016_minus_d24_m": {
+   "nmad_m": 0.086,
+   "offset_by_distance": [
+    {
+     "km": [
+      0,
+      2
+     ],
+     "pairs": 6551,
+     "median_abs_diff_m": 0.026,
+     "p90_abs_diff_m": 0.098
+    },
+    {
+     "km": [
+      2,
+      4
+     ],
+     "pairs": 19088,
+     "median_abs_diff_m": 0.037,
+     "p90_abs_diff_m": 0.137
+    },
+    {
+     "km": [
+      4,
+      8
+     ],
+     "pairs": 75500,
+     "median_abs_diff_m": 0.05,
+     "p90_abs_diff_m": 0.171
+    },
+    {
+     "km": [
+      8,
+      16
+     ],
+     "pairs": 236807,
+     "median_abs_diff_m": 0.062,
+     "p90_abs_diff_m": 0.192
+    },
+    {
+     "km": [
+      16,
+      32
+     ],
+     "pairs": 737497,
+     "median_abs_diff_m": 0.069,
+     "p90_abs_diff_m": 0.21
+    },
+    {
+     "km": [
+      32,
+      64
+     ],
+     "pairs": 1708587,
+     "median_abs_diff_m": 0.078,
+     "p90_abs_diff_m": 0.212
+    },
+    {
+     "km": [
+      64,
+      250
+     ],
+     "pairs": 2130918,
+     "median_abs_diff_m": 0.094,
+     "p90_abs_diff_m": 0.213
+    }
+   ]
+  }
+ },
+ "surfaces": {
+  "lidar2016_minus_2018_m": {
+   "rule": "tile offsets within 5 NMAD of their median",
+   "tiles": 3112,
+   "left_out": [
+    [
+     "19QGA97003000",
+     -7.648
+    ],
+    [
+     "19QGA95502850",
+     -2.028
+    ],
+    [
+     "19QGA77504050",
+     -1.782
+    ],
+    [
+     "19QGA77504500",
+     -1.709
+    ],
+    [
+     "20QKF78005850",
+     1.62
+    ],
+    [
+     "19QGV74501800",
+     -1.383
+    ],
+    [
+     "20QKF78003900",
+     -1.207
+    ],
+    [
+     "20QJF57006750",
+     0.791
+    ],
+    [
+     "19QGA56503900",
+     -0.697
+    ],
+    [
+     "20QJF51005250",
+     -0.674
+    ],
+    [
+     "19QGA19506900",
+     0.666
+    ],
+    [
+     "20QJF58506600",
+     0.616
+    ],
+    [
+     "20QJF57006600",
+     0.605
+    ],
+    [
+     "19QGA22503150",
+     0.445
+    ],
+    [
+     "19QGA24003300",
+     0.421
+    ],
+    [
+     "19QHA31503300",
+     0.416
+    ],
+    [
+     "20QJF58506450",
+     0.413
+    ],
+    [
+     "20QJF55506600",
+     0.41
+    ],
+    [
+     "19QHA30003300",
+     0.405
+    ],
+    [
+     "19QGA22503300",
+     0.401
+    ],
+    [
+     "19QGA21006900",
+     0.387
+    ],
+    [
+     "19QHA33003300",
+     0.378
+    ],
+    [
+     "19QGA27003300",
+     0.376
+    ],
+    [
+     "19QHA28503300",
+     0.372
+    ]
+   ],
+   "plane": {
+    "east_m_per_100km": 0.047,
+    "north_m_per_100km": -0.002,
+    "std_m": 0.086,
+    "std_after_plane_m": 0.082,
+    "share_of_variance": 0.075
+   },
+   "geoid18_minus_geoid12b": {
+    "tiles": 3112,
+    "range_m": [
+     -0.138,
+     0.121
+    ],
+    "spearman": -0.216
+   },
+   "nearest_cors": {
+    "stations": [
+     "PRAR",
+     "PRGY",
+     "PRHL",
+     "PRJC",
+     "PRLP",
+     "PRFJ",
+     "PRLT",
+     "PRN4",
+     "VITH",
+     "CRO1"
+    ],
+    "km_range": [
+     0.5,
+     79.5
+    ],
+    "spearman_offset": 0.12,
+    "spearman_abs_departure": -0.03,
+    "by_km": [
+     {
+      "km": [
+       0,
+       10
+      ],
+      "tiles": 799,
+      "median_m": -0.074,
+      "median_abs_departure_m": 0.064
+     },
+     {
+      "km": [
+       10,
+       20
+      ],
+      "tiles": 1631,
+      "median_m": -0.068,
+      "median_abs_departure_m": 0.053
+     },
+     {
+      "km": [
+       20,
+       30
+      ],
+      "tiles": 595,
+      "median_m": -0.042,
+      "median_abs_departure_m": 0.055
+     },
+     {
+      "km": [
+       30,
+       80
+      ],
+      "tiles": 87,
+      "median_m": -0.009,
+      "median_abs_departure_m": 0.063
+     }
+    ]
+   }
+  },
+  "d24_minus_2018_m": {
+   "rule": "tile offsets within 5 NMAD of their median",
+   "tiles": 3098,
+   "left_out": [
+    [
+     "19QGA77504050",
+     5.3
+    ],
+    [
+     "19QGA77504500",
+     3.145
+    ],
+    [
+     "20QKF64506450",
+     2.812
+    ],
+    [
+     "19QGA85002850",
+     2.77
+    ],
+    [
+     "19QGA97003000",
+     -2.657
+    ],
+    [
+     "19QGA95502850",
+     -2.458
+    ],
+    [
+     "20QKF78003900",
+     -1.26
+    ],
+    [
+     "19QGA56503900",
+     -1.138
+    ],
+    [
+     "20QJF57006750",
+     0.881
+    ],
+    [
+     "19QGV74501800",
+     0.818
+    ],
+    [
+     "20QKF78005850",
+     0.656
+    ],
+    [
+     "20QJF51003600",
+     -0.625
+    ],
+    [
+     "19QGV89502550",
+     -0.517
+    ],
+    [
+     "19QGV59501350",
+     -0.425
+    ],
+    [
+     "19QGA92502850",
+     0.414
+    ],
+    [
+     "19QHA42005100",
+     -0.378
+    ],
+    [
+     "19QGV61001650",
+     -0.363
+    ],
+    [
+     "19QGV65501500",
+     -0.335
+    ],
+    [
+     "19QGV64001500",
+     -0.33
+    ],
+    [
+     "19QHV42002100",
+     0.324
+    ],
+    [
+     "19QFA26504650",
+     0.32
+    ],
+    [
+     "19QGV61001500",
+     -0.319
+    ],
+    [
+     "19QGA70006900",
+     0.306
+    ],
+    [
+     "20QJF61506150",
+     0.304
+    ],
+    [
+     "19QGV64001650",
+     -0.3
+    ],
+    [
+     "19QGV59501500",
+     -0.29
+    ],
+    [
+     "19QGV65501650",
+     -0.29
+    ],
+    [
+     "19QGA74506900",
+     0.27
+    ],
+    [
+     "19QGA92506000",
+     0.265
+    ],
+    [
+     "19QHA43503450",
+     0.25
+    ],
+    [
+     "20QJE55502400",
+     0.25
+    ],
+    [
+     "19QGA56506150",
+     0.245
+    ],
+    [
+     "19QHV43502100",
+     0.244
+    ],
+    [
+     "19QGA70006750",
+     0.215
+    ],
+    [
+     "20QKF75004650",
+     0.21
+    ],
+    [
+     "20QKF85504500",
+     0.21
+    ],
+    [
+     "19QGA89506600",
+     0.208
+    ],
+    [
+     "19QGV83501350",
+     0.208
+    ]
+   ],
+   "plane": {
+    "east_m_per_100km": -0.018,
+    "north_m_per_100km": 0.112,
+    "std_m": 0.059,
+    "std_after_plane_m": 0.055,
+    "share_of_variance": 0.135
+   },
+   "geoid18_minus_geoid12b": {
+    "tiles": 3098,
+    "range_m": [
+     -0.138,
+     0.121
+    ],
+    "spearman": 0.023
+   },
+   "nearest_cors": {
+    "stations": [
+     "PRAR",
+     "PRGY",
+     "PRHL",
+     "PRJC",
+     "PRLP",
+     "PRFJ",
+     "PRLT",
+     "PRN4",
+     "VITH",
+     "CRO1"
+    ],
+    "km_range": [
+     0.5,
+     79.5
+    ],
+    "spearman_offset": 0.049,
+    "spearman_abs_departure": -0.018,
+    "by_km": [
+     {
+      "km": [
+       0,
+       10
+      ],
+      "tiles": 787,
+      "median_m": -0.046,
+      "median_abs_departure_m": 0.033
+     },
+     {
+      "km": [
+       10,
+       20
+      ],
+      "tiles": 1626,
+      "median_m": -0.037,
+      "median_abs_departure_m": 0.032
+     },
+     {
+      "km": [
+       20,
+       30
+      ],
+      "tiles": 598,
+      "median_m": -0.04,
+      "median_abs_departure_m": 0.034
+     },
+     {
+      "km": [
+       30,
+       80
+      ],
+      "tiles": 87,
+      "median_m": -0.009,
+      "median_abs_departure_m": 0.036
+     }
+    ]
+   }
+  },
+  "lidar2016_minus_d24_m": {
+   "rule": "tile offsets within 5 NMAD of their median",
+   "tiles": 3111,
+   "left_out": [
+    [
+     "19QGA77504050",
+     -7.082
+    ],
+    [
+     "19QGA97003000",
+     -4.991
+    ],
+    [
+     "19QGA77504500",
+     -4.854
+    ],
+    [
+     "20QKF64506450",
+     -2.835
+    ],
+    [
+     "19QGA85002850",
+     -2.686
+    ],
+    [
+     "19QGV74501800",
+     -2.201
+    ],
+    [
+     "20QKF78005850",
+     0.964
+    ],
+    [
+     "19QGA19506900",
+     0.697
+    ],
+    [
+     "20QJF51003600",
+     0.677
+    ],
+    [
+     "20QJF58506600",
+     0.615
+    ],
+    [
+     "20QJF57006600",
+     0.608
+    ],
+    [
+     "19QGV89502550",
+     0.585
+    ],
+    [
+     "20QJF51005250",
+     -0.566
+    ],
+    [
+     "19QGA21006900",
+     0.522
+    ],
+    [
+     "19QGA24003300",
+     0.482
+    ],
+    [
+     "19QGA22503150",
+     0.466
+    ],
+    [
+     "19QHA30003300",
+     0.463
+    ],
+    [
+     "19QGA27003300",
+     0.456
+    ],
+    [
+     "19QHA31503300",
+     0.454
+    ],
+    [
+     "19QGA22503300",
+     0.445
+    ],
+    [
+     "19QGA56503900",
+     0.441
+    ],
+    [
+     "19QGA95502850",
+     0.43
+    ],
+    [
+     "20QJF58506450",
+     0.428
+    ],
+    [
+     "19QHA33003300",
+     0.425
+    ],
+    [
+     "19QHA28503300",
+     0.42
+    ]
+   ],
+   "plane": {
+    "east_m_per_100km": 0.064,
+    "north_m_per_100km": -0.12,
+    "std_m": 0.089,
+    "std_after_plane_m": 0.08,
+    "share_of_variance": 0.185
+   },
+   "geoid18_minus_geoid12b": {
+    "tiles": 3111,
+    "range_m": [
+     -0.138,
+     0.121
+    ],
+    "spearman": -0.257
+   },
+   "nearest_cors": {
+    "stations": [
+     "PRAR",
+     "PRGY",
+     "PRHL",
+     "PRJC",
+     "PRLP",
+     "PRFJ",
+     "PRLT",
+     "PRN4",
+     "VITH",
+     "CRO1"
+    ],
+    "km_range": [
+     0.5,
+     79.5
+    ],
+    "spearman_offset": 0.09,
+    "spearman_abs_departure": 0.07,
+    "by_km": [
+     {
+      "km": [
+       0,
+       10
+      ],
+      "tiles": 798,
+      "median_m": -0.04,
+      "median_abs_departure_m": 0.049
+     },
+     {
+      "km": [
+       10,
+       20
+      ],
+      "tiles": 1631,
+      "median_m": -0.033,
+      "median_abs_departure_m": 0.059
+     },
+     {
+      "km": [
+       20,
+       30
+      ],
+      "tiles": 595,
+      "median_m": -0.003,
+      "median_abs_departure_m": 0.066
+     },
+     {
+      "km": [
+       30,
+       80
+      ],
+      "tiles": 87,
+      "median_m": 0.016,
+      "median_abs_departure_m": 0.076
+     }
+    ]
+   }
+  }
+ },
+ "factors": {
+  "tiles": 3083,
+  "project_2018": {
+   "lidar2016_minus_2018_m": 0.141,
+   "d24_minus_2018_m": 0.201,
+   "lidar2016_minus_d24_m": 0.226,
+   "groups": 7
+  },
+  "d24_part_main_island": {
+   "lidar2016_minus_2018_m": 0.07,
+   "d24_minus_2018_m": 0.033,
+   "lidar2016_minus_d24_m": 0.149,
+   "groups": 2
+  },
+  "cell_10km": {
+   "lidar2016_minus_2018_m": 0.477,
+   "d24_minus_2018_m": 0.479,
+   "lidar2016_minus_d24_m": 0.533,
+   "groups": 126
+  }
+ },
+ "d24_seam": {
+  "seam_x_m": 199000.0,
+  "within_km": 5.0,
+  "tiles": [
+   84,
+   135
+  ],
+  "lidar2016_minus_2018_m": {
+   "west_m": -0.047,
+   "east_m": -0.051,
+   "east_minus_west_m": -0.004
+  },
+  "d24_minus_2018_m": {
+   "west_m": -0.004,
+   "east_m": -0.027,
+   "east_minus_west_m": -0.023
+  },
+  "lidar2016_minus_d24_m": {
+   "west_m": -0.043,
+   "east_m": -0.015,
+   "east_minus_west_m": 0.028
+  }
+ },
+ "by_region": {
+  "culebra": {
+   "tiles": 16,
+   "lidar2016_minus_2018_m": -0.104,
+   "d24_minus_2018_m": 0.021,
+   "lidar2016_minus_d24_m": -0.139,
+   "pairs": {
+    "n": 16,
+    "spearman": 0.28,
+    "pearson": 0.202,
+    "r2": 0.041,
+    "share_2018": 0.173,
+    "slope_2016_minus_2018_on_d24_minus_2018": 0.236,
+    "std_m": {
+     "2016_minus_2018": 0.079,
+     "d24_minus_2018": 0.068,
+     "2016_minus_d24": 0.093
+    },
+    "nmad_m": {
+     "2016_minus_2018": 0.093,
+     "d24_minus_2018": 0.033,
+     "2016_minus_d24": 0.102
+    },
+    "median_m": {
+     "2016_minus_2018": -0.104,
+     "d24_minus_2018": 0.021,
+     "2016_minus_d24": -0.139
+    },
+    "survey_std_m": {
+     "2016": 0.072,
+     "2018": 0.033,
+     "d24": 0.059
+    },
+    "left_out": 0
+   }
+  },
+  "main": {
+   "tiles": 3050,
+   "lidar2016_minus_2018_m": -0.064,
+   "d24_minus_2018_m": -0.04,
+   "lidar2016_minus_d24_m": -0.03,
+   "pairs": {
+    "n": 2996,
+    "spearman": 0.339,
+    "pearson": 0.327,
+    "r2": 0.107,
+    "share_2018": 0.224,
+    "slope_2016_minus_2018_on_d24_minus_2018": 0.478,
+    "std_m": {
+     "2016_minus_2018": 0.086,
+     "d24_minus_2018": 0.059,
+     "2016_minus_d24": 0.086
+    },
+    "nmad_m": {
+     "2016_minus_2018": 0.083,
+     "d24_minus_2018": 0.049,
+     "2016_minus_d24": 0.085
+    },
+    "median_m": {
+     "2016_minus_2018": -0.064,
+     "d24_minus_2018": -0.04,
+     "2016_minus_d24": -0.03
+    },
+    "survey_std_m": {
+     "2016": 0.075,
+     "2018": 0.041,
+     "d24": 0.042
+    },
+    "left_out": 54
+   }
+  },
+  "mona": {
+   "tiles": 10,
+   "lidar2016_minus_2018_m": -0.043,
+   "d24_minus_2018_m": 0.084,
+   "lidar2016_minus_d24_m": -0.128,
+   "pairs": {
+    "n": 10,
+    "spearman": 0.652,
+    "pearson": 0.637,
+    "r2": 0.405,
+    "share_2018": 0.515,
+    "slope_2016_minus_2018_on_d24_minus_2018": 0.787,
+    "std_m": {
+     "2016_minus_2018": 0.026,
+     "d24_minus_2018": 0.021,
+     "2016_minus_d24": 0.02
+    },
+    "nmad_m": {
+     "2016_minus_2018": 0.034,
+     "d24_minus_2018": 0.022,
+     "2016_minus_d24": 0.027
+    },
+    "median_m": {
+     "2016_minus_2018": -0.043,
+     "d24_minus_2018": 0.084,
+     "2016_minus_d24": -0.128
+    },
+    "survey_std_m": {
+     "2016": 0.018,
+     "2018": 0.018,
+     "d24": 0.01
+    },
+    "left_out": 0
+   }
+  },
+  "vieques": {
+   "tiles": 60,
+   "lidar2016_minus_2018_m": 0.001,
+   "d24_minus_2018_m": -0.024,
+   "lidar2016_minus_d24_m": 0.019,
+   "pairs": {
+    "n": 60,
+    "spearman": 0.577,
+    "pearson": 0.732,
+    "r2": 0.535,
+    "share_2018": 0.515,
+    "slope_2016_minus_2018_on_d24_minus_2018": 1.041,
+    "std_m": {
+     "2016_minus_2018": 0.051,
+     "d24_minus_2018": 0.036,
+     "2016_minus_d24": 0.035
+    },
+    "nmad_m": {
+     "2016_minus_2018": 0.046,
+     "d24_minus_2018": 0.027,
+     "2016_minus_d24": 0.037
+    },
+    "median_m": {
+     "2016_minus_2018": 0.001,
+     "d24_minus_2018": -0.024,
+     "2016_minus_d24": 0.019
+    },
+    "survey_std_m": {
+     "2016": 0.036,
+     "2018": 0.037,
+     "d24": -0.007
+    },
+    "left_out": 0
+   }
+  }
+ },
+ "by_project_2018": [
+  {
+   "project_2018": "A",
+   "tiles": 748,
+   "lidar2016_minus_2018_m": -0.095,
+   "d24_minus_2018_m": -0.052,
+   "lidar2016_minus_d24_m": -0.031
+  },
+  {
+   "project_2018": "C",
+   "tiles": 78,
+   "lidar2016_minus_2018_m": -0.014,
+   "d24_minus_2018_m": -0.014,
+   "lidar2016_minus_d24_m": 0.004
+  },
+  {
+   "project_2018": "D",
+   "tiles": 528,
+   "lidar2016_minus_2018_m": -0.1,
+   "d24_minus_2018_m": -0.03,
+   "lidar2016_minus_d24_m": -0.065
+  },
+  {
+   "project_2018": "E",
+   "tiles": 232,
+   "lidar2016_minus_2018_m": -0.102,
+   "d24_minus_2018_m": -0.05,
+   "lidar2016_minus_d24_m": -0.05
+  },
+  {
+   "project_2018": "F",
+   "tiles": 447,
+   "lidar2016_minus_2018_m": -0.05,
+   "d24_minus_2018_m": 0.024,
+   "lidar2016_minus_d24_m": -0.071
+  },
+  {
+   "project_2018": "G",
+   "tiles": 288,
+   "lidar2016_minus_2018_m": -0.044,
+   "d24_minus_2018_m": -0.036,
+   "lidar2016_minus_d24_m": -0.034
+  },
+  {
+   "project_2018": "H",
+   "tiles": 815,
+   "lidar2016_minus_2018_m": -0.003,
+   "d24_minus_2018_m": -0.056,
+   "lidar2016_minus_d24_m": 0.052
+  }
+ ],
+ "height_bands": [
+  {
+   "band_m": "-50-50",
+   "tiles": 1330,
+   "lidar2016_minus_2018_m": -0.062,
+   "d24_minus_2018_m": -0.046,
+   "lidar2016_minus_d24_m": -0.017
+  },
+  {
+   "band_m": "50-150",
+   "tiles": 800,
+   "lidar2016_minus_2018_m": -0.065,
+   "d24_minus_2018_m": -0.038,
+   "lidar2016_minus_d24_m": -0.04
+  },
+  {
+   "band_m": "150-300",
+   "tiles": 471,
+   "lidar2016_minus_2018_m": -0.075,
+   "d24_minus_2018_m": -0.033,
+   "lidar2016_minus_d24_m": -0.055
+  },
+  {
+   "band_m": "300-600",
+   "tiles": 369,
+   "lidar2016_minus_2018_m": -0.049,
+   "d24_minus_2018_m": -0.037,
+   "lidar2016_minus_d24_m": -0.01
+  },
+  {
+   "band_m": "600-1400",
+   "tiles": 166,
+   "lidar2016_minus_2018_m": -0.013,
+   "d24_minus_2018_m": -0.022,
+   "lidar2016_minus_d24_m": -0.004
+  }
+ ],
+ "gnss": {
+  "epochs": {
+   "2016_station_table": "2016-03-21",
+   "2016_tiles": "each tile's day with most ground points",
+   "2018": "2018-10-17",
+   "d24": "2024-08-07",
+   "half_window_days": 15,
+   "min_days": 5,
+   "rate_span": [
+    "2015-07-01",
+    "2019-12-27"
+   ]
+  },
+  "tiles_beside_a_station": {
+   "within_km": 10.0,
+   "tiles": 1815,
+   "stations": 38
+  },
+  "motion_2016_to_2018": {
+   "tiles": 1039,
+   "spearman_2016_minus_2018_vs_minus_change": -0.097,
+   "median_abs_change_m": 0.004,
+   "p90_abs_change_m": 0.007,
+   "share_still": 0.991,
+   "still_m": 0.01
+  },
+  "motion_2018_to_d24": {
+   "tiles": 908,
+   "spearman_d24_minus_2018_vs_change": 0.056,
+   "median_abs_change_m": 0.01,
+   "p90_abs_change_m": 0.02
+  }
+ },
+ "checkpoints": {
+  "checkpoints": 91,
+  "in_counted_tiles": 87,
+  "tiles": 87,
+  "median_m": {
+   "2016_minus_checkpoint": -0.04,
+   "2018_minus_checkpoint": 0.021,
+   "d24_minus_checkpoint": -0.012
+  },
+  "spearman": {
+   "tile_2016_minus_2018_vs_2016_minus_checkpoint": 0.612,
+   "tile_2016_minus_2018_vs_checkpoint_minus_2018": 0.124,
+   "tile_d24_minus_2018_vs_checkpoint_minus_2018": 0.596,
+   "tile_d24_minus_2018_vs_d24_minus_checkpoint": 0.076
+  },
+  "rows": [
+   {
+    "id": "NVA01",
+    "tile": "19QGV68502250",
+    "v1": -0.083,
+    "v2": -0.077,
+    "a16": -0.036,
+    "a18": 0.037,
+    "a24": -0.03
+   },
+   {
+    "id": "NVA02",
+    "tile": "19QGA67003750",
+    "v1": -0.077,
+    "v2": -0.047,
+    "a16": -0.044,
+    "a18": 0.005,
+    "a24": -0.034
+   },
+   {
+    "id": "NVA03",
+    "tile": "19QGA25506450",
+    "v1": -0.059,
+    "v2": -0.019,
+    "a16": -0.046,
+    "a18": -0.008,
+    "a24": -0.028
+   },
+   {
+    "id": "NVA04",
+    "tile": "20QKF94503150",
+    "v1": -0.062,
+    "v2": -0.035,
+    "a16": -0.051,
+    "a18": 0.027,
+    "a24": 0.016
+   },
+   {
+    "id": "NVA05",
+    "tile": "19QGV41502100",
+    "v1": -0.132,
+    "v2": -0.05,
+    "a16": -0.005,
+    "a18": 0.117,
+    "a24": 0.04
+   },
+   {
+    "id": "NVA08",
+    "tile": "19QGA59504800",
+    "v1": -0.116,
+    "v2": -0.016,
+    "a16": -0.058,
+    "a18": 0.112,
+    "a24": 0.055
+   },
+   {
+    "id": "NVA09",
+    "tile": "20QJF46503300",
+    "v1": -0.049,
+    "v2": -0.111,
+    "a16": 0.133,
+    "a18": 0.193,
+    "a24": 0.077
+   },
+   {
+    "id": "NVA10",
+    "tile": "19QGA82006750",
+    "v1": 0.011,
+    "v2": 0.091,
+    "a16": -0.058,
+    "a18": -0.089,
+    "a24": -0.007
+   },
+   {
+    "id": "NVA11",
+    "tile": "19QFV23501500",
+    "v1": -0.096,
+    "v2": 0.002,
+    "a16": -0.237,
+    "a18": -0.173,
+    "a24": -0.056
+   },
+   {
+    "id": "NVA12",
+    "tile": "19QGA21006600",
+    "v1": -0.039,
+    "v2": -0.006,
+    "a16": -0.116,
+    "a18": -0.048,
+    "a24": -0.03
+   },
+   {
+    "id": "NVA13",
+    "tile": "19QHA45006450",
+    "v1": -0.039,
+    "v2": -0.009,
+    "a16": 0.043,
+    "a18": 0.02,
+    "a24": 0.025
+   },
+   {
+    "id": "NVA14",
+    "tile": "19QGA95505250",
+    "v1": -0.181,
+    "v2": -0.022,
+    "a16": -0.214,
+    "a18": -0.021,
+    "a24": -0.026
+   },
+   {
+    "id": "NVA16",
+    "tile": "19QGA91002850",
+    "v1": 0.115,
+    "v2": -0.044,
+    "a16": 0.126,
+    "a18": 0.007,
+    "a24": -0.022
+   },
+   {
+    "id": "NVA17",
+    "tile": "19QGA06005100",
+    "v1": 0.104,
+    "v2": -0.009,
+    "a16": 0.195,
+    "a18": 0.033,
+    "a24": 0.036
+   },
+   {
+    "id": "NVA18",
+    "tile": "19QGV06001350",
+    "v1": -0.108,
+    "v2": -0.081,
+    "a16": 0.065,
+    "a18": 0.143,
+    "a24": -0.002
+   },
+   {
+    "id": "NVA19",
+    "tile": "19QGA43006150",
+    "v1": -0.083,
+    "v2": -0.003,
+    "a16": -0.122,
+    "a18": -0.044,
+    "a24": 0.0
+   },
+   {
+    "id": "NVA20",
+    "tile": "19QGA19505100",
+    "v1": 0.127,
+    "v2": -0.03,
+    "a16": 0.154,
+    "a18": 0.11,
+    "a24": 0.074
+   },
+   {
+    "id": "NVA21",
+    "tile": "19QFA20505850",
+    "v1": -0.159,
+    "v2": -0.067,
+    "a16": -0.117,
+    "a18": 0.033,
+    "a24": -0.024
+   },
+   {
+    "id": "NVA22",
+    "tile": "20QKF64503750",
+    "v1": -0.083,
+    "v2": -0.064,
+    "a16": -0.134,
+    "a18": 0.057,
+    "a24": -0.003
+   },
+   {
+    "id": "NVA23",
+    "tile": "19QGV29501950",
+    "v1": -0.17,
+    "v2": -0.081,
+    "a16": -0.329,
+    "a18": -0.185,
+    "a24": -0.157
+   },
+   {
+    "id": "NVA24",
+    "tile": "19QGA10506000",
+    "v1": 0.033,
+    "v2": 0.093,
+    "a16": -0.092,
+    "a18": -0.1,
+    "a24": 0.014
+   },
+   {
+    "id": "NVA25",
+    "tile": "19QGA19503300",
+    "v1": 0.02,
+    "v2": -0.069,
+    "a16": 0.121,
+    "a18": 0.077,
+    "a24": 0.041
+   },
+   {
+    "id": "NVA26",
+    "tile": "19QGV53502100",
+    "v1": -0.102,
+    "v2": -0.021,
+    "a16": -0.098,
+    "a18": -0.002,
+    "a24": -0.023
+   },
+   {
+    "id": "NVA27",
+    "tile": "19QFV41002700",
+    "v1": -0.054,
+    "v2": 0.047,
+    "a16": -0.11,
+    "a18": -0.066,
+    "a24": -0.011
+   },
+   {
+    "id": "NVA28",
+    "tile": "19QFA26504650",
+    "v1": -0.062,
+    "v2": 0.32,
+    "a16": 0.027,
+    "a18": 0.09,
+    "a24": -0.003
+   },
+   {
+    "id": "NVA29",
+    "tile": "20QJF46505850",
+    "v1": -0.106,
+    "v2": -0.067,
+    "a16": -0.04,
+    "a18": 0.022,
+    "a24": -0.016
+   },
+   {
+    "id": "NVA30",
+    "tile": "19QGV44501050",
+    "v1": -0.117,
+    "v2": -0.039,
+    "a16": 0.05,
+    "a18": 0.142,
+    "a24": 0.102
+   },
+   {
+    "id": "NVA31",
+    "tile": "19QGV55001200",
+    "v1": -0.107,
+    "v2": -0.175,
+    "a16": 0.026,
+    "a18": 0.248,
+    "a24": 0.06
+   },
+   {
+    "id": "NVA32",
+    "tile": "19QGA50503750",
+    "v1": -0.069,
+    "v2": -0.051,
+    "a16": -0.095,
+    "a18": 0.007,
+    "a24": -0.049
+   },
+   {
+    "id": "NVA33",
+    "tile": "20QKF06503450",
+    "v1": -0.03,
+    "v2": -0.026,
+    "a16": -0.114,
+    "a18": -0.089,
+    "a24": -0.013
+   },
+   {
+    "id": "NVA35",
+    "tile": "19QGV94002100",
+    "v1": -0.17,
+    "v2": -0.106,
+    "a16": -0.044,
+    "a18": 0.09,
+    "a24": -0.033
+   },
+   {
+    "id": "NVA37",
+    "tile": "19QGA71506750",
+    "v1": 0.018,
+    "v2": 0.081,
+    "a16": -0.092,
+    "a18": -0.131,
+    "a24": -0.031
+   },
+   {
+    "id": "NVA38",
+    "tile": "19QGA13503750",
+    "v1": 0.032,
+    "v2": 0.032,
+    "a16": 0.008,
+    "a18": -0.004,
+    "a24": 0.044
+   },
+   {
+    "id": "NVA39",
+    "tile": "19QGA65506300",
+    "v1": -0.036,
+    "v2": 0.023,
+    "a16": -0.064,
+    "a18": -0.043,
+    "a24": -0.017
+   },
+   {
+    "id": "NVA40",
+    "tile": "20QJF51005550",
+    "v1": -0.087,
+    "v2": -0.053,
+    "a16": -0.034,
+    "a18": 0.05,
+    "a24": -0.009
+   },
+   {
+    "id": "NVA41",
+    "tile": "19QGA52006450",
+    "v1": -0.049,
+    "v2": 0.041,
+    "a16": -0.061,
+    "a18": -0.042,
+    "a24": -0.032
+   },
+   {
+    "id": "NVA42",
+    "tile": "20QJF57006600",
+    "v1": 0.605,
+    "v2": -0.003,
+    "a16": 0.69,
+    "a18": 0.019,
+    "a24": 0.032
+   },
+   {
+    "id": "NVA43",
+    "tile": "19QHA30006450",
+    "v1": -0.067,
+    "v2": -0.065,
+    "a16": -0.063,
+    "a18": 0.018,
+    "a24": -0.135
+   },
+   {
+    "id": "NVA44",
+    "tile": "20QKF82505550",
+    "v1": -0.056,
+    "v2": -0.112,
+    "a16": 0.018,
+    "a18": 0.067,
+    "a24": -0.044
+   },
+   {
+    "id": "NVA45",
+    "tile": "19QGA83506000",
+    "v1": -0.074,
+    "v2": 0.118,
+    "a16": -0.18,
+    "a18": -0.117,
+    "a24": -0.025
+   },
+   {
+    "id": "NVA46",
+    "tile": "20QKF66006150",
+    "v1": -0.116,
+    "v2": -0.101,
+    "a16": -0.059,
+    "a18": -3.315,
+    "a24": -0.038
+   },
+   {
+    "id": "NVA47",
+    "tile": "19QGA40004650",
+    "v1": -0.167,
+    "v2": -0.071,
+    "a16": -0.082,
+    "a18": 0.021,
+    "a24": -0.043
+   },
+   {
+    "id": "NVA48",
+    "tile": "19QGA53505400",
+    "v1": -0.09,
+    "v2": -0.043,
+    "a16": -0.17,
+    "a18": -0.062,
+    "a24": -0.045
+   },
+   {
+    "id": "NVA49",
+    "tile": "20QJF61502700",
+    "v1": -0.016,
+    "v2": -0.1,
+    "a16": 0.063,
+    "a18": 0.082,
+    "a24": -0.001
+   },
+   {
+    "id": "NVA50",
+    "tile": "19QGA04502700",
+    "v1": 0.029,
+    "v2": -0.037,
+    "a16": 0.06,
+    "a18": 0.048,
+    "a24": -0.01
+   },
+   {
+    "id": "NVA51",
+    "tile": "19QFA25007050",
+    "v1": -0.053,
+    "v2": 0.047,
+    "a16": -0.12,
+    "a18": -0.064,
+    "a24": -0.003
+   },
+   {
+    "id": "NVA52",
+    "tile": "20QJF49504650",
+    "v1": -0.014,
+    "v2": -0.078,
+    "a16": 0.016,
+    "a18": -0.026,
+    "a24": -0.014
+   },
+   {
+    "id": "NVA53",
+    "tile": "19QGA70004800",
+    "v1": -0.021,
+    "v2": -0.032,
+    "a16": 0.105,
+    "a18": 0.08,
+    "a24": 0.057
+   },
+   {
+    "id": "NVA54",
+    "tile": "19QGA73003150",
+    "v1": -0.014,
+    "v2": -0.027,
+    "a16": 0.026,
+    "a18": 0.02,
+    "a24": -0.013
+   },
+   {
+    "id": "NVA55",
+    "tile": "19QGA01506750",
+    "v1": -0.032,
+    "v2": -0.027,
+    "a16": 0.05,
+    "a18": 0.077,
+    "a24": 0.045
+   },
+   {
+    "id": "NVA56",
+    "tile": "19QGV80502250",
+    "v1": -0.079,
+    "v2": -0.093,
+    "a16": -0.025,
+    "a18": 0.058,
+    "a24": -0.018
+   },
+   {
+    "id": "NVA57",
+    "tile": "20QKF69004350",
+    "v1": 0.046,
+    "v2": 0.009,
+    "a16": 0.039,
+    "a18": -0.025,
+    "a24": -0.015
+   },
+   {
+    "id": "NVA58",
+    "tile": "19QGA03006150",
+    "v1": -0.011,
+    "v2": -0.021,
+    "a16": 0.008,
+    "a18": 0.025,
+    "a24": 0.009
+   },
+   {
+    "id": "NVA59",
+    "tile": "19QFA19005100",
+    "v1": -0.1,
+    "v2": -0.079,
+    "a16": -0.047,
+    "a18": 0.044,
+    "a24": -0.015
+   },
+   {
+    "id": "NVA60",
+    "tile": "19QHV40502250",
+    "v1": -0.088,
+    "v2": -0.086,
+    "a16": -0.025,
+    "a18": 0.11,
+    "a24": -0.041
+   },
+   {
+    "id": "NVA61",
+    "tile": "19QHV39001350",
+    "v1": 0.044,
+    "v2": -0.001,
+    "a16": -0.023,
+    "a18": -0.084,
+    "a24": -0.056
+   },
+   {
+    "id": "NVA62",
+    "tile": "19QGA79003450",
+    "v1": -0.028,
+    "v2": -0.024,
+    "a16": -0.058,
+    "a18": -0.004,
+    "a24": 0.023
+   },
+   {
+    "id": "NVA64",
+    "tile": "20QKF76504050",
+    "v1": 0.028,
+    "v2": -0.067,
+    "a16": 0.01,
+    "a18": 0.0,
+    "a24": -0.016
+   },
+   {
+    "id": "NVA66",
+    "tile": "20QJE54001950",
+    "v1": 0.003,
+    "v2": -0.042,
+    "a16": -0.009,
+    "a18": -0.013,
+    "a24": -0.05
+   },
+   {
+    "id": "NVA67",
+    "tile": "19QGA31003300",
+    "v1": -0.078,
+    "v2": -0.089,
+    "a16": -0.108,
+    "a18": -0.002,
+    "a24": -0.057
+   },
+   {
+    "id": "NVA68",
+    "tile": "19QFA23504050",
+    "v1": -0.065,
+    "v2": -0.1,
+    "a16": 0.015,
+    "a18": 0.105,
+    "a24": -0.012
+   },
+   {
+    "id": "NVA69",
+    "tile": "19QGA31005550",
+    "v1": -0.174,
+    "v2": -0.099,
+    "a16": -0.023,
+    "a18": 0.144,
+    "a24": -0.02
+   },
+   {
+    "id": "NVA70",
+    "tile": "19QGA82004200",
+    "v1": -0.089,
+    "v2": -0.083,
+    "a16": -0.057,
+    "a18": 0.111,
+    "a24": 0.005
+   },
+   {
+    "id": "NVA71",
+    "tile": "19QGV80501650",
+    "v1": -0.03,
+    "v2": -0.089,
+    "a16": 0.07,
+    "a18": 0.095,
+    "a24": 0.004
+   },
+   {
+    "id": "NVA72",
+    "tile": "19QGV25501200",
+    "v1": -0.006,
+    "v2": -0.08,
+    "a16": 0.077,
+    "a18": 0.076,
+    "a24": -0.009
+   },
+   {
+    "id": "NVA73",
+    "tile": "20QJF52503900",
+    "v1": 0.054,
+    "v2": -0.012,
+    "a16": 0.071,
+    "a18": 0.016,
+    "a24": 0.009
+   },
+   {
+    "id": "NVA74",
+    "tile": "19QGA41505700",
+    "v1": -0.115,
+    "v2": -0.056,
+    "a16": -0.059,
+    "a18": 0.084,
+    "a24": 0.038
+   },
+   {
+    "id": "NVA76",
+    "tile": "19QGV01501500",
+    "v1": -0.095,
+    "v2": -0.106,
+    "a16": 0.06,
+    "a18": 0.15,
+    "a24": 0.048
+   },
+   {
+    "id": "NVA77",
+    "tile": "19QGA44504950",
+    "v1": -0.159,
+    "v2": -0.066,
+    "a16": -0.027,
+    "a18": 0.101,
+    "a24": 0.026
+   },
+   {
+    "id": "NVA79",
+    "tile": "20QJF54004800",
+    "v1": 0.023,
+    "v2": -0.024,
+    "a16": -0.011,
+    "a18": -0.008,
+    "a24": 0.008
+   },
+   {
+    "id": "NVA80",
+    "tile": "19QFA22002850",
+    "v1": -0.11,
+    "v2": -0.028,
+    "a16": -0.141,
+    "a18": -0.013,
+    "a24": -0.075
+   },
+   {
+    "id": "NVA81",
+    "tile": "19QHA40504050",
+    "v1": 0.052,
+    "v2": -0.036,
+    "a16": 0.131,
+    "a18": 0.083,
+    "a24": 0.033
+   },
+   {
+    "id": "NVA82",
+    "tile": "20QKF81004800",
+    "v1": 0.007,
+    "v2": -0.074,
+    "a16": 0.107,
+    "a18": 0.11,
+    "a24": -0.059
+   },
+   {
+    "id": "NVA83",
+    "tile": "19QGA37006900",
+    "v1": -0.021,
+    "v2": 0.039,
+    "a16": 0.004,
+    "a18": 0.003,
+    "a24": 0.024
+   },
+   {
+    "id": "NVA84",
+    "tile": "19QGA73005850",
+    "v1": -0.151,
+    "v2": 0.028,
+    "a16": -0.096,
+    "a18": 0.012,
+    "a24": -0.016
+   },
+   {
+    "id": "NVA85",
+    "tile": "19QHA36005100",
+    "v1": -0.303,
+    "v2": -0.04,
+    "a16": -0.28,
+    "a18": 0.011,
+    "a24": -0.027
+   },
+   {
+    "id": "NVA86",
+    "tile": "19QHA34503600",
+    "v1": 0.003,
+    "v2": -0.058,
+    "a16": 0.098,
+    "a18": 0.122,
+    "a24": 0.037
+   },
+   {
+    "id": "NVA87",
+    "tile": "19QGV46002250",
+    "v1": -0.067,
+    "v2": -0.018,
+    "a16": -0.133,
+    "a18": 0.069,
+    "a24": 0.024
+   },
+   {
+    "id": "NVA88",
+    "tile": "19QGA06004200",
+    "v1": -0.308,
+    "v2": 0.007,
+    "a16": -0.226,
+    "a18": 0.08,
+    "a24": 0.119
+   },
+   {
+    "id": "NVA89",
+    "tile": "19QGA27004500",
+    "v1": -0.158,
+    "v2": -0.044,
+    "a16": -0.102,
+    "a18": 0.068,
+    "a24": 0.014
+   },
+   {
+    "id": "NVA91",
+    "tile": "19QGV21002100",
+    "v1": 0.036,
+    "v2": -0.05,
+    "a16": 0.127,
+    "a18": 0.09,
+    "a24": 0.018
+   },
+   {
+    "id": "NVA92",
+    "tile": "20QJF55502850",
+    "v1": -0.081,
+    "v2": -0.124,
+    "a16": -0.078,
+    "a18": 0.104,
+    "a24": -0.025
+   },
+   {
+    "id": "NVA93",
+    "tile": "20QKF24505250",
+    "v1": -0.179,
+    "v2": -0.009,
+    "a16": -0.127,
+    "a18": 0.003,
+    "a24": 0.024
+   },
+   {
+    "id": "NVA94",
+    "tile": "19QFV39502850",
+    "v1": -0.087,
+    "v2": 0.048,
+    "a16": -0.144,
+    "a18": -0.045,
+    "a24": -0.02
+   },
+   {
+    "id": "NVA95",
+    "tile": "20QKF18505250",
+    "v1": -0.197,
+    "v2": 0.002,
+    "a16": -0.375,
+    "a18": -0.099,
+    "a24": -0.06
+   },
+   {
+    "id": "NVA96",
+    "tile": "20QJF58505700",
+    "v1": -0.188,
+    "v2": -0.151,
+    "a16": -0.032,
+    "a18": 0.13,
+    "a24": -0.018
+   },
+   {
+    "id": "NVA97",
+    "tile": "19QGA85005250",
+    "v1": -0.175,
+    "v2": 0.009,
+    "a16": -0.221,
+    "a18": -0.064,
+    "a24": -0.083
+   }
+  ]
+ }
+}

@@ -3,7 +3,7 @@
 
 The 2016 Commonwealth lidar (PR_PuertoRico_2015) sits from +0.06 to -0.40 m off the 2018
 3DEP lidar on flat open ground, and the offset changes between 1.5 km tiles of one site
-(``evidence/dem_sources/lidar_2016_vs_2018_2026-12-03``). The project report names two
+(``evidence/dem_sources/lidar_2016_vs_2018_2026-12-15``). The project report names two
 campaigns (2016-01-26..05-15 and 2016-12-08..2017-03-16), three aircraft and three
 height-based areas, but no tile carries a date. Only the point cloud does: every point has
 its GPS time and the number of its flight line (PointSourceId).
@@ -116,7 +116,7 @@ from scripts.run_dem_vs_3dep_lidar import summarize  # noqa: E402
 
 WORK_DIR = REPO_ROOT / "outputs" / "lidar_2016_flight_lines_noaa"     # NOAA COPC tiles (the analysis)
 USGS_DIR = REPO_ROOT / "outputs" / "lidar_2016_flight_lines"          # USGS LAZ chunk tiles (copies check)
-COMPARISON_C = REPO_ROOT / "evidence" / "dem_sources" / "lidar_2016_vs_2018_2026-12-03" / "comparison.json"
+COMPARISON_C = REPO_ROOT / "evidence" / "dem_sources" / "lidar_2016_vs_2018_2026-12-15" / "comparison.json"
 
 LPC_DATASET = "Lidar Point Cloud (LPC)"
 LPC_TITLE = "USGS Lidar Point Cloud PR PuertoRico 2015"
@@ -1645,7 +1645,7 @@ def analyze(args) -> int:
             "tile_median": f"median over all kept points of a tile, counted with >= {TILE_MIN} points",
             "agreement": (f"(a) the same kept points against the 2016 OPR DEM tile of the same name, sampled bilinearly (tile medians within {COPIES_M} m); "
                           f"(b) core-tile points inside the comparison's 3 km core box against the DEM-based per-tile medians "
-                          f"of lidar_2016_vs_2018_2026-12-03 (tiles with >= 1 ha), within {AGREE_M} m; "
+                          f"of {COMPARISON_C.parent.name} (tiles with >= 1 ha), within {AGREE_M} m; "
                           f"(c) NOAA copy minus USGS copy per (tile, flight line, 100 m cell), signed median within {COPIES_M} m; "
                           "(d) NOAA's file-name date against the tile's first point day"),
             "bootstrap": f"{BOOT} resamples, seed {SEED}, percentile 95% interval",

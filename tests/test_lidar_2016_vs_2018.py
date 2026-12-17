@@ -14,7 +14,7 @@ SCRIPT = REPO_ROOT / "scripts" / "compare_lidar_2016_2018.py"
 NGS_SCRIPT = REPO_ROOT / "scripts" / "check_3dep_ngs_benchmarks.py"
 CONFIG = REPO_ROOT / "data_sources" / "elevation" / "lidar_comparison_tiles.json"
 CATALOG = REPO_ROOT / "data_sources" / "elevation" / "dem_platform_catalog.yml"
-RECEIPT = REPO_ROOT / "evidence" / "dem_sources" / "lidar_2016_vs_2018_2026-12-03"
+RECEIPT = REPO_ROOT / "evidence" / "dem_sources" / "lidar_2016_vs_2018_2026-12-15"
 
 
 def _load(path: Path, name: str):
@@ -256,10 +256,7 @@ def test_tile_breakdown_covers_open_and_built_up_flat_ground(receipt: dict, conf
 
 
 def test_receipt_policy_is_the_catalog_policy(receipt: dict) -> None:
-    # The one change since this receipt: the 2016 window now starts 2015-09-19, the first day in the point
-    # cloud's GPS times (evidence/dem_sources/lidar_2016_flight_lines_2026-12-13); anything else is drift.
-    then = json.loads(json.dumps(receipt["merge_policy"]).replace("2016-01-26..2017-03-16", "2015-09-19..2017-03-16"))
-    assert then == json.loads(json.dumps(mod.merge_policy()))
+    assert receipt["merge_policy"] == json.loads(json.dumps(mod.merge_policy()))
 
 
 def test_nearby_checkpoints_match_the_receipt_points(receipt: dict, config: dict) -> None:
@@ -275,6 +272,16 @@ def test_checkpoint_summary_matches_its_points(receipt: dict) -> None:
     for p in cp["points"]:
         expect = mod.checkpoint_differences(p, p["dem_2016_m"])
         assert {k: p[k] for k in expect} == expect, p["id"]
+
+
+def test_checkpoints_record_their_sampling_and_lookups(receipt: dict) -> None:
+    cp = receipt["checkpoints"]
+    assert cp["source"] == "evidence/dem_sources/3dep_vertical_realization_2026-12-15/checkpoints.json"
+    assert cp["dem_sampling"] == mod.DEM_SAMPLING
+    lookups = cp["tnm_lookups"]
+    assert lookups["answers_per_lookup"] == mod.TNM_ANSWERS >= 2
+    assert set(lookups["points_where_answers_differed"]) <= {p["id"] for p in cp["points"]}
+    assert all(p["tiles_2016"] >= 1 for p in cp["points"] if p["dem_2016_m"] is not None)
 
 
 def test_every_tile_was_read_as_registered(receipt: dict, config: dict) -> None:
