@@ -7,6 +7,11 @@ import sys
 import time
 from pathlib import Path
 
+import pytest
+
+# General CI does not install imagery. The dedicated job rejects every skip.
+pytest.importorskip("fastmcp")
+
 from fastmcp import Client
 from fastmcp.client.transports import SSETransport, StdioTransport
 
