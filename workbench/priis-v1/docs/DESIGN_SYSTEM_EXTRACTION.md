@@ -49,7 +49,7 @@ The frontend (`server/frontend`) has two layout profiles, chosen per module in
 
 | Profile | Modules | Layout |
 |---|---|---|
-| Spatial-first | Spatial, Anomaly | The map fills the window under the classification banner. Command bar, tab strip, left rail, inspector, timeline and tool panels float over it and never resize it or move its camera. |
+| Spatial-first | Spatial, Anomaly | The map fills the whole window. Classification banner, command bar, tab strip, left rail, inspector, timeline and tool panels float over it and never resize it or move its camera. |
 | Data-first | Command, Finance, Graph, Query, Geo-SAR | The original workbench grid: rail and inspector take grid columns, the module is an opaque page. |
 
 A module is spatial-first only if its records are drawn on the Spatial map.
@@ -69,12 +69,24 @@ How it is built:
   remembered in `localStorage`, and are `hidden` + `inert` while closed
   (`src/components/overlay/`). Below 768 px one panel shows at a time as a
   bottom sheet.
-- **Insets, not resizing.** The area covered by chrome and open panels is
-  measured and passed to the map as insets: MapLibre's own controls step out
+- **Insets, not resizing.** The area covered by chrome (the classification
+  banner included) and open panels is measured and passed to the map as
+  insets: MapLibre's own controls step out
   from under the overlays, and `resetView`/`setView` centre on the uncovered
   area (`SpatialRuntime.setInsets`). The 3D (Cesium) runtime accepts insets and
   ignores them. Search and bookmark moves made directly on the MapLibre map do
   not use insets yet.
+- **Pin information panel.** Hovering a site marker, or a point of a catalog
+  layer that is switched on, opens a preview at once on the side of the map
+  with fewer pins (the other side where it would cover the hovered pin); it
+  lists every pin under the pointer and scrolls through all
+  of each one's fields, sources and content previews. Clicking opens the full
+  panel and still selects the site, so the inspector follows. The panel is
+  positioned in `.map-col`, clear of the insets and of MapLibre's corner
+  controls, and while the full panel is open the camera insets include it. 2D
+  map only; it closes when the map is hidden or the display mode changes
+  (`src/spatial/pins/useMapPinPanel.ts`; the panel itself is the shared
+  `src/components/pin-info/`).
 - **Map only.** "Map only" in the tab strip (or `H`) hides every overlay;
   "Show controls" or `Esc` restores them. "Timeline" and, on Anomaly, "Panel"
   hide just that overlay.

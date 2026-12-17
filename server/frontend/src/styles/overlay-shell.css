@@ -1,9 +1,10 @@
 /* Spatial-first layout profile — federation GUI standard 4.1 / ADR 0020
    (thehub-pr docs/FEDERATION_GUI_STANDARD.md).
 
-   The map (.map-col, app.css) is a fixed backdrop that fills the window. This
-   file makes everything else an overlay on it when a spatial-first module is
-   open (.workbench[data-profile="spatial"]). Data-first modules keep the
+   The map (.map-col, app.css) is a fixed backdrop that fills the whole window;
+   even the classification banner sits on top of it. This file makes everything
+   else an overlay on it when a spatial-first module is open
+   (.workbench[data-profile="spatial"]). Data-first modules keep the
    conventional grid in app.css untouched; the map stays mounted but hidden.
 
    React owns all state (profile, open panels, immersive). CSS only maps it.
@@ -71,14 +72,15 @@
   .workbench[data-profile="spatial"][data-right-collapsed="false"] { --inspector-inset: var(--fd-inspector-w); }
 
   /* The rail no longer pushes the page, so it starts below the tab strip
-     instead of covering it. --chrome-top is measured (App.tsx). */
+     instead of covering it. --chrome-top is measured (App.tsx): the height of
+     the classification banner, command bar and tab strip together. */
   .workbench[data-profile="spatial"] .rail {
-    top: calc(18px + var(--chrome-top, calc(var(--cmd-h) + 34px)) + var(--fd-layout-overlay-gap));
+    top: calc(var(--chrome-top, calc(18px + var(--cmd-h) + 34px)) + var(--fd-layout-overlay-gap));
   }
 
   .workbench[data-profile="spatial"] .inspector {
     position: fixed;
-    top: calc(18px + var(--chrome-top, calc(var(--cmd-h) + 34px)));
+    top: var(--chrome-top, calc(18px + var(--cmd-h) + 34px));
     bottom: var(--time-h);
     right: 0;
     width: var(--fd-inspector-w);

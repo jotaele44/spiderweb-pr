@@ -9,6 +9,7 @@ import { CommandBar } from "./components/CommandBar";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { LeftRail } from "./components/LeftRail";
 import { useIsMobile, useRailOpacity } from "./lib/glassRail";
+import { mapTopInset } from "./lib/mapChrome";
 import { Inspector } from "./components/Inspector";
 import { Timeline } from "./components/Timeline";
 import { saveLocalDataset } from './api/localDataset';
@@ -50,8 +51,6 @@ const tabs: { id: ModuleId; label: string }[] = [
  */
 const SPATIAL_FIRST: ReadonlySet<ModuleId> = new Set<ModuleId>(["spatial", "anomaly"]);
 
-/** Height of the classification banner the map sits under. */
-const BANNER_PX = 18;
 /** Gap around floating panels (--fd-layout-overlay-gap, 0.75rem). */
 const OVERLAY_GAP_PX = 12;
 
@@ -180,7 +179,8 @@ export default function App() {
     function measure() {
       const workspace = workspaceRef.current;
       if (!workspace || !spatialFirst) return;
-      let next = NO_INSETS;
+      // Immersive view hides the chrome; the banner still covers the map.
+      let next: ViewInsets = { ...NO_INSETS, top: mapTopInset(0, true) };
       if (!immersive) {
         const box = workspace.getBoundingClientRect();
         const rail = document.getElementById("app-rail");
@@ -190,7 +190,7 @@ export default function App() {
         // figure is the settled one even while it is still animating.
         const railInset = !mobile && railOpen && rail ? rail.offsetLeft * 2 + rail.offsetWidth : 0;
         next = {
-          top: Math.max(0, Math.round(box.top) - BANNER_PX),
+          top: mapTopInset(box.top, false),
           bottom: Math.max(0, Math.round(window.innerHeight - box.bottom)) + (mobile && surface ? surface.offsetHeight : 0),
           left: railInset + (!mobile && surface ? surface.offsetWidth + OVERLAY_GAP_PX : 0),
           right: !mobile && !rightCollapsed && inspector ? inspector.offsetWidth : 0,
