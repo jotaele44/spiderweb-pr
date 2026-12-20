@@ -1,9 +1,9 @@
 """Live-execution readiness gate for federation (T9-75).
 
-``federation.json`` ships ``federation_readiness_gate.ready_for_hub_live_execution``
-as ``false``. This module encodes — in code, not just prose — the exact criteria
-that must hold before that flag may flip to ``true``, so the decision is testable
-and auditable rather than a manual judgement call.
+``federation.json`` carries ``federation_readiness_gate.ready_for_hub_live_execution``.
+It shipped as ``false`` and is ``true`` today. This module encodes — in code, not just
+prose — the exact criteria that must hold for that flag to be ``true``, so the decision
+is testable and auditable rather than a manual judgement call.
 
 The two blocking conditions mirror ``docs/federation_readiness.md`` and the
 ``blocking_conditions`` array in ``federation.json``:
