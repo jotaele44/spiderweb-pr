@@ -1,0 +1,146 @@
+"""Sounding-density check, per declared_reading.json (committed before the fetches).
+
+Usage: python3 sounding_density.py <repo_root> <path/to/H09595.a93.gz> <out.json>
+Needs numpy and rasterio. The H09595 file is held outside the repository; its
+manifest (H09595.a93.gz.manifest.json) is committed next to this script.
+"""
+import gzip, hashlib, json, re, sys
+from pathlib import Path
+import numpy as np, rasterio
+from rasterio.warp import transform
+
+R = Path(sys.argv[1]); A93 = Path(sys.argv[2]); OUT = Path(sys.argv[3])
+EV = R / "evidence/access_points/real_survey/2026-12-20-sounding-density"
+sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+# 0. integrity of every input fetched for this check
+integrity = {}
+for stem in ("h09595_landing", "ofr2013_1125_landing", "attribution_cruises_basin_6p5", "attribution_cruises_basin_4p8"):
+    m = json.loads((EV / f"{stem}.manifest.json").read_text())
+    integrity[stem] = sha(EV / f"{stem}.bin") == m["response_sha256"]
+m = json.loads((EV / "H09595.a93.gz.manifest.json").read_text())
+integrity["H09595.a93.gz"] = sha(A93) == m["response_sha256"]
+assert all(integrity.values()), integrity
+
+# 1. H09595 soundings. Each record: survey id, latitude*1e6, longitude*1e6, then
+#    depth in tenths of a metre followed by the flag digits '0711'. The landing page
+#    states 'Depths in meters'; the tenths scale is checked against W00247 below.
+rows = [l.decode().split() for l in gzip.open(A93)]
+assert all(len(r) == 4 and r[0] == "H09595" and r[3].endswith("0711") for r in rows)
+lat = np.array([int(r[1]) / 1e6 for r in rows]); lon = np.array([int(r[2]) / 1e6 for r in rows])
+dep = np.array([int(r[3][:-4]) / 10 for r in rows])
+x, y = transform("EPSG:4326", "EPSG:26920", list(lon), list(lat)); x = np.array(x); y = np.array(y)
+
+page = (EV / "h09595_landing.bin").read_bytes().decode("utf-8", "replace")
+text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
+page_facts = {
+    "states_depths_in_meters": "Depths in meters" in text,
+    "reference_system_row": re.search(r"Vertical Datum Horizontal Datum Projection Scale (.{0,60})", text).group(1).strip(),
+    "says_check_metadata_for_datums": "Please check the associated metadata to confirm the correct datums" in text,
+}
+
+# 2. W00247 64 m base grid (elevation, positive up, MLLW) and the two larger basins
+with rasterio.open(R / "evidence/access_points/real_survey/2026-11-18-offshore/subsets/base_grid.tif") as s:
+    z = s.read(1).astype(float); z[z == s.nodata] = np.nan; T = s.transform; H, W = z.shape
+def w_depth(xx, yy):
+    c, r = ~T * (xx, yy); c = np.floor(c).astype(int); r = np.floor(r).astype(int)
+    ok = (r >= 0) & (r < H) & (c >= 0) & (c < W); out = np.full(np.shape(xx), np.nan); out[ok] = -z[r[ok], c[ok]]; return out
+det = json.loads((R / "evidence/access_points/real_survey/2026-11-18-offshore/seabed_report.json").read_text())["products"][0]["result"]["detections"]
+B = {"6.50_m": det[0], "4.78_m": det[1]}
+assert round(det[0]["max_depth_m"], 2) == 6.5 and round(det[1]["max_depth_m"], 2) == 4.78
+
+near_basins = np.zeros(len(x), bool)
+for d in B.values():
+    x0, y0, x1, y1 = d["bbox_xy"]
+    near_basins |= (x >= x0 - 200) & (x <= x1 + 200) & (y >= y0 - 200) & (y <= y1 + 200)
+
+def registration(dx, dy):
+    w = w_depth(x + dx, y + dy); m = ~np.isnan(w) & ~near_basins
+    return float(np.median(np.abs(dep[m] - w[m]))), float(np.median(dep[m] - w[m])), int(m.sum())
+
+def tests(dx, dy):
+    out = {}
+    for name, d in B.items():
+        xx, yy = x + dx, y + dy; x0, y0, x1, y1 = d["bbox_xy"]
+        inb = (xx >= x0) & (xx <= x1) & (yy >= y0) & (yy <= y1)
+        nearest = float(np.min(np.hypot(xx - d["deepest_xy"][0], yy - d["deepest_xy"][1])))
+        d1 = "SAMPLED" if inb.sum() >= 3 and nearest <= 230 else ("UNSAMPLED" if inb.sum() == 0 else "SPARSE")
+        # w is W00247 depth (positive down); -w < spill elevation means below the spill level
+        w = w_depth(xx, yy); sel = inb & ~np.isnan(w) & (-w < d["spill_elevation_m"])
+        med = float(np.median(dep[sel] - w[sel])) if sel.sum() else None
+        d2 = None if d1 != "SAMPLED" else ("UNDECIDED" if med is None else "AGREES" if abs(med) <= 1.0 else "SHALLOWER" if med <= -3.0 else "UNCLEAR")
+        # not a declared test: the 4.78 m basin's bbox reaches the shelf edge, so D2's sample is
+        # also reported restricted to cells no deeper than 80 m (floor depth plus about 1.5 m)
+        shelf = sel & (w <= 80.0)
+        shelf_med = float(np.median(dep[shelf] - w[shelf])) if shelf.sum() else None
+        o = np.argsort(np.hypot(xx - d["deepest_xy"][0], yy - d["deepest_xy"][1]))[:3]
+        out[name] = {"D1": d1, "soundings_in_bbox": int(inb.sum()), "nearest_sounding_m": round(nearest, 1),
+                     "D2": d2, "D2_median_h09595_minus_w00247_m": None if med is None else round(med, 2),
+                     "D2_soundings_below_spill": int(sel.sum()),
+                     "supplementary_D2_median_on_cells_le_80_m_deep": None if shelf_med is None else round(shelf_med, 2),
+                     "supplementary_soundings_le_80_m_deep": int(shelf.sum()),
+                     "three_nearest_to_deepest_point": [{"distance_m": round(float(np.hypot(xx[i] - d["deepest_xy"][0], yy[i] - d["deepest_xy"][1])), 1),
+                                                         "h09595_depth_m": float(dep[i])} for i in o],
+                     "w00247_floor_depth_m": round(-d["floor_elevation_m"], 3)}
+    return out
+
+grid = [(dx, dy) for dx in range(-600, 601, 32) for dy in range(-600, 601, 32)]
+reg = {g: registration(*g) for g in grid}
+best = min(grid, key=lambda g: reg[g][0])
+ring = {}
+for (dx, dy), v in reg.items():
+    k = int(np.hypot(dx, dy) // 100) * 100; ring[k] = min(ring.get(k, 9e9), v[0])
+
+local = np.hypot(x - 189600, y - 1971200) < 4000
+xs, ys = x[local], y[local]
+nn = [float(np.sort(np.hypot(xs - xs[i], ys - ys[i]))[1]) for i in range(len(xs))]
+
+def cruises(stem):
+    t = (EV / f"{stem}.bin").read_text()
+    sets = re.findall(r'<data_set [^>]*title="([^"]+)"', t)
+    return {"gmrt_data_sets_block_present": "<gmrt_data_sets>" in t, "credited": sets,
+            "RB0604": any("RB0604" in s for s in sets), "EX1502L3": any("EX1502L3" in s for s in sets)}
+
+ofr = (EV / "ofr2013_1125_landing.bin").read_bytes().decode("utf-8", "replace")
+links = sorted(set(re.findall(r'href=["\']([^"\']+)["\']', ofr)))
+
+zero, at_best = tests(0, 0), tests(*best)
+same = all((zero[k]["D1"], zero[k]["D2"]) == (at_best[k]["D1"], at_best[k]["D2"]) for k in B)
+CONS = {("SAMPLED", "AGREES"): "withdrawn", ("SAMPLED", "SHALLOWER"): "reinstated"}
+def consequence(r):
+    if r["D1"] in ("UNSAMPLED", "SPARSE"): return "withdrawn"
+    return CONS.get((r["D1"], r["D2"]), "stays suspended")
+
+result = {
+    "integrity_sha256_match": integrity,
+    "h09595": {"records": len(rows), "depth_range_m": [float(dep.min()), float(dep.max())],
+               "landing_page": page_facts,
+               "median_nearest_neighbour_spacing_within_4_km_of_basins_m": round(float(np.median(nn)), 1),
+               "soundings_within_4_km": int(local.sum())},
+    "position_frame": {
+        "stated": "The landing page gives the survey's horizontal datum as Puerto Rico Datum and asks users to confirm datums in the survey metadata (not fetched). The A93 file states none.",
+        "transformation": "PROJ's Puerto Rico -> NAD83 transformations need the us_noaa_prvi.tif grid from cdn.proj.org, outside the grant; none was applied.",
+        "handling": "Decided after reading the landing page, so recorded as a departure: the declared reading covered a missing datum, not a stated one that cannot be transformed here. D1 and D2 are computed with the positions as given and at the best empirical registration; the consequence is applied only if both give the same classes, otherwise the comparison stays suspended.",
+        "empirical_registration": {
+            "method": "median |H09595 depth - W00247 64 m depth| over soundings more than 200 m outside both basins' bboxes, for shifts on a 32 m grid within +/-600 m",
+            "zero_shift": dict(zip(("median_abs_m", "median_signed_m", "n"), registration(0, 0))),
+            "best_shift_m": {"dx": best[0], "dy": best[1], **dict(zip(("median_abs_m", "median_signed_m", "n"), reg[best]))},
+            "best_median_abs_m_by_shift_ring_m": {str(k): round(v, 2) for k, v in sorted(ring.items())},
+        },
+        "units_check": "Outside the basins, H09595 depths decoded as tenths of a metre agree with W00247 to a median of about 0.5 m, which confirms metres at that scale.",
+    },
+    "D1_D2_at_zero_shift": zero,
+    "D1_D2_at_best_registration": at_best,
+    "classification_same_at_zero_and_best": same,
+    "D3_usgs_source": {"status": "NOT RUN",
+                       "why": "The OFR landing page links only 'downloads/' and 'downloads/ofr2013-1125_readme.txt'; it does not name ofr2013-1125_prbathSource.zip. Under the declared reading the item stops; no URL was guessed and the zip was not fetched.",
+                       "links_on_page": links},
+    "D4_gmrt_cruises_over_basin_bboxes": {"6.50_m": cruises("attribution_cruises_basin_6p5"), "4.78_m": cruises("attribution_cruises_basin_4p8"),
+                                         "reading": "The 2026-12-09 box response carries a <gmrt_data_sets> block when cruises are credited; neither basin bbox response has one, so GMRT credits no swath cruise anywhere in either larger basin."},
+    "h01514_excluded": "H01514's catalog polygon reaches about -89 degrees longitude; its containment of the points is a geometry artefact.",
+}
+result["consequence_for_2026_12_09_comparison"] = {
+    k: (consequence(zero[k]) if same else "stays suspended") for k in B}
+result["consequence_for_2026_12_09_comparison"]["2.78_m"] = "withdrawn (2026-12-16; unchanged)"
+OUT.write_text(json.dumps(result, indent=1) + "\n")
+print(json.dumps({k: result[k] for k in ("integrity_sha256_match", "classification_same_at_zero_and_best", "consequence_for_2026_12_09_comparison")}, indent=1))

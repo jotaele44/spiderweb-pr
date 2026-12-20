@@ -344,6 +344,20 @@ GitHub Release using the matching section below (T6-53).
   `tools/pr_dem_batch_runner.py` forwards the flag.
 
 ### Notes
+- The 2026-12-09 GMRT result is now withdrawn as evidence against all three
+  W00247 depressions (2026-12-20). The only earlier NOS survey under them,
+  H09595 (1976, 1:100,000), has 70 and 64 soundings, about 126 m apart, in the
+  6.50 m and 4.78 m basins' boxes. Its depths there match W00247 to a median of
+  −0.01 and −0.15 m. GMRT credits no swath cruise anywhere in either box, so
+  its miss comes from gridding or mixing sources, not from missing soundings.
+  H3 (different survey or epoch) is not supported for those two basins.
+  H09595's stated datum is Puerto Rico Datum and no transformation was
+  applied. Registering it against W00247 places it within about 100 m, and
+  the result is the same at zero shift and at the best fit. The USGS
+  source-polygon zip was not fetched: its landing page does not name it. The
+  reading was committed before the fetches. No registry record changed.
+  Evidence is in
+  `evidence/access_points/real_survey/2026-12-20-sounding-density/`.
 - H1 of the GMRT-offset check is settled as SUPPORTED under its rule
   (2026-12-16). The 2026-12-09 GMRT result is withdrawn as evidence against
   the 2.78 m depression and stays suspended for the 6.50 m and 4.78 m ones,

@@ -282,6 +282,16 @@
         "governance/change_log.json",
         "evidence/access_points/real_survey/2026-12-16-h1-provenance/"
       ]
+    },
+    {
+      "date": "2026-12-20",
+      "summary": "Checked the sounding density behind GMRT's grids at the 6.50 m and 4.78 m W00247 basins under the owner's grant of 2026-12-20: four metadata requests (H09595 and OFR 2013-1125 landing pages; GMRT cruise attribution over the two basins' bounding boxes) and one file from data.ngdc.noaa.gov (H09595 point soundings, held outside the repository, manifest committed). The reading was committed before the fetches. H09595 (1976) sampled both basins (70 and 64 soundings in their boxes, about 126 m apart) and agrees with W00247 there (median -0.01 and -0.15 m below spill); GMRT credits no swath cruise in either box. Under the reading the 2026-12-09 GMRT comparison is withdrawn for both, so it is now withdrawn for all three basins; H3 is not supported for the two larger ones. H09595's stated datum (Puerto Rico Datum) could not be transformed without a grid outside the grant; an empirical registration places it within about 100 m of W00247 and gives the same classes, recorded as a departure. The USGS PRBathSource zip was not fetched because its landing page does not name it. No code, registry record or hub export changed.",
+      "files": [
+        "docs/ACCESS_POINT_REGISTRIES.md",
+        "CHANGELOG.md",
+        "governance/change_log.json",
+        "evidence/access_points/real_survey/2026-12-20-sounding-density/"
+      ]
     }
   ]
 }
