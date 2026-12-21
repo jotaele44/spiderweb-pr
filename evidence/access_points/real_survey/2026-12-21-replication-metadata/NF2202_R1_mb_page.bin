@@ -1,0 +1,1132 @@
+<html>
+   <head>
+      <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+      <meta charset="UTF-8">
+      <meta name="questions" content="mb.info">
+      <meta name="return" content="bathy">
+      <meta name="return" content="multibeam">
+      <link rel="stylesheet" href="../../bootstrap.min.css">
+      <link rel="stylesheet" type="text/css" href="//www.ngdc.noaa.gov/ngdcbasicstyle.css">
+      <link rel="stylesheet" type="text/css" href="//www.ngdc.noaa.gov/mgg/mggbasicstyle.css">
+      <link rel="shortcut icon" href="/favicon.ico">
+      <meta name="DC.publisher" content="U.S. Department of Commerce">
+      <meta name="DC.publisher" content="National Oceanic and Atmospheric Administration (NOAA)">
+      <meta name="DC.publisher" content="National Environmental Satellite, Data, and Information Service (NESDIS)">
+      <meta name="DC.publisher" content="National Centers for Environmental Information (NCEI)">
+      <title>NF2202 Multibeam | NCEI</title><script src="https://data.noaa.gov/metaview/views/js/lib/jquery-3.3.1.js"></script><style>
+                  *{
+                      margin: 0;
+                      padding: 0;
+                  }                 
+                  /* css for the body */
+                  #container{
+                      width: 85%;
+                      max-width: 1000px;
+                      margin: 0 auto;
+                      margin-top: 50px;
+                  }
+                  .fieldset{
+                      width: 100%;
+                      height: auto;
+                      border: 1px solid #C8C8C8;
+                      border-radius: 5px 5px 0 0;
+                      overflow: hidden;
+                  }
+                  .nomargin{
+                    margin-top: 0px;
+                  }
+                  .collaspselinks li{
+                      float: right;
+                      display: inline;
+                      color: #00F;
+                      font-size: 1.2em;
+                      padding-left: 5px;
+                  }
+                  .collapselinks li:hover{
+                    background-color:#f0f0f0;
+                  }
+                  #info{
+                      float: left;
+                      width: 50%;
+                      padding: 1%;
+                      overflow: hidden;
+                  }
+                  h2{
+                      color: #C30000;
+                      font-size: 2.5em;
+                      margin: 0 0 0 1%;
+                      font-weight: bold;
+                  }
+                  .bold{
+                      font-weight: bold;
+                  }
+                  #next{
+                      margin: 4% 0 0 0;
+                  }
+                  input[type="submit"]{
+                      /*color: #00F;*/
+                      /*font: bold 12px helvetica,arial,sans-serif;*/
+                      /*background-color:#E0E0E0;*/
+                      /*border: .5px solid #282828;*/
+                      /*border-width:6px;*/
+                      /*padding:1em;*/
+                  } 
+                  #bathyviewer{
+                      float: right;  
+                  }
+                  #iframe{
+                      padding: 1%;
+                  }
+                  #viewertext{
+                      text-align: right;
+                      font-size: .8em;
+                  }
+                  .table-header{
+                      background-color: #E4EEFD;
+                      padding:0 0 0 5px;
+                      font-size: 18px;
+                      font-weight: bold;
+                  }
+                  h4.details{
+                      background-color: #E0E0E0;
+                      border: 1px solid #D0D0D0;
+                      margin: 5px; 
+                      padding: 0 0 0 5px;
+                      font-size: 1.5em;
+		      font-weight: bold;
+                  }
+                  h4:hover{
+                    color: #686868;
+                  }
+		  h5{
+			font-size: 1.5em;
+		  }
+                  .plusminus{
+                    float: right;
+                    color: #545555;
+                    position: relative;
+                    right: 10px;
+                    top: 6px;
+                  }
+                  table{
+                    margin-top: 1%;
+                  }
+                  .cborder{
+                    border: 1px solid #D0D0D0;
+                    border-collapse: collapse;
+                    margin: 1% 15%;
+                  }
+                  .aborder{
+                    border: 1px solid #D0D0D0;
+                    border-collapse: collapse;
+                    margin: 1%;
+                  }
+                  .rtalign{
+                    border: 1px solid #D0D0D0;
+                    border-collapse: collapse;
+                    margin: 1% 15%;
+                    text-align: right;
+                  }
+                  .textmargin{
+                    border-collapse: collapse;
+                    margin: 5px;
+                  }
+                  th, td{
+                    padding: 5px;
+                  }
+                  th{
+                    background-color: #F0F6FE;
+                    color: navy;
+                  }
+                  .navy{
+                    color: navy;
+                  }
+                  .content{
+                      margin: 5px;
+                  }
+                  .centertext{
+                      text-align: center;
+                  }
+                  #ccstypes{
+                      color: navy;
+                      font-size: .8em;
+                  }
+                  #margins{
+                    margin: 40px 0 0 0;
+                  }
+                  
+                  /* css for the footer*/
+                  footer{
+                      margin: 25px 5px 0 5px;
+                  }                
+              </style></head>
+   <body>
+      <table class="nomargin" width="100%" align="center" border="0" cellpadding="0" cellspacing="0" summary="layout table">
+         <tbody>
+            <tr>
+               <td colspan="2">
+                  <div id="header">
+                     <div id="ngdcheader"><a href="/" target="_top" title="go to the National Centers for Environmental Information (formerly the National Geophysical Data Center) home"><img src="/image/nesdisngdcleft.gif" alt="NOAA logo, National Centers for Environmental Information, National Oceanic and Atmospheric Administration" height="50" width="440" border="0"></a></div>
+                     <div id="imageright">
+                        <form method="get" action="//search.usa.gov/search" class="sitesearch"><input type="hidden" name="affiliate" value="ngdc.noaa.gov"><input type="hidden" name="v:project" value="firstgov"><input type="text" name="query" id="query-field" placeholder="Search..."><input type="image" src="/image/search-icon.png" alt="Go" title="Go"></form>
+                     </div>
+                  </div>
+               </td>
+            </tr>
+            <tr>
+               <td align="left" class="topnav">
+                  <div class="topnav"><a href="//www.noaa.gov" title="go to National Oceanic &amp; Atmospheric Administration" class="topnav">NOAA</a> &gt;
+                     <a href="//www.nesdis.noaa.gov" title="go to NOAA Satellite &amp; Information Service" class="topnav">NESDIS</a> &gt;
+                     <a href="/ngdc.html" title="go to the National Centers for Environmental Information (formerly the National Geophysical Data Center) home" class="topnav">NCEI (formerly NGDC)</a> &gt;
+                     <a href="/mgg/bathymetry/multibeam.html" title="go to Multibeam Bathymetry" class="topnav">Multibeam Bathymetry</a></div>
+               </td>
+               <td align="right" class="topnav">
+                  <div class="topnav"><a href="/ngdcinfo/privacy.html" class="topnav" title="go to NCEI important notices, disclaimers, and privacy policy">privacy policy</a></div>
+               </td>
+            </tr>
+         </tbody>
+      </table>
+      <table class="nomargin" width="100%" align="center" cellpadding="0" cellspacing="0" summary="layout table">
+         <tbody>
+            <tr>
+               <td align="center" class="navlink" width="12%"><a href="/mgg/bathymetry/relief.html" target="_top" title="go to All Bathymetry and Relief Data at NCEI" class="navlink"><strong>All Bathy/Relief</strong></a></td>
+               <td align="center" class="navlink" width="12%"><a href="/mgg/coastal/coastal.html" target="_top" title="go to Integrated Models of Coastal Relief" class="navlink"><strong>Coastal</strong></a></td>
+               <td align="center" class="navlink" width="12%"><a href="/mgg/dem/demportal.html" target="_top" title="go to the Digital Elevation Model portal" class="navlink"><strong>DEM Portal</strong></a></td>
+               <td align="center" class="navlink" width="12%"><a href="/mgg/bathymetry/maps/nos_intro.html" target="_top" title="go to US bathymetric and fishing maps available from NCEI" class="navlink"><strong>Fishing</strong></a></td>
+               <td align="center" class="navlink" width="12%"><a href="/mgg/global/global.html" target="_top" title="go to global bathymetry and relief" class="navlink"><strong>Global</strong></a></td>
+               <td align="center" class="navlink" width="12%"><a href="/mgg/greatlakes/greatlakes.html" target="_top" title="go to Great Lakes bathymetry at NCEI" class="navlink"><strong>Lakes</strong></a></td>
+               <td align="center" class="navlink" width="12%"><a href="/mgg/bathymetry/multibeam.html" target="_top" title="go to Multibeam Bathymetry Data at NCEI" class="navlink"><strong>Multibeam</strong></a></td>
+               <td align="center" class="navlink" width="12%"><a href="/mgg/bathymetry/hydro.html" target="_top" title="go to NOS Hydrographic Survey Data at NCEI" class="navlink"><strong>NOS</strong></a></td>
+            </tr>
+         </tbody>
+      </table>
+      <div id="container">
+         <section>
+            <div>
+               <div id="info">
+                  <h2>Multibeam Report for NF2202</h2><br><table style="width:100%">
+                     <tr>
+                        <td width="30%"><b>Ship Name:</b></td>
+                        <td>NOAA Ship NANCY FOSTER (R352)</td>
+                     </tr>
+                     <tr>
+                        <td width="30%"><b>Chief Scientist:</b></td>
+                        <td>Quattrini, Andrea<br></td>
+                     </tr>
+                     <tr>
+                        <td width="30%"><b>Source Organization:</b></td>
+                        <td>National Oceanic and Atmospheric Administration (NOAA)</td>
+                     </tr>
+                     <tr>
+                        <td width="30%"><b>Start Date:</b></td>
+                        <td>2022-04-06</td>
+                     </tr>
+                     <tr>
+                        <td width="30%"><b>End Date:</b></td>
+                        <td>2022-04-19</td>
+                     </tr>
+                  </table><br><hr>
+                  <h5>View <a href="//www.ngdc.noaa.gov/metaview/page?xml=NOAA/NESDIS/NGDC/MGG/Multibeam/iso/xml/NF2202_Multibeam.xml&amp;view=getDataView&amp;header=none">ISO Metadata</a></h5><br><div id="next">
+                     <form method="post" target="_blank" action=" https://www.ngdc.noaa.gov/next-web/orders/create?order={&#34;items&#34;:[{&#34;dataset&#34;:&#34;multibeam&#34;,&#34;surveys&#34;:&#34;NF2202&#34;}]}"><input type="hidden" name="type_0" value="Or"><input type="hidden" name="type_0" value="Or"><input type="hidden" name="query"><input type="hidden" name="dataset" value="101380"><input type="hidden" name="search_look" value="1"><input type="hidden" name="group_id" value="null"><input type="hidden" name="display_look" value="6"><input type="hidden" name="source_id" value="101701"><input type="hidden" name="NGDC_ID" value="NEW2054"><span><input class="btn btn-default" type="submit" name="submit_all" value="Download / Request All Files"></span></form>
+                  </div>
+               </div>
+               <div id="bathyviewer"><iframe id="iframe" width="440" height="340" src="https://noaa.maps.arcgis.com/apps/instant/basic/index.html?appid=c981cc66c95e49a49ce95fc3e0da26b1&survey=NF2202&extent=-66.90799%2C17.71024%2C17.71024%2C17.71024"></iframe><div id="viewertext" class="bold">
+                     <h5>Visit the full NCEI <a href="https://www.ncei.noaa.gov/maps/bathymetry/" target="_blank">Bathymetry Viewer</a></h5><br><br></div>
+               </div>
+            </div>
+            <div style="clear:both"></div>
+            <div class="collaspselinks">
+               <ul>
+                  <li class="collapse" data-control="summary">[Collapse All]</li>
+                  <li class="expand" data-control="summary">[Expand All]</li>
+               </ul>
+            </div>
+            <div id="summary" class="fieldset">
+               <p class="table-header">Multibeam Bathymetry</p>
+               <div class="heading">
+                  <h4 class="heading details">Cruise Details <span class="plusminus"><img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif"></span></h4>
+                  <div class="content">
+                     <table class="textmargin" style="width:100%">
+                        <tr>
+                           <td width="10%"><b>Project:</b></td>
+                           <td>Illuminating pelagic and benthic biodiversity in deep waters off Puerto Rico</td>
+                        </tr>
+                        <tr>
+                           <td width="10%"><b>Instrument:</b></td>
+                           <td>Kongsberg EM710; Kongsberg EM2040</td>
+                        </tr>
+                     </table>
+                  </div>
+                  <h4 class="heading details">Data Quality <span class="plusminus"><img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif"></span></h4>
+                  <div class="content">
+                     <table class="textmargin" style="width:55%">
+                        <tr>
+                           <td width="35%"><b>Number of Files:</b></td>
+                           <td>134</td>
+                        </tr>
+                        <tr>
+                           <td width="35%"><b>Number of Records:</b></td>
+                           <td>449166</td>
+                        </tr>
+                     </table>
+                     <table class="cborder" style="width:70%">
+                        <tr>
+                           <th class="cborder">BATHYMETRY DATA</th>
+                           <th class="cborder">Quantity</th>
+                           <th class="cborder">Percentage</th>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="35%">Number of Beams</td>
+                           <td class="rtalign" width="30%">179666400</td>
+                           <td class="rtalign" width="30%">100%</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="35%">Number of Good Beams</td>
+                           <td class="rtalign" width="30%">175317304</td>
+                           <td class="rtalign" width="30%">97.58%</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="35%">Number of Zero Beams</td>
+                           <td class="rtalign" width="30%">139</td>
+                           <td class="rtalign" width="30%">0.0%</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="35%">Number of Flagged Beams</td>
+                           <td class="rtalign" width="30%">4348957</td>
+                           <td class="rtalign" width="30%">2.42%</td>
+                        </tr>
+                     </table>
+                  </div>
+                  <h4 class="heading details">Navigation Totals <span class="plusminus"><img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif"></span></h4>
+                  <div class="content">
+                     <table class="textmargin" style="width:55%">
+                        <tr>
+                           <td width="35%"><b>Total Time:</b></td>
+                           <td>59.5745 hours</td>
+                        </tr>
+                        <tr>
+                           <td width="35%"><b>Total Track Length:</b></td>
+                           <td>653.4258 km</td>
+                        </tr>
+                        <tr>
+                           <td width="35%"><b>Average Speed:</b></td>
+                           <td>10.968 km/hr (5.9222 knots)</td>
+                        </tr>
+                     </table>
+                  </div>
+                  <h4 class="heading details">Cruise Bounds <span class="plusminus"><img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif"></span></h4>
+                  <div class="content">
+                     <table class="textmargin" style="width:55%">
+                        <tr>
+                           <td width="35%"><b>Northern Extent:</b></td>
+                           <td>17.71024</td>
+                        </tr>
+                        <tr>
+                           <td width="35%"><b>Southern Extent:</b></td>
+                           <td>17.71024</td>
+                        </tr>
+                        <tr>
+                           <td width="35%"><b>Western Extent:</b></td>
+                           <td>-66.90799</td>
+                        </tr>
+                        <tr>
+                           <td width="35%"><b>Eastern Extent:</b></td>
+                           <td>17.71024</td>
+                        </tr>
+                     </table>
+                  </div>
+                  <h4 class="heading details">Limits <span class="plusminus"><img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif"></span></h4>
+                  <div class="content">
+                     <table class="cborder" style="width:70%">
+                        <tr>
+                           <td class="cborder" width="30%">Minimum Sonar Depth</td>
+                           <td class="rtalign" width="20%">1.2521</td>
+                           <td class="cborder" width="30%">Maximum Sonar Depth</td>
+                           <td class="rtalign" width="20%">5.398</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="30%">Minimum Altitude</td>
+                           <td class="rtalign" width="20%">0.9751</td>
+                           <td class="cborder" width="30%">Maximum Altitude</td>
+                           <td class="rtalign" width="20%">2169.542</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="30%">Minimum Depth</td>
+                           <td class="rtalign" width="20%">3.5915</td>
+                           <td class="cborder" width="30%">Maximum Depth</td>
+                           <td class="rtalign" width="20%">2259.1084</td>
+                        </tr>
+                     </table>
+                  </div>
+               </div>
+            </div>
+            <div id="margins" class="collaspselinks">
+               <ul>
+                  <li class="collapse" data-control="stats">[Collapse All]</li>
+                  <li class="expand" data-control="stats">[Expand All]</li>
+               </ul>
+            </div>
+            <div id="stats" class="fieldset">
+               <p class="table-header">File Information</p>
+               <div class="heading">
+                  <h4 class="heading details">Full Resolution Bathymetry as collected (raw): 
+                     123<span class="plusminus"><img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif"></span></h4>
+                  <div class="content">
+                     <table class="aborder" style="width:98%">
+                        <tr>
+                           <th class="cborder">Files</th>
+                           <th class="cborder">File Size</th>
+                           <th class="cborder">Description</th>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0000_20220416_042948_NancyFoster.all.mb58.gz">0000_20220416_042948_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">193.74MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0001_20220416_045210_NancyFoster.all.mb58.gz">0001_20220416_045210_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">164.35MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0002_20220416_052700_NancyFoster.all.mb58.gz">0002_20220416_052700_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">293.84MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0003_20220416_055708_NancyFoster.all.mb58.gz">0003_20220416_055708_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">200.31MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0004_20220416_063118_NancyFoster.all.mb58.gz">0004_20220416_063118_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">283.03MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0005_20220416_070038_NancyFoster.all.mb58.gz">0005_20220416_070038_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">122.67MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0006_20220416_072244_NancyFoster.all.mb58.gz">0006_20220416_072244_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">310.27MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0007_20220416_075401_NancyFoster.all.mb58.gz">0007_20220416_075401_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">146.52MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0008_20220416_081925_NancyFoster.all.mb58.gz">0008_20220416_081925_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">150.87MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0009_20220416_083918_NancyFoster.all.mb58.gz">0009_20220416_083918_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">293.59MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0010_20220416_092143_NancyFoster.all.mb58.gz">0010_20220416_092143_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">312.59MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0011_20220416_095307_NancyFoster.all.mb58.gz">0011_20220416_095307_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">108.87MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0012_20220416_101137_NancyFoster.all.mb58.gz">0012_20220416_101137_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">264.95MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0013_20220416_103940_NancyFoster.all.mb58.gz">0013_20220416_103940_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">23.59MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0014_20220417_023732_NancyFoster.all.mb58.gz">0014_20220417_023732_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">198.98MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0015_20220417_030110_NancyFoster.all.mb58.gz">0015_20220417_030110_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">40.99MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0016_20220417_032308_NancyFoster.all.mb58.gz">0016_20220417_032308_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">241.31MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0017_20220417_035429_NancyFoster.all.mb58.gz">0017_20220417_035429_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">178.60MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0018_20220417_042529_NancyFoster.all.mb58.gz">0018_20220417_042529_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">176.82MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0019_20220417_045121_NancyFoster.all.mb58.gz">0019_20220417_045121_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">135.03MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0020_20220417_051728_NancyFoster.all.mb58.gz">0020_20220417_051728_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">166.88MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0021_20220417_054143_NancyFoster.all.mb58.gz">0021_20220417_054143_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">80.38MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0022_20220417_060202_NancyFoster.all.mb58.gz">0022_20220417_060202_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">100.20MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0023_20220417_065300_NancyFoster.all.mb58.gz">0023_20220417_065300_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">58.54MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0024_20220417_071614_NancyFoster.all.mb58.gz">0024_20220417_071614_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">122.95MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0025_20220417_073252_NancyFoster.all.mb58.gz">0025_20220417_073252_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">132.41MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0026_20220417_074959_NancyFoster.all.mb58.gz">0026_20220417_074959_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">57.84MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0027_20220417_083312_NancyFoster.all.mb58.gz">0027_20220417_083312_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">61.75MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0028_20220417_090156_NancyFoster.all.mb58.gz">0028_20220417_090156_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">127.37MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0000_20220410_073904_NancyFoster.all.mb58.gz">0000_20220410_073904_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">88.63MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0001_20220410_085107_NancyFoster.all.mb58.gz">0001_20220410_085107_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">109.46MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0002_20220410_095918_NancyFoster.all.mb58.gz">0002_20220410_095918_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">90.11MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0003_20220410_104533_NancyFoster.all.mb58.gz">0003_20220410_104533_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">35.44MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0004_20220410_231050_NancyFoster.all.mb58.gz">0004_20220410_231050_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">26.24MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0005_20220411_032823_NancyFoster.all.mb58.gz">0005_20220411_032823_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">86.98MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0006_20220411_042549_NancyFoster.all.mb58.gz">0006_20220411_042549_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">62.84MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0007_20220411_052214_NancyFoster.all.mb58.gz">0007_20220411_052214_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">90.27MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0008_20220411_054540_NancyFoster.all.mb58.gz">0008_20220411_054540_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">41.24MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0009_20220411_063425_NancyFoster.all.mb58.gz">0009_20220411_063425_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">59.41MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0010_20220411_073441_NancyFoster.all.mb58.gz">0010_20220411_073441_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">60.51MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0011_20220411_091435_NancyFoster.all.mb58.gz">0011_20220411_091435_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">109.81MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0012_20220411_113411_NancyFoster.all.mb58.gz">0012_20220411_113411_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">40.82MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0013_20220412_002000_NancyFoster.all.mb58.gz">0013_20220412_002000_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">159.14MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0014_20220412_012000_NancyFoster.all.mb58.gz">0014_20220412_012000_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">16.57MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0015_20220412_014634_NancyFoster.all.mb58.gz">0015_20220412_014634_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">40.72MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0016_20220412_022900_NancyFoster.all.mb58.gz">0016_20220412_022900_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">73.67MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0017_20220412_032649_NancyFoster.all.mb58.gz">0017_20220412_032649_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">55.55MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0018_20220412_042612_NancyFoster.all.mb58.gz">0018_20220412_042612_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">41.77MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0019_20220412_050728_NancyFoster.all.mb58.gz">0019_20220412_050728_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">33.86MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0020_20220412_054318_NancyFoster.all.mb58.gz">0020_20220412_054318_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">52.90MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0021_20220412_102653_NancyFoster.all.mb58.gz">0021_20220412_102653_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">47.25MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0022_20220413_034741_NancyFoster.all.mb58.gz">0022_20220413_034741_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">43.45MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0023_20220413_042657_NancyFoster.all.mb58.gz">0023_20220413_042657_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">49.75MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0024_20220413_050401_NancyFoster.all.mb58.gz">0024_20220413_050401_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">60.96MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0025_20220413_053711_NancyFoster.all.mb58.gz">0025_20220413_053711_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">86.59MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0026_20220413_061939_NancyFoster.all.mb58.gz">0026_20220413_061939_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">64.59MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0027_20220413_065527_NancyFoster.all.mb58.gz">0027_20220413_065527_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">11.51MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0028_20220413_070255_NancyFoster.all.mb58.gz">0028_20220413_070255_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">74.46MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0029_20220413_075911_NancyFoster.all.mb58.gz">0029_20220413_075911_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">68.33MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0030_20220413_085340_NancyFoster.all.mb58.gz">0030_20220413_085340_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">75.29MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0031_20220413_095720_NancyFoster.all.mb58.gz">0031_20220413_095720_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">123.20MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0032_20220413_110824_NancyFoster.all.mb58.gz">0032_20220413_110824_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">73.79MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0033_20220414_000837_NancyFoster.all.mb58.gz">0033_20220414_000837_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">93.77MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0034_20220414_010836_NancyFoster.all.mb58.gz">0034_20220414_010836_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">31.81MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0035_20220414_013519_NancyFoster.all.mb58.gz">0035_20220414_013519_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">200.87MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0036_20220414_023520_NancyFoster.all.mb58.gz">0036_20220414_023520_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">53.72MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0037_20220414_025940_NancyFoster.all.mb58.gz">0037_20220414_025940_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">111.88MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0038_20220414_035113_NancyFoster.all.mb58.gz">0038_20220414_035113_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">5.20MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0039_20220414_035257_NancyFoster.all.mb58.gz">0039_20220414_035257_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">87.34MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0040_20220414_050750_NancyFoster.all.mb58.gz">0040_20220414_050750_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">92.52MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0041_20220414_060749_NancyFoster.all.mb58.gz">0041_20220414_060749_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">59.59MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0042_20220414_065928_NancyFoster.all.mb58.gz">0042_20220414_065928_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">91.70MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0043_20220414_075928_NancyFoster.all.mb58.gz">0043_20220414_075928_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">90.49MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0044_20220414_085928_NancyFoster.all.mb58.gz">0044_20220414_085928_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">86.97MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0045_20220414_095929_NancyFoster.all.mb58.gz">0045_20220414_095929_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">6.35MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0046_20220414_101010_NancyFoster.all.mb58.gz">0046_20220414_101010_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">119.98MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0047_20220414_110103_NancyFoster.all.mb58.gz">0047_20220414_110103_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">63.97MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0048_20220415_051742_NancyFoster.all.mb58.gz">0048_20220415_051742_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">103.37MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0049_20220415_061132_NancyFoster.all.mb58.gz">0049_20220415_061132_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">56.37MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0050_20220415_070420_NancyFoster.all.mb58.gz">0050_20220415_070420_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">58.59MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0051_20220415_083826_NancyFoster.all.mb58.gz">0051_20220415_083826_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">52.40MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0052_20220415_093507_NancyFoster.all.mb58.gz">0052_20220415_093507_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">18.35MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0053_20220415_101526_NancyFoster.all.mb58.gz">0053_20220415_101526_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">55.74MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0054_20220416_012642_NancyFoster.all.mb58.gz">0054_20220416_012642_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">129.30MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0055_20220416_021846_NancyFoster.all.mb58.gz">0055_20220416_021846_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">25.39MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0056_20220416_024101_NancyFoster.all.mb58.gz">0056_20220416_024101_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">65.35MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0057_20220416_031403_NancyFoster.all.mb58.gz">0057_20220416_031403_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">71.95MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0058_20220416_040443_NancyFoster.all.mb58.gz">0058_20220416_040443_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">27.34MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0059_20220416_042936_NancyFoster.all.mb58.gz">0059_20220416_042936_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">313.22MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0060_20220416_052059_NancyFoster.all.mb58.gz">0060_20220416_052059_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">420.61MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0061_20220416_060451_NancyFoster.all.mb58.gz">0061_20220416_060451_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">168.15MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0062_20220416_062836_NancyFoster.all.mb58.gz">0062_20220416_062836_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">428.58MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0063_20220416_071119_NancyFoster.all.mb58.gz">0063_20220416_071119_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">24.05MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0064_20220416_072139_NancyFoster.all.mb58.gz">0064_20220416_072139_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">437.38MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0065_20220416_080622_NancyFoster.all.mb58.gz">0065_20220416_080622_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">47.27MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0066_20220416_081903_NancyFoster.all.mb58.gz">0066_20220416_081903_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">295.83MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0067_20220416_085458_NancyFoster.all.mb58.gz">0067_20220416_085458_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">148.83MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0068_20220416_091904_NancyFoster.all.mb58.gz">0068_20220416_091904_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">443.03MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0069_20220416_100117_NancyFoster.all.mb58.gz">0069_20220416_100117_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">10.33MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0070_20220416_100927_NancyFoster.all.mb58.gz">0070_20220416_100927_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">312.39MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0071_20220417_023644_NancyFoster.all.mb58.gz">0071_20220417_023644_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">241.93MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0072_20220417_032217_NancyFoster.all.mb58.gz">0072_20220417_032217_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">256.41MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0073_20220417_035342_NancyFoster.all.mb58.gz">0073_20220417_035342_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">187.07MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0074_20220417_042303_NancyFoster.all.mb58.gz">0074_20220417_042303_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">192.43MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0075_20220417_045114_NancyFoster.all.mb58.gz">0075_20220417_045114_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">136.14MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0076_20220417_051522_NancyFoster.all.mb58.gz">0076_20220417_051522_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">179.23MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0077_20220417_054047_NancyFoster.all.mb58.gz">0077_20220417_054047_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">82.84MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0078_20220417_055934_NancyFoster.all.mb58.gz">0078_20220417_055934_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">77.86MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0079_20220417_065301_NancyFoster.all.mb58.gz">0079_20220417_065301_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">53.46MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0080_20220417_071520_NancyFoster.all.mb58.gz">0080_20220417_071520_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">179.89MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0081_20220417_082532_NancyFoster.all.mb58.gz">0081_20220417_082532_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">69.24MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0082_20220417_090157_NancyFoster.all.mb58.gz">0082_20220417_090157_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">148.93MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0083_20220418_012145_NancyFoster.all.mb58.gz">0083_20220418_012145_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">98.78MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0084_20220418_022058_NancyFoster.all.mb58.gz">0084_20220418_022058_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">75.86MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0085_20220418_032318_NancyFoster.all.mb58.gz">0085_20220418_032318_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">87.78MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0086_20220418_042318_NancyFoster.all.mb58.gz">0086_20220418_042318_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">45.66MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0087_20220418_050001_NancyFoster.all.mb58.gz">0087_20220418_050001_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">54.61MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0088_20220418_054400_NancyFoster.all.mb58.gz">0088_20220418_054400_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">35.46MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0089_20220418_062736_NancyFoster.all.mb58.gz">0089_20220418_062736_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">112.06MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0090_20220418_072734_NancyFoster.all.mb58.gz">0090_20220418_072734_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">3.09MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0091_20220418_075747_NancyFoster.all.mb58.gz">0091_20220418_075747_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">71.54MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0092_20220418_084438_NancyFoster.all.mb58.gz">0092_20220418_084438_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">39.84MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0093_20220418_092705_NancyFoster.all.mb58.gz">0093_20220418_092705_NancyFoster.all.mb58.gz</a></td>
+                           <td class="rtalign" width="10%">72.31MB</td>
+                           <td class="rtalign" width="30%">Kongsberg multibeam vendor format</td>
+                        </tr>
+                     </table>
+                  </div>
+                  <h4 class="heading details">Metadata Files: 10<span class="plusminus"><img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif"></span></h4>
+                  <div class="content">
+                     <table class="aborder" style="width:98%">
+                        <tr>
+                           <th class="cborder">Files</th>
+                           <th class="cborder">File Size</th>
+                           <th class="cborder">Description</th>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/metadata/NF2202_MB-BATHY_EM2040-metadata.json" download="NF2202_MB-BATHY_EM2040-metadata.json">NF2202_MB-BATHY_EM2040-metadata.json</a></td>
+                           <td class="rtalign" width="10%"></td>
+                           <td class="rtalign" width="30%">XML metadata file</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/metadata/NF2202_MB-BATHY_EM710-metadata.json" download="NF2202_MB-BATHY_EM710-metadata.json">NF2202_MB-BATHY_EM710-metadata.json</a></td>
+                           <td class="rtalign" width="10%"></td>
+                           <td class="rtalign" width="30%">XML metadata file</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/metadata/bag-info.txt" download="bag-info.txt">bag-info.txt</a></td>
+                           <td class="rtalign" width="10%">345 Bytes</td>
+                           <td class="rtalign" width="30%">Informal metadata text</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/metadata/bag-info_em2040.txt" download="bag-info_em2040.txt">bag-info_em2040.txt</a></td>
+                           <td class="rtalign" width="10%">346 Bytes</td>
+                           <td class="rtalign" width="30%">Informal metadata text</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/metadata/bagit.txt" download="bagit.txt">bagit.txt</a></td>
+                           <td class="rtalign" width="10%">55 Bytes</td>
+                           <td class="rtalign" width="30%">Informal metadata text</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/metadata/bagit_em2040.txt" download="bagit_em2040.txt">bagit_em2040.txt</a></td>
+                           <td class="rtalign" width="10%">55 Bytes</td>
+                           <td class="rtalign" width="30%">Informal metadata text</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/metadata/manifest-md5.txt" download="manifest-md5.txt">manifest-md5.txt</a></td>
+                           <td class="rtalign" width="10%">7.7KB</td>
+                           <td class="rtalign" width="30%">Informal metadata text</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/metadata/manifest-md5_em2040.txt" download="manifest-md5_em2040.txt">manifest-md5_em2040.txt</a></td>
+                           <td class="rtalign" width="10%">2.6KB</td>
+                           <td class="rtalign" width="30%">Informal metadata text</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/metadata/tagmanifest-md5.txt" download="tagmanifest-md5.txt">tagmanifest-md5.txt</a></td>
+                           <td class="rtalign" width="10%">142 Bytes</td>
+                           <td class="rtalign" width="30%">Informal metadata text</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/metadata/tagmanifest-md5_em2040.txt" download="tagmanifest-md5_em2040.txt">tagmanifest-md5_em2040.txt</a></td>
+                           <td class="rtalign" width="10%">142 Bytes</td>
+                           <td class="rtalign" width="30%">Informal metadata text</td>
+                        </tr>
+                     </table>
+                  </div>
+                  <h4 class="heading details">Ancillary Files: 1<span class="plusminus"><img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif"></span></h4>
+                  <div class="content">
+                     <table class="aborder" style="width:98%">
+                        <tr>
+                           <th class="cborder">Files</th>
+                           <th class="cborder">File Size</th>
+                           <th class="cborder">Description</th>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/ancillary/support.tar.gz">support.tar.gz</a></td>
+                           <td class="rtalign" width="10%">4700.75MB</td>
+                           <td class="rtalign" width="30%">Supporting data</td>
+                        </tr>
+                     </table>
+                  </div>
+               </div>
+            </div><script>
+                          //Hide and show individual headers
+                          function openClose(){
+                            //initially hide all headers                                           
+                            $(".content").hide();
+                            //toggle components to open and close when clicked
+                            $(".heading").click (function(){
+                                $(this).next(".content").slideToggle(
+                                function(){
+                                    //console.log(this);
+                                    var header = $(this).prev();
+                                    var thistext = $(header).find(".plusminus").html();
+                                    console.log(thistext);
+                                    //console.log(header);
+                                    if (thistext == '<img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif">'){
+                                    $(header).find(".plusminus").html('<img src="///data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-up.gif">');
+                                    }else{
+                                    $(header).find(".plusminus").html('<img src="///data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif">');
+                                    }
+                                });
+                            });
+                          }
+                          
+                          $(document).ready (function(){
+                            //calling openClose()
+                            openClose();  
+                            
+                            //Show all content for the second fieldset
+                            $(".expand").click(function(){
+                                var cntrlsummary = $(this).attr("data-control");
+                                $("#" + cntrlsummary).find(".content").show();
+                                
+                                //change the minus for entire fieldset to -
+                                var margins = $(this).parent().parent();
+                                var fieldsect = $(margins).next();
+                                $(fieldsect).find(".heading").find(".plusminus").html('<img src="///data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-up.gif">');
+                            });
+                            
+                            //Hide all content for the first fieldset
+                            $(".collapse").click(function(){
+                                var cntrlsummary = $(this).attr("data-control");
+                                $("#" + cntrlsummary).find(".content").hide();
+                                
+                                //change the minus for entire fieldset back to +
+                                var margins = $(this).parent().parent();
+                                var fieldsect = $(margins).next();
+                                $(fieldsect).find(".heading").find(".plusminus").html('<img src="///data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif">');
+                            });
+                          });
+                      </script></section>
+      </div>
+      <footer align="center" class="footltbg"><script type="text/javascript" src="/bin/ngdcmetafooter.js"></script><noscript>
+            <div align="center"><a href="/ngdc.html">Home</a> | <a href="/ngdcinfo/privacy.html">disclaimers</a> | <a href="mailto:mb.info@noaa.gov">questions</a><hr>
+               Website of the US Dept of Commerce/NOAA/NESDIS/NCEI
+               <br></div>
+         </noscript>
+      </footer>
+   <script id="_fed_an_ua_tag" type="text/javascript" src="/scripts/federated-analytics.js?agency=DOC&subagency=NOAA&pua=UA-44375312-1"></script></body>
+</html>

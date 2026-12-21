@@ -1,0 +1,1262 @@
+<html>
+   <head>
+      <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+      <meta charset="UTF-8">
+      <meta name="questions" content="mb.info">
+      <meta name="return" content="bathy">
+      <meta name="return" content="multibeam">
+      <link rel="stylesheet" href="../../bootstrap.min.css">
+      <link rel="stylesheet" type="text/css" href="//www.ngdc.noaa.gov/ngdcbasicstyle.css">
+      <link rel="stylesheet" type="text/css" href="//www.ngdc.noaa.gov/mgg/mggbasicstyle.css">
+      <link rel="shortcut icon" href="/favicon.ico">
+      <meta name="DC.publisher" content="U.S. Department of Commerce">
+      <meta name="DC.publisher" content="National Oceanic and Atmospheric Administration (NOAA)">
+      <meta name="DC.publisher" content="National Environmental Satellite, Data, and Information Service (NESDIS)">
+      <meta name="DC.publisher" content="National Centers for Environmental Information (NCEI)">
+      <title>NF-14-01T Multibeam | NCEI</title><script src="https://data.noaa.gov/metaview/views/js/lib/jquery-3.3.1.js"></script><style>
+                  *{
+                      margin: 0;
+                      padding: 0;
+                  }                 
+                  /* css for the body */
+                  #container{
+                      width: 85%;
+                      max-width: 1000px;
+                      margin: 0 auto;
+                      margin-top: 50px;
+                  }
+                  .fieldset{
+                      width: 100%;
+                      height: auto;
+                      border: 1px solid #C8C8C8;
+                      border-radius: 5px 5px 0 0;
+                      overflow: hidden;
+                  }
+                  .nomargin{
+                    margin-top: 0px;
+                  }
+                  .collaspselinks li{
+                      float: right;
+                      display: inline;
+                      color: #00F;
+                      font-size: 1.2em;
+                      padding-left: 5px;
+                  }
+                  .collapselinks li:hover{
+                    background-color:#f0f0f0;
+                  }
+                  #info{
+                      float: left;
+                      width: 50%;
+                      padding: 1%;
+                      overflow: hidden;
+                  }
+                  h2{
+                      color: #C30000;
+                      font-size: 2.5em;
+                      margin: 0 0 0 1%;
+                      font-weight: bold;
+                  }
+                  .bold{
+                      font-weight: bold;
+                  }
+                  #next{
+                      margin: 4% 0 0 0;
+                  }
+                  input[type="submit"]{
+                      /*color: #00F;*/
+                      /*font: bold 12px helvetica,arial,sans-serif;*/
+                      /*background-color:#E0E0E0;*/
+                      /*border: .5px solid #282828;*/
+                      /*border-width:6px;*/
+                      /*padding:1em;*/
+                  } 
+                  #bathyviewer{
+                      float: right;  
+                  }
+                  #iframe{
+                      padding: 1%;
+                  }
+                  #viewertext{
+                      text-align: right;
+                      font-size: .8em;
+                  }
+                  .table-header{
+                      background-color: #E4EEFD;
+                      padding:0 0 0 5px;
+                      font-size: 18px;
+                      font-weight: bold;
+                  }
+                  h4.details{
+                      background-color: #E0E0E0;
+                      border: 1px solid #D0D0D0;
+                      margin: 5px; 
+                      padding: 0 0 0 5px;
+                      font-size: 1.5em;
+		      font-weight: bold;
+                  }
+                  h4:hover{
+                    color: #686868;
+                  }
+		  h5{
+			font-size: 1.5em;
+		  }
+                  .plusminus{
+                    float: right;
+                    color: #545555;
+                    position: relative;
+                    right: 10px;
+                    top: 6px;
+                  }
+                  table{
+                    margin-top: 1%;
+                  }
+                  .cborder{
+                    border: 1px solid #D0D0D0;
+                    border-collapse: collapse;
+                    margin: 1% 15%;
+                  }
+                  .aborder{
+                    border: 1px solid #D0D0D0;
+                    border-collapse: collapse;
+                    margin: 1%;
+                  }
+                  .rtalign{
+                    border: 1px solid #D0D0D0;
+                    border-collapse: collapse;
+                    margin: 1% 15%;
+                    text-align: right;
+                  }
+                  .textmargin{
+                    border-collapse: collapse;
+                    margin: 5px;
+                  }
+                  th, td{
+                    padding: 5px;
+                  }
+                  th{
+                    background-color: #F0F6FE;
+                    color: navy;
+                  }
+                  .navy{
+                    color: navy;
+                  }
+                  .content{
+                      margin: 5px;
+                  }
+                  .centertext{
+                      text-align: center;
+                  }
+                  #ccstypes{
+                      color: navy;
+                      font-size: .8em;
+                  }
+                  #margins{
+                    margin: 40px 0 0 0;
+                  }
+                  
+                  /* css for the footer*/
+                  footer{
+                      margin: 25px 5px 0 5px;
+                  }                
+              </style></head>
+   <body>
+      <table class="nomargin" width="100%" align="center" border="0" cellpadding="0" cellspacing="0" summary="layout table">
+         <tbody>
+            <tr>
+               <td colspan="2">
+                  <div id="header">
+                     <div id="ngdcheader"><a href="/" target="_top" title="go to the National Centers for Environmental Information (formerly the National Geophysical Data Center) home"><img src="/image/nesdisngdcleft.gif" alt="NOAA logo, National Centers for Environmental Information, National Oceanic and Atmospheric Administration" height="50" width="440" border="0"></a></div>
+                     <div id="imageright">
+                        <form method="get" action="//search.usa.gov/search" class="sitesearch"><input type="hidden" name="affiliate" value="ngdc.noaa.gov"><input type="hidden" name="v:project" value="firstgov"><input type="text" name="query" id="query-field" placeholder="Search..."><input type="image" src="/image/search-icon.png" alt="Go" title="Go"></form>
+                     </div>
+                  </div>
+               </td>
+            </tr>
+            <tr>
+               <td align="left" class="topnav">
+                  <div class="topnav"><a href="//www.noaa.gov" title="go to National Oceanic &amp; Atmospheric Administration" class="topnav">NOAA</a> &gt;
+                     <a href="//www.nesdis.noaa.gov" title="go to NOAA Satellite &amp; Information Service" class="topnav">NESDIS</a> &gt;
+                     <a href="/ngdc.html" title="go to the National Centers for Environmental Information (formerly the National Geophysical Data Center) home" class="topnav">NCEI (formerly NGDC)</a> &gt;
+                     <a href="/mgg/bathymetry/multibeam.html" title="go to Multibeam Bathymetry" class="topnav">Multibeam Bathymetry</a></div>
+               </td>
+               <td align="right" class="topnav">
+                  <div class="topnav"><a href="/ngdcinfo/privacy.html" class="topnav" title="go to NCEI important notices, disclaimers, and privacy policy">privacy policy</a></div>
+               </td>
+            </tr>
+         </tbody>
+      </table>
+      <table class="nomargin" width="100%" align="center" cellpadding="0" cellspacing="0" summary="layout table">
+         <tbody>
+            <tr>
+               <td align="center" class="navlink" width="12%"><a href="/mgg/bathymetry/relief.html" target="_top" title="go to All Bathymetry and Relief Data at NCEI" class="navlink"><strong>All Bathy/Relief</strong></a></td>
+               <td align="center" class="navlink" width="12%"><a href="/mgg/coastal/coastal.html" target="_top" title="go to Integrated Models of Coastal Relief" class="navlink"><strong>Coastal</strong></a></td>
+               <td align="center" class="navlink" width="12%"><a href="/mgg/dem/demportal.html" target="_top" title="go to the Digital Elevation Model portal" class="navlink"><strong>DEM Portal</strong></a></td>
+               <td align="center" class="navlink" width="12%"><a href="/mgg/bathymetry/maps/nos_intro.html" target="_top" title="go to US bathymetric and fishing maps available from NCEI" class="navlink"><strong>Fishing</strong></a></td>
+               <td align="center" class="navlink" width="12%"><a href="/mgg/global/global.html" target="_top" title="go to global bathymetry and relief" class="navlink"><strong>Global</strong></a></td>
+               <td align="center" class="navlink" width="12%"><a href="/mgg/greatlakes/greatlakes.html" target="_top" title="go to Great Lakes bathymetry at NCEI" class="navlink"><strong>Lakes</strong></a></td>
+               <td align="center" class="navlink" width="12%"><a href="/mgg/bathymetry/multibeam.html" target="_top" title="go to Multibeam Bathymetry Data at NCEI" class="navlink"><strong>Multibeam</strong></a></td>
+               <td align="center" class="navlink" width="12%"><a href="/mgg/bathymetry/hydro.html" target="_top" title="go to NOS Hydrographic Survey Data at NCEI" class="navlink"><strong>NOS</strong></a></td>
+            </tr>
+         </tbody>
+      </table>
+      <div id="container">
+         <section>
+            <div>
+               <div id="info">
+                  <h2>Multibeam Report for NF-14-01T</h2><br><table style="width:100%">
+                     <tr>
+                        <td width="30%"><b>Ship Name:</b></td>
+                        <td>Nancy Foster</td>
+                     </tr>
+                     <tr>
+                        <td width="30%"><b>Chief Scientist:</b></td>
+                        <td>None<br></td>
+                     </tr>
+                     <tr>
+                        <td width="30%"><b>Source Organization:</b></td>
+                        <td>National Oceanic and Atmospheric Administration (NOAA)</td>
+                     </tr>
+                     <tr>
+                        <td width="30%"><b>Start Date:</b></td>
+                        <td>2014-03-04</td>
+                     </tr>
+                     <tr>
+                        <td width="30%"><b>End Date:</b></td>
+                        <td>2014-03-10</td>
+                     </tr>
+                  </table><br><hr>
+                  <h5>View <a href="//www.ngdc.noaa.gov/metaview/page?xml=NOAA/NESDIS/NGDC/MGG/Multibeam/iso/xml/NF-14-01T_Multibeam.xml&amp;view=getDataView&amp;header=none">ISO Metadata</a></h5><br><div id="next">
+                     <form method="post" target="_blank" action=" https://www.ngdc.noaa.gov/next-web/orders/create?order={&#34;items&#34;:[{&#34;dataset&#34;:&#34;multibeam&#34;,&#34;surveys&#34;:&#34;NF-14-01T&#34;}]}"><input type="hidden" name="type_0" value="Or"><input type="hidden" name="type_0" value="Or"><input type="hidden" name="query"><input type="hidden" name="dataset" value="101380"><input type="hidden" name="search_look" value="1"><input type="hidden" name="group_id" value="null"><input type="hidden" name="display_look" value="6"><input type="hidden" name="source_id" value="101701"><input type="hidden" name="NGDC_ID" value="NEW2054"><span><input class="btn btn-default" type="submit" name="submit_all" value="Download / Request All Files"></span></form>
+                  </div>
+               </div>
+               <div id="bathyviewer"><iframe id="iframe" width="440" height="340" src="https://noaa.maps.arcgis.com/apps/instant/basic/index.html?appid=c981cc66c95e49a49ce95fc3e0da26b1&survey=NF-14-01T&extent=-80.80972%2C17.790047%2C-65.86733%2C32.852604"></iframe><div id="viewertext" class="bold">
+                     <h5>Visit the full NCEI <a href="https://www.ncei.noaa.gov/maps/bathymetry/" target="_blank">Bathymetry Viewer</a></h5><br><br></div>
+               </div>
+            </div>
+            <div style="clear:both"></div>
+            <div class="collaspselinks">
+               <ul>
+                  <li class="collapse" data-control="summary">[Collapse All]</li>
+                  <li class="expand" data-control="summary">[Expand All]</li>
+               </ul>
+            </div>
+            <div id="summary" class="fieldset">
+               <p class="table-header">Multibeam Bathymetry</p>
+               <div class="heading">
+                  <h4 class="heading details">Cruise Details <span class="plusminus"><img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif"></span></h4>
+                  <div class="content">
+                     <table class="textmargin" style="width:100%">
+                        <tr>
+                           <td width="10%"><b>Project:</b></td>
+                           <td>Transit</td>
+                        </tr>
+                        <tr>
+                           <td width="10%"><b>Instrument:</b></td>
+                           <td>Kongsberg EM1002 and Reson SeaBat 7125</td>
+                        </tr>
+                     </table>
+                  </div>
+                  <h4 class="heading details">Data Quality <span class="plusminus"><img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif"></span></h4>
+                  <div class="content">
+                     <table class="textmargin" style="width:55%">
+                        <tr>
+                           <td width="35%"><b>Number of Files:</b></td>
+                           <td>160</td>
+                        </tr>
+                        <tr>
+                           <td width="35%"><b>Number of Records:</b></td>
+                           <td>870488</td>
+                        </tr>
+                     </table>
+                     <table class="cborder" style="width:70%">
+                        <tr>
+                           <th class="cborder">BATHYMETRY DATA</th>
+                           <th class="cborder">Quantity</th>
+                           <th class="cborder">Percentage</th>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="35%">Number of Beams</td>
+                           <td class="rtalign" width="30%">401743286</td>
+                           <td class="rtalign" width="30%">100%</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="35%">Number of Good Beams</td>
+                           <td class="rtalign" width="30%">400273065</td>
+                           <td class="rtalign" width="30%">99.63%</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="35%">Number of Zero Beams</td>
+                           <td class="rtalign" width="30%">1278932</td>
+                           <td class="rtalign" width="30%">0.32%</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="35%">Number of Flagged Beams</td>
+                           <td class="rtalign" width="30%">191289</td>
+                           <td class="rtalign" width="30%">0.05%</td>
+                        </tr>
+                     </table>
+                  </div>
+                  <h4 class="heading details">Navigation Totals <span class="plusminus"><img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif"></span></h4>
+                  <div class="content">
+                     <table class="textmargin" style="width:55%">
+                        <tr>
+                           <td width="35%"><b>Total Time:</b></td>
+                           <td>67.2011 hours</td>
+                        </tr>
+                        <tr>
+                           <td width="35%"><b>Total Track Length:</b></td>
+                           <td>1341.8574 km</td>
+                        </tr>
+                        <tr>
+                           <td width="35%"><b>Average Speed:</b></td>
+                           <td>19.968 km/hr (10.7819 knots)</td>
+                        </tr>
+                     </table>
+                  </div>
+                  <h4 class="heading details">Cruise Bounds <span class="plusminus"><img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif"></span></h4>
+                  <div class="content">
+                     <table class="textmargin" style="width:55%">
+                        <tr>
+                           <td width="35%"><b>Northern Extent:</b></td>
+                           <td>32.852604</td>
+                        </tr>
+                        <tr>
+                           <td width="35%"><b>Southern Extent:</b></td>
+                           <td>17.790047</td>
+                        </tr>
+                        <tr>
+                           <td width="35%"><b>Western Extent:</b></td>
+                           <td>-80.80972</td>
+                        </tr>
+                        <tr>
+                           <td width="35%"><b>Eastern Extent:</b></td>
+                           <td>-65.86733</td>
+                        </tr>
+                     </table>
+                  </div>
+                  <h4 class="heading details">Limits <span class="plusminus"><img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif"></span></h4>
+                  <div class="content">
+                     <table class="cborder" style="width:70%">
+                        <tr>
+                           <td class="cborder" width="30%">Minimum Sonar Depth</td>
+                           <td class="rtalign" width="20%">0</td>
+                           <td class="cborder" width="30%">Maximum Sonar Depth</td>
+                           <td class="rtalign" width="20%">4.94</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="30%">Minimum Altitude</td>
+                           <td class="rtalign" width="20%">0</td>
+                           <td class="cborder" width="30%">Maximum Altitude</td>
+                           <td class="rtalign" width="20%">1055.08</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="30%">Minimum Depth</td>
+                           <td class="rtalign" width="20%">0</td>
+                           <td class="cborder" width="30%">Maximum Depth</td>
+                           <td class="rtalign" width="20%">1243.95</td>
+                        </tr>
+                     </table>
+                  </div>
+               </div>
+            </div>
+            <div id="margins" class="collaspselinks">
+               <ul>
+                  <li class="collapse" data-control="stats">[Collapse All]</li>
+                  <li class="expand" data-control="stats">[Expand All]</li>
+               </ul>
+            </div>
+            <div id="stats" class="fieldset">
+               <p class="table-header">File Information</p>
+               <div class="heading">
+                  <h4 class="heading details">Full Resolution Bathymetry as collected (raw): 
+                     158<span class="plusminus"><img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif"></span></h4>
+                  <div class="content">
+                     <table class="aborder" style="width:98%">
+                        <tr>
+                           <th class="cborder">Files</th>
+                           <th class="cborder">File Size</th>
+                           <th class="cborder">Description</th>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001A0222.HSX.mb201.gz">001A0222.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">31.22MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0000.HSX.mb201.gz">001_0000.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">61.79MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0000b.HSX.mb201.gz">001_0000b.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">258.34MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0004.HSX.mb201.gz">001_0004.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">185.69MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0014.HSX.mb201.gz">001_0014.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">184.79MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0024.HSX.mb201.gz">001_0024.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">15.15MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0026.HSX.mb201.gz">001_0026.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">550.93MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0030.HSX.mb201.gz">001_0030.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">206.23MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0056.HSX.mb201.gz">001_0056.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">62.22MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0100.HSX.mb201.gz">001_0100.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">550.01MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0100b.HSX.mb201.gz">001_0100b.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">8.51MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0105.HSX.mb201.gz">001_0105.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">5.08MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0106.HSX.mb201.gz">001_0106.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">4.99MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0107.HSX.mb201.gz">001_0107.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">4.99MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0108.HSX.mb201.gz">001_0108.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">5.05MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0109.HSX.mb201.gz">001_0109.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">88.25MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0130.HSX.mb201.gz">001_0130.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">542.94MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0130b.HSX.mb201.gz">001_0130b.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">111.95MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0200.HSX.mb201.gz">001_0200.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">504.12MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0200b.HSX.mb201.gz">001_0200b.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">27.30MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0222.HSX.mb201.gz">001_0222.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">475.0KB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0230.HSX.mb201.gz">001_0230.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">515.63MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0230b.HSX.mb201.gz">001_0230b.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">114.71MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0300.HSX.mb201.gz">001_0300.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">483.83MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0300b.HSX.mb201.gz">001_0300b.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">71.07MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0330.HSX.mb201.gz">001_0330.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">546.09MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0351.HSX.mb201.gz">001_0351.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">3.73MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0355.HSX.mb201.gz">001_0355.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">12.85MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0357.HSX.mb201.gz">001_0357.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">412.29MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0400.HSX.mb201.gz">001_0400.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">547.36MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0427.HSX.mb201.gz">001_0427.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">350.74MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0430.HSX.mb201.gz">001_0430.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">480.91MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0457.HSX.mb201.gz">001_0457.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">417.74MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0500.HSX.mb201.gz">001_0500.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">489.16MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0527.HSX.mb201.gz">001_0527.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">346.60MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0530.HSX.mb201.gz">001_0530.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">504.82MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0600.HSX.mb201.gz">001_0600.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">484.88MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0630.HSX.mb201.gz">001_0630.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">473.09MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0657.HSX.mb201.gz">001_0657.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">214.21MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0700.HSX.mb201.gz">001_0700.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">467.66MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0730.HSX.mb201.gz">001_0730.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">466.11MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0800.HSX.mb201.gz">001_0800.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">470.54MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0830.HSX.mb201.gz">001_0830.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">468.95MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0900.HSX.mb201.gz">001_0900.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">465.68MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0930.HSX.mb201.gz">001_0930.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">402.04MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1000.HSX.mb201.gz">001_1000.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">475.39MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1030.HSX.mb201.gz">001_1030.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">484.79MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1100.HSX.mb201.gz">001_1100.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">482.67MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1130.HSX.mb201.gz">001_1130.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">519.60MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1200.HSX.mb201.gz">001_1200.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">542.44MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1230.HSX.mb201.gz">001_1230.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">511.21MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1300.HSX.mb201.gz">001_1300.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">491.77MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1330.HSX.mb201.gz">001_1330.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">491.40MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1400.HSX.mb201.gz">001_1400.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">486.20MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1414.HSX.mb201.gz">001_1414.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">21.35MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1415.HSX.mb201.gz">001_1415.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">172.28MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1425.HSX.mb201.gz">001_1425.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">171.43MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1430.HSX.mb201.gz">001_1430.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">515.57MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1435.HSX.mb201.gz">001_1435.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">171.88MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1445.HSX.mb201.gz">001_1445.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">169.78MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1455.HSX.mb201.gz">001_1455.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">96.73MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1500.HSX.mb201.gz">001_1500.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">256.53MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1551.HSX.mb201.gz">001_1551.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">150.07MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1600.HSX.mb201.gz">001_1600.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">548.00MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1630.HSX.mb201.gz">001_1630.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">517.02MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1700.HSX.mb201.gz">001_1700.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">468.95MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1730.HSX.mb201.gz">001_1730.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">473.01MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1755.HSX.mb201.gz">001_1755.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">39.43MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1800.HSX.mb201.gz">001_1800.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">473.29MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1803.HSX.mb201.gz">001_1803.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">79.85MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1830.HSX.mb201.gz">001_1830.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">471.67MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1900.HSX.mb201.gz">001_1900.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">473.35MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_1930.HSX.mb201.gz">001_1930.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">345.65MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_2030.HSX.mb201.gz">001_2030.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">21.45MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_2031.HSX.mb201.gz">001_2031.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">498.10MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_2101.HSX.mb201.gz">001_2101.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">537.16MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_2130.HSX.mb201.gz">001_2130.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">555.83MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_2200.HSX.mb201.gz">001_2200.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">561.84MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_2230.HSX.mb201.gz">001_2230.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">426.30MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_2300.HSX.mb201.gz">001_2300.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">552.37MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_2330.HSX.mb201.gz">001_2330.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">487.92MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_2332.HSX.mb201.gz">001_2332.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">13.77MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_2333.HSX.mb201.gz">001_2333.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">5.63MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_2334.HSX.mb201.gz">001_2334.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">185.03MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_2344.HSX.mb201.gz">001_2344.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">38.71MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_2346.HSX.mb201.gz">001_2346.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">187.36MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_2356.HSX.mb201.gz">001_2356.HSX.mb201.gz</a></td>
+                           <td class="rtalign" width="10%">58.94MB</td>
+                           <td class="rtalign" width="30%">HYSWEEP multibeam data format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_141550.s7k.mb88.gz">20140304_141550.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.22MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_141714.s7k.mb88.gz">20140304_141714.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.19MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_141839.s7k.mb88.gz">20140304_141839.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">767.78MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_142009.s7k.mb88.gz">20140304_142009.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.44MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_142205.s7k.mb88.gz">20140304_142205.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.47MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_142400.s7k.mb88.gz">20140304_142400.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.44MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_142556.s7k.mb88.gz">20140304_142556.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.44MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_142752.s7k.mb88.gz">20140304_142752.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.46MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_142947.s7k.mb88.gz">20140304_142947.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.46MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_143143.s7k.mb88.gz">20140304_143143.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.45MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_143338.s7k.mb88.gz">20140304_143338.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.34MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_143534.s7k.mb88.gz">20140304_143534.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.46MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_143729.s7k.mb88.gz">20140304_143729.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.47MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_143925.s7k.mb88.gz">20140304_143925.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.44MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_144121.s7k.mb88.gz">20140304_144121.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.46MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_144316.s7k.mb88.gz">20140304_144316.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.47MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_144512.s7k.mb88.gz">20140304_144512.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.37MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_144708.s7k.mb88.gz">20140304_144708.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.47MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_144903.s7k.mb88.gz">20140304_144903.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.46MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_145059.s7k.mb88.gz">20140304_145059.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.45MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_145254.s7k.mb88.gz">20140304_145254.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.42MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_145450.s7k.mb88.gz">20140304_145450.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.35MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_145645.s7k.mb88.gz">20140304_145645.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.45MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_145841.s7k.mb88.gz">20140304_145841.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">978.45MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_150036.s7k.mb88.gz">20140304_150036.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">370.96MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_184926.s7k.mb88.gz">20140304_184926.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">977.17MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_185122.s7k.mb88.gz">20140304_185122.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">977.60MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_195503.s7k.mb88.gz">20140304_195503.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">408.15MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_200745.s7k.mb88.gz">20140304_200745.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">249.31MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/20140304_202804.s7k.mb88.gz">20140304_202804.s7k.mb88.gz</a></td>
+                           <td class="rtalign" width="10%">497.63MB</td>
+                           <td class="rtalign" width="30%">Reson S7K multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0001_20140306_044523_raw.all.mb56.gz">0001_20140306_044523_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">16.59MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0002_20140306_051920_raw.all.mb56.gz">0002_20140306_051920_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">26.34MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0003_20140306_060001_raw.all.mb56.gz">0003_20140306_060001_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">42.33MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0004_20140306_070001_raw.all.mb56.gz">0004_20140306_070001_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">41.14MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0005_20140306_080001_raw.all.mb56.gz">0005_20140306_080001_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">40.58MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0006_20140306_090002_raw.all.mb56.gz">0006_20140306_090002_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">40.30MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0007_20140306_100114_raw.all.mb56.gz">0007_20140306_100114_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">32.99MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0008_20140306_110032_raw.all.mb56.gz">0008_20140306_110032_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">17.43MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0009_20140306_120032_raw.all.mb56.gz">0009_20140306_120032_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">17.86MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0010_20140306_130033_raw.all.mb56.gz">0010_20140306_130033_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">14.05MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0011_20140306_140033_raw.all.mb56.gz">0011_20140306_140033_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">12.20MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0012_20140306_150034_raw.all.mb56.gz">0012_20140306_150034_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">11.78MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0013_20140306_160034_raw.all.mb56.gz">0013_20140306_160034_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">11.88MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0014_20140306_170034_raw.all.mb56.gz">0014_20140306_170034_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">13.24MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0015_20140306_180035_raw.all.mb56.gz">0015_20140306_180035_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">18.04MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0016_20140306_190035_raw.all.mb56.gz">0016_20140306_190035_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">21.37MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0017_20140306_200035_raw.all.mb56.gz">0017_20140306_200035_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">21.84MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0018_20140306_210036_raw.all.mb56.gz">0018_20140306_210036_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">21.42MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0019_20140306_220036_raw.all.mb56.gz">0019_20140306_220036_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">22.37MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0020_20140306_230037_raw.all.mb56.gz">0020_20140306_230037_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">22.71MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0021_20140307_000037_raw.all.mb56.gz">0021_20140307_000037_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">26.00MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0022_20140307_010037_raw.all.mb56.gz">0022_20140307_010037_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">29.73MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0023_20140307_020005_raw.all.mb56.gz">0023_20140307_020005_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">32.30MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0024_20140307_030006_raw.all.mb56.gz">0024_20140307_030006_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">1.62MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0025_20140307_030336_raw.all.mb56.gz">0025_20140307_030336_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">30.49MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0026_20140307_040000_raw.all.mb56.gz">0026_20140307_040000_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">25.74MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0027_20140307_050000_raw.all.mb56.gz">0027_20140307_050000_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">21.85MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0028_20140307_060001_raw.all.mb56.gz">0028_20140307_060001_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">21.71MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0029_20140307_070001_raw.all.mb56.gz">0029_20140307_070001_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">21.34MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0030_20140307_080001_raw.all.mb56.gz">0030_20140307_080001_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">19.80MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0031_20140307_090002_raw.all.mb56.gz">0031_20140307_090002_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">8.90MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0032_20140309_160121_raw.all.mb56.gz">0032_20140309_160121_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">19.42MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0033_20140309_170001_raw.all.mb56.gz">0033_20140309_170001_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">26.52MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0034_20140309_180001_raw.all.mb56.gz">0034_20140309_180001_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">24.55MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0035_20140309_190002_raw.all.mb56.gz">0035_20140309_190002_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">20.08MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0036_20140309_200002_raw.all.mb56.gz">0036_20140309_200002_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">27.05MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0037_20140309_210003_raw.all.mb56.gz">0037_20140309_210003_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">35.89MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0038_20140309_220003_raw.all.mb56.gz">0038_20140309_220003_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">23.60MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0039_20140310_000445_raw.all.mb56.gz">0039_20140310_000445_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">5.46MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0040_20140310_025851_raw.all.mb56.gz">0040_20140310_025851_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">1.83MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/em1002/0041_20140310_031138_raw.all.mb56.gz">0041_20140310_031138_raw.all.mb56.gz</a></td>
+                           <td class="rtalign" width="10%">6.74MB</td>
+                           <td class="rtalign" width="30%">Simrad multibeam vendor format</td>
+                        </tr>
+                     </table>
+                  </div>
+                  <h4 class="heading details">Metadata Files: 1<span class="plusminus"><img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif"></span></h4>
+                  <div class="content">
+                     <table class="aborder" style="width:98%">
+                        <tr>
+                           <th class="cborder">Files</th>
+                           <th class="cborder">File Size</th>
+                           <th class="cborder">Description</th>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="http://www.ngdc.noaa.gov/metadata/published/NOAA/NESDIS/NGDC/MGG/Multibeam/iso/xml/NF-14-01T_Multibeam.xml" download="NF-14-01T_Multibeam.xml">NF-14-01T_Multibeam.xml</a></td>
+                           <td class="rtalign" width="10%"></td>
+                           <td class="rtalign" width="30%">NGDC created ISO metadata</td>
+                        </tr>
+                     </table>
+                  </div>
+                  <h4 class="heading details">Ancillary Files: 1<span class="plusminus"><img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif"></span></h4>
+                  <div class="content">
+                     <table class="aborder" style="width:98%">
+                        <tr>
+                           <th class="cborder">Files</th>
+                           <th class="cborder">File Size</th>
+                           <th class="cborder">Description</th>
+                        </tr>
+                        <tr>
+                           <td class="cborder" width="60%"><a href="https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/ancillary/support.tar.gz">support.tar.gz</a></td>
+                           <td class="rtalign" width="10%">2301.11MB</td>
+                           <td class="rtalign" width="30%">Supporting data</td>
+                        </tr>
+                     </table>
+                  </div>
+               </div>
+            </div><script>
+                          //Hide and show individual headers
+                          function openClose(){
+                            //initially hide all headers                                           
+                            $(".content").hide();
+                            //toggle components to open and close when clicked
+                            $(".heading").click (function(){
+                                $(this).next(".content").slideToggle(
+                                function(){
+                                    //console.log(this);
+                                    var header = $(this).prev();
+                                    var thistext = $(header).find(".plusminus").html();
+                                    console.log(thistext);
+                                    //console.log(header);
+                                    if (thistext == '<img src="//data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif">'){
+                                    $(header).find(".plusminus").html('<img src="///data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-up.gif">');
+                                    }else{
+                                    $(header).find(".plusminus").html('<img src="///data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif">');
+                                    }
+                                });
+                            });
+                          }
+                          
+                          $(document).ready (function(){
+                            //calling openClose()
+                            openClose();  
+                            
+                            //Show all content for the second fieldset
+                            $(".expand").click(function(){
+                                var cntrlsummary = $(this).attr("data-control");
+                                $("#" + cntrlsummary).find(".content").show();
+                                
+                                //change the minus for entire fieldset to -
+                                var margins = $(this).parent().parent();
+                                var fieldsect = $(margins).next();
+                                $(fieldsect).find(".heading").find(".plusminus").html('<img src="///data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-up.gif">');
+                            });
+                            
+                            //Hide all content for the first fieldset
+                            $(".collapse").click(function(){
+                                var cntrlsummary = $(this).attr("data-control");
+                                $("#" + cntrlsummary).find(".content").hide();
+                                
+                                //change the minus for entire fieldset back to +
+                                var margins = $(this).parent().parent();
+                                var fieldsect = $(margins).next();
+                                $(fieldsect).find(".heading").find(".plusminus").html('<img src="///data.ngdc.noaa.gov/platforms/ocean/metadata/images/arrow-down.gif">');
+                            });
+                          });
+                      </script></section>
+      </div>
+      <footer align="center" class="footltbg"><script type="text/javascript" src="/bin/ngdcmetafooter.js"></script><noscript>
+            <div align="center"><a href="/ngdc.html">Home</a> | <a href="/ngdcinfo/privacy.html">disclaimers</a> | <a href="mailto:mb.info@noaa.gov">questions</a><hr>
+               Website of the US Dept of Commerce/NOAA/NESDIS/NCEI
+               <br></div>
+         </noscript>
+      </footer>
+   <script id="_fed_an_ua_tag" type="text/javascript" src="/scripts/federated-analytics.js?agency=DOC&subagency=NOAA&pua=UA-44375312-1"></script></body>
+</html>

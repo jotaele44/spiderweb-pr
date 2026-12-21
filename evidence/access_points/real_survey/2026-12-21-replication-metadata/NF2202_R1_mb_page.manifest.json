@@ -1,0 +1,12 @@
+{
+  "headers": {
+    "content-type": "text/html; charset=UTF-8",
+    "date": "Mon, 21 Dec 2026 23:00:25 GMT",
+    "last-modified": "Fri, 24 Apr 2026 17:11:03 GMT"
+  },
+  "request_url": "https://www.ngdc.noaa.gov/ships/nancy_foster/NF2202_mb.html",
+  "response_sha256": "8b67c3be86a3b2fab7201b86f44f5c34e70ac8e53aea214d55f70df010010b05",
+  "response_size": 91949,
+  "retrieved_utc": "2026-12-21T23:00:25.923050+00:00",
+  "status": 200
+}

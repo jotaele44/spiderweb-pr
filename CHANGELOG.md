@@ -344,6 +344,18 @@ GitHub Release using the matching section below (T6-53).
   `tools/pr_dem_batch_runner.py` forwards the flag.
 
 ### Notes
+- Replication metadata for NF2202, NF-13-02 and NF-14-01T over the three
+  W00247 depressions (2026-12-21, third request). The reading and its one
+  amendment were committed before the fetches they govern.
+  - There were nine NCEI requests and no data file was downloaded.
+  - NF-13-02 is the acquisition W00247 was built from (SAME_ACQUISITION,
+    not independent), so it is removed from the replication options.
+  - The smallest independent file sets are:
+    - 6.50 m: one NF-14-01T SeaBat 7125 file (69.6 MB);
+    - 4.78 m: eight NF2202 EM2040 files (1.35 GB);
+    - 2.78 m: one NF2202 EM2040 file (86.5 MB).
+  - Crossings are box-level only, and the spacing figures are nominal.
+  - No registry record changed.
 - The 1976 H09595 positions are fixed and the three depressions' closure is
   re-run (2026-12-21, second request). The reading was committed before
   anything was fetched.

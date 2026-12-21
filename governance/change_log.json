@@ -312,6 +312,16 @@
         "governance/change_log.json",
         "evidence/access_points/real_survey/2026-12-21-positions-and-replication/"
       ]
+    },
+    {
+      "date": "2026-12-21",
+      "summary": "Replication metadata at the owner's request relayed via the session handoff queue, reading committed before any fetch and amended once before the per-depression queries (NCEI's file query ignores the survey name but applies the geometry filter, and the cruise pages name no data directory). Nine requests to www.ngdc.noaa.gov (three per cruise): the NF2202, NF-13-02 and NF-14-01T multibeam pages, one file query over the three depressions, one file query per depression box; no sounding or grid file downloaded. NF-13-02 is SAME_ACQUISITION with W00247 (W00247's page links it, same ship R352, dates inside NF-13-02's, 95 kHz and 400 kHz backscatter) and is removed from the options. Independent smallest file sets, not downloaded: 6.50 m NF-14-01T 001_0657.HSX.mb201.gz (69,585,066 B); 4.78 m eight NF2202 EM2040 files (1,353,908,412 B); 2.78 m NF2202 EM2040 0005_20220416_070038 (86,525,737 B). Crossings are box-level (NCEI exposes no file geometry); expected spacing at 75 m is nominal (0.6 to 5.0 m across-track). No code, registry record or hub export changed.",
+      "files": [
+        "docs/ACCESS_POINT_REGISTRIES.md",
+        "CHANGELOG.md",
+        "governance/change_log.json",
+        "evidence/access_points/real_survey/2026-12-21-replication-metadata/"
+      ]
     }
   ]
 }

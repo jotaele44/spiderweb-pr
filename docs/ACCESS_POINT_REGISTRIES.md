@@ -639,7 +639,7 @@ rebuilt from committed evidence.
 | NOS survey H12935 (NOAA Ship Nancy Foster, 7–18 April 2016): the only gridded survey whose catalogue box overlapped the depressions | Fetched under a grant of one file and 40 MB: 37,801,093 bytes, SHA-256 `58ba678b…1df41`, held outside the repository. **Its own grid has no soundings within 11 to 17 km of any depression**; the survey's bounding box is not its coverage | FACT |
 | Its coordinate system | The file gives no EPSG code for the horizontal part; matched by its parameters to EPSG:26920 and recorded as matched, not stated | COMPUTED |
 | One query of the NCEI multibeam footprint service around the depressions' deepest points | Six cruises; the footprint polygons of RB0604 (2006), NF-14-01T (2014) and NF2202 (2022) contain five to eight of the eight outer depressions | COMPUTED |
-| Is a cruise the same acquisition as W00247? | NF-13-02 has the same ship, year and an instrument model in common with W00247, so it is probably the same soundings; the others are independent | INFERENCE |
+| Is a cruise the same acquisition as W00247? | NF-13-02 has the same ship, year and an instrument model in common with W00247, so it is probably the same soundings; the others are independent. Settled from metadata on 2026-12-21: W00247's own page links NF-13-02 as its source cruise, so the two are the same acquisition (see "Replication metadata" below) | INFERENCE; COMPUTED 2026-12-21 |
 | What NCEI holds for each independent cruise that crosses the depressions | Raw pings only | FACT (discovery catalogue of 2026-11-16) |
 | The one processed grid crossing W00247 (EX1502L3, 50 m) | Its receipt of August 2026 shows nothing shallower than 448 m over W00247's covered cells; the depressions' floors are at 72 to 101 m | FACT |
 
@@ -979,6 +979,60 @@ What this changes:
   2.78 m basin) and the swath truly crossed the basin. Shallow-water sonars
   like the EM710, EM2040 and SeaBat 7125 normally grid at a few metres at
   that depth. That is general knowledge, not something the catalogs state.
+- **Replication metadata for NF2202, NF-13-02 and NF-14-01T (2026-12-21).**
+  The reading (`declared_reading.json`, commit `6d777b0a`) was pushed before
+  any fetch. NCEI's file query ignored the survey name, so the reading was
+  amended before the per-depression queries (`declared_reading_amendment.json`,
+  `f4913c71`). There were nine requests to www.ngdc.noaa.gov, three per cruise:
+  each cruise's multibeam page, one file query over all three depressions, and
+  one file query per depression box. No sounding or grid file was downloaded.
+  The evidence is in `evidence/access_points/real_survey/2026-12-21-replication-metadata/`
+  (`replication_metadata_result.json`).
+
+  | Cruise | Dates | Sonar (NCEI page) | Raw files returned for the 6.50 / 4.78 / 2.78 m box | Independent of W00247 |
+  |---|---|---|---|---|
+  | NF2202 | 2022-04-06 to 04-19 | Kongsberg EM710; EM2040 | 17 / 17 / 2 | yes |
+  | NF-13-02 | 2013-03-05 to 04-05 | Kongsberg EM1002 and Reson SeaBat 7125 | 11 / 9 / 1 (all EM1002) | **no: the same acquisition** |
+  | NF-14-01T | 2014-03-04 to 03-10 | Kongsberg EM1002 and Reson SeaBat 7125 | 1 / 0 / 0 (SeaBat 7125) | yes |
+
+  - **Line crossings are box-level only.** NCEI returns file names, sizes and
+    times but no file geometry. A file returned for a box may pass the
+    depression without crossing its deepest point, so every crossing is
+    POSSIBLE, not confirmed. NF-14-01T's file query returns nothing for the
+    4.78 m box, although its cruise footprint polygon contains that point.
+    The footprint is generalised; the file query is the narrower test.
+  - **Expected spacing at 75 m** uses nominal manufacturer beam counts and
+    swath angles. The NCEI pages state neither per sonar, so the values are
+    labelled NOMINAL. Across-track: EM710 and EM2040 about 1.0 m, EM1002 about
+    5.0 m, SeaBat 7125 about 0.6 m. Along-track at each cruise's stated
+    average speed: 0.9 to 1.4 m. Every figure is far finer than the 62.5 m
+    and 230 m thresholds. NF2202's page gives exactly 400 beams per record,
+    consistent with the nominal count.
+  - **NF-13-02 is the acquisition W00247 was built from: SAME_ACQUISITION, not
+    independent.** W00247's own NCEI page says its data were collected by
+    NOAA Ship Nancy Foster. It runs 2013-03-05 to 03-14, inside NF-13-02's
+    dates. Its backscatter mosaics are named R352 (Nancy Foster's hull code)
+    at 400 kHz and 95 kHz, the frequencies of the SeaBat 7125 and the EM1002.
+    The page also links NF-13-02's multibeam page.
+    - One detail does not change the verdict. NCEI files every NF-13-02 EM1002
+      file, including the ones over the depressions (13–14 March 2013), under
+      the subfolder W00246. Only 74 SeaBat 7125 files sit under W00247. The
+      95 kHz mosaic shows W00247 nonetheless used EM1002 data.
+    - NF-13-02 is removed from the replication options.
+  - **The smallest file sets** come from independent cruises only and were not
+    downloaded. Each URL is linked from the cruise's own NCEI page.
+
+  | Depression | Smallest set | Size |
+  |---|---|---|
+  | 6.50 m | NF-14-01T `MB/7125/001_0657.HSX.mb201.gz` (1 file) | 69,585,066 B |
+  | 4.78 m | NF2202 EM2040, 8 files `0001`, `0002`, `0004`, `0005`, `0006`, `0009`, `0010`, `0025` (`…_NancyFoster.all.mb58.gz`) | 1,353,908,412 B |
+  | 2.78 m | NF2202 EM2040 `0005_20220416_070038_NancyFoster.all.mb58.gz` (1 file, also in the 4.78 m set) | 86,525,737 B |
+
+  - The three sets together are nine files and 1,423,493,478 bytes.
+  - For the 6.50 m depression, NF2202 alone would need 8 EM710 files
+    (1,498,689,162 B) or 9 EM2040 files (1,366,029,811 B).
+  - Because crossings are box-level, a set can still miss a deepest point. The
+    test is then not decided, not failed.
 - The USGS grid includes RB0604 (2006-008-FA) among its eight surveys. Its
   source-polygon layer, now fetched, shows no source at the three points: the
   nearest is RB0604's interpolated 150 m surface, 294 to 1,561 m away. So the
@@ -1013,8 +1067,10 @@ What this changes:
   - the H09595 ISO XML record (redirected to another host, not followed);
   - the closure of the 4.78 m and 2.78 m depressions, which the 1976
     soundings cannot settle;
-  - whether NF2202, NF-13-02, NF-14-01T, EX1502L3 or RB0604 physically crossed
-    the basins, and at what resolution. Their data were not fetched.
+  - whether NF2202, NF-14-01T, EX1502L3 or RB0604 physically crossed the
+    basins' deepest points. The 2026-12-21 file queries place NF2202 and
+    NF-14-01T files in the depression boxes, at box level only. No data were
+    fetched, and the spacing figures are nominal.
 
 No registry record, status or detection changed.
 
