@@ -1,0 +1,42 @@
+{
+  "what": "Declared reading for the two open items of the sounding-density check (PR #559): (1) the 2.78 m depression in H09595, and whether each of the three depressions is closed in the 1976 soundings; (2) the USGS PRBathSource layer. Committed before any computation of these tests and before any fetch. The 2026-12-15 rule and the 2026-12-16 and 2026-12-20 readings are unchanged.",
+  "requested_by": "the repository owner, relayed via the session handoff queue 2026-12-21 (approved there)",
+  "inputs_held": {
+    "h09595": "the H09595 point-sounding file fetched 2026-12-20 (SHA-256 8739295ca2c842fcc1aa78100a9f1c27e438aaa429455ae6e87daa78fa60dcfc, held outside the repository; manifest in 2026-12-20-sounding-density/), decoded as in sounding_density.py.txt",
+    "basins": "evidence/access_points/real_survey/2026-11-18-offshore/seabed_report.json, detections 0..2 (6.50 m, 4.78 m, 2.78 m): bbox_xy, deepest_xy, spill_elevation_m, area_m2",
+    "w00247_grid": "evidence/access_points/real_survey/2026-11-18-offshore/subsets/base_grid.tif, band 'elevation', 64 m, EPSG:26920",
+    "footprint": "per basin, the 4-connected cells of the 64 m grid whose elevation is below the spill elevation and that connect to the deepest cell. Checked on W00247 alone before this reading: 208, 186 and 16 cells against the detected 162, 163 and 12, slightly larger and so conservative for the rim; 8-connectivity leaks the 6.50 m basin onto the slope and is not used."
+  },
+  "positions": "As on 2026-12-20: every test is run with the H09595 positions as given and at the best empirical registration found then (dx -56 m, dy +8 m). A verdict is stated only where both give the same class; otherwise the verdict is NOT_DECIDABLE (position).",
+  "tests": {
+    "E1_density_2.78_m": {
+      "rule": "as D1 of 2026-12-20, with the gap scaled to this basin: SAMPLED if >= 3 soundings in its bbox_xy and the nearest sounding to deepest_xy is <= 62.5 m (a quarter of its 250 m equivalent diameter); UNSAMPLED if 0 in the bbox; SPARSE otherwise"
+    },
+    "E2_agreement_2.78_m": {
+      "rule": "as D2 of 2026-12-20, only if E1 is SAMPLED: median of (H09595 depth - W00247 depth) over soundings in the bbox where W00247 is below the spill elevation; AGREES within +/-1.0 m; SHALLOWER <= -3.0 m; UNCLEAR otherwise; UNDECIDED if none qualify"
+    },
+    "C_closure_each_basin": {
+      "floor_soundings": "H09595 soundings inside the footprint. H_floor is the median depth of the three deepest of them. Fewer than 3 inside: NOT_DECIDABLE_AT_SPACING.",
+      "rim_soundings": "H09595 soundings outside the footprint, at most 192 m from it (1.5 times the 126 m sounding spacing, three 64 m cells), and where W00247 itself is at or above the spill elevation, so they sit on W00247's rim and not on the slope beyond a lip",
+      "sectors": "8 sectors of 45 degrees around deepest_xy, the first centred on north",
+      "per_sector": "CLOSED if it has >= 1 rim sounding and every one is at least 1.0 m shallower than H_floor; OPEN if any rim sounding is within 0.5 m of H_floor or deeper; EMPTY if it has no rim sounding; UNCLEAR otherwise",
+      "verdict": "OPEN if any sector is OPEN; else CLOSED if all 8 are CLOSED; else NOT_DECIDABLE_AT_SPACING if there are fewer than 3 floor soundings or any sector is EMPTY; else UNCLEAR",
+      "meaning": "CLOSED means the 1976 soundings independently show water shallower than the floor all the way round. OPEN means H09595 records floor-depth water where W00247 has a rim, a disagreement. NOT_DECIDABLE_AT_SPACING means 126 m spacing cannot decide it."
+    },
+    "D3_usgs_source": {
+      "fetches_authorised": [
+        "one metadata request: https://pubs.usgs.gov/of/2013/1125/downloads/ (the directory listing)",
+        "then, only if the listing names it exactly, one file: ofr2013-1125_prbathSource.zip from that listing, at most 25000000 bytes, host pubs.usgs.gov only"
+      ],
+      "if_not_named_or_over_ceiling": "the item stops and is reported; no URL is guessed",
+      "rule": "Report the 'Source' value of the PRBathSource polygon containing each of the three deepest points (lon/lat -65.930673 17.803312, -65.924774 17.811491, -65.932078 17.815426), in the CRS stated by the shapefile's .prj, or, if there is none, the OFR's stated UTM zone 19N WGS 84. A named multibeam survey means the USGS grid has its own soundings at the point; a value naming interpolation, gap fill or another compilation means it does not. Not scored: H1 is already settled.",
+      "handling": "the zip is held outside the repository with its manifest committed (the PDF precedent); it is extracted into its own new directory and member paths are checked before extraction"
+    }
+  },
+  "consequences": {
+    "2026_12_09_comparison": "unchanged by these tests: withdrawn for all three basins",
+    "basin_confidence": "E1/E2 and C inform the confidence that each depression is real and closed. SAMPLED and AGREES, or CLOSED, raise it. SHALLOWER, or OPEN, lower it and are reported as a disagreement with W00247. NOT_DECIDABLE leaves it where it is.",
+    "registry": "no registry record, status or detection changes"
+  },
+  "not_fetched": ["RB0604 data", "EX1502L3 track or data", "the H09595 descriptive report and H93 metadata", "the prbathofr150 grid"]
+}
