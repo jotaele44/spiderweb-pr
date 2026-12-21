@@ -344,6 +344,22 @@ GitHub Release using the matching section below (T6-53).
   `tools/pr_dem_batch_runner.py` forwards the flag.
 
 ### Notes
+- The two items left open by the sounding-density check are closed
+  (2026-12-21). The reading was committed before anything was computed or
+  fetched. In H09595's 1976 soundings:
+  - the 2.78 m depression is sampled (4 soundings in its box) and agrees with
+    W00247 on 3 soundings;
+  - the 6.50 m depression is **closed**: all eight sectors of its rim are
+    2.9 m or more shallower than its floor;
+  - the 4.78 m depression's closure depends on H09595's position within the
+    registration error, so it is not decidable;
+  - the 2.78 m depression's closure cannot be decided at 126 m spacing.
+
+  The USGS source layer (`ofr2013-1125_PRBathSource.zip`, from the
+  `downloads/` listing) has no source polygon at any of the three points. The
+  nearest is RB0604's interpolated 150 m surface, 294 to 1,561 m away. No
+  registry record changed. Evidence is in
+  `evidence/access_points/real_survey/2026-12-21-closure-and-source/`.
 - The 2026-12-09 GMRT result is now withdrawn as evidence against all three
   W00247 depressions (2026-12-20). The only earlier NOS survey under them,
   H09595 (1976, 1:100,000), has 70 and 64 soundings, about 126 m apart, in the

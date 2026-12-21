@@ -292,6 +292,16 @@
         "governance/change_log.json",
         "evidence/access_points/real_survey/2026-12-20-sounding-density/"
       ]
+    },
+    {
+      "date": "2026-12-21",
+      "summary": "Closed the two open items of the sounding-density check at the owner's request, relayed via the session handoff queue; the reading was committed before anything was computed or fetched. From the H09595 file already held: the 2.78 m depression is sampled (4 soundings in its box) and agrees with W00247 on 3 soundings; in the 1976 soundings the 6.50 m depression is CLOSED (all eight rim sectors 2.9 m or more shallower than its floor, at both positions), the 4.78 m depression's closure is NOT DECIDABLE (position), and the 2.78 m depression's closure is NOT DECIDABLE at 126 m spacing. One request for the OFR 2013-1125 downloads/ listing, then the file it names (ofr2013-1125_PRBathSource.zip, held outside the repository, manifest committed): no USGS source polygon covers any of the three points; the nearest is RB0604's interpolated 150 m surface, 294 to 1,561 m away. No code, registry record or hub export changed.",
+      "files": [
+        "docs/ACCESS_POINT_REGISTRIES.md",
+        "CHANGELOG.md",
+        "governance/change_log.json",
+        "evidence/access_points/real_survey/2026-12-21-closure-and-source/"
+      ]
     }
   ]
 }

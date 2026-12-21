@@ -1,0 +1,24 @@
+{
+  "filename": "ofr2013-1125_PRBathSource.zip",
+  "headers": {
+    "Content-Length": "1151624",
+    "Content-Type": "application/zip",
+    "Date": "Mon, 21 Dec 2026 09:27:35 GMT",
+    "etag": "\"119288-50782b0a06d80\"",
+    "last-modified": "Mon, 10 Nov 2014 15:19:34 GMT"
+  },
+  "products_version": "access-point-products/1.0",
+  "request": {
+    "metadata_uri": null,
+    "native_identifier": "ofr2013-1125_PRBathSource",
+    "provider": "usgs-pubs",
+    "published": null,
+    "size_bytes": null,
+    "title": "USGS OFR 2013-1125 PRBathSource layer",
+    "url": "https://pubs.usgs.gov/of/2013/1125/downloads/ofr2013-1125_PRBathSource.zip"
+  },
+  "response_sha256": "de0520fabfbbc92d654f74fade9e8a551ac958bf84bc10b557c876788bac6f40",
+  "response_size": 1151624,
+  "retrieved_utc": "2026-12-21T09:27:35+00:00",
+  "schema": "access_point_product_manifest/1.0"
+}

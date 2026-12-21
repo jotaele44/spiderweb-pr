@@ -810,15 +810,26 @@ bounding boxes) and one file from data.ngdc.noaa.gov (H09595 point soundings,
 46,596 bytes, SHA-256 `8739295c…a60dcfc`; held outside the repository, manifest
 committed). The reading was committed first (`d09e4fb0`).
 
+The two items left open were closed on 2026-12-21, at the owner's request
+relayed through the session handoff queue:
+- the 2.78 m depression and the closure of all three depressions, tested from
+  the H09595 file already held, with no new fetch;
+- the USGS source layer: one request for the OFR `downloads/` listing, then the
+  file it names, `ofr2013-1125_PRBathSource.zip` (1,151,624 bytes, SHA-256
+  `de0520fa…bac6f40`; held outside the repository, manifest committed).
+
+That reading was also committed first (`02b354e2`).
+
 Evidence is in `evidence/access_points/real_survey/2026-12-15-gmrt-offset/`,
-`evidence/access_points/real_survey/2026-12-16-h1-provenance/` and
-`evidence/access_points/real_survey/2026-12-20-sounding-density/`.
+`evidence/access_points/real_survey/2026-12-16-h1-provenance/`,
+`evidence/access_points/real_survey/2026-12-20-sounding-density/` and
+`evidence/access_points/real_survey/2026-12-21-closure-and-source/`.
 
 | Hypothesis | Evidence | Status |
 |---|---|---|
-| H1 Resolution and source | GMRT credits **no cruise** in a ±0.003° box around any of the three deepest points. At the 6.50 m point it credits only "Puerto Rico Coastal Relief (NOAA)", maximum resolution 122.30 m. At the 4.78 m and 2.78 m points it credits that grid and "Puerto Rico (USGS)". The USGS report describes that grid as multibeam from eight surveys (2002 to 2013, gaps interpolated) published as **150 m** gridded bathymetry. Every grid GMRT uses at the points is therefore 122 m or coarser, so clause (c) is met. Averaging W00247 over blocks of up to 256 m still leaves it 2.9 to 3.6 m deeper than GMRT, so clause (b) fails and clause (c) decides (`h1_settle_result.json`). At 122 to 150 m the 2.78 m basin spans 2 to 3 cells and cannot be resolved; the 6.50 m and 4.78 m basins span 30 to 45 cells, 6 to 7.5 across, and could be (`h1_review_qualification.json`). The only earlier NOS survey under the points, H09595 (1976, 1:100,000), has 70 and 64 soundings in those two basins' boxes, about 126 m apart, the nearest 87 and 97 m from the deepest points, and its depths there match W00247 (median difference −0.01 and −0.15 m below the spill level). GMRT credits no swath cruise anywhere in either box. GMRT's grids therefore had soundings able to see the two larger basins and do not carry them: the gap is in the gridding or the mixing of sources, not in the soundings (`sounding_density_result.json`) | SUPPORTED under the rule; for the two larger basins the cause is gridding or source mixing, not missing soundings |
+| H1 Resolution and source | GMRT credits **no cruise** in a ±0.003° box around any of the three deepest points. At the 6.50 m point it credits only "Puerto Rico Coastal Relief (NOAA)", maximum resolution 122.30 m. At the 4.78 m and 2.78 m points it credits that grid and "Puerto Rico (USGS)". The USGS report describes that grid as multibeam from eight surveys (2002 to 2013, gaps interpolated) published as **150 m** gridded bathymetry. Every grid GMRT uses at the points is therefore 122 m or coarser, so clause (c) is met. Averaging W00247 over blocks of up to 256 m still leaves it 2.9 to 3.6 m deeper than GMRT, so clause (b) fails and clause (c) decides (`h1_settle_result.json`). At 122 to 150 m the 2.78 m basin spans 2 to 3 cells and cannot be resolved; the 6.50 m and 4.78 m basins span 30 to 45 cells, 6 to 7.5 across, and could be (`h1_review_qualification.json`). The only earlier NOS survey under the points, H09595 (1976, 1:100,000), has 70 and 64 soundings in those two basins' boxes, about 126 m apart, the nearest 87 and 97 m from the deepest points, and its depths there match W00247 (median difference −0.01 and −0.15 m below the spill level). GMRT credits no swath cruise anywhere in either box. GMRT's grids therefore had soundings able to see the two larger basins and do not carry them: the gap is in the gridding or the mixing of sources, not in the soundings (`sounding_density_result.json`). The USGS grid's own source layer has no source polygon at any of the three points. The nearest is the interpolated 150 m surface from RB0604 (2006-008-FA), 1,561, 717 and 294 m away; only the 2.78 m point's ±0.003° attribution box reaches into it. So the USGS grid has no survey of its own at the points (`closure_and_source_result.json`) | SUPPORTED under the rule; for the two larger basins the cause is gridding or source mixing, not missing soundings |
 | H2 Uniform offset | GMRT minus W00247 over 2,347 shelf cells away from the basins: median −0.96 m, interquartile range 13.8 m. There is no shelf-wide offset of about 5 m | NOT SUPPORTED |
-| H3 Different survey or epoch | GMRT is 1.8, 3.2 and 3.3 m shallower than W00247 inside the three basin outlines, against −0.8, 0.0 and +1.1 m in a 200 m ring around each. The difference sits on the basins, as a coarse source that never resolved them would produce. A third survey, H09595 of 1976, agrees with W00247 (2013) inside the two larger basins to within 0.2 m, so the seabed there did not change between the two surveys | NOT SUPPORTED for the two larger basins; not tested for the 2.78 m basin |
+| H3 Different survey or epoch | GMRT is 1.8, 3.2 and 3.3 m shallower than W00247 inside the three basin outlines, against −0.8, 0.0 and +1.1 m in a 200 m ring around each. The difference sits on the basins, as a coarse source that never resolved them would produce. A third survey, H09595 of 1976, agrees with W00247 (2013) inside the two larger basins to within 0.2 m, so the seabed there did not change between the two surveys. In the 2.78 m basin it also agrees, but on only three soundings (median +0.62 m as given, −0.54 m at the best registration) | NOT SUPPORTED; for the 2.78 m basin on a small sample |
 
 What this changes:
 - **The GMRT comparison of 2026-12-09 is withdrawn for all three basins.** For
@@ -846,14 +857,36 @@ What this changes:
   not fetched) records
   the same floor depths (about 77 m, against W00247's 78.3 and 78.5 m and
   GMRT's 73.1 to 73.3 m) inside the 6.50 m and 4.78 m basins. That supports
-  their floors being real seabed rather than a W00247 artefact. It does not
-  test that they are closed. No registry record, status or detection changed.
+  their floors being real seabed rather than a W00247 artefact.
+  No registry record, status or detection changed.
   Replication stays BLOCKED for the original reason: the independent swath
   cruises that cross the depressions are held only as raw pings.
-- The USGS grid includes RB0604 (2006-008-FA) among its eight surveys. Nothing
-  fetched shows RB0604 supplying the cells at the points, so the rule's
-  NOT SUPPORTED clause does not apply. Even if it did, GMRT would see that
-  survey only at 150 m.
+- **The 2.78 m depression and closure in the 1976 soundings (2026-12-21).**
+  Rim soundings are those on W00247's rim, within 192 m of the footprint. The
+  test asks whether they are shallower than the floor in all eight 45° sectors.
+  Every verdict holds with the positions as given and at the best
+  registration (`closure_and_source_result.json`):
+
+  | Depression | H09595 sampling and agreement | Closed in the 1976 soundings? |
+  |---|---|---|
+  | 6.50 m | sampled; agrees (2026-12-20) | **CLOSED**: 46 floor soundings, floor 77.0 m. All eight sectors have rim soundings 2.9 m or more shallower than the floor, at both positions [COMPUTED] |
+  | 4.78 m | sampled; agrees (2026-12-20) | **NOT DECIDABLE (position)**: closed in all eight sectors as given. At the best registration one NE rim sounding reads 77.5 m against a 77.7 m floor, which the reading counts as open [COMPUTED] |
+  | 2.78 m | **sampled** (4 soundings in the box, nearest 48 m, or 25 m at the best registration); **agrees** on 3 soundings below the spill | **NOT DECIDABLE AT 126 m SPACING**: two sectors have no rim sounding, and one is unclear [COMPUTED] |
+
+  [INFERENCE] The 6.50 m depression is now independently shown as a closed
+  basin, by a survey 37 years older than W00247. The 4.78 m and 2.78 m
+  depressions have independently confirmed floor depths but unconfirmed
+  closure.
+- The USGS grid includes RB0604 (2006-008-FA) among its eight surveys. Its
+  source-polygon layer, now fetched, shows no source at the three points: the
+  nearest is RB0604's interpolated 150 m surface, 294 to 1,561 m away. So the
+  rule's NOT SUPPORTED clause does not apply. Even if it did, GMRT would see
+  that survey only at 150 m. [INFERENCE] This suggests RB0604's swath, as USGS
+  gridded it, did not reach the deepest points; only its raw swath can settle
+  that.
+- GMRT credits the USGS grid at the 4.78 m point even though its ±0.003° box
+  does not reach any USGS source polygon. GMRT may carry the USGS grid's
+  interpolated area beyond those polygons; this is not checked.
 - History: the first write-up (`21068f2`) called H1 SUPPORTED by reading the
   absence of a credited cruise as the absence of high-resolution data. An
   automated review pointed this out, and the verdict was UNDECIDED until the
@@ -872,14 +905,10 @@ What this changes:
 - Not checked:
   - which of the two grids GMRT uses at the 4.78 m and 2.78 m points, and
     whether GMRT ingested the USGS grid finer than its published 150 m;
-  - the USGS source-polygon layer (PRBathSource). The OFR landing page links
-    only a `downloads/` directory and a readme, not the zip, so under the
-    declared reading the item stopped; one request for that directory listing
-    would name it;
   - H09595's positioning method and accuracy (its descriptive report) and its
-    exact datum (the H93 metadata page), beyond the registration above;
-  - H09595 at the 2.78 m basin, which was outside this reading's scope;
-  - whether the basins are closed in H09595's soundings;
+    exact datum (the H93 metadata page), beyond the registration above. This is
+    what would decide the 4.78 m closure;
+  - closure of the 2.78 m depression, which 126 m spacing cannot decide;
   - whether RB0604's or EX1502L3's swaths physically crossed the basins.
 
 No registry record, status or detection changed.
