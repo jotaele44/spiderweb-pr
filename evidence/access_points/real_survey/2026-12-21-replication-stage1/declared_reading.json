@@ -1,0 +1,57 @@
+{
+  "what": "Declared reading for replication stage 1: two raw multibeam files, one per independent cruise, tested against the three W00247 depressions. Committed and pushed before any download. Earlier readings are unchanged.",
+  "requested_by": "the repository owner, relayed via the session handoff queue 2026-12-21 (approved there)",
+  "downloads_authorised": {
+    "D1": {
+      "cruise": "NF2202",
+      "file": "0005_20220416_070038_NancyFoster.all.mb58.gz",
+      "catalog_size_bytes": 86525737,
+      "url": "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0005_20220416_070038_NancyFoster.all.mb58.gz",
+      "url_note": "NF2202's cruise page (2026-12-21-replication-metadata/NF2202_R1_mb_page.bin) links this path with http://; the same host and path are requested over https"
+    },
+    "D2": {
+      "cruise": "NF-14-01T",
+      "file": "001_0657.HSX.mb201.gz",
+      "catalog_size_bytes": 69585066,
+      "url": "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0657.HSX.mb201.gz"
+    },
+    "handling": "one DownloadSession per file, host data.ngdc.noaa.gov only, byte ceiling equal to the catalog size, a declared Content-Length required; the transfer stops if the declared or received length differs from the catalog size; no redirect is followed; no retry. Files are held outside the repository (session scratchpad); only their manifests are committed.",
+    "nothing_else": "no other NF2202 file, no RB0604, no EX1502L3, no registry change"
+  },
+  "decoding": {
+    "D1_kongsberg_all": "Kongsberg EM .all datagrams. Soundings from XYZ 88 ('X') datagrams: depth below water level = beam z + transmit transducer depth; beam position = ping position + along/across-track offsets rotated by the datagram's vessel heading. Ping position = linear interpolation in time between 'P' position datagrams (lat/lon), taken as EPSG:4326 and transformed to EPSG:26920 as for the earlier frames. Beams flagged invalid (detection-info bit 7) or rejected by real-time cleaning (negative value) are dropped. Lever arms are not applied (a few metres; covered by the position shifts below).",
+    "D2_hysweep_hsx": "HYSWEEP HSX text. Positions from POS records in the projection the file header declares; depths from the multibeam records with the file's sound velocity, draft, heave, roll and pitch records as the header defines them. If the header or records cannot be read unambiguously, the 6.50 m depression is reported NOT DECIDED (decode); no format detail is guessed.",
+    "vertical": "Raw soundings are relative to the water level at the time, not MLLW; no tide is applied. The closure verdict compares floor with rim inside one file, so a constant offset does not affect it. Absolute floor depths are reported against W00247 with this caveat.",
+    "beam_limit": "primary run: beams with |across-track| <= 2.0 x depth; check run: <= 1.0 x depth"
+  },
+  "per_depression_test": {
+    "footprint": "the W00247 footprint of 2026-12-21 (4-connected 64 m cells below spill, connected to the deepest cell; base_grid.tif), deepest point and spill from seabed_report.json",
+    "binning": "independent soundings are binned into W00247's 64 m cells: a cell counts when it holds >= 3 soundings; its value is their median depth",
+    "coverage": "fraction of footprint cells that count; deepest point covered if a counted cell lies within 64 m of it",
+    "closure_on_cells": "the 2026-12-21 closure rule applied to the cell medians: H_floor = median of the 3 deepest counted footprint cells; rim cells outside the footprint, <= 192 m from it, W00247 >= spill; 8 sectors of 45 deg from the deepest point; per sector CLOSED if every rim cell is >= 1.0 m shallower than H_floor, OPEN if any is within 0.5 m of H_floor or deeper, EMPTY if none, else UNCLEAR",
+    "relief": "D = H_floor - R, R = the deepest of the 8 sector medians of rim cells. D_ind from the independent cells, D_W from W00247 on the same counted cells",
+    "verdicts": {
+      "NOT_COVERED": "no counted cell inside the footprint (the swath misses it)",
+      "PARTLY_COVERED": "some counted footprint cells, but coverage < 50% or the deepest point not covered, or any rim sector EMPTY; closure not judged",
+      "REPLICATED": "covered (coverage >= 50%, deepest point covered, no EMPTY sector), closure CLOSED, and comparable depth: |D_ind - D_W| <= max(1.0 m, 0.5 x D_W)",
+      "NOT_REPLICATED": "covered and closure OPEN (the independent soundings show no closed depression)",
+      "NOT_REPLICATED_DEPTH": "covered, closure CLOSED, depth not comparable",
+      "NOT_DECIDED": "covered and closure UNCLEAR"
+    },
+    "robustness": "the verdict is computed at the given positions and at 4 shifts of 16 m (E, W, N, S), and with the check beam limit; it stands only if all six runs agree, otherwise NOT_DECIDED (position) or NOT_DECIDED (beam limit)",
+    "which_file_tests_which": "D2 (NF-14-01T) the 6.50 m depression; D1 (NF2202) the 4.78 m and 2.78 m depressions; each file is also run against every depression and the result reported"
+  },
+  "consequences": {
+    "confidence_now": {
+      "6.50_m": "about 88%",
+      "4.78_m": "about 70%",
+      "2.78_m": "about 60%"
+    },
+    "REPLICATED": "raised to >= 95%",
+    "NOT_REPLICATED": "lowered to <= 20%; W00247 artefact becomes the leading explanation",
+    "NOT_REPLICATED_DEPTH": "unchanged in kind (closed) but its depth is flagged; confidence in the stated depth lowered",
+    "NOT_COVERED, PARTLY_COVERED, NOT_DECIDED": "unchanged",
+    "4.78_m_if_not_covered_or_partly": "name the remaining seven NF2202 EM2040 files of the 2026-12-21 set with their sizes, and stop; do not download them",
+    "registry": "no record, status or detection changes"
+  }
+}
