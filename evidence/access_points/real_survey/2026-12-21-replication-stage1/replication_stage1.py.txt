@@ -1,0 +1,181 @@
+"""Replication stage 1, per declared_reading.json in this directory (committed before the downloads).
+
+Usage: python3 replication_stage1.py <repo_root> <files_dir> <out.json>
+<files_dir> holds the two downloaded files (held outside the repository) with their manifests.
+Needs numpy, scipy, rasterio. Fetches nothing.
+"""
+import collections, datetime as dt, gzip, hashlib, json, re, struct, sys
+from pathlib import Path
+import numpy as np, rasterio
+from rasterio.warp import transform
+from scipy import ndimage
+
+R, FD, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+RS = R / "evidence/access_points/real_survey"; EV = RS / "2026-12-21-replication-stage1"
+F1, F2 = FD / "0005_20220416_070038_NancyFoster.all.mb58.gz", FD / "001_0657.HSX.mb201.gz"
+SIZES = {F1.name: 86525737, F2.name: 69585066}
+sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+integrity = {}
+for f in (F1, F2):
+    m = json.loads((EV / (f.name + ".manifest.json")).read_text())
+    integrity[f.name] = {"sha256_matches_committed_manifest": sha(f) == m["response_sha256"], "size_bytes": f.stat().st_size,
+                         "size_equals_catalog": f.stat().st_size == SIZES[f.name]}
+assert all(v["sha256_matches_committed_manifest"] and v["size_equals_catalog"] for v in integrity.values()), integrity
+
+# ---------------- W00247 grid, footprints (as in 2026-12-21 closure_and_source.py.txt)
+with rasterio.open(RS / "2026-11-18-offshore/subsets/base_grid.tif") as s:
+    z = s.read(1).astype(float); z[z == s.nodata] = np.nan; T = s.transform; H, W = z.shape
+det = json.loads((RS / "2026-11-18-offshore/seabed_report.json").read_text())["products"][0]["result"]["detections"]
+NAMES = ["6.50_m", "4.78_m", "2.78_m"]
+assert [round(d["max_depth_m"], 2) for d in det] == [6.5, 4.78, 2.78]
+lab4 = ndimage.generate_binary_structure(2, 1)
+rows, cols = np.mgrid[0:H, 0:W]; CX, CY = T * (cols + 0.5, rows + 0.5)
+FOOT, DIST = {}, {}
+for name, d in zip(NAMES, det):
+    lab, _ = ndimage.label(np.nan_to_num(z, nan=1e9) < d["spill_elevation_m"], structure=lab4)
+    c0, r0 = ~T * tuple(d["deepest_xy"]); fp = lab == lab[int(r0), int(c0)]; FOOT[name] = fp
+    DIST[name] = np.maximum(ndimage.distance_transform_edt(~fp) * 64.0 - 32.0, 0.0)
+
+# ---------------- D1: Kongsberg EM .all, 'P' and 'X' (XYZ 88) datagrams
+def read_all(path):
+    raw = gzip.open(path, "rb").read(); i, n = 0, len(raw)
+    counts, models, P, X, skipped = collections.Counter(), collections.Counter(), [], [], 0
+    BEAM = np.dtype([("z", "<f4"), ("y", "<f4"), ("x", "<f4"), ("win", "<u2"), ("qf", "u1"), ("iba", "i1"),
+                     ("det", "u1"), ("cln", "i1"), ("refl", "<i2")])
+    while i + 4 <= n:
+        L = struct.unpack_from("<I", raw, i)[0]
+        if L < 16 or i + 4 + L > n or raw[i + 4] != 2 or raw[i + 4 + L - 3] != 3: skipped += 1; i += 1; continue
+        b = raw[i + 4:i + 4 + L]; typ = b[1]; model, date, ms = struct.unpack_from("<HII", b, 2)
+        counts[chr(typ)] += 1; models[model] += 1
+        t = dt.datetime.strptime(str(date), "%Y%m%d").replace(tzinfo=dt.timezone.utc).timestamp() + ms / 1000.0
+        if typ == 0x50:
+            lat, lon = struct.unpack_from("<ii", b, 16); P.append((t, lat / 2e7, lon / 1e7))
+        elif typ == 0x58:
+            hdg, ss, txd, nb = struct.unpack_from("<HHfH", b, 16)
+            X.append((t, hdg / 100.0, txd, np.frombuffer(b, dtype=BEAM, count=nb, offset=36)))
+        i += 4 + L
+    return counts, models, skipped, np.array(P), X
+
+counts, models, skipped, P, X = read_all(F1)
+assert skipped == 0 and set(models) == {2040}
+pt = np.array([x[0] for x in X]); hd = np.radians([x[1] for x in X]); txd = np.array([x[2] for x in X])
+inside_fix = (pt >= P[0, 0]) & (pt <= P[-1, 0])
+lat = np.interp(pt, P[:, 0], P[:, 1]); lon = np.interp(pt, P[:, 0], P[:, 2])
+E0, N0 = (np.array(v) for v in transform("EPSG:4326", "EPSG:26920", list(lon), list(lat)))
+sx, sy, sd, sa = [], [], [], []
+for k, (t, h, td, a) in enumerate(X):
+    if not inside_fix[k]: continue
+    ok = ((a["det"] & 0x80) == 0) & (a["cln"] >= 0)
+    a = a[ok]; dep = a["z"].astype(float) + td
+    sx.append(E0[k] + a["x"] * np.sin(hd[k]) + a["y"] * np.cos(hd[k]))
+    sy.append(N0[k] + a["x"] * np.cos(hd[k]) - a["y"] * np.sin(hd[k]))
+    sd.append(dep); sa.append(np.abs(a["y"]) / np.maximum(dep, 1.0))
+SX, SY, SD, SA = (np.concatenate(v) for v in (sx, sy, sd, sa))
+d1_info = {"datagram_counts": dict(counts.most_common()), "em_model": sorted(models), "bytes_skipped": skipped,
+           "pings": len(X), "pings_inside_position_fixes": int(inside_fix.sum()), "position_fixes": len(P),
+           "time_utc": [dt.datetime.fromtimestamp(pt[0], dt.timezone.utc).isoformat(), dt.datetime.fromtimestamp(pt[-1], dt.timezone.utc).isoformat()],
+           "valid_soundings": int(len(SD)), "depth_percentiles_1_50_99_m": [round(float(v), 2) for v in np.percentile(SD, [1, 50, 99])]}
+
+# ---------------- per-depression test
+LABELS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+def bin_cells(xx, yy, dd):
+    c, r = ~T * (xx, yy); r = np.floor(r).astype(int); c = np.floor(c).astype(int)
+    ok = (r >= 0) & (r < H) & (c >= 0) & (c < W); idx = r[ok] * W + c[ok]; dv = dd[ok]
+    o = np.argsort(idx, kind="stable"); idx, dv = idx[o], dv[o]
+    u, start, cnt = np.unique(idx, return_index=True, return_counts=True)
+    med = np.full(H * W, np.nan); num = np.zeros(H * W, int)
+    for ui, s0, n0 in zip(u, start, cnt):
+        num[ui] = n0
+        if n0 >= 3: med[ui] = np.median(dv[s0:s0 + n0])
+    return med.reshape(H, W), num.reshape(H, W)
+
+def test(med, name, d):
+    fp = FOOT[name]; wdep = -z; counted = ~np.isnan(med)
+    fpc = fp & counted
+    cov = float(fpc.sum() / fp.sum())
+    dx, dy = CX - d["deepest_xy"][0], CY - d["deepest_xy"][1]
+    deep_cov = bool((counted & (np.hypot(dx, dy) <= 64.0)).any())
+    out = {"footprint_cells": int(fp.sum()), "footprint_cells_counted": int(fpc.sum()), "coverage": round(cov, 3),
+           "deepest_point_covered": deep_cov}
+    if fpc.sum() == 0:
+        out["verdict"] = "NOT_COVERED"; return out
+    rim = ~fp & (DIST[name] > 0) & (DIST[name] <= 192) & ~np.isnan(z) & (z >= d["spill_elevation_m"])
+    az = (np.degrees(np.arctan2(dx, dy)) + 22.5) % 360; sec = (az // 45).astype(int)
+    fl = np.sort(med[fpc])[::-1]; flw = np.sort(wdep[fpc])[::-1]
+    out["floor_cells_deepest_first_m"] = [round(float(v), 2) for v in fl[:5]]
+    if len(fl) < 3:
+        out.update(verdict="PARTLY_COVERED", reason="fewer than 3 counted footprint cells"); return out
+    hf, hfw = float(np.median(fl[:3])), float(np.median(flw[:3]))
+    out.update(H_floor_independent_m=round(hf, 2), H_floor_W00247_same_cells_m=round(hfw, 2))
+    per, secmed, secmedw = {}, [], []
+    for k, lb in enumerate(LABELS):
+        m = rim & counted & (sec == k); dv = med[m]
+        if not m.any(): st = "EMPTY"
+        elif (dv >= hf - 0.5).any(): st = "OPEN"
+        elif (dv <= hf - 1.0).all(): st = "CLOSED"
+        else: st = "UNCLEAR"
+        per[lb] = {"state": st, "rim_cells": int(m.sum()),
+                   "rim_median_m": None if not m.any() else round(float(np.median(dv)), 2),
+                   "rim_deepest_m": None if not m.any() else round(float(dv.max()), 2),
+                   "W00247_rim_median_same_cells_m": None if not m.any() else round(float(np.median(wdep[m])), 2)}
+        if m.any(): secmed.append(float(np.median(dv))); secmedw.append(float(np.median(wdep[m])))
+    st = [v["state"] for v in per.values()]
+    closure = "OPEN" if "OPEN" in st else "CLOSED" if all(s == "CLOSED" for s in st) else "EMPTY_SECTOR" if "EMPTY" in st else "UNCLEAR"
+    Dind = hf - max(secmed) if secmed else None; Dw = hfw - max(secmedw) if secmedw else None
+    out.update(sectors=per, closure_on_cells=closure,
+               relief_D_independent_m=None if Dind is None else round(Dind, 2), relief_D_W00247_same_cells_m=None if Dw is None else round(Dw, 2),
+               median_independent_minus_W00247_in_footprint_m=round(float(np.median(med[fpc] - wdep[fpc])), 2))
+    covered = cov >= 0.5 and deep_cov and "EMPTY" not in st
+    if not covered: out["verdict"] = "PARTLY_COVERED"
+    elif closure == "OPEN": out["verdict"] = "NOT_REPLICATED"
+    elif closure == "CLOSED":
+        comp = abs(Dind - Dw) <= max(1.0, 0.5 * Dw)
+        out["depth_comparable"] = bool(comp); out["verdict"] = "REPLICATED" if comp else "NOT_REPLICATED_DEPTH"
+    else: out["verdict"] = "NOT_DECIDED"
+    return out
+
+RUNS = {"given": (0, 0, 2.0), "E16": (16, 0, 2.0), "W16": (-16, 0, 2.0), "N16": (0, 16, 2.0), "S16": (0, -16, 2.0), "beam_limit_1x": (0, 0, 1.0)}
+d1 = {}
+for tag, (ddx, ddy, lim) in RUNS.items():
+    sel = SA <= lim
+    med, num = bin_cells(SX[sel] + ddx, SY[sel] + ddy, SD[sel])
+    d1[tag] = {n: test(med, n, d) for n, d in zip(NAMES, det)}
+def final(name, runs):
+    v = [runs[t][name]["verdict"] for t in RUNS]
+    if len(set(v)) == 1: return v[0]
+    pos = {runs[t][name]["verdict"] for t in ("given", "E16", "W16", "N16", "S16")}
+    return "NOT_DECIDED (position)" if len(pos) > 1 else "NOT_DECIDED (beam limit)"
+d1_final = {n: final(n, d1) for n in NAMES}
+
+# ---------------- D2: HYSWEEP HSX header
+hdr, rmb_first = [], None
+with gzip.open(F2, "rt", errors="replace") as fh:
+    for line in fh:
+        hdr.append(line.rstrip("\n"))
+        if line.startswith("EOH"): break
+    for line in fh:
+        if line.startswith("RMB"): rmb_first = line.split(); break
+geo_records = [h for h in hdr if h.split()[0] in ("PRJ", "GEO", "ELL", "DAT", "UTM", "ZON", "GRD")]
+d2 = {"header_records": hdr,
+      "projection_or_datum_record_in_header": geo_records,
+      "first_RMB_record_fields": rmb_first,
+      "verdict_all_depressions": "NOT_DECIDED (decode)",
+      "reason": ["the HSX header names no projection, zone or datum for its POS coordinates (none of PRJ/GEO/ELL/DAT/UTM/ZON/GRD present)",
+                 "the RMB records carry flags 5b01 and two all-zero arrays after the ranges; the file does not define which array holds the beam angles"]}
+
+# ---------------- 4.78 m follow-on, per the request
+meta = json.loads((RS / "2026-12-21-replication-metadata/replication_metadata_result.json").read_text())
+s478 = meta["per_depression"]["4.78_m"]["smallest_set"]
+fl = {f["file"]: f["size_bytes"] for f in meta["per_depression"]["4.78_m"]["by_cruise"]["NF2202"]["file_list"]}
+remaining = [{"file": f, "size_bytes": fl[f]} for f in s478["files"] if f != F1.name]
+follow = None
+if d1_final["4.78_m"] in ("NOT_COVERED", "PARTLY_COVERED"):
+    follow = {"remaining_NF2202_EM2040_files": remaining, "total_bytes": sum(r["size_bytes"] for r in remaining), "downloaded": False}
+
+result = {"integrity": integrity, "D1_NF2202_0005": {"decode": d1_info, "runs": d1, "final_verdicts": d1_final},
+          "D2_NF14_01T_001_0657": d2, "follow_on_4.78_m": follow}
+OUT.write_text(json.dumps(result, indent=1) + "\n")
+print(json.dumps({"decode": d1_info, "final": d1_final,
+                  "given": {n: {k: v for k, v in r.items() if k != "sectors"} for n, r in d1["given"].items()},
+                  "per_run": {t: {n: r[n]["verdict"] for n in NAMES} for t, r in d1.items()},
+                  "follow": follow}, indent=1))

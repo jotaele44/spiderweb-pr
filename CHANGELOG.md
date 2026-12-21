@@ -344,6 +344,19 @@ GitHub Release using the matching section below (T6-53).
   `tools/pr_dem_batch_runner.py` forwards the flag.
 
 ### Notes
+- Replication stage 1 (2026-12-21): two raw files downloaded under a reading
+  committed beforehand: NF2202 0005 (86,525,737 B) and NF-14-01T 001_0657
+  (69,585,066 B). Both match the catalog sizes and are held outside the
+  repository; their manifests are committed.
+  - 6.50 m: NOT COVERED by NF2202 0005. The NF-14-01T HSX file states no
+    projection, so it is NOT DECIDED (decode).
+  - 4.78 m: PARTLY COVERED in all six runs. 67% of the footprint is covered;
+    the floor of 77.84 m equals W00247's; the N and SW rim sectors are empty.
+    The remaining seven NF2202 files (1,267,382,675 B) are named and were not
+    downloaded.
+  - 2.78 m: NOT DECIDED (position). It is fully covered, but one NE rim cell
+    swings the result between replicated and not.
+  - Confidence is unchanged for all three, and no registry record changed.
 - Replication metadata for NF2202, NF-13-02 and NF-14-01T over the three
   W00247 depressions (2026-12-21, third request). The reading and its one
   amendment were committed before the fetches they govern.

@@ -1033,6 +1033,69 @@ What this changes:
     (1,498,689,162 B) or 9 EM2040 files (1,366,029,811 B).
   - Because crossings are box-level, a set can still miss a deepest point. The
     test is then not decided, not failed.
+- **Replication stage 1 (2026-12-21): two raw files.**
+  - **Reading and downloads.** The reading (`856e9ed7`) set the verdict rules
+    before anything was downloaded. Two files were downloaded, each in its own
+    session with the catalog size as the byte ceiling:
+    - NF2202 `0005_20220416_070038_NancyFoster.all.mb58.gz`, 86,525,737 B,
+      SHA-256 `4ae3e767…e450a`;
+    - NF-14-01T `001_0657.HSX.mb201.gz`, 69,585,066 B, SHA-256
+      `4e20186c…a3ca5f`.
+
+    Both sizes equal the catalog sizes. The files are held outside the
+    repository; their manifests are committed. The evidence is in
+    `evidence/access_points/real_survey/2026-12-21-replication-stage1/`
+    (`replication_stage1_result.json`).
+  - **NF2202 0005: decoded.** It is an EM2040 file: 4,761 pings on 16 April
+    2022, 07:00–07:14 UTC, giving 1,856,289 valid soundings and no unreadable
+    bytes. Soundings were binned into W00247's 64 m cells; a cell counts when
+    it holds 3 or more soundings, at their median depth. The same closure rule
+    was then applied in six runs: given positions, four shifts of 16 m, and a
+    narrower beam limit (|across-track| ≤ 1 × depth).
+  - **NF-14-01T 001_0657: not decoded.** The HSX header names no projection,
+    zone or datum for its position records. The multibeam records carry two
+    all-zero arrays under flags `5b01`, and the file does not say which array
+    holds the beam angles. Under the reading this is NOT DECIDED (decode); no
+    format detail was guessed. [INFERENCE] If the positions are UTM zone 19N
+    (an assumption, not stated in the file), the line's nadir passes 298 m
+    from the 6.50 m deepest point. That is wider than the about 145 m half
+    swath at about 70 m depth, so this file probably misses that point anyway.
+
+  | Depression | Coverage of the footprint (given positions) | Floor: NF2202 / W00247, same cells | Rim | Verdict | Confidence |
+  |---|---|---|---|---|---|
+  | 6.50 m | 0 of 208 cells (NF2202 0005); NF-14-01T not decoded | — | — | NOT COVERED (NF2202); NOT DECIDED (decode) (NF-14-01T) | about 88%, unchanged |
+  | 4.78 m | 125 of 186 cells (67%), deepest point covered; N and SW rim sectors empty in every run | 77.84 / 77.84 m | six covered sectors, all CLOSED in every run; sector medians 68.6–74.5 m | **PARTLY COVERED** (all six runs) | about 70%, unchanged |
+  | 2.78 m | 16 of 16 cells (100%) | 78.28 / 78.19 m | eight sectors CLOSED at given positions; relief 1.24 m against W00247's 2.53 m on the same cells | **NOT DECIDED (position)** | about 60%, unchanged |
+
+  - **2.78 m, runs.** The verdict differs across the six runs:
+    - REPLICATED at the E, W and N shifts;
+    - NOT REPLICATED (depth) at the given positions, because the relief is not
+      comparable;
+    - NOT REPLICATED at the S shift, where the single NE rim cell reads
+      77.49 m, deeper than the floor less 0.5 m;
+    - PARTLY COVERED under the narrower beam limit.
+
+    One NE rim cell decides the outcome: 77.0–77.5 m in the 2022 data, against
+    75.57 m in W00247.
+  - **Observation, not a verdict.** Inside both covered footprints the 2022
+    soundings agree with W00247 (2013) to a median of +0.09 m (4.78 m) and
+    +0.11 m (2.78 m), with no tide applied. Every covered rim sector of the
+    4.78 m depression is closed. The reading leaves confidence unchanged for
+    PARTLY COVERED and NOT DECIDED, so no figure moves.
+  - **4.78 m follow-on.** It is partly covered, so the remaining seven NF2202
+    EM2040 files of the 2026-12-21 set would be needed. They total
+    1,267,382,675 B and were **not downloaded**. The file query is box-level,
+    so it is not known which of them reach the empty N and SW sectors.
+
+  | File | Size |
+  |---|---|
+  | `0001_20220416_045210_NancyFoster.all.mb58.gz` | 115,847,619 B |
+  | `0002_20220416_052700_NancyFoster.all.mb58.gz` | 208,481,030 B |
+  | `0004_20220416_063118_NancyFoster.all.mb58.gz` | 199,669,222 B |
+  | `0006_20220416_072244_NancyFoster.all.mb58.gz` | 219,512,220 B |
+  | `0009_20220416_083918_NancyFoster.all.mb58.gz` | 206,487,159 B |
+  | `0010_20220416_092143_NancyFoster.all.mb58.gz` | 221,714,954 B |
+  | `0025_20220417_073252_NancyFoster.all.mb58.gz` | 95,670,471 B |
 - The USGS grid includes RB0604 (2006-008-FA) among its eight surveys. Its
   source-polygon layer, now fetched, shows no source at the three points: the
   nearest is RB0604's interpolated 150 m surface, 294 to 1,561 m away. So the
@@ -1068,9 +1131,12 @@ What this changes:
   - the closure of the 4.78 m and 2.78 m depressions, which the 1976
     soundings cannot settle;
   - whether NF2202, NF-14-01T, EX1502L3 or RB0604 physically crossed the
-    basins' deepest points. The 2026-12-21 file queries place NF2202 and
-    NF-14-01T files in the depression boxes, at box level only. No data were
-    fetched, and the spacing figures are nominal.
+    basins' deepest points. Stage 1 settled this for one NF2202 file only: it
+    covers all of the 2.78 m and 67% of the 4.78 m footprints and none of the
+    6.50 m one. The NF-14-01T file could not be decoded (no stated
+    projection). The other files were not fetched;
+  - lever arms and tide in the NF2202 soundings. Neither was applied; the 16 m
+    shifts bound the first.
 
 No registry record, status or detection changed.
 

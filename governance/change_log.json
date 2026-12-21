@@ -322,6 +322,16 @@
         "governance/change_log.json",
         "evidence/access_points/real_survey/2026-12-21-replication-metadata/"
       ]
+    },
+    {
+      "date": "2026-12-21",
+      "summary": "Replication stage 1 at the owner's request relayed via the session handoff queue; the reading (verdict rules REPLICATED / NOT REPLICATED / NOT COVERED / PARTLY COVERED, binning into W00247's 64 m cells, the 2026-12-21 closure rule, six robustness runs, confidence consequences) was committed before any download. Downloaded exactly two files from data.ngdc.noaa.gov, each with the catalog size as the byte ceiling: NF2202 0005_20220416_070038_NancyFoster.all.mb58.gz (86,525,737 B) and NF-14-01T 001_0657.HSX.mb201.gz (69,585,066 B); held outside the repository, manifests committed. NF2202 0005 (EM2040, 1,856,289 valid soundings): 6.50 m NOT COVERED; 4.78 m PARTLY COVERED in all six runs (125 of 186 footprint cells, deepest point covered, N and SW rim sectors empty, floor 77.84 m equal to W00247's); 2.78 m NOT DECIDED (position) (fully covered; verdict swings on one NE rim cell). NF-14-01T HSX: NOT DECIDED (decode), the header states no projection and the beam-angle arrays are undefined. Confidence unchanged (about 88%, 70%, 60%). The seven remaining NF2202 EM2040 files for 4.78 m are named with sizes (1,267,382,675 B) and not downloaded. No code, registry record or hub export changed.",
+      "files": [
+        "docs/ACCESS_POINT_REGISTRIES.md",
+        "CHANGELOG.md",
+        "governance/change_log.json",
+        "evidence/access_points/real_survey/2026-12-21-replication-stage1/"
+      ]
     }
   ]
 }
