@@ -1,0 +1,23 @@
+{
+  "filename": "H09595.pdf",
+  "headers": {
+    "content-length": "1687503",
+    "content-type": "application/pdf",
+    "date": "Mon, 21 Dec 2026 22:44:49 GMT",
+    "last-modified": "Sun, 06 Jun 2004 01:51:30 GMT"
+  },
+  "products_version": "access-point-products/1.0",
+  "request": {
+    "metadata_uri": null,
+    "native_identifier": "H09595_DR",
+    "provider": "ncei-nos",
+    "published": null,
+    "size_bytes": null,
+    "title": "H09595 descriptive report",
+    "url": "https://data.ngdc.noaa.gov/platforms/ocean/nos/coast/H08001-H10000/H09595/DR/H09595.pdf"
+  },
+  "response_sha256": "c4f89bf0854444723b1fcd22d238404aa1cdd69c571c748baa21a5e732ef7ef3",
+  "response_size": 1687503,
+  "retrieved_utc": "2026-12-21T22:44:50+00:00",
+  "schema": "access_point_product_manifest/1.0"
+}

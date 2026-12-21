@@ -302,6 +302,16 @@
         "governance/change_log.json",
         "evidence/access_points/real_survey/2026-12-21-closure-and-source/"
       ]
+    },
+    {
+      "date": "2026-12-21",
+      "summary": "Opened a new vector at the owner's request relayed via the session handoff queue: closure and replication of the three W00247 depressions; the reading was committed before any fetch. Fetched only URLs named on the H09595 landing page plus one PROJ grid: H09595_h93.htm (committed), the H09595 descriptive report and us_noaa_prvi.tif (held outside the repository, manifests committed); the ISO XML record redirected to another host and was not followed. The H93 header states the digital positions are on NAD 83 (originally Early Puerto Rico Island Datums), so no conversion applies; an unconverted file is ruled out by a 9.1 m depth mismatch at the grid shift (+38 m E, -219 m N); the empirical -56 m shift is not a datum effect (INDETERMINATE under the reading). Positioning was Hi-Fix range-range with Del Norte, no stated accuracy, so robustness used the 32 m default: 6.50 m CLOSED and robust; 4.78 m and 2.78 m NOT DECIDABLE (position). The 69.7 m sounding in the 2.78 m basin is position-consistent with the steep southern rim; without it that basin's closure is not decidable anywhere. Held catalogs list five multibeam cruises whose footprints cover the deepest points (NF2202, NF-13-02, NF-14-01T, EX1502L3, RB0604), none with a stated resolution; none was fetched. No code, registry record or hub export changed.",
+      "files": [
+        "docs/ACCESS_POINT_REGISTRIES.md",
+        "CHANGELOG.md",
+        "governance/change_log.json",
+        "evidence/access_points/real_survey/2026-12-21-positions-and-replication/"
+      ]
     }
   ]
 }

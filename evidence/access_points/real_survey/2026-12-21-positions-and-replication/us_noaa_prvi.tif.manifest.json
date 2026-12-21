@@ -1,0 +1,24 @@
+{
+  "filename": "us_noaa_prvi.tif",
+  "headers": {
+    "Content-Length": "14254",
+    "Content-Type": "image/tiff",
+    "Date": "Mon, 21 Dec 2026 22:44:30 GMT",
+    "ETag": "\"8092a5f047cf2ef8a7d82569c4aa78a4\"",
+    "Last-Modified": "Tue, 28 Jan 2020 15:11:36 GMT"
+  },
+  "products_version": "access-point-products/1.0",
+  "request": {
+    "metadata_uri": null,
+    "native_identifier": "us_noaa_prvi",
+    "provider": "proj-cdn",
+    "published": null,
+    "size_bytes": null,
+    "title": "NADCON Puerto Rico Datum to NAD83 grid",
+    "url": "https://cdn.proj.org/us_noaa_prvi.tif"
+  },
+  "response_sha256": "b2d96872b2600324eb1df8edd2af61cac747f4732e10bbde0152bb0857a657e2",
+  "response_size": 14254,
+  "retrieved_utc": "2026-12-21T22:44:29+00:00",
+  "schema": "access_point_product_manifest/1.0"
+}

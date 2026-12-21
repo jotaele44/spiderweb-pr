@@ -1,0 +1,2796 @@
+{
+ "integrity_sha256_match": {
+  "H09595.a93.gz": true,
+  "H09595_h93.htm": true,
+  "us_noaa_prvi.tif": true,
+  "H09595.pdf": true
+ },
+ "fetches": {
+  "F1": "H09595_h93.htm, 14,270 bytes",
+  "F2": "not obtained: the server redirected to https://data.noaa.gov/waf/NOAA/NESDIS/NGDC/MGG/NOS/H08001-H10000/iso/xml/H09595.xml (another host); the fetch layer refused to follow it and the item stopped, as declared",
+  "F3": "H09595.pdf, 1,687,503 bytes, 30 scanned pages with no text layer, read page by page; fetched because the positioning method was still unstated after F1 and F2",
+  "F4": "us_noaa_prvi.tif, 14,254 bytes"
+ },
+ "P1_frame": {
+  "chosen": "a: digital positions on NAD 83 (EPSG:4269), projected to EPSG:26920 with no datum change",
+  "quotes_found_in_F1": {
+   "horizontal_datum_of_records": true,
+   "position_determination_field_blank": false,
+   "scale_100000": true
+  }
+ },
+ "P2_positioning": {
+  "method": "Hi-Fix in range-range mode, with Del Norte (DR section G, report page 3: 'The Range-Range Mode of the Hi Fix Navigation System was employed along with Del Norte for Positioning Control'; Verifier's Report: 'CONTROL: Hi-Fix, Del-Norte (Range-Range)')",
+  "calibration": "three-point sextant fixes and direct Del Norte comparisons; calibration corrections averaged and applied throughout (DR section G, report page 4)",
+  "stated_horizontal_accuracy": null,
+  "other_position_statements": [
+   "DR section P (report page 6): Del Norte P1/P2 values used on days 101 and 108 were incorrect; 'These sheets were not replotted since this difference was insignificant at this scale.'",
+   "Hydrographic Survey Statistics: 913 positions on sheet; 86 checked and 12 revised in verification",
+   "Verifier's Report: 'The projection parameter was revised during verification.'",
+   "F1: Position Determination field (seq 06) is blank; scale of survey 1:100,000"
+  ],
+  "datum_in_report": "the descriptive report names no horizontal datum; F1 states the records are on NAD 83 and the original datum was 'Early Puerto Rico Island Datums'",
+  "r_m": 32.0,
+  "r_basis": "default (half a W00247 cell): no horizontal accuracy is stated in F1 or the descriptive report; F2 was not obtained"
+ },
+ "P3_closure": {
+  "runs": {
+   "converted": {
+    "E1_E2_2.78_m": {
+     "E1": "SAMPLED",
+     "soundings_in_bbox": 4,
+     "nearest_sounding_m": 48.3,
+     "E2": "AGREES",
+     "E2_median_h09595_minus_w00247_m": 0.62,
+     "E2_soundings_below_spill": 3
+    },
+    "C_closure": {
+     "6.50_m": {
+      "floor_soundings": 46,
+      "floor_depths_deepest_first": [
+       77.4,
+       77.0,
+       76.8,
+       76.6,
+       76.1,
+       75.9
+      ],
+      "H_floor_m": 77.0,
+      "sectors": {
+       "N": {
+        "state": "CLOSED",
+        "rim_soundings": 3,
+        "rim_depths_m": [
+         69.9,
+         70.2,
+         72.4
+        ]
+       },
+       "NE": {
+        "state": "CLOSED",
+        "rim_soundings": 2,
+        "rim_depths_m": [
+         71.3,
+         71.5
+        ]
+       },
+       "E": {
+        "state": "CLOSED",
+        "rim_soundings": 12,
+        "rim_depths_m": [
+         71.1,
+         72.1,
+         72.1,
+         72.2,
+         74.1
+        ]
+       },
+       "SE": {
+        "state": "CLOSED",
+        "rim_soundings": 9,
+        "rim_depths_m": [
+         69.7,
+         71.0,
+         71.5,
+         71.5,
+         71.7
+        ]
+       },
+       "S": {
+        "state": "CLOSED",
+        "rim_soundings": 5,
+        "rim_depths_m": [
+         68.0,
+         68.4,
+         68.6,
+         69.9,
+         71.7
+        ]
+       },
+       "SW": {
+        "state": "CLOSED",
+        "rim_soundings": 8,
+        "rim_depths_m": [
+         71.1,
+         71.3,
+         71.3,
+         71.3,
+         72.8
+        ]
+       },
+       "W": {
+        "state": "CLOSED",
+        "rim_soundings": 15,
+        "rim_depths_m": [
+         71.3,
+         71.3,
+         71.5,
+         72.4,
+         73.0
+        ]
+       },
+       "NW": {
+        "state": "CLOSED",
+        "rim_soundings": 3,
+        "rim_depths_m": [
+         68.2,
+         70.2,
+         70.4
+        ]
+       }
+      },
+      "verdict": "CLOSED"
+     },
+     "4.78_m": {
+      "floor_soundings": 30,
+      "floor_depths_deepest_first": [
+       77.9,
+       77.7,
+       77.7,
+       77.5,
+       77.0,
+       77.0
+      ],
+      "H_floor_m": 77.7,
+      "sectors": {
+       "N": {
+        "state": "CLOSED",
+        "rim_soundings": 2,
+        "rim_depths_m": [
+         69.5,
+         73.5
+        ]
+       },
+       "NE": {
+        "state": "CLOSED",
+        "rim_soundings": 2,
+        "rim_depths_m": [
+         70.0,
+         74.2
+        ]
+       },
+       "E": {
+        "state": "CLOSED",
+        "rim_soundings": 7,
+        "rim_depths_m": [
+         70.2,
+         71.5,
+         72.4,
+         72.6,
+         73.2
+        ]
+       },
+       "SE": {
+        "state": "CLOSED",
+        "rim_soundings": 11,
+        "rim_depths_m": [
+         72.6,
+         72.6,
+         72.8,
+         74.1,
+         75.9
+        ]
+       },
+       "S": {
+        "state": "CLOSED",
+        "rim_soundings": 5,
+        "rim_depths_m": [
+         68.9,
+         69.5,
+         72.4,
+         72.4,
+         72.8
+        ]
+       },
+       "SW": {
+        "state": "CLOSED",
+        "rim_soundings": 4,
+        "rim_depths_m": [
+         71.9,
+         73.0,
+         73.2,
+         74.2
+        ]
+       },
+       "W": {
+        "state": "CLOSED",
+        "rim_soundings": 4,
+        "rim_depths_m": [
+         70.2,
+         72.1,
+         73.0,
+         74.1
+        ]
+       },
+       "NW": {
+        "state": "CLOSED",
+        "rim_soundings": 3,
+        "rim_depths_m": [
+         66.9,
+         67.8,
+         68.9
+        ]
+       }
+      },
+      "verdict": "CLOSED"
+     },
+     "2.78_m": {
+      "floor_soundings": 3,
+      "floor_depths_deepest_first": [
+       77.9,
+       77.0,
+       69.7
+      ],
+      "H_floor_m": 77.0,
+      "sectors": {
+       "N": {
+        "state": "CLOSED",
+        "rim_soundings": 1,
+        "rim_depths_m": [
+         75.2
+        ]
+       },
+       "NE": {
+        "state": "EMPTY",
+        "rim_soundings": 0,
+        "rim_depths_m": []
+       },
+       "E": {
+        "state": "UNCLEAR",
+        "rim_soundings": 1,
+        "rim_depths_m": [
+         76.3
+        ],
+        "deciding_soundings": [
+         {
+          "h09595_depth_m": 76.3,
+          "x": 189414.5,
+          "y": 1972286.0,
+          "w00247_depth_at_cell_m": 75.04,
+          "spill_depth_m": 75.66,
+          "outside_footprint_m": 160.0
+         }
+        ]
+       },
+       "SE": {
+        "state": "CLOSED",
+        "rim_soundings": 1,
+        "rim_depths_m": [
+         66.9
+        ]
+       },
+       "S": {
+        "state": "CLOSED",
+        "rim_soundings": 2,
+        "rim_depths_m": [
+         67.1,
+         70.8
+        ]
+       },
+       "SW": {
+        "state": "CLOSED",
+        "rim_soundings": 3,
+        "rim_depths_m": [
+         70.6,
+         73.5,
+         75.0
+        ]
+       },
+       "W": {
+        "state": "CLOSED",
+        "rim_soundings": 2,
+        "rim_depths_m": [
+         73.2,
+         75.9
+        ]
+       },
+       "NW": {
+        "state": "EMPTY",
+        "rim_soundings": 0,
+        "rim_depths_m": []
+       }
+      },
+      "verdict": "NOT_DECIDABLE_AT_SPACING"
+     }
+    }
+   },
+   "as_given": {
+    "E1_E2_2.78_m": {
+     "E1": "SAMPLED",
+     "soundings_in_bbox": 4,
+     "nearest_sounding_m": 48.3,
+     "E2": "AGREES",
+     "E2_median_h09595_minus_w00247_m": 0.62,
+     "E2_soundings_below_spill": 3
+    },
+    "C_closure": {
+     "6.50_m": {
+      "floor_soundings": 46,
+      "floor_depths_deepest_first": [
+       77.4,
+       77.0,
+       76.8,
+       76.6,
+       76.1,
+       75.9
+      ],
+      "H_floor_m": 77.0,
+      "sectors": {
+       "N": {
+        "state": "CLOSED",
+        "rim_soundings": 3,
+        "rim_depths_m": [
+         69.9,
+         70.2,
+         72.4
+        ]
+       },
+       "NE": {
+        "state": "CLOSED",
+        "rim_soundings": 2,
+        "rim_depths_m": [
+         71.3,
+         71.5
+        ]
+       },
+       "E": {
+        "state": "CLOSED",
+        "rim_soundings": 12,
+        "rim_depths_m": [
+         71.1,
+         72.1,
+         72.1,
+         72.2,
+         74.1
+        ]
+       },
+       "SE": {
+        "state": "CLOSED",
+        "rim_soundings": 9,
+        "rim_depths_m": [
+         69.7,
+         71.0,
+         71.5,
+         71.5,
+         71.7
+        ]
+       },
+       "S": {
+        "state": "CLOSED",
+        "rim_soundings": 5,
+        "rim_depths_m": [
+         68.0,
+         68.4,
+         68.6,
+         69.9,
+         71.7
+        ]
+       },
+       "SW": {
+        "state": "CLOSED",
+        "rim_soundings": 8,
+        "rim_depths_m": [
+         71.1,
+         71.3,
+         71.3,
+         71.3,
+         72.8
+        ]
+       },
+       "W": {
+        "state": "CLOSED",
+        "rim_soundings": 15,
+        "rim_depths_m": [
+         71.3,
+         71.3,
+         71.5,
+         72.4,
+         73.0
+        ]
+       },
+       "NW": {
+        "state": "CLOSED",
+        "rim_soundings": 3,
+        "rim_depths_m": [
+         68.2,
+         70.2,
+         70.4
+        ]
+       }
+      },
+      "verdict": "CLOSED"
+     },
+     "4.78_m": {
+      "floor_soundings": 30,
+      "floor_depths_deepest_first": [
+       77.9,
+       77.7,
+       77.7,
+       77.5,
+       77.0,
+       77.0
+      ],
+      "H_floor_m": 77.7,
+      "sectors": {
+       "N": {
+        "state": "CLOSED",
+        "rim_soundings": 2,
+        "rim_depths_m": [
+         69.5,
+         73.5
+        ]
+       },
+       "NE": {
+        "state": "CLOSED",
+        "rim_soundings": 2,
+        "rim_depths_m": [
+         70.0,
+         74.2
+        ]
+       },
+       "E": {
+        "state": "CLOSED",
+        "rim_soundings": 7,
+        "rim_depths_m": [
+         70.2,
+         71.5,
+         72.4,
+         72.6,
+         73.2
+        ]
+       },
+       "SE": {
+        "state": "CLOSED",
+        "rim_soundings": 11,
+        "rim_depths_m": [
+         72.6,
+         72.6,
+         72.8,
+         74.1,
+         75.9
+        ]
+       },
+       "S": {
+        "state": "CLOSED",
+        "rim_soundings": 5,
+        "rim_depths_m": [
+         68.9,
+         69.5,
+         72.4,
+         72.4,
+         72.8
+        ]
+       },
+       "SW": {
+        "state": "CLOSED",
+        "rim_soundings": 4,
+        "rim_depths_m": [
+         71.9,
+         73.0,
+         73.2,
+         74.2
+        ]
+       },
+       "W": {
+        "state": "CLOSED",
+        "rim_soundings": 4,
+        "rim_depths_m": [
+         70.2,
+         72.1,
+         73.0,
+         74.1
+        ]
+       },
+       "NW": {
+        "state": "CLOSED",
+        "rim_soundings": 3,
+        "rim_depths_m": [
+         66.9,
+         67.8,
+         68.9
+        ]
+       }
+      },
+      "verdict": "CLOSED"
+     },
+     "2.78_m": {
+      "floor_soundings": 3,
+      "floor_depths_deepest_first": [
+       77.9,
+       77.0,
+       69.7
+      ],
+      "H_floor_m": 77.0,
+      "sectors": {
+       "N": {
+        "state": "CLOSED",
+        "rim_soundings": 1,
+        "rim_depths_m": [
+         75.2
+        ]
+       },
+       "NE": {
+        "state": "EMPTY",
+        "rim_soundings": 0,
+        "rim_depths_m": []
+       },
+       "E": {
+        "state": "UNCLEAR",
+        "rim_soundings": 1,
+        "rim_depths_m": [
+         76.3
+        ],
+        "deciding_soundings": [
+         {
+          "h09595_depth_m": 76.3,
+          "x": 189414.5,
+          "y": 1972286.0,
+          "w00247_depth_at_cell_m": 75.04,
+          "spill_depth_m": 75.66,
+          "outside_footprint_m": 160.0
+         }
+        ]
+       },
+       "SE": {
+        "state": "CLOSED",
+        "rim_soundings": 1,
+        "rim_depths_m": [
+         66.9
+        ]
+       },
+       "S": {
+        "state": "CLOSED",
+        "rim_soundings": 2,
+        "rim_depths_m": [
+         67.1,
+         70.8
+        ]
+       },
+       "SW": {
+        "state": "CLOSED",
+        "rim_soundings": 3,
+        "rim_depths_m": [
+         70.6,
+         73.5,
+         75.0
+        ]
+       },
+       "W": {
+        "state": "CLOSED",
+        "rim_soundings": 2,
+        "rim_depths_m": [
+         73.2,
+         75.9
+        ]
+       },
+       "NW": {
+        "state": "EMPTY",
+        "rim_soundings": 0,
+        "rim_depths_m": []
+       }
+      },
+      "verdict": "NOT_DECIDABLE_AT_SPACING"
+     }
+    }
+   },
+   "best_registration": {
+    "E1_E2_2.78_m": {
+     "E1": "SAMPLED",
+     "soundings_in_bbox": 4,
+     "nearest_sounding_m": 25.3,
+     "E2": "AGREES",
+     "E2_median_h09595_minus_w00247_m": -0.54,
+     "E2_soundings_below_spill": 3
+    },
+    "C_closure": {
+     "6.50_m": {
+      "floor_soundings": 47,
+      "floor_depths_deepest_first": [
+       77.4,
+       77.0,
+       76.8,
+       76.6,
+       76.1,
+       75.9
+      ],
+      "H_floor_m": 77.0,
+      "sectors": {
+       "N": {
+        "state": "CLOSED",
+        "rim_soundings": 3,
+        "rim_depths_m": [
+         69.9,
+         70.2,
+         72.4
+        ]
+       },
+       "NE": {
+        "state": "CLOSED",
+        "rim_soundings": 3,
+        "rim_depths_m": [
+         71.3,
+         71.5,
+         72.4
+        ]
+       },
+       "E": {
+        "state": "CLOSED",
+        "rim_soundings": 11,
+        "rim_depths_m": [
+         71.0,
+         71.1,
+         71.1,
+         72.1,
+         73.0
+        ]
+       },
+       "SE": {
+        "state": "CLOSED",
+        "rim_soundings": 8,
+        "rim_depths_m": [
+         69.1,
+         69.7,
+         71.5,
+         71.5,
+         71.7
+        ]
+       },
+       "S": {
+        "state": "CLOSED",
+        "rim_soundings": 4,
+        "rim_depths_m": [
+         68.0,
+         70.8,
+         71.0,
+         71.7
+        ]
+       },
+       "SW": {
+        "state": "CLOSED",
+        "rim_soundings": 7,
+        "rim_depths_m": [
+         69.9,
+         70.0,
+         71.1,
+         71.3,
+         71.3
+        ]
+       },
+       "W": {
+        "state": "CLOSED",
+        "rim_soundings": 17,
+        "rim_depths_m": [
+         71.5,
+         71.7,
+         71.9,
+         72.1,
+         73.0
+        ]
+       },
+       "NW": {
+        "state": "CLOSED",
+        "rim_soundings": 1,
+        "rim_depths_m": [
+         70.2
+        ]
+       }
+      },
+      "verdict": "CLOSED"
+     },
+     "4.78_m": {
+      "floor_soundings": 34,
+      "floor_depths_deepest_first": [
+       77.9,
+       77.7,
+       77.7,
+       77.5,
+       77.0,
+       77.0
+      ],
+      "H_floor_m": 77.7,
+      "sectors": {
+       "N": {
+        "state": "CLOSED",
+        "rim_soundings": 1,
+        "rim_depths_m": [
+         69.5
+        ]
+       },
+       "NE": {
+        "state": "OPEN",
+        "rim_soundings": 2,
+        "rim_depths_m": [
+         70.0,
+         77.5
+        ],
+        "deciding_soundings": [
+         {
+          "h09595_depth_m": 77.5,
+          "x": 190353.9,
+          "y": 1972004.1,
+          "w00247_depth_at_cell_m": 71.03,
+          "spill_depth_m": 73.73,
+          "outside_footprint_m": 170.4
+         }
+        ]
+       },
+       "E": {
+        "state": "CLOSED",
+        "rim_soundings": 9,
+        "rim_depths_m": [
+         70.2,
+         70.2,
+         71.5,
+         72.6,
+         73.2
+        ]
+       },
+       "SE": {
+        "state": "CLOSED",
+        "rim_soundings": 7,
+        "rim_depths_m": [
+         70.6,
+         70.8,
+         72.1,
+         72.6,
+         72.6
+        ]
+       },
+       "S": {
+        "state": "CLOSED",
+        "rim_soundings": 6,
+        "rim_depths_m": [
+         69.5,
+         72.4,
+         72.4,
+         72.8,
+         73.9
+        ]
+       },
+       "SW": {
+        "state": "CLOSED",
+        "rim_soundings": 3,
+        "rim_depths_m": [
+         72.8,
+         73.2,
+         74.2
+        ]
+       },
+       "W": {
+        "state": "CLOSED",
+        "rim_soundings": 3,
+        "rim_depths_m": [
+         70.2,
+         73.0,
+         74.1
+        ]
+       },
+       "NW": {
+        "state": "CLOSED",
+        "rim_soundings": 5,
+        "rim_depths_m": [
+         66.9,
+         67.8,
+         68.9,
+         72.4,
+         73.5
+        ]
+       }
+      },
+      "verdict": "OPEN"
+     },
+     "2.78_m": {
+      "floor_soundings": 3,
+      "floor_depths_deepest_first": [
+       77.9,
+       77.0,
+       69.7
+      ],
+      "H_floor_m": 77.0,
+      "sectors": {
+       "N": {
+        "state": "CLOSED",
+        "rim_soundings": 1,
+        "rim_depths_m": [
+         75.2
+        ]
+       },
+       "NE": {
+        "state": "UNCLEAR",
+        "rim_soundings": 1,
+        "rim_depths_m": [
+         76.3
+        ],
+        "deciding_soundings": [
+         {
+          "h09595_depth_m": 76.3,
+          "x": 189358.5,
+          "y": 1972294.0,
+          "w00247_depth_at_cell_m": 75.58,
+          "spill_depth_m": 75.66,
+          "outside_footprint_m": 96.0
+         }
+        ]
+       },
+       "E": {
+        "state": "EMPTY",
+        "rim_soundings": 0,
+        "rim_depths_m": []
+       },
+       "SE": {
+        "state": "CLOSED",
+        "rim_soundings": 1,
+        "rim_depths_m": [
+         66.9
+        ]
+       },
+       "S": {
+        "state": "CLOSED",
+        "rim_soundings": 2,
+        "rim_depths_m": [
+         67.1,
+         70.8
+        ]
+       },
+       "SW": {
+        "state": "CLOSED",
+        "rim_soundings": 2,
+        "rim_depths_m": [
+         70.6,
+         75.0
+        ]
+       },
+       "W": {
+        "state": "CLOSED",
+        "rim_soundings": 2,
+        "rim_depths_m": [
+         73.2,
+         75.9
+        ]
+       },
+       "NW": {
+        "state": "CLOSED",
+        "rim_soundings": 1,
+        "rim_depths_m": [
+         75.3
+        ]
+       }
+      },
+      "verdict": "NOT_DECIDABLE_AT_SPACING"
+     }
+    }
+   }
+  },
+  "robustness": {
+   "6.50_m": {
+    "stated_verdict": "CLOSED",
+    "robustness": "ROBUST",
+    "class_shares_within_r": {
+     "CLOSED": 1.0
+    },
+    "shifts_tested": 13,
+    "shifts_giving_other_class": []
+   },
+   "4.78_m": {
+    "stated_verdict": "CLOSED",
+    "robustness": "POSITION-SENSITIVE",
+    "class_shares_within_r": {
+     "CLOSED": 0.615,
+     "OPEN": 0.154,
+     "UNCLEAR": 0.231
+    },
+    "shifts_tested": 13,
+    "shifts_giving_other_class": [
+     {
+      "dx": -16,
+      "dy": -16,
+      "verdict": "UNCLEAR",
+      "H_floor_m": 77.7,
+      "sectors_not_closed": {
+       "E": {
+        "state": "UNCLEAR",
+        "rim_soundings": 11,
+        "rim_depths_m": [
+         72.4,
+         72.6,
+         73.2,
+         74.2,
+         77.0
+        ],
+        "deciding_soundings": [
+         {
+          "h09595_depth_m": 77.0,
+          "x": 191195.5,
+          "y": 1971387.9,
+          "w00247_depth_at_cell_m": 71.45,
+          "spill_depth_m": 73.73,
+          "outside_footprint_m": 149.0
+         }
+        ]
+       }
+      }
+     },
+     {
+      "dx": 0,
+      "dy": -32,
+      "verdict": "OPEN",
+      "H_floor_m": 77.7,
+      "sectors_not_closed": {
+       "NE": {
+        "state": "OPEN",
+        "rim_soundings": 3,
+        "rim_depths_m": [
+         70.0,
+         76.4,
+         77.5
+        ],
+        "deciding_soundings": [
+         {
+          "h09595_depth_m": 77.5,
+          "x": 190409.9,
+          "y": 1971964.1,
+          "w00247_depth_at_cell_m": 69.86,
+          "spill_depth_m": 73.73,
+          "outside_footprint_m": 149.0
+         }
+        ]
+       },
+       "E": {
+        "state": "UNCLEAR",
+        "rim_soundings": 8,
+        "rim_depths_m": [
+         70.2,
+         71.5,
+         72.6,
+         73.2,
+         77.0
+        ],
+        "deciding_soundings": [
+         {
+          "h09595_depth_m": 77.0,
+          "x": 191211.5,
+          "y": 1971371.9,
+          "w00247_depth_at_cell_m": 71.45,
+          "spill_depth_m": 73.73,
+          "outside_footprint_m": 149.0
+         }
+        ]
+       },
+       "NW": {
+        "state": "OPEN",
+        "rim_soundings": 4,
+        "rim_depths_m": [
+         66.9,
+         67.8,
+         68.9,
+         77.4
+        ],
+        "deciding_soundings": [
+         {
+          "h09595_depth_m": 77.4,
+          "x": 189607.4,
+          "y": 1972091.0,
+          "w00247_depth_at_cell_m": 70.75,
+          "spill_depth_m": 73.73,
+          "outside_footprint_m": 160.0
+         }
+        ]
+       }
+      }
+     },
+     {
+      "dx": 0,
+      "dy": -16,
+      "verdict": "UNCLEAR",
+      "H_floor_m": 77.7,
+      "sectors_not_closed": {
+       "E": {
+        "state": "UNCLEAR",
+        "rim_soundings": 9,
+        "rim_depths_m": [
+         72.4,
+         72.6,
+         73.2,
+         74.2,
+         77.0
+        ],
+        "deciding_soundings": [
+         {
+          "h09595_depth_m": 77.0,
+          "x": 191211.5,
+          "y": 1971387.9,
+          "w00247_depth_at_cell_m": 71.45,
+          "spill_depth_m": 73.73,
+          "outside_footprint_m": 149.0
+         }
+        ]
+       }
+      }
+     },
+     {
+      "dx": 16,
+      "dy": -16,
+      "verdict": "UNCLEAR",
+      "H_floor_m": 77.7,
+      "sectors_not_closed": {
+       "E": {
+        "state": "UNCLEAR",
+        "rim_soundings": 10,
+        "rim_depths_m": [
+         72.6,
+         73.2,
+         74.2,
+         75.0,
+         77.0
+        ],
+        "deciding_soundings": [
+         {
+          "h09595_depth_m": 77.0,
+          "x": 191227.5,
+          "y": 1971387.9,
+          "w00247_depth_at_cell_m": 71.45,
+          "spill_depth_m": 73.73,
+          "outside_footprint_m": 149.0
+         }
+        ]
+       }
+      }
+     },
+     {
+      "dx": 32,
+      "dy": 0,
+      "verdict": "OPEN",
+      "H_floor_m": 77.7,
+      "sectors_not_closed": {
+       "NE": {
+        "state": "OPEN",
+        "rim_soundings": 2,
+        "rim_depths_m": [
+         70.0,
+         77.7
+        ],
+        "deciding_soundings": [
+         {
+          "h09595_depth_m": 77.7,
+          "x": 190045.3,
+          "y": 1971814.3,
+          "w00247_depth_at_cell_m": 73.46,
+          "spill_depth_m": 73.73,
+          "outside_footprint_m": 32.0
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "2.78_m": {
+    "stated_verdict": "NOT_DECIDABLE_AT_SPACING",
+    "robustness": "POSITION-SENSITIVE",
+    "class_shares_within_r": {
+     "NOT_DECIDABLE_AT_SPACING": 0.692,
+     "OPEN": 0.308
+    },
+    "shifts_tested": 13,
+    "shifts_giving_other_class": [
+     {
+      "dx": -16,
+      "dy": 16,
+      "verdict": "OPEN",
+      "H_floor_m": 77.0,
+      "sectors_not_closed": {
+       "NE": {
+        "state": "EMPTY",
+        "rim_soundings": 0,
+        "rim_depths_m": []
+       },
+       "E": {
+        "state": "OPEN",
+        "rim_soundings": 1,
+        "rim_depths_m": [
+         80.8
+        ],
+        "deciding_soundings": [
+         {
+          "h09595_depth_m": 80.8,
+          "x": 189396.7,
+          "y": 1972237.8,
+          "w00247_depth_at_cell_m": 75.04,
+          "spill_depth_m": 75.66,
+          "outside_footprint_m": 160.0
+         }
+        ]
+       }
+      }
+     },
+     {
+      "dx": 0,
+      "dy": 16,
+      "verdict": "OPEN",
+      "H_floor_m": 77.0,
+      "sectors_not_closed": {
+       "NE": {
+        "state": "EMPTY",
+        "rim_soundings": 0,
+        "rim_depths_m": []
+       },
+       "E": {
+        "state": "OPEN",
+        "rim_soundings": 1,
+        "rim_depths_m": [
+         80.8
+        ],
+        "deciding_soundings": [
+         {
+          "h09595_depth_m": 80.8,
+          "x": 189412.7,
+          "y": 1972237.8,
+          "w00247_depth_at_cell_m": 75.04,
+          "spill_depth_m": 75.66,
+          "outside_footprint_m": 160.0
+         }
+        ]
+       }
+      }
+     },
+     {
+      "dx": 0,
+      "dy": 32,
+      "verdict": "OPEN",
+      "H_floor_m": 77.0,
+      "sectors_not_closed": {
+       "NE": {
+        "state": "EMPTY",
+        "rim_soundings": 0,
+        "rim_depths_m": []
+       },
+       "E": {
+        "state": "OPEN",
+        "rim_soundings": 1,
+        "rim_depths_m": [
+         80.8
+        ],
+        "deciding_soundings": [
+         {
+          "h09595_depth_m": 80.8,
+          "x": 189412.7,
+          "y": 1972253.8,
+          "w00247_depth_at_cell_m": 75.04,
+          "spill_depth_m": 75.66,
+          "outside_footprint_m": 160.0
+         }
+        ]
+       }
+      }
+     },
+     {
+      "dx": 16,
+      "dy": 16,
+      "verdict": "OPEN",
+      "H_floor_m": 77.0,
+      "sectors_not_closed": {
+       "N": {
+        "state": "EMPTY",
+        "rim_soundings": 0,
+        "rim_depths_m": []
+       },
+       "E": {
+        "state": "OPEN",
+        "rim_soundings": 1,
+        "rim_depths_m": [
+         80.8
+        ],
+        "deciding_soundings": [
+         {
+          "h09595_depth_m": 80.8,
+          "x": 189428.7,
+          "y": 1972237.8,
+          "w00247_depth_at_cell_m": 75.04,
+          "spill_depth_m": 75.66,
+          "outside_footprint_m": 160.0
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  "verdict": {
+   "6.50_m": "CLOSED",
+   "4.78_m": "NOT_DECIDABLE (position)",
+   "2.78_m": "NOT_DECIDABLE (position)"
+  }
+ },
+ "P4_empirical_vs_conversion": {
+  "c_m": [
+   0.0,
+   0.0
+  ],
+  "c_spread_m": [
+   0.0,
+   0.0
+  ],
+  "e_m": [
+   -56,
+   8
+  ],
+  "abs_e_minus_c_m": 56.6,
+  "verdict": "INDETERMINATE",
+  "misfit_at_c": {
+   "median_abs_m": 1.963,
+   "median_signed_m": -0.528,
+   "n": 704
+  },
+  "misfit_at_e": {
+   "median_abs_m": 1.824,
+   "median_signed_m": -0.273,
+   "n": 704
+  },
+  "pr_to_nad83_grid_displacement_m": [
+   38.31,
+   -218.88
+  ],
+  "pr_to_nad83_grid_spread_m": [
+   0.02,
+   0.05
+  ],
+  "misfit_if_positions_were_unconverted_puerto_rico_datum": {
+   "median_abs_m": 9.093,
+   "median_signed_m": -1.897,
+   "n": 687
+  },
+  "pr_to_wgs84_3param_displacement_m": [
+   36.06,
+   -216.37
+  ],
+  "grid_vs_3param_difference_m": 3.4,
+  "operations": {
+   "grid": "Puerto Rico to NAD83 (1) (with axis order normalized for visualization)",
+   "3param": "Puerto Rico to WGS 84 (3) (with axis order normalized for visualization)"
+  },
+  "per_point": {
+   "6.50_m": {
+    "converted_minus_as_given_m": [
+     0.0,
+     0.0
+    ],
+    "pr_to_nad83_grid_m": [
+     38.31,
+     -218.85
+    ],
+    "pr_to_wgs84_3param_m": [
+     36.06,
+     -216.34
+    ]
+   },
+   "4.78_m": {
+    "converted_minus_as_given_m": [
+     0.0,
+     0.0
+    ],
+    "pr_to_nad83_grid_m": [
+     38.32,
+     -218.88
+    ],
+    "pr_to_wgs84_3param_m": [
+     36.07,
+     -216.38
+    ]
+   },
+   "2.78_m": {
+    "converted_minus_as_given_m": [
+     0.0,
+     0.0
+    ],
+    "pr_to_nad83_grid_m": [
+     38.3,
+     -218.9
+    ],
+    "pr_to_wgs84_3param_m": [
+     36.05,
+     -216.4
+    ]
+   }
+  }
+ },
+ "item2_2.78_m": {
+  "floor_soundings": {
+   "converted": [
+    {
+     "index": 2738,
+     "lon": -65.931699,
+     "lat": 17.815185,
+     "x": 189210.0,
+     "y": 1972172.7,
+     "h09595_depth_m": 77.9,
+     "from_deepest_xy_m": 48.3,
+     "inside_edge_m": 32.0,
+     "cell_row_col": [
+      97,
+      84
+     ],
+     "w00247_depth_at_cell_m": 76.3,
+     "h09595_minus_w00247_m": 1.6
+    },
+    {
+     "index": 2745,
+     "lon": -65.933501,
+     "lat": 17.815018,
+     "x": 189018.5,
+     "y": 1972157.2,
+     "h09595_depth_m": 77.0,
+     "from_deepest_xy_m": 157.7,
+     "inside_edge_m": 32.0,
+     "cell_row_col": [
+      98,
+      81
+     ],
+     "w00247_depth_at_cell_m": 76.38,
+     "h09595_minus_w00247_m": 0.62
+    },
+    {
+     "index": 2527,
+     "lon": -65.931693,
+     "lat": 17.814012,
+     "x": 189208.6,
+     "y": 1972042.8,
+     "h09595_depth_m": 69.7,
+     "from_deepest_xy_m": 161.9,
+     "inside_edge_m": 32.0,
+     "cell_row_col": [
+      99,
+      84
+     ],
+     "w00247_depth_at_cell_m": 76.81,
+     "h09595_minus_w00247_m": -7.11
+    }
+   ],
+   "as_given": [
+    {
+     "index": 2738,
+     "lon": -65.931699,
+     "lat": 17.815185,
+     "x": 189210.0,
+     "y": 1972172.7,
+     "h09595_depth_m": 77.9,
+     "from_deepest_xy_m": 48.3,
+     "inside_edge_m": 32.0,
+     "cell_row_col": [
+      97,
+      84
+     ],
+     "w00247_depth_at_cell_m": 76.3,
+     "h09595_minus_w00247_m": 1.6
+    },
+    {
+     "index": 2745,
+     "lon": -65.933501,
+     "lat": 17.815018,
+     "x": 189018.5,
+     "y": 1972157.2,
+     "h09595_depth_m": 77.0,
+     "from_deepest_xy_m": 157.7,
+     "inside_edge_m": 32.0,
+     "cell_row_col": [
+      98,
+      81
+     ],
+     "w00247_depth_at_cell_m": 76.38,
+     "h09595_minus_w00247_m": 0.62
+    },
+    {
+     "index": 2527,
+     "lon": -65.931693,
+     "lat": 17.814012,
+     "x": 189208.6,
+     "y": 1972042.8,
+     "h09595_depth_m": 69.7,
+     "from_deepest_xy_m": 161.9,
+     "inside_edge_m": 32.0,
+     "cell_row_col": [
+      99,
+      84
+     ],
+     "w00247_depth_at_cell_m": 76.81,
+     "h09595_minus_w00247_m": -7.11
+    }
+   ]
+  },
+  "sounding_69.7_m": {
+   "index": 2527,
+   "lon": -65.931693,
+   "lat": 17.814012,
+   "x": 189208.6,
+   "y": 1972042.8,
+   "h09595_depth_m": 69.7,
+   "from_deepest_xy_m": 161.9,
+   "inside_edge_m": 32.0,
+   "cell_row_col": [
+    99,
+    84
+   ],
+   "w00247_depth_at_cell_m": 76.81,
+   "h09595_minus_w00247_m": -7.11,
+   "w00247_depth_range_within_r_plus_32_m": [
+    69.3,
+    77.74
+   ],
+   "cells_in_range": 4,
+   "w00247_3x3_depths_m": [
+    [
+     78.19,
+     75.95,
+     74.57
+    ],
+    [
+     77.74,
+     76.81,
+     71.29
+    ],
+    [
+     69.3,
+     71.06,
+     67.61
+    ]
+   ],
+   "nearest_other_h09595_soundings_m": [
+    {
+     "distance_m": 65.2,
+     "depth_m": 67.1
+    },
+    {
+     "distance_m": 129.9,
+     "depth_m": 77.9
+    },
+    {
+     "distance_m": 130.2,
+     "depth_m": 70.8
+    },
+    {
+     "distance_m": 194.4,
+     "depth_m": 75.0
+    }
+   ],
+   "explanation": "POSITION_CONSISTENT",
+   "rule": "69.7 m within the W00247 depth range over cells whose centres lie within r + 32 m, widened by 1.0 m"
+  },
+  "with_it": {
+   "E1_E2": {
+    "E1": "SAMPLED",
+    "soundings_in_bbox": 4,
+    "nearest_sounding_m": 48.3,
+    "E2": "AGREES",
+    "E2_median_h09595_minus_w00247_m": 0.62,
+    "E2_soundings_below_spill": 3
+   },
+   "C_closure": {
+    "floor_soundings": 3,
+    "floor_depths_deepest_first": [
+     77.9,
+     77.0,
+     69.7
+    ],
+    "H_floor_m": 77.0,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_soundings": 1,
+      "rim_depths_m": [
+       75.2
+      ]
+     },
+     "NE": {
+      "state": "EMPTY",
+      "rim_soundings": 0,
+      "rim_depths_m": []
+     },
+     "E": {
+      "state": "UNCLEAR",
+      "rim_soundings": 1,
+      "rim_depths_m": [
+       76.3
+      ],
+      "deciding_soundings": [
+       {
+        "h09595_depth_m": 76.3,
+        "x": 189414.5,
+        "y": 1972286.0,
+        "w00247_depth_at_cell_m": 75.04,
+        "spill_depth_m": 75.66,
+        "outside_footprint_m": 160.0
+       }
+      ]
+     },
+     "SE": {
+      "state": "CLOSED",
+      "rim_soundings": 1,
+      "rim_depths_m": [
+       66.9
+      ]
+     },
+     "S": {
+      "state": "CLOSED",
+      "rim_soundings": 2,
+      "rim_depths_m": [
+       67.1,
+       70.8
+      ]
+     },
+     "SW": {
+      "state": "CLOSED",
+      "rim_soundings": 3,
+      "rim_depths_m": [
+       70.6,
+       73.5,
+       75.0
+      ]
+     },
+     "W": {
+      "state": "CLOSED",
+      "rim_soundings": 2,
+      "rim_depths_m": [
+       73.2,
+       75.9
+      ]
+     },
+     "NW": {
+      "state": "EMPTY",
+      "rim_soundings": 0,
+      "rim_depths_m": []
+     }
+    },
+    "verdict": "NOT_DECIDABLE_AT_SPACING"
+   },
+   "C_closure_within_r": [
+    "NOT_DECIDABLE_AT_SPACING",
+    "OPEN"
+   ]
+  },
+  "without_it": {
+   "E1_E2": {
+    "E1": "SAMPLED",
+    "soundings_in_bbox": 3,
+    "nearest_sounding_m": 48.3,
+    "E2": "UNCLEAR",
+    "E2_median_h09595_minus_w00247_m": 1.11,
+    "E2_soundings_below_spill": 2
+   },
+   "C_closure": {
+    "floor_soundings": 2,
+    "floor_depths_deepest_first": [
+     77.9,
+     77.0
+    ],
+    "verdict": "NOT_DECIDABLE_AT_SPACING",
+    "reason": "fewer than 3 H09595 soundings inside the footprint"
+   },
+   "C_closure_within_r": [
+    "NOT_DECIDABLE_AT_SPACING"
+   ]
+  },
+  "cannot_decide": false
+ },
+ "item3_replication": {
+  "depression_bbox_lonlat": {
+   "6.50_m": [
+    -65.940054,
+    17.799417,
+    -65.921867,
+    17.805465
+   ],
+   "4.78_m": [
+    -65.930537,
+    17.805339,
+    -65.913517,
+    17.81368
+   ],
+   "2.78_m": [
+    -65.934796,
+    17.813941,
+    -65.931149,
+    17.815729
+   ]
+  },
+  "excluded_artefacts": [
+   {
+    "id": "H01514",
+    "bounds": [
+     -89.079,
+     8.471,
+     -58.997,
+     24.124
+    ],
+    "reason": "geometry outside the Caribbean (artefact), excluded",
+    "would_intersect_a_depression": true
+   },
+   {
+    "id": "H01532",
+    "bounds": [
+     -97.366,
+     17.823,
+     -58.882,
+     43.897
+    ],
+    "reason": "geometry outside the Caribbean (artefact), excluded",
+    "would_intersect_a_depression": false
+   }
+  ],
+  "gmrt_cruise_boxes_with_no_cruise_credited": {
+   "2026-12-15-gmrt-offset/attribution_cruises_point_2p8.bin": true,
+   "2026-12-15-gmrt-offset/attribution_cruises_point_4p8.bin": true,
+   "2026-12-15-gmrt-offset/attribution_cruises_point_6p5.bin": true,
+   "2026-12-20-sounding-density/attribution_cruises_basin_4p8.bin": true,
+   "2026-12-20-sounding-density/attribution_cruises_basin_6p5.bin": true
+  },
+  "per_depression": {
+   "6.50_m": [
+    {
+     "catalog": "GMRT attribution cruises",
+     "id": "EX1502L3",
+     "kind": "attribution box",
+     "year": "2015",
+     "type": "multibeam (Sonar:Multibeam EM302)",
+     "resolution": "not stated",
+     "note": "Processed Acoustic Backscatter and Swath Bathymetry Data acquired during R/V Okeanos Explorer expedition EX1502L3 (2015) [2026-12-09-gmrt/gmrt_attribution_cruises.bin]",
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by attribution box only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "GMRT attribution cruises",
+     "id": "RB0604",
+     "kind": "attribution box",
+     "year": "2006",
+     "type": "multibeam (Sonar:Multibeam 2112)",
+     "resolution": "not stated",
+     "note": "Processed Acoustic Backscatter and Swath Bathymetry Data acquired during R/V Ronald H. Brown expedition RB0604 (2006) [2026-12-09-gmrt/gmrt_attribution_cruises.bin]",
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by attribution box only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "AT20",
+     "kind": "bbox",
+     "year": "2012",
+     "type": "multibeam (Kongsberg EM122)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "EX1502L3",
+     "kind": "bbox",
+     "year": "2015",
+     "type": "multibeam (Kongsberg EM302)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "EX1811",
+     "kind": "bbox",
+     "year": "2018",
+     "type": "multibeam (Kongsberg EM302)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "EX2203",
+     "kind": "bbox",
+     "year": "2022",
+     "type": "multibeam (Kongsberg EM304)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "EX2206",
+     "kind": "bbox",
+     "year": "2022",
+     "type": "multibeam (Kongsberg EM304)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "KN151L4",
+     "kind": "bbox",
+     "year": "1997",
+     "type": "multibeam (SeaBeam 2112)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "KN173L02",
+     "kind": "bbox",
+     "year": "2003",
+     "type": "multibeam (SeaBeam 2112)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "NF-13-02",
+     "kind": "bbox",
+     "year": "2013",
+     "type": "multibeam (UNKNOWN)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "NF-14-01T",
+     "kind": "bbox",
+     "year": "2014",
+     "type": "multibeam (Simrad EM1002)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "NF1501",
+     "kind": "bbox",
+     "year": "2015",
+     "type": "multibeam (Kongsberg EM710)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "NF2202",
+     "kind": "bbox",
+     "year": "2022",
+     "type": "multibeam (Kongsberg EM710)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "RB0604",
+     "kind": "bbox",
+     "year": "2006",
+     "type": "multibeam (SeaBeam 2112)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "RC2605",
+     "kind": "bbox",
+     "year": "1985",
+     "type": "multibeam (SeaBeam)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "TN390",
+     "kind": "bbox",
+     "year": "2021",
+     "type": "multibeam (Kongsberg EM302)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "ncei_multibeam_footprints (2026-11-20)",
+     "id": "NF-13-02",
+     "kind": "polygon",
+     "year": 2013,
+     "type": "multibeam (Kongsberg EM1002; Reson SeaBat 7125)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "ncei_multibeam_footprints (2026-11-20)",
+     "id": "NF-14-01T",
+     "kind": "polygon",
+     "year": 2014,
+     "type": "multibeam (Kongsberg EM1002; Reson SeaBat 7125)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "ncei_multibeam_footprints (2026-11-20)",
+     "id": "NF2202",
+     "kind": "polygon",
+     "year": 2022,
+     "type": "multibeam (Kongsberg EM710; Kongsberg EM2040)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "ncei_multibeam_footprints (2026-11-20)",
+     "id": "RB0604",
+     "kind": "polygon",
+     "year": 2006,
+     "type": "multibeam (SeaBeam 2112)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "GMRT attribution grids",
+     "id": "Puerto Rico (USGS) [2026-12-15-gmrt-offset/attribution_grids_box.bin]",
+     "kind": "attribution box",
+     "year": null,
+     "type": "compilation grid",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "CANNOT",
+     "why": [
+      "a compilation of other sources"
+     ]
+    },
+    {
+     "catalog": "GMRT attribution grids",
+     "id": "Puerto Rico Coastal Relief (NOAA) [2026-12-15-gmrt-offset/attribution_grids_box.bin]",
+     "kind": "attribution box",
+     "year": null,
+     "type": "compilation grid",
+     "resolution": "122.30 m",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "CANNOT",
+     "why": [
+      "a compilation of other sources"
+     ]
+    },
+    {
+     "catalog": "GMRT attribution grids",
+     "id": "Puerto Rico Coastal Relief (NOAA) [2026-12-16-h1-provenance/attribution_grids_point_6p5.bin]",
+     "kind": "attribution box",
+     "year": null,
+     "type": "compilation grid",
+     "resolution": "122.30 m",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "CANNOT",
+     "why": [
+      "a compilation of other sources"
+     ]
+    }
+   ],
+   "4.78_m": [
+    {
+     "catalog": "GMRT attribution cruises",
+     "id": "EX1502L3",
+     "kind": "attribution box",
+     "year": "2015",
+     "type": "multibeam (Sonar:Multibeam EM302)",
+     "resolution": "not stated",
+     "note": "Processed Acoustic Backscatter and Swath Bathymetry Data acquired during R/V Okeanos Explorer expedition EX1502L3 (2015) [2026-12-09-gmrt/gmrt_attribution_cruises.bin]",
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by attribution box only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "GMRT attribution cruises",
+     "id": "RB0604",
+     "kind": "attribution box",
+     "year": "2006",
+     "type": "multibeam (Sonar:Multibeam 2112)",
+     "resolution": "not stated",
+     "note": "Processed Acoustic Backscatter and Swath Bathymetry Data acquired during R/V Ronald H. Brown expedition RB0604 (2006) [2026-12-09-gmrt/gmrt_attribution_cruises.bin]",
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by attribution box only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "AT20",
+     "kind": "bbox",
+     "year": "2012",
+     "type": "multibeam (Kongsberg EM122)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "EX1502L3",
+     "kind": "bbox",
+     "year": "2015",
+     "type": "multibeam (Kongsberg EM302)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "EX1811",
+     "kind": "bbox",
+     "year": "2018",
+     "type": "multibeam (Kongsberg EM302)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "EX2203",
+     "kind": "bbox",
+     "year": "2022",
+     "type": "multibeam (Kongsberg EM304)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "EX2206",
+     "kind": "bbox",
+     "year": "2022",
+     "type": "multibeam (Kongsberg EM304)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "KN151L4",
+     "kind": "bbox",
+     "year": "1997",
+     "type": "multibeam (SeaBeam 2112)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "KN173L02",
+     "kind": "bbox",
+     "year": "2003",
+     "type": "multibeam (SeaBeam 2112)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "NF-13-02",
+     "kind": "bbox",
+     "year": "2013",
+     "type": "multibeam (UNKNOWN)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "NF-14-01T",
+     "kind": "bbox",
+     "year": "2014",
+     "type": "multibeam (Simrad EM1002)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "NF1501",
+     "kind": "bbox",
+     "year": "2015",
+     "type": "multibeam (Kongsberg EM710)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "NF2202",
+     "kind": "bbox",
+     "year": "2022",
+     "type": "multibeam (Kongsberg EM710)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "RB0604",
+     "kind": "bbox",
+     "year": "2006",
+     "type": "multibeam (SeaBeam 2112)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "RC2605",
+     "kind": "bbox",
+     "year": "1985",
+     "type": "multibeam (SeaBeam)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "TN390",
+     "kind": "bbox",
+     "year": "2021",
+     "type": "multibeam (Kongsberg EM302)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "ncei_multibeam_footprints (2026-11-20)",
+     "id": "EX1502L3",
+     "kind": "polygon",
+     "year": 2015,
+     "type": "multibeam (Kongsberg EM302)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "ncei_multibeam_footprints (2026-11-20)",
+     "id": "EX1502L3",
+     "kind": "polygon",
+     "year": 2015,
+     "type": "multibeam (Kongsberg EM302)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "ncei_multibeam_footprints (2026-11-20)",
+     "id": "NF-13-02",
+     "kind": "polygon",
+     "year": 2013,
+     "type": "multibeam (Kongsberg EM1002; Reson SeaBat 7125)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "ncei_multibeam_footprints (2026-11-20)",
+     "id": "NF-14-01T",
+     "kind": "polygon",
+     "year": 2014,
+     "type": "multibeam (Kongsberg EM1002; Reson SeaBat 7125)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "ncei_multibeam_footprints (2026-11-20)",
+     "id": "NF2202",
+     "kind": "polygon",
+     "year": 2022,
+     "type": "multibeam (Kongsberg EM710; Kongsberg EM2040)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "ncei_multibeam_footprints (2026-11-20)",
+     "id": "RB0604",
+     "kind": "polygon",
+     "year": 2006,
+     "type": "multibeam (SeaBeam 2112)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "GMRT attribution grids",
+     "id": "Puerto Rico (USGS) [2026-12-15-gmrt-offset/attribution_grids_box.bin]",
+     "kind": "attribution box",
+     "year": null,
+     "type": "compilation grid",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "CANNOT",
+     "why": [
+      "a compilation of other sources"
+     ]
+    },
+    {
+     "catalog": "GMRT attribution grids",
+     "id": "Puerto Rico (USGS) [2026-12-16-h1-provenance/attribution_grids_point_2p8.bin]",
+     "kind": "attribution box",
+     "year": null,
+     "type": "compilation grid",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": false,
+     "capability": "CANNOT",
+     "why": [
+      "a compilation of other sources"
+     ]
+    },
+    {
+     "catalog": "GMRT attribution grids",
+     "id": "Puerto Rico (USGS) [2026-12-16-h1-provenance/attribution_grids_point_4p8.bin]",
+     "kind": "attribution box",
+     "year": null,
+     "type": "compilation grid",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "CANNOT",
+     "why": [
+      "a compilation of other sources"
+     ]
+    },
+    {
+     "catalog": "GMRT attribution grids",
+     "id": "Puerto Rico Coastal Relief (NOAA) [2026-12-15-gmrt-offset/attribution_grids_box.bin]",
+     "kind": "attribution box",
+     "year": null,
+     "type": "compilation grid",
+     "resolution": "122.30 m",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "CANNOT",
+     "why": [
+      "a compilation of other sources"
+     ]
+    },
+    {
+     "catalog": "GMRT attribution grids",
+     "id": "Puerto Rico Coastal Relief (NOAA) [2026-12-16-h1-provenance/attribution_grids_point_2p8.bin]",
+     "kind": "attribution box",
+     "year": null,
+     "type": "compilation grid",
+     "resolution": "122.30 m",
+     "note": null,
+     "covers_deepest_point": false,
+     "capability": "CANNOT",
+     "why": [
+      "a compilation of other sources"
+     ]
+    },
+    {
+     "catalog": "GMRT attribution grids",
+     "id": "Puerto Rico Coastal Relief (NOAA) [2026-12-16-h1-provenance/attribution_grids_point_4p8.bin]",
+     "kind": "attribution box",
+     "year": null,
+     "type": "compilation grid",
+     "resolution": "122.30 m",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "CANNOT",
+     "why": [
+      "a compilation of other sources"
+     ]
+    },
+    {
+     "catalog": "GMRT attribution grids",
+     "id": "Puerto Rico Coastal Relief (NOAA) [2026-12-16-h1-provenance/attribution_grids_point_6p5.bin]",
+     "kind": "attribution box",
+     "year": null,
+     "type": "compilation grid",
+     "resolution": "122.30 m",
+     "note": null,
+     "covers_deepest_point": false,
+     "capability": "CANNOT",
+     "why": [
+      "a compilation of other sources"
+     ]
+    }
+   ],
+   "2.78_m": [
+    {
+     "catalog": "GMRT attribution cruises",
+     "id": "EX1502L3",
+     "kind": "attribution box",
+     "year": "2015",
+     "type": "multibeam (Sonar:Multibeam EM302)",
+     "resolution": "not stated",
+     "note": "Processed Acoustic Backscatter and Swath Bathymetry Data acquired during R/V Okeanos Explorer expedition EX1502L3 (2015) [2026-12-09-gmrt/gmrt_attribution_cruises.bin]",
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by attribution box only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "GMRT attribution cruises",
+     "id": "RB0604",
+     "kind": "attribution box",
+     "year": "2006",
+     "type": "multibeam (Sonar:Multibeam 2112)",
+     "resolution": "not stated",
+     "note": "Processed Acoustic Backscatter and Swath Bathymetry Data acquired during R/V Ronald H. Brown expedition RB0604 (2006) [2026-12-09-gmrt/gmrt_attribution_cruises.bin]",
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by attribution box only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "AT20",
+     "kind": "bbox",
+     "year": "2012",
+     "type": "multibeam (Kongsberg EM122)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "EX1502L3",
+     "kind": "bbox",
+     "year": "2015",
+     "type": "multibeam (Kongsberg EM302)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "EX1811",
+     "kind": "bbox",
+     "year": "2018",
+     "type": "multibeam (Kongsberg EM302)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "EX2203",
+     "kind": "bbox",
+     "year": "2022",
+     "type": "multibeam (Kongsberg EM304)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "EX2206",
+     "kind": "bbox",
+     "year": "2022",
+     "type": "multibeam (Kongsberg EM304)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "KN151L4",
+     "kind": "bbox",
+     "year": "1997",
+     "type": "multibeam (SeaBeam 2112)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "KN173L02",
+     "kind": "bbox",
+     "year": "2003",
+     "type": "multibeam (SeaBeam 2112)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "NF-13-02",
+     "kind": "bbox",
+     "year": "2013",
+     "type": "multibeam (UNKNOWN)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "NF-14-01T",
+     "kind": "bbox",
+     "year": "2014",
+     "type": "multibeam (Simrad EM1002)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "NF1501",
+     "kind": "bbox",
+     "year": "2015",
+     "type": "multibeam (Kongsberg EM710)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "NF2202",
+     "kind": "bbox",
+     "year": "2022",
+     "type": "multibeam (Kongsberg EM710)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "RB0604",
+     "kind": "bbox",
+     "year": "2006",
+     "type": "multibeam (SeaBeam 2112)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "RC2605",
+     "kind": "bbox",
+     "year": "1985",
+     "type": "multibeam (SeaBeam)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "NCEI_MULTIBEAM_CATALOG_00",
+     "id": "TN390",
+     "kind": "bbox",
+     "year": "2021",
+     "type": "multibeam (Kongsberg EM302)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "intersects by bbox only",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "ncei_multibeam_footprints (2026-11-20)",
+     "id": "EX1502L3",
+     "kind": "polygon",
+     "year": 2015,
+     "type": "multibeam (Kongsberg EM302)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "ncei_multibeam_footprints (2026-11-20)",
+     "id": "EX1502L3",
+     "kind": "polygon",
+     "year": 2015,
+     "type": "multibeam (Kongsberg EM302)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "ncei_multibeam_footprints (2026-11-20)",
+     "id": "NF-13-02",
+     "kind": "polygon",
+     "year": 2013,
+     "type": "multibeam (Kongsberg EM1002; Reson SeaBat 7125)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "ncei_multibeam_footprints (2026-11-20)",
+     "id": "NF-14-01T",
+     "kind": "polygon",
+     "year": 2014,
+     "type": "multibeam (Kongsberg EM1002; Reson SeaBat 7125)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": false,
+     "capability": "POSSIBLE",
+     "why": [
+      "polygon does not cover the deepest point",
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "ncei_multibeam_footprints (2026-11-20)",
+     "id": "NF2202",
+     "kind": "polygon",
+     "year": 2022,
+     "type": "multibeam (Kongsberg EM710; Kongsberg EM2040)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "ncei_multibeam_footprints (2026-11-20)",
+     "id": "RB0604",
+     "kind": "polygon",
+     "year": 2006,
+     "type": "multibeam (SeaBeam 2112)",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "POSSIBLE",
+     "why": [
+      "resolution not stated"
+     ]
+    },
+    {
+     "catalog": "GMRT attribution grids",
+     "id": "Puerto Rico (USGS) [2026-12-15-gmrt-offset/attribution_grids_box.bin]",
+     "kind": "attribution box",
+     "year": null,
+     "type": "compilation grid",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "CANNOT",
+     "why": [
+      "a compilation of other sources"
+     ]
+    },
+    {
+     "catalog": "GMRT attribution grids",
+     "id": "Puerto Rico (USGS) [2026-12-16-h1-provenance/attribution_grids_point_2p8.bin]",
+     "kind": "attribution box",
+     "year": null,
+     "type": "compilation grid",
+     "resolution": "not stated",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "CANNOT",
+     "why": [
+      "a compilation of other sources"
+     ]
+    },
+    {
+     "catalog": "GMRT attribution grids",
+     "id": "Puerto Rico Coastal Relief (NOAA) [2026-12-15-gmrt-offset/attribution_grids_box.bin]",
+     "kind": "attribution box",
+     "year": null,
+     "type": "compilation grid",
+     "resolution": "122.30 m",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "CANNOT",
+     "why": [
+      "a compilation of other sources"
+     ]
+    },
+    {
+     "catalog": "GMRT attribution grids",
+     "id": "Puerto Rico Coastal Relief (NOAA) [2026-12-16-h1-provenance/attribution_grids_point_2p8.bin]",
+     "kind": "attribution box",
+     "year": null,
+     "type": "compilation grid",
+     "resolution": "122.30 m",
+     "note": null,
+     "covers_deepest_point": true,
+     "capability": "CANNOT",
+     "why": [
+      "a compilation of other sources"
+     ]
+    }
+   ]
+  }
+ }
+}

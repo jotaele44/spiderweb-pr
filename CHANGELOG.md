@@ -344,6 +344,28 @@ GitHub Release using the matching section below (T6-53).
   `tools/pr_dem_batch_runner.py` forwards the flag.
 
 ### Notes
+- The 1976 H09595 positions are fixed and the three depressions' closure is
+  re-run (2026-12-21, second request). The reading was committed before
+  anything was fetched.
+  - The H93 header states the digital positions are already on NAD 83
+    (originally "Early Puerto Rico Island Datums"), so no conversion applies.
+    An unconverted file is ruled out independently: the Puerto Rico grid shift
+    of +38 m east, −219 m north would raise the depth mismatch to 9.1 m.
+  - The empirical −56 m shift is not a datum effect.
+  - The descriptive report gives Hi-Fix range-range and Del Norte positioning,
+    with no accuracy figure.
+  - Robustness was tested within 32 m. The 6.50 m depression is **closed and
+    robust**. The 4.78 m and 2.78 m closures change class within 32 m, so they
+    are not decidable from the 1976 soundings.
+  - The 69.7 m sounding in the 2.78 m basin fits a rim position a few tens of
+    metres south. Without it, nothing about that basin's closure can be
+    decided.
+  - The catalogs already held name five multibeam cruises whose footprints
+    cover the deepest points: NF2202, NF-13-02, NF-14-01T, EX1502L3 and
+    RB0604. None states a resolution, and none was fetched.
+
+  Evidence is in
+  `evidence/access_points/real_survey/2026-12-21-positions-and-replication/`.
 - The two items left open by the sounding-density check are closed
   (2026-12-21). The reading was committed before anything was computed or
   fetched. In H09595's 1976 soundings:
