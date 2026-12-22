@@ -125,6 +125,21 @@ GitHub Release using the matching section below (T6-53).
     - The NGS geoid check now fits both models: GEOID12B +0.008 m, was +0.122 m.
     - Every 2016 - 2018 figure is unchanged, and so is the place-pattern verdict. See
       "Sampler correction" in `docs/sources/dem_lidar_comparison.md`.
+- **The flight-line script's TNM tile lists are paged strictly.**
+  `scripts/attribute_lidar_2016_offsets.py` paged the TNM API on its own: an empty page
+  ended the listing without an error, and an item the API repeats at a later offset was
+  kept.
+  - It now uses `tnm_listing` (`scripts/check_3dep_vertical_realization.py`). An error,
+    malformed or empty page before the total is asked again, a repeat is dropped, and
+    each list is the union of three answers. `fetch` records the answers in its catalogue.
+  - New `lists` subcommand: receipt `evidence/dem_sources/lidar_2016_tile_lists_2026-12-22/`.
+  - Checked, the lists D used were complete:
+    - 293 2018 DEM tiles, equal to the USGS S3 staged listing;
+    - 4,453 2016 tiles, equal to the rockyweb index and both S3 folders.
+  - The one repeated row is the API's: every answer has total 489 and 488 URLs. It
+    could not change a value, and the flight-line receipt stands.
+  - NOAA 8630 lacks one full inland 2016 tile, `19QGA58002700`. See "Tile lists of the
+    flight-line section" in `docs/sources/dem_lidar_comparison.md`.
 
 ### Added
 - **Persistent cache for NOAA imagery tiles.** Rendered tiles are now kept on

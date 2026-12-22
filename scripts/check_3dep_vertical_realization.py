@@ -399,6 +399,66 @@ def tnm_items(params: dict, attempts: int = 6) -> list[dict]:
     raise RuntimeError(f"TNM API gave no complete answer in {attempts} tries ({last}): {url}")
 
 
+def tnm_page(params: dict, offset: int, page_size: int = 1000, attempts: int = 6) -> tuple[list[dict], int]:
+    """One page of a TNM API products listing, as (items, total); an incomplete page is asked again.
+
+    A page is incomplete when it is not a dict, carries ``"error"``, has no item list or no integer
+    ``total``, or holds no items while ``offset`` is still below ``total``. Read as the end of the
+    listing, such a page would silently drop every tile after it. Raises after ``attempts``.
+    """
+    query = {**params, "max": str(page_size), "offset": str(offset)}
+    url = f"{TNM_API}?{urllib.parse.urlencode(query)}"
+    last: object = None
+    for attempt in range(1, attempts + 1):
+        try:
+            answer = json.loads(get(url))
+        except (OSError, ValueError) as exc:
+            last = exc
+        else:
+            if isinstance(answer, dict) and "error" not in answer:
+                items, total = answer.get("items"), answer.get("total")
+                if (isinstance(items, list) and isinstance(total, int) and not isinstance(total, bool)
+                        and (items or offset >= total)):
+                    return items, total
+            last = str(answer)[:200]
+        if attempt < attempts:
+            time.sleep(min(60, 5 * 2 ** (attempt - 1)))
+    raise RuntimeError(f"TNM API gave no complete page in {attempts} tries ({last}): {url}")
+
+
+def tnm_listing(params: dict, answers: int = TNM_ANSWERS, page_size: int = 1000) -> tuple[list[dict], dict]:
+    """Every item of a TNM API products listing, paged strictly and asked ``answers`` times.
+
+    One answer pages on the number of items received until it reaches ``total``; the API counts an
+    item it repeats at a later offset in ``total``, so repeats are dropped by ``downloadURL`` (first
+    copy kept). The result is the union of the answers, ordered by URL, with
+    ``{"answers": [{total, rows, unique}], "duplicates": [url], "answers_differed": bool}``.
+    """
+    union: dict[str, dict] = {}
+    per, sets, dups = [], [], set()
+    for _ in range(answers):
+        seen: dict[str, dict] = {}
+        rows, offset, total = 0, 0, None
+        while total is None or offset < total:
+            items, total = tnm_page(params, offset, page_size)
+            if not items:
+                break
+            for it in items:
+                url = str(it.get("downloadURL") or "")
+                if url in seen:
+                    dups.add(url)
+                else:
+                    seen[url] = it
+            rows += len(items)
+            offset += len(items)
+        per.append({"total": total, "rows": rows, "unique": len(seen)})
+        sets.append(frozenset(seen))
+        for url, it in seen.items():
+            union.setdefault(url, it)
+    info = {"answers": per, "duplicates": sorted(dups), "answers_differed": len(set(sets)) > 1}
+    return [union[u] for u in sorted(union)], info
+
+
 def _tnm_tiles(lon: float, lat: float) -> tuple[list[str], list[str]]:
     items = tnm_items({"datasets": "Digital Elevation Model (DEM) 1 meter", "prodFormats": "GeoTIFF", "max": "50",
                        "bbox": f"{lon - 0.0003},{lat - 0.0003},{lon + 0.0003},{lat + 0.0003}"})

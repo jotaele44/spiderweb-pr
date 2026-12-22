@@ -30,6 +30,10 @@ flat ground at each site's core (see
   - `evidence/dem_sources/lidar_2016_flight_lines_2026-12-13/`: the 2016 offsets by
     collection period, day and flight line (`scripts/attribute_lidar_2016_offsets.py`, see
     [2016 offsets: collection or place](#2016-offsets-collection-or-place)).
+  - `evidence/dem_sources/lidar_2016_tile_lists_2026-12-22/tile_lists.json`: the two TNM
+    tile lists of that section, checked against listings that do not come from the TNM
+    API (`scripts/attribute_lidar_2016_offsets.py lists`, see
+    [Tile lists of the flight-line section](#tile-lists-of-the-flight-line-section)).
   - `evidence/dem_sources/lidar_2016_place_pattern_2026-12-15/`: 2016 - 2018 against
     D24 - 2018 over 3,136 tiles, with GNSS and checkpoints
     (`scripts/trace_lidar_2016_place_pattern.py`, see
@@ -821,6 +825,89 @@ Limits:
   ground motion and puts most of the pattern on 2016. 2016's vertical control remains
   the candidate.
 
+## Tile lists of the flight-line section
+
+The section above takes two tile lists from the TNM API:
+
+- the 2018 1 m DEM tiles, against which it measures every point;
+- the USGS copies of the 2016 tiles, for its copies check. The 4,452 tiles it analyses
+  come from NOAA's S3 listing instead.
+
+Its pager stopped at the first page that came back empty, without an error, and it kept
+items the API repeats. Both lists were checked against listings that do not come from the
+TNM API, and the pager was replaced.
+
+- Script: `scripts/attribute_lidar_2016_offsets.py lists`. The strict lookup is
+  `tnm_listing` in `scripts/check_3dep_vertical_realization.py`, now used by `fetch`.
+- Receipt: `evidence/dem_sources/lidar_2016_tile_lists_2026-12-22/tile_lists.json`.
+  Run twice; the two runs gave the same sets.
+- Lookup: each list is paged on the items received, up to the API's total. An error,
+  malformed or empty page before the total is asked again (up to six tries). Each list
+  is the union of three answers, with a URL repeated inside an answer counted once.
+
+| Check | Result |
+|---|---|
+| 2018 DEM tiles: TNM against the USGS S3 staged listing (T2) | 293 and 293, the same set (projects A 67, C 13, D 58, E 26, F 19, G 24, H 86) |
+| Staged projects the answer leaves out | PR_PRVI_VI_B1 (11 tiles) and VI_B2 (9): the Virgin Islands, east of -65.20 by their own GeoTIFF headers |
+| D's 2018 list | Both fetch catalogues (2026-12-09, 2026-12-13): 294 rows, 293 URLs, equal to the staged set |
+| The repeated row | Every answer gives total 489 but 488 URLs. The API returns `USGS_1m_x86y204_PR_PRVI_A_2018.tif` again at offset 488 and counts it in the total |
+| 2018 tiles D read | 277, all in the list; 16 listed tiles were not read |
+| 2016 tiles: TNM against the rockyweb index and the S3 browse and metadata folders (T2) | 4,453 in all four (S3 holds no LAZ for this project) |
+| USGS copy against NOAA 8630 | 4,452 shared; only USGS: `19QGA58002700`; only NOAA: none |
+
+Why 16 listed 2018 tiles went unread:
+
+- The 2018 projects overlap. East of about 66.5 W the island is published on two tile
+  grids: UTM 19N (`x77`-`x86`, EPSG:26919) and UTM 20N (`x13`-`x22`, EPSG:26920), read from
+  the headers.
+- `_reference` opens a point batch's tiles in URL order and stops once every point has a
+  height. A tile whose ground an earlier tile already covered is therefore not read.
+- The rule, fixed before the run, sets each unread tile against the 2016 tiles whose TNM
+  box overlaps it, using the per-tile cache of what each read:
+  - 8 are explained: every overlapping 2016 tile read a 2018 tile that sorts earlier;
+  - 8 are not explained by the rule.
+- Second look, added after the first run and kept apart from the rule:
+  - in each of the 8 rows, the 2016 tiles that read no earlier tile are 20 tiles in all;
+  - all 20 have no ground point in the levels D read (`ground_read` 0 in D's
+    `tiles.json`), so they never asked for a 2018 height.
+
+The 2016 tile only the USGS copy has, `19QGA58002700`:
+
+- 66.830-66.816 W, 18.077-18.090 N, inland in the south-west.
+- 32,454,589 points, 137 MB; LAS 1.4, point format 6.
+- Heights from -100.43 to 679.68 m, in NAD83(2011) / Puerto Rico and Virgin Is. +
+  PRVD02 height (GEOID12B). Written 2018-06-21 by GeoCue LAS Updater, read from the
+  header by HTTP range.
+- WorldCover 2021: 92% tree cover, 6% grassland, 1.5% built-up. It is a full land tile,
+  not a sliver of coast.
+- NOAA 8630 holds every 2016 tile whose box touches it, so only this one is missing.
+
+Tile names cannot find these neighbours. The 100 km square letter of the 2016 tiles
+changes along this row: `19QGV56502700` lies to the west of `19QGA58002700`.
+
+Confidence:
+
+| Finding | Basis | Confidence |
+|---|---|---|
+| D's 2018 DEM list was complete, and its repeated row is the API's | TNM (three strict answers) equal to the S3 staged listing; D's cached lists equal to both (T2) | High |
+| The repeat could not change a D value | `_reference` fills only points still without a height (code); the rows are one URL | High |
+| No 2016 point lost its 2018 reference to the list | List complete; 16 unread tiles explained by order (8) or by 2016 tiles with no ground points read (20 tiles behind the other 8) | High for the list; Moderate for the second look (added after the run) |
+| D's copies-check list was complete | TNM equal to rockyweb and both S3 folders (T2) | High |
+| NOAA 8630 lacks one full inland 2016 tile | Set comparison; the tile's own header and metadata (T1, T2) | High; why NOAA lacks it is unknown |
+
+Limits:
+
+- The S3 staged listing, the rockyweb index and the S3 browse and metadata folders are
+  USGS systems. They could share an upstream omission. NOAA 8630 is the only independent
+  2016 listing, and it is one tile short.
+- Only today's state is checked. The API's answers on 2026-12-09 and 2026-12-13 are
+  known only through D's cached lists, which equal today's.
+- One query box. Tiles outside it are not checked; the Virgin Islands projects are left
+  out by design.
+- The missing tile's header is read, not its points. A 4,453rd tile would add one tile
+  to D's 4,452 (0.02%); it is not added.
+- This leaves every figure of the section above as it was.
+
 ## 2016 place pattern: whose is it
 
 The section above finds that 2016 - 2018 follows place. Three causes were left: errors of
@@ -1356,7 +1443,10 @@ and the three receipts were run again.
   error object and no items, which the old code read as no tiles. It is also known to
   answer with fewer items than it holds. Each lookup now rejects an answer without its
   items, asks again (up to six tries), and takes the union of three answers. In these
-  runs no point or mark got different answers.
+  runs no point or mark got different answers. Paged listings (`tnm_listing`) also ask
+  again for a page that comes back empty before the API's total, and drop an item the
+  API repeats at a later offset; the flight-line section's lists now use it (see
+  [Tile lists of the flight-line section](#tile-lists-of-the-flight-line-section)).
 - **Tested against the defect and against PROJ.** At every point of the old and new
   receipts (91 checkpoints, 72 marks, and the 90 checkpoints with a 2016 value), the old
   DEM and geoid values equal the fixed sampler evaluated at that pixel corner, and the
@@ -1448,13 +1538,12 @@ and the three receipts were run again.
     GEOID12A grid for Puerto Rico was not reachable, and the PROJ CDN carries only
     GEOID12B. The checkpoints and the DEM state GEOID12B. LEG's base-station orthometric
     heights follow no single geoid (GEOID09 comes closest, sd 0.039 m).
-- `_tnm_items` in `scripts/attribute_lidar_2016_offsets.py` pages through the TNM API
-  without the strict lookup of the sampler correction: a page that comes back without
-  items ends the listing early, with no error. It lists the island's 2018 1 m DEM tiles,
-  against which the flight-line section measures its points, and the USGS 2016 point-cloud
-  tiles of the copies check. (The 4,452 2016 tiles themselves come from NOAA's S3
-  listing.) Check its 2018 tile list against the USGS staged-products listing, and give
-  it the strict lookup.
+- A second USGS delivery of the 2016 point cloud, `USGS_LPC_PR_PuertoRico_2016_LAS_2017`.
+  It has 2,457 tiles, every one also named in the 4,453-tile `_2015_LAS_2018` delivery
+  that NOAA 8630 copies. Compare the two at shared tiles: same points, or processed again
+  between 2017 and 2018? If reprocessed, the change could bear on 2016's place pattern.
+- Why NOAA 8630 lacks `19QGA58002700`. Ask NOAA's Digital Coast or read InPort 54852's
+  lineage. Read the tile at levels 0-2 if a 4,453rd tile is wanted.
 - Why the KEYNET VRS realization of the 2016 checkpoints sits 2 to 3 cm below leveled
   PRVD02 at 12 NGS monuments, and why GEOID12B misfits COCO by +0.107 m.
   - InSAR (OPERA DISP-S1) for motion between the GNSS stations, from July 2016. It needs

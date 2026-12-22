@@ -161,6 +161,62 @@ def test_tnm_items_asks_again_and_then_raises(monkeypatch) -> None:
         mod.tnm_items({"bbox": "0,0,1,1"}, attempts=3)
 
 
+def _fake_tnm(answers):
+    """A fake ``get`` for the TNM API: the next answer each call (an exception is raised), and the queries asked."""
+    import urllib.parse
+
+    seq, asked = iter(answers), []
+
+    def fake(url: str) -> bytes:
+        asked.append(dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query)))
+        a = next(seq)
+        if isinstance(a, Exception):
+            raise a
+        return a if isinstance(a, bytes) else json.dumps(a).encode()
+
+    return fake, asked
+
+
+def test_tnm_listing_pages_to_the_total_and_drops_a_repeat(monkeypatch) -> None:
+    # Seen 2026-12-20 for vector D's 2018 query: total 489, 488 items on the first page, and at offset 488 one item
+    # the first page already held. The API counts the repeat in its total.
+    items = [{"downloadURL": f"t{i}.tif"} for i in range(4)]
+    fake, asked = _fake_tnm([{"items": items, "total": 5}, {"items": [items[1]], "total": 5}])
+    monkeypatch.setattr(mod, "get", fake)
+    got, info = mod.tnm_listing({"datasets": "d", "bbox": "0,0,1,1"}, answers=1)
+    assert got == items
+    assert info == {"answers": [{"total": 5, "rows": 5, "unique": 4}], "duplicates": ["t1.tif"], "answers_differed": False}
+    assert [(q["offset"], q["max"], q["datasets"]) for q in asked] == [("0", "1000", "d"), ("4", "1000", "d")]
+
+
+def test_tnm_page_asks_again_for_an_incomplete_page_and_then_raises(monkeypatch) -> None:
+    monkeypatch.setattr(mod.time, "sleep", lambda s: None)
+    good = {"items": [{"downloadURL": "a.tif"}], "total": 3}
+    fake, asked = _fake_tnm([OSError("HTTP Error 504: Gateway Time-out"), {"error": "x", "showToast": True}, [],
+                             {"items": [], "total": 3},           # empty while offset 0 is below the total
+                             {"items": [{"downloadURL": "a.tif"}], "total": True}, good])
+    monkeypatch.setattr(mod, "get", fake)
+    assert mod.tnm_page({"datasets": "d"}, 0) == ([{"downloadURL": "a.tif"}], 3) and len(asked) == 6
+    fake, _ = _fake_tnm([{"items": [], "total": 3}, {"items": [], "total": 0}])
+    monkeypatch.setattr(mod, "get", fake)
+    assert mod.tnm_page({}, 3) == ([], 3) and mod.tnm_page({}, 0) == ([], 0)   # an empty page at the total is complete
+    monkeypatch.setattr(mod, "get", lambda url: b'{"error": "x"}')
+    with pytest.raises(RuntimeError, match="no complete page in 2 tries"):
+        mod.tnm_page({}, 0, attempts=2)
+
+
+def test_tnm_listing_takes_the_union_of_its_answers(monkeypatch) -> None:
+    a, b = {"downloadURL": "a.tif", "n": 1}, {"downloadURL": "b.tif"}
+    fake, _ = _fake_tnm([{"items": [a, b], "total": 2}, {"items": [{"downloadURL": "a.tif", "n": 2}], "total": 1},
+                         {"items": [b, a], "total": 2}])
+    monkeypatch.setattr(mod, "get", fake)
+    got, info = mod.tnm_listing({}, answers=3)
+    assert got == [a, b]                       # ordered by URL, the first copy of each kept
+    assert info["answers"] == [{"total": 2, "rows": 2, "unique": 2}, {"total": 1, "rows": 1, "unique": 1},
+                               {"total": 2, "rows": 2, "unique": 2}]
+    assert info["answers_differed"] and info["duplicates"] == []
+
+
 def test_tnm_lookups_take_the_union_of_their_answers(monkeypatch) -> None:
     answers = iter([(["t1"], ["d1"]), (["t1", "t2"], ["d1"]), (["t1"], ["d1"])])
     monkeypatch.setattr(mod, "_tnm_tiles", lambda lon, lat: next(answers))

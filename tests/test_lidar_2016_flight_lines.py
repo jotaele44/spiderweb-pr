@@ -605,6 +605,124 @@ def test_anova_sums_match_the_per_group_definition() -> None:
     assert mod._anova([], []) == (0, 0, 0.0, 0.0)
 
 
+# -- tile lists ----------------------------------------------------------------------------
+
+DEM = "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/{p}/TIFF/USGS_1m_{t}_{p}.tif"
+
+
+def _old_pager(get, dataset: str, bbox) -> list[dict]:
+    """The TNM pager D used up to vector H (removed): it stopped at the first empty page and kept repeats."""
+    import json
+    import urllib.parse
+
+    items, offset = [], 0
+    while True:
+        q = urllib.parse.urlencode({"datasets": dataset, "bbox": ",".join(f"{v}" for v in bbox), "max": "1000",
+                                    "offset": str(offset)})
+        page = json.loads(get(f"{mod.TNM_API}?{q}"))
+        got = page.get("items", [])
+        items.extend(got)
+        offset += len(got)
+        if not got or offset >= int(page.get("total", 0)):
+            return items
+
+
+def test_the_strict_listing_gives_d_what_the_old_pager_lost(monkeypatch) -> None:
+    import json
+    import sys
+
+    a, b = (DEM.format(p="PR_PRVI_A_2018", t=t) for t in ("x86y204", "x87y204"))
+    # an error answer, then the API's repeat: the second page holds an item the first page already had
+    answers = [{"error": "Expecting value", "showToast": True},
+               {"items": [{"downloadURL": a}, {"downloadURL": b}], "total": 3}, {"items": [{"downloadURL": a}], "total": 3}]
+    chk = sys.modules[mod.tnm_listing.__module__]
+
+    def fake_get(seq):
+        it = iter(seq)
+        return lambda url: json.dumps(next(it)).encode()
+
+    assert _old_pager(fake_get(answers), mod.DEM_2018_DATASET, mod.PR_BBOX) == []            # every tile silently lost
+    assert len(_old_pager(fake_get(answers[1:]), mod.DEM_2018_DATASET, mod.PR_BBOX)) == 3    # the repeat kept
+    monkeypatch.setattr(chk.time, "sleep", lambda s: None)
+    monkeypatch.setattr(chk, "get", fake_get(answers + answers[1:] + answers[1:]))
+    dem, info = mod.dem_2018_tiles()
+    assert [d["url"] for d in dem] == [a, b] and info["kept"] == 2 and info["duplicates"] == [a]
+    assert info["answers"] == [{"total": 3, "rows": 3, "unique": 2}] * 3 and not info["answers_differed"]
+
+
+def test_d_lists_keep_their_tiles_once(monkeypatch) -> None:
+    a = DEM.format(p="PR_PRVI_A_2018", t="x86y204")
+    items = [{"downloadURL": a, "boundingBox": {"minX": 0}}, {"downloadURL": a},
+             {"downloadURL": DEM.format(p="PR_PuertoRicoUSVI_D24", t="x86y204").replace("_2018", "")},
+             {"downloadURL": a.replace(".tif", ".xml")}]
+    monkeypatch.setattr(mod, "tnm_listing", lambda params: (items, {"answers": [], "duplicates": [], "answers_differed": False}))
+    dem, info = mod.dem_2018_tiles()
+    assert dem == [{"url": a, "bbox": {"minX": 0}, "title": None}] and info["kept"] == 1
+    laz = "https://rockyweb.usgs.gov/x/USGS_LPC_PR_PuertoRico_2015_19QGA58002700_LAS_2018.laz"
+    lpc = [{"title": mod.LPC_TITLE + " 19QGA58002700", "downloadLazURL": laz}, {"title": mod.LPC_TITLE, "downloadURL": laz},
+           {"title": "USGS Lidar Point Cloud PR Other 19QGA58002700", "downloadURL": laz.replace("2015", "2019")}]
+    monkeypatch.setattr(mod, "tnm_listing", lambda params: (lpc, {"answers": [], "duplicates": [], "answers_differed": False}))
+    tiles, info = mod.lpc_tiles()
+    assert list(tiles) == ["19QGA58002700"] and tiles["19QGA58002700"]["url"] == laz and info["kept"] == 1
+    lpc.append({"title": mod.LPC_TITLE, "downloadURL": laz.replace("/x/", "/y/")})
+    with pytest.raises(ValueError, match="two URLs"):
+        mod.lpc_tiles()
+    assert mod.tnm_params("d") == {"datasets": "d", "bbox": "-67.95,17.85,-65.2,18.55"}
+
+
+def test_staged_listings_name_their_tiles() -> None:
+    keys = ["StagedProducts/Elevation/1m/Projects/PR_PRVI_A_2018/TIFF/USGS_1m_x86y204_PR_PRVI_A_2018.tif",
+            "StagedProducts/Elevation/1m/Projects/PR_PRVI_VI_B1_2018/TIFF/USGS_1m_x31y202_PR_PRVI_VI_B1_2018.tif",
+            "StagedProducts/Elevation/1m/Projects/PR_PRVI_A_2018/metadata/USGS_1m_x86y204_PR_PRVI_A_2018.xml",
+            "StagedProducts/Elevation/1m/Projects/PR_PRVI_A_2018/TIFF/USGS_1m_x86y204_PR_PRVI_E_2018.tif"]
+    got = mod.staged_dem_tiles(keys)
+    assert got == {"PR_PRVI_A_2018": [f"{mod.BUCKET}/{keys[0]}"], "PR_PRVI_VI_B1_2018": [f"{mod.BUCKET}/{keys[1]}"]}
+    page = ('<a href="USGS_LPC_PR_PuertoRico_2015_19QGA58002700_LAS_2018.laz">x</a> '
+            "metadata/USGS_LPC_PR_PuertoRico_2015_19QFA10005700_LAS_2018_meta.xml USGS_LPC_PR_Other_19QFA10005850_LAS_2018")
+    assert mod.lpc_names(page) == {"19QGA58002700", "19QFA10005700"}
+
+
+def test_set_comparisons_and_fingerprints() -> None:
+    c = mod.compare_sets(["a", "b", "b"], ["b", "c"])
+    assert c == {"a": 2, "b": 2, "both": 1, "only_a": ["a"], "only_b": ["c"], "equal": False}
+    assert mod.compare_sets("ab", "ba")["equal"]
+    assert mod.url_digest(["b", "a", "a"]) == mod.url_digest(["a", "b"]) != mod.url_digest(["a"])
+
+
+def test_boxes_overlap_edges_included() -> None:
+    box = {"minX": 0.0, "maxX": 1.0, "minY": 0.0, "maxY": 1.0}
+    assert mod.boxes_overlap(box, {"minX": 1.0, "maxX": 2.0, "minY": 0.5, "maxY": 2.0})       # shared edge
+    assert not mod.boxes_overlap(box, {"minX": 1.01, "maxX": 2.0, "minY": 0.0, "maxY": 1.0})
+    assert not mod.boxes_overlap(box, None) and not mod.boxes_overlap({}, box)
+
+
+def test_unread_tiles_are_sorted_by_why() -> None:
+    box = {"minX": 0.0, "maxX": 1.0, "minY": 0.0, "maxY": 1.0}
+    unread = [{"url": "u/2_E.tif", "bbox": box}, {"url": "u/9_far.tif", "bbox": {"minX": 5.0, "maxX": 6.0, "minY": 5.0, "maxY": 6.0}}]
+    lpc = {"T1": {"minX": 0.5, "maxX": 0.6, "minY": 0.5, "maxY": 0.6}, "T2": {"minX": 0.9, "maxX": 1.5, "minY": 0.9, "maxY": 1.5}}
+    rows = mod.unread_tile_rows(unread, ["T1", "T2"], lpc, {"T1": ["u/2_A_PR_PRVI_.tif", "wc.tif"], "T2": ["u/1_PR_PRVI_.tif"]})
+    assert [r["why_unread"] for r in rows] == ["earlier_tile_filled", "no_overlap"]
+    assert rows[0]["overlapping_2016_tiles"] == 2 and rows[0]["examined"][0]["dem_read"] == ["u/2_A_PR_PRVI_.tif"]
+    assert "second_look_ground_read" not in rows[0] and rows[0]["examined"][0]["ground_read"] is None
+    rows = mod.unread_tile_rows(unread[:1], ["T1", "T2"], lpc, {"T1": ["u/3_PR_PRVI_.tif"], "T2": ["u/1_PR_PRVI_.tif"]},
+                                {"T1": 0, "T2": 120})
+    assert rows[0]["why_unread"] == "not_explained" and [e["earlier_read"] for e in rows[0]["examined"]] == [False, True]
+    assert rows[0]["second_look_ground_read"] == {"T1": 0}             # the rule's verdict stands; the look is beside it
+    assert mod.unread_tile_rows(unread[:1], ["T1"], lpc, None)[0]["why_unread"] == "no_cache"
+    assert mod.unread_tile_rows(unread[:1], ["T1"], lpc, {})[0]["why_unread"] == "not_explained"   # tile not cached
+
+
+def test_tiles_around_go_by_their_boxes_not_their_names() -> None:
+    # TNM boxes of 2016 tiles near 66.82 W, 18.08 N: the square letter changes along the row.
+    boxes = {"19QGA58002700": {"minX": -66.8301, "maxX": -66.8159, "minY": 18.0769, "maxY": 18.0904},
+             "19QGV56502700": {"minX": -66.8443, "maxX": -66.8301, "minY": 18.0768, "maxY": 18.0904},
+             "19QGV58002550": {"minX": -66.8301, "maxX": -66.8159, "minY": 18.0633, "maxY": 18.0769},
+             "19QGV55002400": {"minX": -66.8584, "maxX": -66.8442, "minY": 18.0497, "maxY": 18.0633},
+             "19QGA58002850": None}
+    assert mod.tiles_around("19QGA58002700", boxes) == ["19QGV56502700", "19QGV58002550"]
+    assert mod.tiles_around("nope", boxes) == []
+
+
 # -- receipt -------------------------------------------------------------------------------
 
 RECEIPT = REPO_ROOT / "evidence" / "dem_sources" / "lidar_2016_flight_lines_2026-12-13"
@@ -759,3 +877,115 @@ def test_the_documented_findings_hold_in_the_receipt(receipt: dict) -> None:
     assert gaps[0] < gaps[-1]
     # Line geometry: no roll; right minus left beyond 15 degrees is under a centimetre.
     assert abs(s["scan_angle"]["right_minus_left_m"]["over_15"]["median_m"]) <= 0.01
+
+
+# -- tile lists receipt (vector H) ---------------------------------------------------------
+
+LISTS = REPO_ROOT / "evidence" / "dem_sources" / "lidar_2016_tile_lists_2026-12-22"
+
+
+@pytest.fixture(scope="module")
+def tile_lists() -> dict:
+    import json
+
+    return json.loads((LISTS / "tile_lists.json").read_text())
+
+
+@pytest.fixture(scope="module")
+def d_provenance() -> dict:
+    import json
+
+    return json.loads((RECEIPT / "tiles_provenance.json").read_text())
+
+
+def test_d_tile_lists_equal_the_independent_listings(tile_lists: dict) -> None:
+    c, ind, tnm = tile_lists["comparisons"], tile_lists["independent"], tile_lists["tnm"]
+    assert c["dem_tnm_vs_staged"]["equal"] and c["lpc_tnm_vs_rockyweb"]["equal"]
+    assert c["lpc_rockyweb_vs_s3_browse"]["equal"] and c["lpc_rockyweb_vs_s3_metadata"]["equal"]
+    staged = ind["dem_2018_staged"]
+    assert staged["tiles"] == sum(staged["projects"].values()) == tnm["dem_2018"]["kept"]
+    assert staged["sha256"] == tnm["dem_2018"]["sha256_kept"] and ind["lpc_rockyweb"]["sha256"] == tnm["lpc"]["sha256_kept"]
+    assert ind["lpc_rockyweb"]["tiles"] == tnm["lpc"]["kept"] and ind["lpc_s3"]["laz_keys"] == 0
+    # The projects outside the query are the Virgin Islands', east of the box by their own GeoTIFF headers.
+    assert sorted(staged["excluded"]) == ["PR_PRVI_VI_B1_2018", "PR_PRVI_VI_B2_2018"]
+    assert all(not e["overlaps_bbox"] and e["lonlat_box_from_headers"]["minX"] > mod.PR_BBOX[2]
+               for e in staged["excluded"].values())
+    v = tile_lists["verdict"]
+    assert v["dem_list_complete"] and v["lpc_list_complete"] and v["d_read_only_listed_tiles"]
+
+
+def test_the_lookups_record_their_answers(tile_lists: dict) -> None:
+    for key in ("dem_2018", "lpc"):
+        t = tile_lists["tnm"][key]
+        assert len(t["answers"]) == mod.TNM_ANSWERS
+        assert all(a["rows"] >= a["unique"] and a["rows"] >= a["total"] for a in t["answers"]), key
+        assert t["kept"] <= max(a["unique"] for a in t["answers"])
+    dem = tile_lists["tnm"]["dem_2018"]
+    assert all(a["rows"] - a["unique"] <= len(dem["duplicates"]) for a in dem["answers"])
+
+
+def test_d_read_only_tiles_its_list_held(tile_lists: dict, d_provenance: dict) -> None:
+    read = [u for u in d_provenance["rasters_read"] if "_PR_PRVI_" in u]
+    c = tile_lists["comparisons"]["d_dem_read_vs_staged"]
+    assert c["only_a"] == [] and c["a"] == len(read) == tile_lists["independent"]["d_dem_read"]["tiles"]
+    assert c["b"] - c["a"] == len(c["only_b"]) == len(tile_lists["unread_tiles"]["rows"])
+    assert sorted(r["url"] for r in tile_lists["unread_tiles"]["rows"]) == c["only_b"]
+    noaa = [row[0] for row in d_provenance["noaa_tiles"]]
+    assert tile_lists["independent"]["noaa_8630"]["sha256"] == mod.url_digest(noaa)
+
+
+def test_unread_tiles_follow_the_rule_fixed_before_the_run(tile_lists: dict) -> None:
+    rows = tile_lists["unread_tiles"]["rows"]
+    for r in rows:
+        ex = r["examined"]
+        assert len(ex) == r["overlapping_2016_tiles"]
+        for e in ex:
+            if e["dem_read"] is not None:
+                assert e["earlier_read"] == any(u < r["url"] for u in e["dem_read"])
+        if not ex:
+            assert r["why_unread"] == "no_overlap"
+        elif tile_lists["unread_tiles"]["cache"] is None:
+            assert r["why_unread"] == "no_cache"
+        else:
+            assert r["why_unread"] == ("earlier_tile_filled" if all(e["earlier_read"] for e in ex) else "not_explained")
+    v = tile_lists["verdict"]
+    assert v["unread_tiles"] == len(rows) and sum(v["unread_why"].values()) == len(rows)
+    assert v["unread_all_explained"] == all(r["why_unread"] in ("no_overlap", "earlier_tile_filled") for r in rows)
+    # Second look, outside the rule: each 2016 tile that read no earlier DEM tile, and its ground points in D's receipt.
+    ground = {t["tile"]: t["ground_read"] for t in _table("tiles.json", "tiles")}
+    second = {}
+    for r in rows:
+        failing = {e["tile"]: e["ground_read"] for e in r["examined"] if not e["earlier_read"]}
+        assert r.get("second_look_ground_read", {}) == (failing if r["why_unread"] == "not_explained" else {})
+        assert all(e["ground_read"] == ground[e["tile"]] for e in r["examined"])
+        second.update(failing if r["why_unread"] == "not_explained" else {})
+    assert v["second_look"] == {"2016_tiles_reading_no_earlier_dem_tile": len(second),
+                                "of_which_without_ground_points": sum(g == 0 for g in second.values())}
+    assert v["no_reference_lost"] == (v["dem_list_complete"] and all(g == 0 for g in second.values())
+                                      and "no_cache" not in v["unread_why"])
+
+
+def test_the_usgs_copy_holds_one_tile_noaa_lacks(tile_lists: dict) -> None:
+    c = tile_lists["comparisons"]["lpc_usgs_vs_noaa"]
+    assert c["only_a"] == ["19QGA58002700"] and c["only_b"] == [] and c["b"] == 4452
+    t = tile_lists["usgs_only"]["19QGA58002700"]
+    h = t["header"]
+    assert t["head"]["etag"] and t["head"]["content_length"] > 0 and t["tile_metadata"]["etag"]
+    assert h["point_count"] > 0 and sum(h["points_by_return"]) == h["point_count"]
+    assert all(lo <= hi for lo, hi in zip(h["mins"], h["maxs"]))
+    assert t["tile_metadata"]["bounding"] == {"westbc": t["tnm_bbox"]["minX"], "eastbc": t["tnm_bbox"]["maxX"],
+                                              "southbc": t["tnm_bbox"]["minY"], "northbc": t["tnm_bbox"]["maxY"]}
+    around = t["tiles_around_in_noaa"]
+    assert 3 <= len(around) <= 8 and all(around.values())     # its neighbours are in NOAA 8630; only it is missing
+
+
+def test_local_catalogues_agree_where_present(tile_lists: dict) -> None:
+    for c in (tile_lists["local_catalogues"]["usgs"], tile_lists["local_catalogues"]["noaa"]):
+        if c:
+            assert c["equals_staged"] and c["dem_2018_rows"] - c["dem_2018_unique"] == len(c["repeated"])
+
+
+def test_tile_list_receipt_records_no_credentials_or_local_paths() -> None:
+    text = (LISTS / "tile_lists.json").read_text()
+    for marker in ("API_Key", "Authorization", "Signature", "X-Amz", "token=", "/home/", "/root/", "/tmp/"):
+        assert marker not in text
