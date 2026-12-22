@@ -78,6 +78,12 @@ GitHub Release using the matching section below (T6-53).
   `spiderweb_pr_road_name_gazetteer_ingest/pipeline/build_route_registry.py`.
 
 ### Fixed
+- **Pins that share a point now each get their own entry in the pin information panel.** The panel told
+  features apart by layer, feature id, coordinates and cluster id, so features without an id
+  at the same point merged into one, and the overlapping-pin arrows and picker could not reach
+  the rest. Features with neither an id nor a cluster id are now also told apart by their
+  properties, keys sorted, so the copies one feature leaves in neighbouring map tiles still
+  merge (`server/frontend/src/components/pin-info/mapPinHover.ts`).
 - **EarthGPT imagery bridge and priis.db import.** Before this, three things failed.
   The GIBS provider never loaded (wrong class name) and fell back to OSM without a word.
   The importer could not read ranked targets, which carry `centroid_lat`/`centroid_lon`
