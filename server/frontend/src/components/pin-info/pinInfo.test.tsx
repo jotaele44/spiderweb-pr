@@ -8,6 +8,7 @@ import {
   buildPinRecord,
   choosePanelSide,
   describeValue,
+  featuresAt,
   featuresToItems,
   humanizeKey,
   isSafeUrl,
@@ -158,7 +159,7 @@ function fakeMap(features: PinFeature[]) {
 }
 
 describe("map pin helpers", () => {
-  const pin = (id: number, x: number, props: Record<string, unknown> = {}): PinFeature => ({
+  const pin = (id: number | undefined, x: number, props: Record<string, unknown> = {}): PinFeature => ({
     id,
     layer: { id: "pins" },
     geometry: { type: "Point", coordinates: [x, 10] },
@@ -170,6 +171,19 @@ describe("map pin helpers", () => {
     expect(renderedPinPoints(map, ["pins", "clusters", "missing"])).toEqual([
       { x: 100, y: 100, weight: 1 },
       { x: 800, y: 100, weight: 12 },
+    ]);
+  });
+
+  it("keeps features without ids that share a point apart, and collapses tile copies", () => {
+    // GeoJSON sources without feature ids: several records can sit on one place.
+    const a = pin(undefined, 10, { site_id: "A", tier: "T1" });
+    const b = pin(undefined, 10, { site_id: "B", tier: "T1" });
+    const aCopy = pin(undefined, 10, { tier: "T1", site_id: "A" }); // the same feature from another tile
+    const { map } = fakeMap([a, b, aCopy]);
+    expect(featuresAt(map, { x: 1, y: 1 }, ["pins"]).map((f): unknown => f.properties?.site_id)).toEqual(["A", "B"]);
+    expect(renderedPinPoints(map, ["pins"])).toEqual([
+      { x: 100, y: 100, weight: 1 },
+      { x: 100, y: 100, weight: 1 },
     ]);
   });
 
