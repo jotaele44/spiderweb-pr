@@ -1,0 +1,11 @@
+{
+  "headers": {
+    "Content-Type": "text/html;charset=ISO-8859-1",
+    "Date": "Mon, 21 Dec 2026 09:27:21 GMT"
+  },
+  "request_url": "https://pubs.usgs.gov/of/2013/1125/downloads/",
+  "response_sha256": "0eaaca130581cb6324ce53a31709a661edf181a8505e71285d8ee31138277fbf",
+  "response_size": 2586,
+  "retrieved_utc": "2026-12-21T09:27:21.847138+00:00",
+  "status": 200
+}

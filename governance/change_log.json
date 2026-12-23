@@ -282,6 +282,56 @@
         "governance/change_log.json",
         "evidence/access_points/real_survey/2026-12-16-h1-provenance/"
       ]
+    },
+    {
+      "date": "2026-12-20",
+      "summary": "Checked the sounding density behind GMRT's grids at the 6.50 m and 4.78 m W00247 basins under the owner's grant of 2026-12-20: four metadata requests (H09595 and OFR 2013-1125 landing pages; GMRT cruise attribution over the two basins' bounding boxes) and one file from data.ngdc.noaa.gov (H09595 point soundings, held outside the repository, manifest committed). The reading was committed before the fetches. H09595 (1976) sampled both basins (70 and 64 soundings in their boxes, about 126 m apart) and agrees with W00247 there (median -0.01 and -0.15 m below spill); GMRT credits no swath cruise in either box. Under the reading the 2026-12-09 GMRT comparison is withdrawn for both, so it is now withdrawn for all three basins; H3 is not supported for the two larger ones. H09595's stated datum (Puerto Rico Datum) could not be transformed without a grid outside the grant; an empirical registration places it within about 100 m of W00247 and gives the same classes, recorded as a departure. The USGS PRBathSource zip was not fetched because its landing page does not name it. No code, registry record or hub export changed.",
+      "files": [
+        "docs/ACCESS_POINT_REGISTRIES.md",
+        "CHANGELOG.md",
+        "governance/change_log.json",
+        "evidence/access_points/real_survey/2026-12-20-sounding-density/"
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "summary": "Closed the two open items of the sounding-density check at the owner's request, relayed via the session handoff queue; the reading was committed before anything was computed or fetched. From the H09595 file already held: the 2.78 m depression is sampled (4 soundings in its box) and agrees with W00247 on 3 soundings; in the 1976 soundings the 6.50 m depression is CLOSED (all eight rim sectors 2.9 m or more shallower than its floor, at both positions), the 4.78 m depression's closure is NOT DECIDABLE (position), and the 2.78 m depression's closure is NOT DECIDABLE at 126 m spacing. One request for the OFR 2013-1125 downloads/ listing, then the file it names (ofr2013-1125_PRBathSource.zip, held outside the repository, manifest committed): no USGS source polygon covers any of the three points; the nearest is RB0604's interpolated 150 m surface, 294 to 1,561 m away. No code, registry record or hub export changed.",
+      "files": [
+        "docs/ACCESS_POINT_REGISTRIES.md",
+        "CHANGELOG.md",
+        "governance/change_log.json",
+        "evidence/access_points/real_survey/2026-12-21-closure-and-source/"
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "summary": "Opened a new vector at the owner's request relayed via the session handoff queue: closure and replication of the three W00247 depressions; the reading was committed before any fetch. Fetched only URLs named on the H09595 landing page plus one PROJ grid: H09595_h93.htm (committed), the H09595 descriptive report and us_noaa_prvi.tif (held outside the repository, manifests committed); the ISO XML record redirected to another host and was not followed. The H93 header states the digital positions are on NAD 83 (originally Early Puerto Rico Island Datums), so no conversion applies; an unconverted file is ruled out by a 9.1 m depth mismatch at the grid shift (+38 m E, -219 m N); the empirical -56 m shift is not a datum effect (INDETERMINATE under the reading). Positioning was Hi-Fix range-range with Del Norte, no stated accuracy, so robustness used the 32 m default: 6.50 m CLOSED and robust; 4.78 m and 2.78 m NOT DECIDABLE (position). The 69.7 m sounding in the 2.78 m basin is position-consistent with the steep southern rim; without it that basin's closure is not decidable anywhere. Held catalogs list five multibeam cruises whose footprints cover the deepest points (NF2202, NF-13-02, NF-14-01T, EX1502L3, RB0604), none with a stated resolution; none was fetched. No code, registry record or hub export changed.",
+      "files": [
+        "docs/ACCESS_POINT_REGISTRIES.md",
+        "CHANGELOG.md",
+        "governance/change_log.json",
+        "evidence/access_points/real_survey/2026-12-21-positions-and-replication/"
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "summary": "Replication metadata at the owner's request relayed via the session handoff queue, reading committed before any fetch and amended once before the per-depression queries (NCEI's file query ignores the survey name but applies the geometry filter, and the cruise pages name no data directory). Nine requests to www.ngdc.noaa.gov (three per cruise): the NF2202, NF-13-02 and NF-14-01T multibeam pages, one file query over the three depressions, one file query per depression box; no sounding or grid file downloaded. NF-13-02 is SAME_ACQUISITION with W00247 (W00247's page links it, same ship R352, dates inside NF-13-02's, 95 kHz and 400 kHz backscatter) and is removed from the options. Independent smallest file sets, not downloaded: 6.50 m NF-14-01T 001_0657.HSX.mb201.gz (69,585,066 B); 4.78 m eight NF2202 EM2040 files (1,353,908,412 B); 2.78 m NF2202 EM2040 0005_20220416_070038 (86,525,737 B). Crossings are box-level (NCEI exposes no file geometry); expected spacing at 75 m is nominal (0.6 to 5.0 m across-track). No code, registry record or hub export changed.",
+      "files": [
+        "docs/ACCESS_POINT_REGISTRIES.md",
+        "CHANGELOG.md",
+        "governance/change_log.json",
+        "evidence/access_points/real_survey/2026-12-21-replication-metadata/"
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "summary": "Replication stage 1 at the owner's request relayed via the session handoff queue; the reading (verdict rules REPLICATED / NOT REPLICATED / NOT COVERED / PARTLY COVERED, binning into W00247's 64 m cells, the 2026-12-21 closure rule, six robustness runs, confidence consequences) was committed before any download. Downloaded exactly two files from data.ngdc.noaa.gov, each with the catalog size as the byte ceiling: NF2202 0005_20220416_070038_NancyFoster.all.mb58.gz (86,525,737 B) and NF-14-01T 001_0657.HSX.mb201.gz (69,585,066 B); held outside the repository, manifests committed. NF2202 0005 (EM2040, 1,856,289 valid soundings): 6.50 m NOT COVERED; 4.78 m PARTLY COVERED in all six runs (125 of 186 footprint cells, deepest point covered, N and SW rim sectors empty, floor 77.84 m equal to W00247's); 2.78 m NOT DECIDED (position) (fully covered; verdict swings on one NE rim cell). NF-14-01T HSX: NOT DECIDED (decode), the header states no projection and the beam-angle arrays are undefined. Confidence unchanged (about 88%, 70%, 60%). The seven remaining NF2202 EM2040 files for 4.78 m are named with sizes (1,267,382,675 B) and not downloaded. No code, registry record or hub export changed.",
+      "files": [
+        "docs/ACCESS_POINT_REGISTRIES.md",
+        "CHANGELOG.md",
+        "governance/change_log.json",
+        "evidence/access_points/real_survey/2026-12-21-replication-stage1/"
+      ]
     }
   ]
 }

@@ -1,0 +1,67 @@
+{
+  "what": "Declared reading for a new vector: closure and replication of the three W00247 depressions (6.50 m, 4.78 m, 2.78 m). Committed before any fetch and before any computation of these tests. The 2026-12-15 rule and the 2026-12-16, 2026-12-20 and 2026-12-21 readings are unchanged; the 2026-12-21 closure rule (C_closure) is reused exactly.",
+  "requested_by": "the repository owner, relayed via the session handoff queue 2026-12-21 (approved there)",
+  "inputs_held": {
+    "h09595": "the H09595 point-sounding file fetched 2026-12-20 (SHA-256 8739295ca2c842fcc1aa78100a9f1c27e438aaa429455ae6e87daa78fa60dcfc, held outside the repository), decoded as in 2026-12-20-sounding-density/sounding_density.py.txt",
+    "h09595_landing": "2026-12-20-sounding-density/h09595_landing.bin, which names the URLs fetched below",
+    "basins": "2026-11-18-offshore/seabed_report.json detections 0..2",
+    "w00247_grid": "2026-11-18-offshore/subsets/base_grid.tif (64 m, EPSG:26920)",
+    "footprint_and_closure_rule": "exactly as 2026-12-21-closure-and-source/declared_reading.json, tests.C_closure (4-connected footprint below spill; H_floor = median of the 3 deepest floor soundings; rim soundings outside the footprint, <= 192 m from it, where W00247 >= spill; 8 sectors of 45 degrees; CLOSED >= 1.0 m shallower; OPEN within 0.5 m or deeper; verdict order OPEN, CLOSED, NOT_DECIDABLE_AT_SPACING, UNCLEAR)"
+  },
+  "fetches_authorised": {
+    "F1": "data.ngdc.noaa.gov: https://data.ngdc.noaa.gov/platforms/ocean/nos/coast/H08001-H10000/H09595/GEODAS/H09595_h93.htm, 1 file, at most 1,000,000 bytes",
+    "F2": "www.ngdc.noaa.gov: https://www.ngdc.noaa.gov/metadata/published/NOAA/NESDIS/NGDC/MGG/NOS/H08001-H10000/iso/xml/H09595.xml, 1 metadata request",
+    "F3": "data.ngdc.noaa.gov: https://data.ngdc.noaa.gov/platforms/ocean/nos/coast/H08001-H10000/H09595/DR/H09595.pdf, 1 file, at most 30,000,000 bytes, fetched only if, after reading F1 and F2, either the horizontal datum of the digital positions or the positioning method is still unstated",
+    "F4": "cdn.proj.org: https://cdn.proj.org/us_noaa_prvi.tif (the grid PROJ names for EPSG operation 'Puerto Rico to NAD83 (1)'), 1 file, at most 5,000,000 bytes",
+    "rules": "F1-F3 are the URLs named on the frozen H09595 landing page; nothing is guessed. A file over its ceiling, or a URL that fails, stops that item and is reported. Generic user agent. F1 and F2 are committed as frozen responses if scripts/check_data_policy.py passes with them; F3 and F4 are held outside the repository with manifests committed (the PDF precedent). PROJ network access stays off; the grid is used from a local directory.",
+    "not_fetched": [
+      "RB0604 data",
+      "EX1502L3 track or data",
+      "any survey listed in item 3",
+      "the H09595 smooth sheet",
+      "the GEODAS hyd93 format page",
+      "any other PROJ grid"
+    ]
+  },
+  "item1_positions": {
+    "P1_frame": {
+      "rule": "The horizontal datum of the digital H09595 positions is taken from F1/F2 (and F3 if fetched), quoting the text. (a) If they state the digital positions are on NAD 83 (including 'converted to NAD 83'), the positions are read as EPSG:4269 and projected to EPSG:26920 with no datum change. (b) If they state the digital positions are on Puerto Rico Datum (1940) with no conversion, they are read as EPSG:4139 and converted with EPSG operation 'Puerto Rico to NAD83 (1)' using us_noaa_prvi.tif, then projected to EPSG:26920. (c) Any other stated datum is converted only if PROJ can do so offline or with us_noaa_prvi.tif; otherwise the item stops and is reported. (d) If the documents state only the survey's field datum and not that of the digital positions, both frames (a) and (b) are run; the frame whose 2026-12-20 registration misfit (median |H09595 depth - W00247 depth| outside both basins) is lower by >= 0.5 m is taken; if neither is, a verdict is stated only where both frames agree.",
+      "name": "the frame chosen here is 'converted' and is the primary frame; the 2026-12-21 frames 'as_given' (EPSG:4326 -> EPSG:26920) and 'best_registration' (as_given + dx -56 m, dy +8 m) are re-run for comparison only"
+    },
+    "P2_positioning": {
+      "rule": "Report the stated positioning method and any stated horizontal accuracy, quoting the text. r = the stated accuracy in metres (the largest value if several; a tolerance stated as mm at survey scale is converted with the survey scale stated in the same documents). If none is stated, r = 32 m (half a W00247 cell), labelled as a default."
+    },
+    "P3_closure": {
+      "rule": "C_closure for all three depressions at the converted positions; this is the stated verdict. Robustness: C_closure is also run at every shift on a 16 m grid within radius r of the converted positions. ROBUST if every shift gives the stated class; POSITION-SENSITIVE otherwise, reported with the share of each class.",
+      "decides_4.78_m": "the 4.78 m closure is decided if its converted-frame verdict is ROBUST; if POSITION-SENSITIVE it stays NOT_DECIDABLE (position), stated with the class shares"
+    },
+    "P4_empirical_vs_conversion": {
+      "rule": "c = the displacement of the converted positions from the as_given positions at the three deepest points, in EPSG:26920 metres (dx, dy; mean of the three, with the spread). e = (-56, +8). AGREES if |e - c| <= 32 m; DISAGREES if |e - c| > 64 m; INDETERMINATE otherwise. Also reported: the 2026-12-20 registration misfit at c and at e; and, as an independent check of the grid, the displacement given by the grid-free 'Puerto Rico to WGS 84 (3)' operation (stated accuracy 6 m). In frame (a) the Puerto Rico -> NAD83 grid displacement at the points is also reported, to show what an unconverted position would have looked like."
+    }
+  },
+  "item2_2.78_m_from_held_data": {
+    "rule": "For every H09595 sounding inside the 2.78 m footprint at the converted positions and as given, report lon/lat, EPSG:26920 x/y, distance from deepest_xy, distance inside the footprint edge, and W00247 at its cell. For the 69.7 m sounding: the W00247 depth range over cells whose centres lie within r + 32 m of it; POSITION_CONSISTENT if 69.7 m lies within that range widened by 1.0 m (the E2 tolerance), else DISAGREES_WITH_W00247 (not explained by position; a bad sounding, a feature W00247 lacks, or a change). E2 and C_closure for the 2.78 m depression are recomputed without it.",
+    "cannot_decide": "Stated plainly: the 1976 soundings cannot decide the 2.78 m depression if C_closure is NOT_DECIDABLE_AT_SPACING at the converted positions and at every shift within r, with and without the 69.7 m sounding."
+  },
+  "item3_replication_from_held_catalogs": {
+    "catalogs": [
+      "source_discovery/2026-11-16/raw/guayama_punta_tuna_discovery_v0_1/: NCEI_MULTIBEAM_CATALOG_00, NCEI_SOUNDING_CATALOG_00, NOS_BAG_INVENTORY_00, USIEI_BATHYMETRIC_LIDAR_00, USIEI_OTHER_BATHYMETRIC_00, USIEI_TOPOBATHY_LIDAR_00",
+      "real_survey/2026-11-20-offshore-replication/catalogue/ncei_multibeam_footprints.bin",
+      "real_survey/2026-11-17/catalogue/ (USGS topobathy product and ScienceBase items)",
+      "real_survey/2026-11-23-nccos-metadata/ (NCEI geoportal records 0128255, 0131855)",
+      "real_survey/2026-12-09-gmrt, 2026-12-15-gmrt-offset, 2026-12-16-h1-provenance, 2026-12-20-sounding-density: GMRT attribution responses",
+      "PRBathSource (USGS OFR 2013-1125 source polygons, held outside the repository; manifest in 2026-12-21-closure-and-source/)"
+    ],
+    "selection": "Every survey, cruise or dataset other than W00247 and H09595 whose geometry as the catalog gives it (polygon, bbox, track, or GMRT attribution box) intersects a depression's bbox_xy (converted to lon/lat by its enclosing box). Reported per depression with catalog, identifier, geometry kind, year, type and resolution as the catalog states them ('not stated' otherwise). The H01514 Gulf of Mexico polygon artefact is recorded and excluded.",
+    "capability": {
+      "CAN_TEST": "type measures depth at about 80 m (multibeam, single-beam echo sounder, or a hydrographic sounding survey), it is not a compilation, its stated resolution (grid cell or sounding/line spacing) is <= a quarter of the depression's equivalent diameter (230 m for 6.50 m and 4.78 m; 62.5 m for 2.78 m), and its polygon or track covers the deepest point. Such a survey could confirm the depression (a closed low of similar depth) or refute it (none at its resolution).",
+      "POSSIBLE": "intersects by bbox or attribution box only, or resolution not stated",
+      "CANNOT": "too coarse, a compilation of other sources, lidar without stated coverage to 80 m, or not bathymetry"
+    },
+    "no_fetch": "nothing listed here is fetched"
+  },
+  "consequences": {
+    "confidence": "CLOSED and ROBUST raises the confidence that a depression is a real closed basin; OPEN and ROBUST lowers it and is a disagreement with W00247; POSITION-SENSITIVE or NOT_DECIDABLE leaves it where the 2026-12-21 check put it (6.50 m ~85%, 4.78 m ~70%, 2.78 m ~60%).",
+    "registry": "no registry record, status or detection changes; nothing is promoted"
+  }
+}

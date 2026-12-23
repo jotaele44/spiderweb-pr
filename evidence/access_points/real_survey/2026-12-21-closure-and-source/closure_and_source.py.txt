@@ -1,0 +1,158 @@
+"""Closure and USGS-source tests, per declared_reading.json (committed before computing).
+
+Usage: python3 closure_and_source.py <repo_root> <H09595.a93.gz> <PRBathSource.shp> <PRBathSource.zip> <out.json>
+Needs numpy, scipy, rasterio, shapely, pyshp. The H09595 file and the zip are held
+outside the repository; their manifests are committed.
+"""
+import gzip, hashlib, json, re, sys
+from pathlib import Path
+import numpy as np, rasterio, shapefile
+from rasterio.warp import transform
+from scipy import ndimage
+from shapely.geometry import Point, shape
+
+R, A93, SHP, ZIP, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]), Path(sys.argv[5])
+EV = R / "evidence/access_points/real_survey/2026-12-21-closure-and-source"
+PREV = R / "evidence/access_points/real_survey/2026-12-20-sounding-density"
+sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+integrity = {
+    "H09595.a93.gz": sha(A93) == json.loads((PREV / "H09595.a93.gz.manifest.json").read_text())["response_sha256"],
+    "ofr2013-1125_PRBathSource.zip": sha(ZIP) == json.loads((EV / "ofr2013-1125_PRBathSource.zip.manifest.json").read_text())["response_sha256"],
+    "ofr2013_1125_downloads_listing": sha(EV / "ofr2013_1125_downloads_listing.bin") == json.loads((EV / "ofr2013_1125_downloads_listing.manifest.json").read_text())["response_sha256"],
+}
+assert all(integrity.values()), integrity
+
+# H09595, decoded as in 2026-12-20 sounding_density.py.txt
+rows = [l.decode().split() for l in gzip.open(A93)]
+assert all(len(r) == 4 and r[0] == "H09595" and r[3].endswith("0711") for r in rows)
+lat = np.array([int(r[1]) / 1e6 for r in rows]); lon = np.array([int(r[2]) / 1e6 for r in rows])
+dep = np.array([int(r[3][:-4]) / 10 for r in rows])
+X0, Y0 = (np.array(v) for v in transform("EPSG:4326", "EPSG:26920", list(lon), list(lat)))
+best = json.loads((PREV / "sounding_density_result.json").read_text())["position_frame"]["empirical_registration"]["best_shift_m"]
+SHIFTS = {"as_given": (0, 0), "best_registration": (best["dx"], best["dy"])}
+
+with rasterio.open(R / "evidence/access_points/real_survey/2026-11-18-offshore/subsets/base_grid.tif") as s:
+    z = s.read(1).astype(float); z[z == s.nodata] = np.nan; T = s.transform; H, W = z.shape
+def cell(xx, yy):
+    c, r = ~T * (xx, yy); return np.floor(r).astype(int), np.floor(c).astype(int)
+def w_elev(xx, yy):
+    r, c = cell(xx, yy); ok = (r >= 0) & (r < H) & (c >= 0) & (c < W)
+    out = np.full(np.shape(xx), np.nan); out[ok] = z[r[ok], c[ok]]; return out
+
+det = json.loads((R / "evidence/access_points/real_survey/2026-11-18-offshore/seabed_report.json").read_text())["products"][0]["result"]["detections"]
+NAMES = ["6.50_m", "4.78_m", "2.78_m"]
+assert [round(d["max_depth_m"], 2) for d in det] == [6.5, 4.78, 2.78]
+
+FOOT, DIST = {}, {}
+lab4 = ndimage.generate_binary_structure(2, 1)
+for name, d in zip(NAMES, det):
+    lab, _ = ndimage.label(np.nan_to_num(z, nan=1e9) < d["spill_elevation_m"], structure=lab4)
+    r, c = cell(np.array([d["deepest_xy"][0]]), np.array([d["deepest_xy"][1]]))
+    fp = lab == lab[r[0], c[0]]; FOOT[name] = fp
+    # distance (m) from each cell centre outside the footprint to the nearest footprint cell edge
+    DIST[name] = np.maximum(ndimage.distance_transform_edt(~fp) * 64.0 - 32.0, 0.0)
+
+def e1_e2(xx, yy, d):
+    x0, y0, x1, y1 = d["bbox_xy"]
+    inb = (xx >= x0) & (xx <= x1) & (yy >= y0) & (yy <= y1)
+    nearest = float(np.min(np.hypot(xx - d["deepest_xy"][0], yy - d["deepest_xy"][1])))
+    e1 = "SAMPLED" if inb.sum() >= 3 and nearest <= 62.5 else ("UNSAMPLED" if inb.sum() == 0 else "SPARSE")
+    we = w_elev(xx, yy); sel = inb & ~np.isnan(we) & (we < d["spill_elevation_m"])
+    med = float(np.median(dep[sel] + we[sel])) if sel.sum() else None  # H09595 depth - W00247 depth
+    e2 = None if e1 != "SAMPLED" else ("UNDECIDED" if med is None else "AGREES" if abs(med) <= 1.0 else "SHALLOWER" if med <= -3.0 else "UNCLEAR")
+    o = np.argsort(np.hypot(xx - d["deepest_xy"][0], yy - d["deepest_xy"][1]))[:3]
+    return {"E1": e1, "soundings_in_bbox": int(inb.sum()), "nearest_sounding_m": round(nearest, 1), "E2": e2,
+            "E2_median_h09595_minus_w00247_m": None if med is None else round(med, 2), "E2_soundings_below_spill": int(sel.sum()),
+            "three_nearest_to_deepest_point": [{"distance_m": round(float(np.hypot(xx[i] - d["deepest_xy"][0], yy[i] - d["deepest_xy"][1])), 1),
+                                                "h09595_depth_m": float(dep[i])} for i in o]}
+
+def closure(xx, yy, name, d):
+    r, c = cell(xx, yy); ok = (r >= 0) & (r < H) & (c >= 0) & (c < W)
+    inside = np.zeros(len(xx), bool); inside[ok] = FOOT[name][r[ok], c[ok]]
+    dist = np.full(len(xx), np.inf); dist[ok] = DIST[name][r[ok], c[ok]]
+    we = w_elev(xx, yy)
+    floor = np.sort(dep[inside])[::-1]
+    out = {"footprint_cells": int(FOOT[name].sum()), "floor_soundings": int(inside.sum()),
+           "floor_depths_deepest_first": [float(v) for v in floor[:6]]}
+    if inside.sum() < 3:
+        out.update(verdict="NOT_DECIDABLE_AT_SPACING", reason="fewer than 3 H09595 soundings inside the footprint"); return out
+    hf = float(np.median(floor[:3])); out["H_floor_m"] = hf
+    rim = ~inside & (dist > 0) & (dist <= 192) & ~np.isnan(we) & (we >= d["spill_elevation_m"])
+    az = (np.degrees(np.arctan2(xx - d["deepest_xy"][0], yy - d["deepest_xy"][1])) + 22.5) % 360
+    sec = (az // 45).astype(int)
+    labels = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]; per = {}
+    for k, lbl in enumerate(labels):
+        m = rim & (sec == k); depths = dep[m]
+        if not m.any(): st = "EMPTY"
+        elif (depths >= hf - 0.5).any(): st = "OPEN"
+        elif (depths <= hf - 1.0).all(): st = "CLOSED"
+        else: st = "UNCLEAR"
+        per[lbl] = {"state": st, "rim_soundings": int(m.sum()),
+                    "rim_depths_m": sorted(float(v) for v in depths)[-5:]}
+    states = [v["state"] for v in per.values()]
+    if "OPEN" in states: v = "OPEN"
+    elif all(s == "CLOSED" for s in states): v = "CLOSED"
+    elif "EMPTY" in states: v = "NOT_DECIDABLE_AT_SPACING"
+    else: v = "UNCLEAR"
+    out.update(sectors=per, verdict=v); return out
+
+runs = {}
+for tag, (dx, dy) in SHIFTS.items():
+    xx, yy = X0 + dx, Y0 + dy
+    runs[tag] = {"E1_E2_2.78_m": e1_e2(xx, yy, det[2]),
+                 "C_closure": {n: closure(xx, yy, n, d) for n, d in zip(NAMES, det)}}
+
+def agreed(get):
+    a, b = (get(runs[t]) for t in SHIFTS)
+    return a if a == b else "NOT_DECIDABLE (position)"
+verdicts = {
+    "E1_2.78_m": agreed(lambda r: r["E1_E2_2.78_m"]["E1"]),
+    "E2_2.78_m": agreed(lambda r: r["E1_E2_2.78_m"]["E2"]),
+    "C_closure": {n: agreed(lambda r, n=n: r["C_closure"][n]["verdict"]) for n in NAMES},
+}
+
+# D3: PRBathSource at the three deepest points (.prj: geographic WGS 84)
+prj = SHP.with_suffix(".prj").read_text()
+assert "GCS_WGS_1984" in prj and "PROJCS" not in prj, prj
+sf = shapefile.Reader(str(SHP))
+fields = [f[0] for f in sf.fields[1:]]
+POINTS = {"6.50_m": (-65.930673, 17.803312), "4.78_m": (-65.924774, 17.811491), "2.78_m": (-65.932078, 17.815426)}
+from shapely.geometry import box
+d3 = {n: [] for n in POINTS}
+nearest = {}
+polys = [(shape(sr.shape.__geo_interface__), dict(zip(fields, [str(v) for v in sr.record]))) for sr in sf.iterShapeRecords()]
+for g, rec in polys:
+    for n, (lo, la) in POINTS.items():
+        if g.covers(Point(lo, la)):
+            d3[n].append(rec)
+# reported as found, not scored: how far each point is from the nearest source polygon (metres,
+# via EPSG:26920), and whether the 2026-12-16 +/-0.003 degree attribution box reaches into it
+from pyproj import Transformer
+from shapely.ops import transform as shp_transform
+to_m = Transformer.from_crs("EPSG:4326", "EPSG:26920", always_xy=True).transform
+polys_m = [(shp_transform(to_m, g), rec, g) for g, rec in polys]
+for n, (lo, la) in POINTS.items():
+    pm = shp_transform(to_m, Point(lo, la))
+    # full-geometry distance, holes included
+    gm, rec, g = min(polys_m, key=lambda t: t[0].distance(pm))
+    nearest[n] = {"nearest_polygon": rec, "distance_m": round(gm.distance(pm)),
+                  "attribution_box_0.003_deg_intersects_it": bool(g.intersects(box(lo - 0.003, la - 0.003, lo + 0.003, la + 0.003)))}
+listing = (EV / "ofr2013_1125_downloads_listing.bin").read_bytes().decode("utf-8", "replace")
+
+result = {
+    "integrity_sha256_match": integrity,
+    "positions": {"shifts_m": {k: {"dx": v[0], "dy": v[1]} for k, v in SHIFTS.items()}},
+    "runs": runs,
+    "verdicts": verdicts,
+    "D3_usgs_source": {
+        "listing_names": sorted(set(re.findall(r'href="(ofr2013-1125_[^"]+)"', listing))),
+        "name_note": "The OFR PDF's data catalog writes 'ofr2013-1125_prbathSource.zip'; the server lists 'ofr2013-1125_PRBathSource.zip'. The listed name was used; no URL was guessed.",
+        "prj": prj.strip(), "fields": fields, "features": len(sf),
+        "polygons_covering_deepest_points": d3,
+        "nearest_source_polygon": nearest,
+        "all_sources": sorted({(rec.get("SurveyName", ""), rec.get("Source", "")) for _, rec in polys}),
+    },
+}
+OUT.write_text(json.dumps(result, indent=1) + "\n")
+print(json.dumps({"integrity": integrity, "verdicts": verdicts, "D3": d3}, indent=1))

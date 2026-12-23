@@ -1,0 +1,212 @@
+{
+ "integrity_sha256_match": {
+  "h09595_landing": true,
+  "ofr2013_1125_landing": true,
+  "attribution_cruises_basin_6p5": true,
+  "attribution_cruises_basin_4p8": true,
+  "H09595.a93.gz": true
+ },
+ "h09595": {
+  "records": 4572,
+  "depth_range_m": [
+   10.4,
+   5060.8
+  ],
+  "landing_page": {
+   "states_depths_in_meters": true,
+   "reference_system_row": "Mean Low Water Puerto Rico Datum 100000 Survey Tide Stations",
+   "says_check_metadata_for_datums": true
+  },
+  "median_nearest_neighbour_spacing_within_4_km_of_basins_m": 126.4,
+  "soundings_within_4_km": 719
+ },
+ "position_frame": {
+  "stated": "The landing page gives the survey's horizontal datum as Puerto Rico Datum and asks users to confirm datums in the survey metadata (not fetched). The A93 file states none.",
+  "transformation": "PROJ's Puerto Rico -> NAD83 transformations need the us_noaa_prvi.tif grid from cdn.proj.org, outside the grant; none was applied.",
+  "handling": "Decided after reading the landing page, so recorded as a departure: the declared reading covered a missing datum, not a stated one that cannot be transformed here. D1 and D2 are computed with the positions as given and at the best empirical registration; the consequence is applied only if both give the same classes, otherwise the comparison stays suspended.",
+  "empirical_registration": {
+   "method": "median |H09595 depth - W00247 64 m depth| over soundings more than 200 m outside both basins' bboxes, for shifts on a 32 m grid within +/-600 m",
+   "zero_shift": {
+    "median_abs_m": 1.9630287170410128,
+    "median_signed_m": -0.5278335571289077,
+    "n": 704
+   },
+   "best_shift_m": {
+    "dx": -56,
+    "dy": 8,
+    "median_abs_m": 1.8238624572753963,
+    "median_signed_m": -0.27328681945801137,
+    "n": 704
+   },
+   "best_median_abs_m_by_shift_ring_m": {
+    "0": 1.82,
+    "100": 2.46,
+    "200": 3.87,
+    "300": 5.63,
+    "400": 6.42,
+    "500": 8.04,
+    "600": 9.63,
+    "700": 12.97,
+    "800": 19.23
+   }
+  },
+  "units_check": "Outside the basins, H09595 depths decoded as tenths of a metre agree with W00247 to a median of about 0.5 m, which confirms metres at that scale."
+ },
+ "D1_D2_at_zero_shift": {
+  "6.50_m": {
+   "D1": "SAMPLED",
+   "soundings_in_bbox": 70,
+   "nearest_sounding_m": 87.0,
+   "D2": "AGREES",
+   "D2_median_h09595_minus_w00247_m": -0.01,
+   "D2_soundings_below_spill": 43,
+   "supplementary_D2_median_on_cells_le_80_m_deep": -0.01,
+   "supplementary_soundings_le_80_m_deep": 43,
+   "three_nearest_to_deepest_point": [
+    {
+     "distance_m": 87.0,
+     "h09595_depth_m": 76.6
+    },
+    {
+     "distance_m": 100.7,
+     "h09595_depth_m": 77.0
+    },
+    {
+     "distance_m": 147.6,
+     "h09595_depth_m": 77.4
+    }
+   ],
+   "w00247_floor_depth_m": 78.295
+  },
+  "4.78_m": {
+   "D1": "SAMPLED",
+   "soundings_in_bbox": 64,
+   "nearest_sounding_m": 97.5,
+   "D2": "AGREES",
+   "D2_median_h09595_minus_w00247_m": -0.15,
+   "D2_soundings_below_spill": 37,
+   "supplementary_D2_median_on_cells_le_80_m_deep": -0.03,
+   "supplementary_soundings_le_80_m_deep": 33,
+   "three_nearest_to_deepest_point": [
+    {
+     "distance_m": 97.5,
+     "h09595_depth_m": 77.7
+    },
+    {
+     "distance_m": 102.2,
+     "h09595_depth_m": 77.0
+    },
+    {
+     "distance_m": 135.2,
+     "h09595_depth_m": 77.0
+    }
+   ],
+   "w00247_floor_depth_m": 78.512
+  }
+ },
+ "D1_D2_at_best_registration": {
+  "6.50_m": {
+   "D1": "SAMPLED",
+   "soundings_in_bbox": 68,
+   "nearest_sounding_m": 30.4,
+   "D2": "AGREES",
+   "D2_median_h09595_minus_w00247_m": -0.01,
+   "D2_soundings_below_spill": 45,
+   "supplementary_D2_median_on_cells_le_80_m_deep": -0.01,
+   "supplementary_soundings_le_80_m_deep": 45,
+   "three_nearest_to_deepest_point": [
+    {
+     "distance_m": 30.4,
+     "h09595_depth_m": 76.6
+    },
+    {
+     "distance_m": 130.8,
+     "h09595_depth_m": 77.4
+    },
+    {
+     "distance_m": 137.9,
+     "h09595_depth_m": 68.6
+    }
+   ],
+   "w00247_floor_depth_m": 78.295
+  },
+  "4.78_m": {
+   "D1": "SAMPLED",
+   "soundings_in_bbox": 64,
+   "nearest_sounding_m": 65.0,
+   "D2": "AGREES",
+   "D2_median_h09595_minus_w00247_m": 0.07,
+   "D2_soundings_below_spill": 38,
+   "supplementary_D2_median_on_cells_le_80_m_deep": 0.29,
+   "supplementary_soundings_le_80_m_deep": 35,
+   "three_nearest_to_deepest_point": [
+    {
+     "distance_m": 65.0,
+     "h09595_depth_m": 77.0
+    },
+    {
+     "distance_m": 72.7,
+     "h09595_depth_m": 77.7
+    },
+    {
+     "distance_m": 124.4,
+     "h09595_depth_m": 76.4
+    }
+   ],
+   "w00247_floor_depth_m": 78.512
+  }
+ },
+ "classification_same_at_zero_and_best": true,
+ "D3_usgs_source": {
+  "status": "NOT RUN",
+  "why": "The OFR landing page links only 'downloads/' and 'downloads/ofr2013-1125_readme.txt'; it does not name ofr2013-1125_prbathSource.zip. Under the declared reading the item stops; no URL was guessed and the zip was not fetched.",
+  "links_on_page": [
+   "#content",
+   "/cdn-cgi/l/email-protection#3f485d5e4d51575e4d5b4b7f4a4c584c11585049",
+   "/style/common.css",
+   "/style/custom_pub2.0.css",
+   "attachments/ofr2013-1125_plate.pdf",
+   "downloads/",
+   "downloads/ofr2013-1125_readme.txt",
+   "http://get.adobe.com/reader/",
+   "http://pubs.usgs.gov/",
+   "http://pubs.usgs.gov/potential_problems.html",
+   "http://usa.gov/",
+   "http://woodshole.er.usgs.gov/",
+   "http://www.doi.gov/",
+   "http://www.microsoft.com/en-us/download/details.aspx?id=10",
+   "http://www.takepride.gov/",
+   "http://www.usgs.gov/",
+   "http://www.usgs.gov/foia/",
+   "http://www.usgs.gov/laws/accessibility.html",
+   "http://www.usgs.gov/laws/policies_notices.html",
+   "http://www.usgs.gov/laws/privacy.html",
+   "https://answers.usgs.gov/",
+   "https://pubs.usgs.gov/contact",
+   "https://www.usgs.gov/",
+   "https://www.usgs.gov/search/",
+   "pdf/ofr2013-1125.pdf"
+  ]
+ },
+ "D4_gmrt_cruises_over_basin_bboxes": {
+  "6.50_m": {
+   "gmrt_data_sets_block_present": false,
+   "credited": [],
+   "RB0604": false,
+   "EX1502L3": false
+  },
+  "4.78_m": {
+   "gmrt_data_sets_block_present": false,
+   "credited": [],
+   "RB0604": false,
+   "EX1502L3": false
+  },
+  "reading": "The 2026-12-09 box response carries a <gmrt_data_sets> block when cruises are credited; neither basin bbox response has one, so GMRT credits no swath cruise anywhere in either larger basin."
+ },
+ "h01514_excluded": "H01514's catalog polygon reaches about -89 degrees longitude; its containment of the points is a geometry artefact.",
+ "consequence_for_2026_12_09_comparison": {
+  "6.50_m": "withdrawn",
+  "4.78_m": "withdrawn",
+  "2.78_m": "withdrawn (2026-12-16; unchanged)"
+ }
+}

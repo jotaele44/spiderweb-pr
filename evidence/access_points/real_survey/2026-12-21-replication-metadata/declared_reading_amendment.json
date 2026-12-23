@@ -1,0 +1,10 @@
+{
+  "what": "Amendment to declared_reading.json, committed after R1 and R2 and before any further fetch.",
+  "observed": [
+    "R2 returned the same 67 files (25,054 bytes, identical SHA-256) for all three cruises: the 'survey' parameter is ignored, the geometry filter is applied (only NF2202, NF-13-02 and NF-14-01T files come back). Files carry name, size and times but no geometry.",
+    "R1 lists every file with its size but names no data directory, so R3 as declared is not used for any cruise."
+  ],
+  "change": "Each cruise's unused third request is replaced by one geometry-only query per depression box (3 requests in all, each covering all three cruises because 'survey' is ignored): https://www.ngdc.noaa.gov/next-catalogs/rest/multibeam/catalog/file?geometry=<depression box lon/lat>&max=1000&offset=0. Total requests stay at 9, within 3 per cruise. Same hosts and handling; nothing retried.",
+  "reading_of_results": "A file crosses a depression if it is returned for that depression's box. NCEI does not expose the file geometry or its kind, so every crossing counts as POSSIBLE (box-level) and whether a file covers the deepest point is not determinable from metadata. Item 3's smallest set becomes: per depression, the fewest files from independent cruises returned for its box, preferring the sonar with the finer expected spacing, then the smaller total size.",
+  "unchanged": "everything else in declared_reading.json"
+}

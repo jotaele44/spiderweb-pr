@@ -1,0 +1,59 @@
+{
+  "what": "Declared reading for the sounding-density check of the two larger W00247 basins (6.50 m and 4.78 m). Committed before any fetch named below. The 2026-12-15 declared_rule.json and the 2026-12-16 declared_reading.json are unchanged; this reading adds tests, it does not alter theirs.",
+  "question": "Were the soundings behind GMRT's grids at the 6.50 m and 4.78 m basins dense enough to have seen them, and what did they record there?",
+  "why_these_sources": {
+    "H09595": "In the NCEI sounding catalog frozen on 2026-11-16 (evidence/access_points/source_discovery/2026-11-16/raw/guayama_punta_tuna_discovery_v0_1/NCEI_SOUNDING_CATALOG_00.bin), three survey polygons contain all three deepest points: H09595 (NOAA Ship MT. MITCHELL, 1976-03-05 to 1976-04-17, 4572 points, one point-data file of 146304 bytes), W00247 itself (2013), and H01514. H09595 is the only earlier NOS survey there, so it is the likely source of NOAA Coastal Relief at the points.",
+    "H01514_excluded": "H01514 has no date and its catalog polygon reaches about -89 degrees longitude (Gulf of Mexico). The containment is a geometry artefact; H01514 is not used.",
+    "prbathSource": "USGS OFR 2013-1125 publishes a per-cell source layer for the USGS grid credited by GMRT at the 4.78 m and 2.78 m points.",
+    "gmrt_cruises_over_basins": "The 2026-12-16 check read attribution only in +/-0.003 degree boxes around the deepest points; the outer parts of the two larger basins were not checked."
+  },
+  "fetches_authorised": {
+    "granted_by": "repository owner, in this session, 2026-12-20 ('Proceed as recommended', plan approved)",
+    "metadata_requests": [
+      "https://www.ngdc.noaa.gov/nos/H08001-H10000/H09595.html (only to read the point-data file URL)",
+      "https://pubs.usgs.gov/of/2013/1125/ (only to read the path of ofr2013-1125_prbathSource.zip)",
+      "https://www.gmrt.org/services/GridServer/attribution/cruises over the 6.50 m basin bbox [-65.939959, 17.799417, -65.921961, 17.805465]",
+      "https://www.gmrt.org/services/GridServer/attribution/cruises over the 4.78 m basin bbox [-65.930404, 17.805339, -65.913649, 17.81368]"
+    ],
+    "product_files": [
+      "the H09595 point-data file named by its landing page, on data.ngdc.noaa.gov, at most 1000000 bytes",
+      "ofr2013-1125_prbathSource.zip named by the OFR landing page, on pubs.usgs.gov, at most 25000000 bytes"
+    ],
+    "if_a_page_names_no_file_or_one_over_its_ceiling": "that item stops and is reported; no URL is guessed",
+    "not_fetched": ["RB0604 data", "EX1502L3 track or data", "the H09595 descriptive report", "the prbathofr150 grid"]
+  },
+  "inputs_held": {
+    "basins": "evidence/access_points/real_survey/2026-11-18-offshore/seabed_report.json, products[0].result.detections[0..1]: bbox_xy, deepest_xy, spill_elevation_m, floor_elevation_m (NAD83 / UTM zone 20N, elevations positive up, MLLW)",
+    "w00247_grid": "evidence/access_points/real_survey/2026-11-18-offshore/subsets/base_grid.tif, band 'elevation', 64 m cells, EPSG:26920"
+  },
+  "tests": {
+    "D1_density": {
+      "per_basin": "Count H09595 soundings whose position, projected to EPSG:26920, lies inside the basin's bbox_xy; and the distance from deepest_xy to the nearest H09595 sounding (nearest_sounding_m).",
+      "SAMPLED": "count >= 3 and nearest_sounding_m <= 230 (a quarter of the about 920 m equivalent diameter)",
+      "UNSAMPLED": "count == 0",
+      "SPARSE": "anything else",
+      "positions": "Taken as the file states them. If the file or its landing page gives no horizontal datum, NAD83 is NOT assumed: D1 is reported but marked datum_unstated, and the consequence below is 'stays suspended'."
+    },
+    "D2_agreement": {
+      "applies_when": "D1 is SAMPLED",
+      "soundings_used": "those inside the bbox where the W00247 64 m elevation at the sounding's cell is below the basin's spill_elevation_m",
+      "statistic": "median of (H09595 depth - W00247 depth), both as depths positive down in metres, W00247 depth = -elevation",
+      "AGREES": "median within +/-1.0 m",
+      "SHALLOWER": "median <= -3.0 m (H09595 records shallower water)",
+      "UNCLEAR": "anything else",
+      "UNDECIDED": "the depth units or sign cannot be established from the file or its landing page, or no sounding qualifies",
+      "datum_note": "H09595's vertical datum (likely a 1976 low-water datum) is reported as stated. The MLW-MLLW difference on this coast is a few tenths of a metre, well inside the 1.0 m and 3.0 m thresholds; no conversion is applied."
+    },
+    "D3_usgs_source": "Report the PRBathSource 'Source' value of the polygon containing the 4.78 m and 2.78 m deepest points (lon/lat -65.924774 17.811491 and -65.932078 17.815426), as found. Not scored.",
+    "D4_gmrt_cruises": "List the cruises GMRT credits over each larger basin's bbox, and whether RB0604 or EX1502L3 appears. Not scored; a credited cruise means GMRT uses its data there, not that the basin was resolved."
+  },
+  "consequences_for_2026_12_09_comparison": {
+    "scope": "the 6.50 m and 4.78 m basins only; the 2.78 m basin stays withdrawn",
+    "UNSAMPLED_or_SPARSE": "withdrawn: the survey behind NOAA Coastal Relief had no soundings able to see the basin",
+    "SAMPLED_and_AGREES": "withdrawn: H09595 recorded the depth, so GMRT's miss is gridding or source mixing",
+    "SAMPLED_and_SHALLOWER": "reinstated: an independent 1976 survey records shallower water there; confidence that the basin is real drops and H3 (different survey or epoch) is raised",
+    "SAMPLED_and_UNCLEAR_or_UNDECIDED": "stays suspended",
+    "datum_unstated": "stays suspended"
+  },
+  "will_not": ["change any registry record", "promote anything", "fetch anything not listed above"]
+}

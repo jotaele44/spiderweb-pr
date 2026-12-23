@@ -1,0 +1,23 @@
+{
+  "filename": "H09595.a93.gz",
+  "headers": {
+    "content-length": "46596",
+    "content-type": "application/x-gzip",
+    "date": "Sun, 20 Dec 2026 23:48:30 GMT",
+    "last-modified": "Thu, 10 May 2007 21:03:13 GMT"
+  },
+  "products_version": "access-point-products/1.0",
+  "request": {
+    "metadata_uri": null,
+    "native_identifier": "H09595",
+    "provider": "ncei-nos-hydro",
+    "published": null,
+    "size_bytes": null,
+    "title": "NOS survey H09595 point soundings (GEODAS A93)",
+    "url": "https://data.ngdc.noaa.gov/platforms/ocean/nos/coast/H08001-H10000/H09595/GEODAS/H09595.a93.gz"
+  },
+  "response_sha256": "8739295ca2c842fcc1aa78100a9f1c27e438aaa429455ae6e87daa78fa60dcfc",
+  "response_size": 46596,
+  "retrieved_utc": "2026-12-20T23:48:30+00:00",
+  "schema": "access_point_product_manifest/1.0"
+}

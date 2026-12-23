@@ -1,0 +1,1067 @@
+{
+ "integrity_sha256_match": {
+  "NF1302_R1_mb_page.bin": true,
+  "NF1302_R2_file_footprints.bin": true,
+  "NF1401T_R1_mb_page.bin": true,
+  "NF1401T_R2_file_footprints.bin": true,
+  "NF2202_R1_mb_page.bin": true,
+  "NF2202_R2_file_footprints.bin": true,
+  "R3_files_box_2p78.bin": true,
+  "R3_files_box_4p78.bin": true,
+  "R3_files_box_6p50.bin": true
+ },
+ "fetch_log": {
+  "R1": "3 cruise pages, HTTP 200",
+  "R2": "3 identical responses (survey parameter ignored, geometry filter applied): 67 files in the union box",
+  "R3_declared": "not used: no cruise page names a data directory",
+  "R3_amended": "3 geometry queries, one per depression box, HTTP 200",
+  "requests_total": 9,
+  "not_fetched": "no data file; RB0604 and EX1502L3 not fetched"
+ },
+ "item1_cruise_metadata": {
+  "NF2202": {
+   "start": "2022-04-06",
+   "end": "2022-04-19",
+   "project": "Illuminating pelagic and benthic biodiversity in deep waters off Puerto Rico",
+   "instrument": "Kongsberg EM710; Kongsberg EM2040",
+   "chief_scientist": "Quattrini, Andrea",
+   "average_speed_kn": 5.9222,
+   "files_on_page": 134,
+   "beams_per_record_mean": 400.0,
+   "depth_range_m": [
+    3.5915,
+    2259.1084
+   ]
+  },
+  "NF-13-02": {
+   "start": "2013-03-05",
+   "end": "2013-04-05",
+   "project": "Mapping Essential Fish Habitat in the US Caribbean to Inform MPA Management",
+   "instrument": "Kongsberg EM1002 and Reson SeaBat 7125",
+   "chief_scientist": "Battista, Timothy",
+   "average_speed_kn": 6.8504,
+   "files_on_page": 541,
+   "beams_per_record_mean": 456.8,
+   "depth_range_m": [
+    6.1392,
+    1545.37
+   ]
+  },
+  "NF-14-01T": {
+   "start": "2014-03-04",
+   "end": "2014-03-10",
+   "project": "Transit",
+   "instrument": "Kongsberg EM1002 and Reson SeaBat 7125",
+   "chief_scientist": "None",
+   "average_speed_kn": 10.7819,
+   "files_on_page": 160,
+   "beams_per_record_mean": 461.5,
+   "depth_range_m": [
+    0.0,
+    1243.95
+   ]
+  }
+ },
+ "item1_expected_spacing_at_75_m": {
+  "NF2202": {
+   "em2040": {
+    "soundings_per_ping": 400,
+    "swath_deg": 140.0,
+    "basis": "NOMINAL (manufacturer values, not fetched)",
+    "across_track_m": 1.03,
+    "ping_interval_s": 0.292,
+    "speed_kn": 5.9222,
+    "along_track_m": 0.89,
+    "meets_62.5_m": true,
+    "meets_230_m": true
+   },
+   "em710": {
+    "soundings_per_ping": 400,
+    "swath_deg": 140.0,
+    "basis": "NOMINAL (manufacturer values, not fetched)",
+    "across_track_m": 1.03,
+    "ping_interval_s": 0.292,
+    "speed_kn": 5.9222,
+    "along_track_m": 0.89,
+    "meets_62.5_m": true,
+    "meets_230_m": true
+   }
+  },
+  "NF-13-02": {
+   "em1002": {
+    "soundings_per_ping": 111,
+    "swath_deg": 150.0,
+    "basis": "NOMINAL (manufacturer values, not fetched)",
+    "across_track_m": 5.04,
+    "ping_interval_s": 0.386,
+    "speed_kn": 6.8504,
+    "along_track_m": 1.36,
+    "meets_62.5_m": true,
+    "meets_230_m": true
+   }
+  },
+  "NF-14-01T": {
+   "7125": {
+    "soundings_per_ping": 512,
+    "swath_deg": 128.0,
+    "basis": "NOMINAL (manufacturer values, not fetched)",
+    "across_track_m": 0.6,
+    "ping_interval_s": 0.228,
+    "speed_kn": 10.7819,
+    "along_track_m": 1.27,
+    "meets_62.5_m": true,
+    "meets_230_m": true
+   }
+  }
+ },
+ "union_box_files_by_cruise": {
+  "NF2202": 43,
+  "NF-13-02": 22,
+  "NF-14-01T": 2
+ },
+ "item2_nf13_02_vs_w00247": {
+  "facts": {
+   "w00247_page_links_nf13_02_mb_page": true,
+   "w00247_collected_by_nancy_foster": true,
+   "w00247_dates": [
+    "2013-03-05",
+    "2013-03-14"
+   ],
+   "nf13_02_dates": [
+    "2013-03-05",
+    "2013-04-05"
+   ],
+   "w00247_backscatter_files": [
+    "W00247_MBAB_R352_400kHz_1of2.tiff",
+    "W00247_MBAB_R352_95kHz_2of2.tiff"
+   ],
+   "nf13_02_raw_files_by_nos_subfolder_and_sonar": {
+    "W00246": {
+     "7125": 284,
+     "em1002": 176
+    },
+    "W00247": {
+     "7125": 74
+    }
+   }
+  },
+  "w00247_dates_within_nf13_02": true,
+  "verdict": "SAME_ACQUISITION",
+  "independent": false,
+  "note": "NCEI files NF-13-02's raw multibeam under NOS survey subfolders W00246 and W00247, for both sonars; W00247's backscatter mosaics are named R352 400 kHz (SeaBat 7125) and 95 kHz (EM1002)."
+ },
+ "per_depression": {
+  "6.50_m": {
+   "files_returned": 45,
+   "other_surveys_returned": [],
+   "by_cruise": {
+    "NF-13-02": {
+     "files": 11,
+     "total_bytes": 165838359,
+     "sonars": [
+      "em1002"
+     ],
+     "subfolders": [
+      "W00246"
+     ],
+     "independent_of_w00247": false,
+     "file_list": [
+      {
+       "file": "0018_20130313_172040_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 26909699
+      },
+      {
+       "file": "0019_20130313_182833_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 8381917
+      },
+      {
+       "file": "0020_20130313_185052_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 20617148
+      },
+      {
+       "file": "0024_20130313_220417_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 20567199
+      },
+      {
+       "file": "0025_20130313_223821_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 16236076
+      },
+      {
+       "file": "0026_20130313_230809_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 16106509
+      },
+      {
+       "file": "0028_20130313_233132_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 13620458
+      },
+      {
+       "file": "0029_20130314_001226_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 9364739
+      },
+      {
+       "file": "0030_20130314_003509_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 12978917
+      },
+      {
+       "file": "0041_20130314_030757_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 7002674
+      },
+      {
+       "file": "0050_20130314_070835_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 14053023
+      }
+     ]
+    },
+    "NF-14-01T": {
+     "files": 1,
+     "total_bytes": 69585066,
+     "sonars": [
+      "7125"
+     ],
+     "subfolders": [],
+     "independent_of_w00247": true,
+     "file_list": [
+      {
+       "file": "001_0657.HSX.mb201.gz",
+       "sonar": "7125",
+       "size_bytes": 69585066
+      }
+     ]
+    },
+    "NF2202": {
+     "files": 17,
+     "total_bytes": 2864718973,
+     "sonars": [
+      "em2040",
+      "em710"
+     ],
+     "subfolders": [],
+     "independent_of_w00247": true,
+     "file_list": [
+      {
+       "file": "0009_20220416_083918_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 206487159
+      },
+      {
+       "file": "0010_20220416_092143_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 221714954
+      },
+      {
+       "file": "0012_20220416_101137_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 186876594
+      },
+      {
+       "file": "0014_20220417_023732_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 140887801
+      },
+      {
+       "file": "0016_20220417_032308_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 172355970
+      },
+      {
+       "file": "0017_20220417_035429_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 126197988
+      },
+      {
+       "file": "0018_20220417_042529_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 126025658
+      },
+      {
+       "file": "0019_20220417_045121_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 95610270
+      },
+      {
+       "file": "0028_20220417_090156_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 89873417
+      },
+      {
+       "file": "0066_20220416_081903_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 213053454
+      },
+      {
+       "file": "0068_20220416_091904_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 319077543
+      },
+      {
+       "file": "0070_20220416_100927_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 225498987
+      },
+      {
+       "file": "0071_20220417_023644_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 174628865
+      },
+      {
+       "file": "0072_20220417_032217_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 185200914
+      },
+      {
+       "file": "0073_20220417_035342_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 134909718
+      },
+      {
+       "file": "0074_20220417_042303_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 139225712
+      },
+      {
+       "file": "0082_20220417_090157_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 107093969
+      }
+     ]
+    }
+   },
+   "candidate_sets": [
+    {
+     "cruise": "NF-14-01T",
+     "sonar": "7125",
+     "files": [
+      "001_0657.HSX.mb201.gz"
+     ],
+     "n_files": 1,
+     "total_bytes": 69585066,
+     "urls": [
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0657.HSX.mb201.gz"
+     ],
+     "expected_spacing_m": 1.27,
+     "spacing_ok": true,
+     "urls_listed_on_cruise_page": true
+    },
+    {
+     "cruise": "NF2202",
+     "sonar": "em710",
+     "files": [
+      "0066_20220416_081903_NancyFoster.all.mb58.gz",
+      "0068_20220416_091904_NancyFoster.all.mb58.gz",
+      "0070_20220416_100927_NancyFoster.all.mb58.gz",
+      "0071_20220417_023644_NancyFoster.all.mb58.gz",
+      "0072_20220417_032217_NancyFoster.all.mb58.gz",
+      "0073_20220417_035342_NancyFoster.all.mb58.gz",
+      "0074_20220417_042303_NancyFoster.all.mb58.gz",
+      "0082_20220417_090157_NancyFoster.all.mb58.gz"
+     ],
+     "n_files": 8,
+     "total_bytes": 1498689162,
+     "urls": [
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0066_20220416_081903_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0068_20220416_091904_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0070_20220416_100927_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0071_20220417_023644_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0072_20220417_032217_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0073_20220417_035342_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0074_20220417_042303_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0082_20220417_090157_NancyFoster.all.mb58.gz"
+     ],
+     "expected_spacing_m": 1.03,
+     "spacing_ok": true,
+     "urls_listed_on_cruise_page": true
+    },
+    {
+     "cruise": "NF2202",
+     "sonar": "em2040",
+     "files": [
+      "0009_20220416_083918_NancyFoster.all.mb58.gz",
+      "0010_20220416_092143_NancyFoster.all.mb58.gz",
+      "0012_20220416_101137_NancyFoster.all.mb58.gz",
+      "0014_20220417_023732_NancyFoster.all.mb58.gz",
+      "0016_20220417_032308_NancyFoster.all.mb58.gz",
+      "0017_20220417_035429_NancyFoster.all.mb58.gz",
+      "0018_20220417_042529_NancyFoster.all.mb58.gz",
+      "0019_20220417_045121_NancyFoster.all.mb58.gz",
+      "0028_20220417_090156_NancyFoster.all.mb58.gz"
+     ],
+     "n_files": 9,
+     "total_bytes": 1366029811,
+     "urls": [
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0009_20220416_083918_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0010_20220416_092143_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0012_20220416_101137_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0014_20220417_023732_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0016_20220417_032308_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0017_20220417_035429_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0018_20220417_042529_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0019_20220417_045121_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0028_20220417_090156_NancyFoster.all.mb58.gz"
+     ],
+     "expected_spacing_m": 1.03,
+     "spacing_ok": true,
+     "urls_listed_on_cruise_page": true
+    }
+   ],
+   "smallest_set": {
+    "cruise": "NF-14-01T",
+    "sonar": "7125",
+    "files": [
+     "001_0657.HSX.mb201.gz"
+    ],
+    "n_files": 1,
+    "total_bytes": 69585066,
+    "urls": [
+     "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0657.HSX.mb201.gz"
+    ],
+    "expected_spacing_m": 1.27,
+    "spacing_ok": true,
+    "urls_listed_on_cruise_page": true
+   },
+   "crossing_level": "POSSIBLE (box-level; NCEI does not expose file geometry, so covering the deepest point is not determinable)"
+  },
+  "4.78_m": {
+   "files_returned": 41,
+   "other_surveys_returned": [],
+   "by_cruise": {
+    "NF-13-02": {
+     "files": 9,
+     "total_bytes": 176697124,
+     "sonars": [
+      "em1002"
+     ],
+     "subfolders": [
+      "W00246"
+     ],
+     "independent_of_w00247": false,
+     "file_list": [
+      {
+       "file": "0015_20130313_145828_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 32787054
+      },
+      {
+       "file": "0016_20130313_154807_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 33181004
+      },
+      {
+       "file": "0017_20130313_163922_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 28543033
+      },
+      {
+       "file": "0018_20130313_172040_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 26909699
+      },
+      {
+       "file": "0019_20130313_182833_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 8381917
+      },
+      {
+       "file": "0043_20130314_044520_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 23013210
+      },
+      {
+       "file": "0048_20130314_063737_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 6949008
+      },
+      {
+       "file": "0049_20130314_065601_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 2879176
+      },
+      {
+       "file": "0050_20130314_070835_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 14053023
+      }
+     ]
+    },
+    "NF2202": {
+     "files": 17,
+     "total_bytes": 3369953570,
+     "sonars": [
+      "em2040",
+      "em710"
+     ],
+     "subfolders": [],
+     "independent_of_w00247": true,
+     "file_list": [
+      {
+       "file": "0001_20220416_045210_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 115847619
+      },
+      {
+       "file": "0002_20220416_052700_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 208481030
+      },
+      {
+       "file": "0004_20220416_063118_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 199669222
+      },
+      {
+       "file": "0005_20220416_070038_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 86525737
+      },
+      {
+       "file": "0006_20220416_072244_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 219512220
+      },
+      {
+       "file": "0009_20220416_083918_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 206487159
+      },
+      {
+       "file": "0010_20220416_092143_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 221714954
+      },
+      {
+       "file": "0025_20220417_073252_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 95670471
+      },
+      {
+       "file": "0054_20220416_012642_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 94178653
+      },
+      {
+       "file": "0059_20220416_042936_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 225781930
+      },
+      {
+       "file": "0060_20220416_052059_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 303560456
+      },
+      {
+       "file": "0062_20220416_062836_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 308833040
+      },
+      {
+       "file": "0064_20220416_072139_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 315085091
+      },
+      {
+       "file": "0066_20220416_081903_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 213053454
+      },
+      {
+       "file": "0067_20220416_085458_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 107090265
+      },
+      {
+       "file": "0068_20220416_091904_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 319077543
+      },
+      {
+       "file": "0080_20220417_071520_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 129384726
+      }
+     ]
+    }
+   },
+   "candidate_sets": [
+    {
+     "cruise": "NF2202",
+     "sonar": "em2040",
+     "files": [
+      "0001_20220416_045210_NancyFoster.all.mb58.gz",
+      "0002_20220416_052700_NancyFoster.all.mb58.gz",
+      "0004_20220416_063118_NancyFoster.all.mb58.gz",
+      "0005_20220416_070038_NancyFoster.all.mb58.gz",
+      "0006_20220416_072244_NancyFoster.all.mb58.gz",
+      "0009_20220416_083918_NancyFoster.all.mb58.gz",
+      "0010_20220416_092143_NancyFoster.all.mb58.gz",
+      "0025_20220417_073252_NancyFoster.all.mb58.gz"
+     ],
+     "n_files": 8,
+     "total_bytes": 1353908412,
+     "urls": [
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0001_20220416_045210_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0002_20220416_052700_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0004_20220416_063118_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0005_20220416_070038_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0006_20220416_072244_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0009_20220416_083918_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0010_20220416_092143_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0025_20220417_073252_NancyFoster.all.mb58.gz"
+     ],
+     "expected_spacing_m": 1.03,
+     "spacing_ok": true,
+     "urls_listed_on_cruise_page": true
+    },
+    {
+     "cruise": "NF2202",
+     "sonar": "em710",
+     "files": [
+      "0054_20220416_012642_NancyFoster.all.mb58.gz",
+      "0059_20220416_042936_NancyFoster.all.mb58.gz",
+      "0060_20220416_052059_NancyFoster.all.mb58.gz",
+      "0062_20220416_062836_NancyFoster.all.mb58.gz",
+      "0064_20220416_072139_NancyFoster.all.mb58.gz",
+      "0066_20220416_081903_NancyFoster.all.mb58.gz",
+      "0067_20220416_085458_NancyFoster.all.mb58.gz",
+      "0068_20220416_091904_NancyFoster.all.mb58.gz",
+      "0080_20220417_071520_NancyFoster.all.mb58.gz"
+     ],
+     "n_files": 9,
+     "total_bytes": 2016045158,
+     "urls": [
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0054_20220416_012642_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0059_20220416_042936_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0060_20220416_052059_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0062_20220416_062836_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0064_20220416_072139_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0066_20220416_081903_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0067_20220416_085458_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0068_20220416_091904_NancyFoster.all.mb58.gz",
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0080_20220417_071520_NancyFoster.all.mb58.gz"
+     ],
+     "expected_spacing_m": 1.03,
+     "spacing_ok": true,
+     "urls_listed_on_cruise_page": true
+    }
+   ],
+   "smallest_set": {
+    "cruise": "NF2202",
+    "sonar": "em2040",
+    "files": [
+     "0001_20220416_045210_NancyFoster.all.mb58.gz",
+     "0002_20220416_052700_NancyFoster.all.mb58.gz",
+     "0004_20220416_063118_NancyFoster.all.mb58.gz",
+     "0005_20220416_070038_NancyFoster.all.mb58.gz",
+     "0006_20220416_072244_NancyFoster.all.mb58.gz",
+     "0009_20220416_083918_NancyFoster.all.mb58.gz",
+     "0010_20220416_092143_NancyFoster.all.mb58.gz",
+     "0025_20220417_073252_NancyFoster.all.mb58.gz"
+    ],
+    "n_files": 8,
+    "total_bytes": 1353908412,
+    "urls": [
+     "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0001_20220416_045210_NancyFoster.all.mb58.gz",
+     "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0002_20220416_052700_NancyFoster.all.mb58.gz",
+     "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0004_20220416_063118_NancyFoster.all.mb58.gz",
+     "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0005_20220416_070038_NancyFoster.all.mb58.gz",
+     "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0006_20220416_072244_NancyFoster.all.mb58.gz",
+     "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0009_20220416_083918_NancyFoster.all.mb58.gz",
+     "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0010_20220416_092143_NancyFoster.all.mb58.gz",
+     "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0025_20220417_073252_NancyFoster.all.mb58.gz"
+    ],
+    "expected_spacing_m": 1.03,
+    "spacing_ok": true,
+    "urls_listed_on_cruise_page": true
+   },
+   "crossing_level": "POSSIBLE (box-level; NCEI does not expose file geometry, so covering the deepest point is not determinable)"
+  },
+  "2.78_m": {
+   "files_returned": 18,
+   "other_surveys_returned": [],
+   "by_cruise": {
+    "NF-13-02": {
+     "files": 1,
+     "total_bytes": 33181004,
+     "sonars": [
+      "em1002"
+     ],
+     "subfolders": [
+      "W00246"
+     ],
+     "independent_of_w00247": false,
+     "file_list": [
+      {
+       "file": "0016_20130313_154807_raw.all.mb56.gz",
+       "sonar": "em1002",
+       "size_bytes": 33181004
+      }
+     ]
+    },
+    "NF2202": {
+     "files": 2,
+     "total_bytes": 395358777,
+     "sonars": [
+      "em2040",
+      "em710"
+     ],
+     "subfolders": [],
+     "independent_of_w00247": true,
+     "file_list": [
+      {
+       "file": "0005_20220416_070038_NancyFoster.all.mb58.gz",
+       "sonar": "em2040",
+       "size_bytes": 86525737
+      },
+      {
+       "file": "0062_20220416_062836_NancyFoster.all.mb58.gz",
+       "sonar": "em710",
+       "size_bytes": 308833040
+      }
+     ]
+    }
+   },
+   "candidate_sets": [
+    {
+     "cruise": "NF2202",
+     "sonar": "em2040",
+     "files": [
+      "0005_20220416_070038_NancyFoster.all.mb58.gz"
+     ],
+     "n_files": 1,
+     "total_bytes": 86525737,
+     "urls": [
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0005_20220416_070038_NancyFoster.all.mb58.gz"
+     ],
+     "expected_spacing_m": 1.03,
+     "spacing_ok": true,
+     "urls_listed_on_cruise_page": true
+    },
+    {
+     "cruise": "NF2202",
+     "sonar": "em710",
+     "files": [
+      "0062_20220416_062836_NancyFoster.all.mb58.gz"
+     ],
+     "n_files": 1,
+     "total_bytes": 308833040,
+     "urls": [
+      "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em710/0062_20220416_062836_NancyFoster.all.mb58.gz"
+     ],
+     "expected_spacing_m": 1.03,
+     "spacing_ok": true,
+     "urls_listed_on_cruise_page": true
+    }
+   ],
+   "smallest_set": {
+    "cruise": "NF2202",
+    "sonar": "em2040",
+    "files": [
+     "0005_20220416_070038_NancyFoster.all.mb58.gz"
+    ],
+    "n_files": 1,
+    "total_bytes": 86525737,
+    "urls": [
+     "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0005_20220416_070038_NancyFoster.all.mb58.gz"
+    ],
+    "expected_spacing_m": 1.03,
+    "spacing_ok": true,
+    "urls_listed_on_cruise_page": true
+   },
+   "crossing_level": "POSSIBLE (box-level; NCEI does not expose file geometry, so covering the deepest point is not determinable)"
+  }
+ },
+ "non_raw_files_returned_per_box": {
+  "note": "cruise-level ancillary and metadata files, returned for every box; not survey lines",
+  "6.50_m": [
+   [
+    "NF-13-02",
+    "ANCILLARY",
+    "support.tar.gz",
+    2945217651
+   ],
+   [
+    "NF-13-02",
+    "METADATA",
+    "Metadata_NF13_PR_1002_Bathy_8m.txt",
+    5390
+   ],
+   [
+    "NF-13-02",
+    "METADATA",
+    "Metadata_NF13_PR_7125_Bathy_4m.txt",
+    5355
+   ],
+   [
+    "NF-13-02",
+    "METADATA",
+    "NF-13-02_reports.tar.gz",
+    12332457
+   ],
+   [
+    "NF-14-01T",
+    "ANCILLARY",
+    "support.tar.gz",
+    2392040082
+   ],
+   [
+    "NF2202",
+    "ANCILLARY",
+    "support.tar.gz",
+    4788890453
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "NF2202_MB-BATHY_EM2040-metadata.json",
+    1558
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "NF2202_MB-BATHY_EM710-metadata.json",
+    1555
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "bag-info.txt",
+    283
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "bag-info_em2040.txt",
+    290
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "bagit.txt",
+    85
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "bagit_em2040.txt",
+    92
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "manifest-md5.txt",
+    2852
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "manifest-md5_em2040.txt",
+    1009
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "tagmanifest-md5.txt",
+    147
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "tagmanifest-md5_em2040.txt",
+    153
+   ]
+  ],
+  "4.78_m": [
+   [
+    "NF-13-02",
+    "ANCILLARY",
+    "support.tar.gz",
+    2945217651
+   ],
+   [
+    "NF-13-02",
+    "METADATA",
+    "Metadata_NF13_PR_1002_Bathy_8m.txt",
+    5390
+   ],
+   [
+    "NF-13-02",
+    "METADATA",
+    "Metadata_NF13_PR_7125_Bathy_4m.txt",
+    5355
+   ],
+   [
+    "NF-13-02",
+    "METADATA",
+    "NF-13-02_reports.tar.gz",
+    12332457
+   ],
+   [
+    "NF2202",
+    "ANCILLARY",
+    "support.tar.gz",
+    4788890453
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "NF2202_MB-BATHY_EM2040-metadata.json",
+    1558
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "NF2202_MB-BATHY_EM710-metadata.json",
+    1555
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "bag-info.txt",
+    283
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "bag-info_em2040.txt",
+    290
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "bagit.txt",
+    85
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "bagit_em2040.txt",
+    92
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "manifest-md5.txt",
+    2852
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "manifest-md5_em2040.txt",
+    1009
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "tagmanifest-md5.txt",
+    147
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "tagmanifest-md5_em2040.txt",
+    153
+   ]
+  ],
+  "2.78_m": [
+   [
+    "NF-13-02",
+    "ANCILLARY",
+    "support.tar.gz",
+    2945217651
+   ],
+   [
+    "NF-13-02",
+    "METADATA",
+    "Metadata_NF13_PR_1002_Bathy_8m.txt",
+    5390
+   ],
+   [
+    "NF-13-02",
+    "METADATA",
+    "Metadata_NF13_PR_7125_Bathy_4m.txt",
+    5355
+   ],
+   [
+    "NF-13-02",
+    "METADATA",
+    "NF-13-02_reports.tar.gz",
+    12332457
+   ],
+   [
+    "NF2202",
+    "ANCILLARY",
+    "support.tar.gz",
+    4788890453
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "NF2202_MB-BATHY_EM2040-metadata.json",
+    1558
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "NF2202_MB-BATHY_EM710-metadata.json",
+    1555
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "bag-info.txt",
+    283
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "bag-info_em2040.txt",
+    290
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "bagit.txt",
+    85
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "bagit_em2040.txt",
+    92
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "manifest-md5.txt",
+    2852
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "manifest-md5_em2040.txt",
+    1009
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "tagmanifest-md5.txt",
+    147
+   ],
+   [
+    "NF2202",
+    "METADATA",
+    "tagmanifest-md5_em2040.txt",
+    153
+   ]
+  ]
+ }
+}

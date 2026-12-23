@@ -1,0 +1,129 @@
+"""Replication metadata for NF2202, NF-13-02 and NF-14-01T, per declared_reading.json and
+declared_reading_amendment.json in this directory (both committed before the fetches they govern).
+
+Usage: python3 replication_metadata.py <repo_root> <out.json>
+Reads only the frozen responses in this directory and held evidence; fetches nothing.
+"""
+import hashlib, html, json, math, re, sys
+from pathlib import Path
+
+R, OUT = Path(sys.argv[1]), Path(sys.argv[2])
+RS = R / "evidence/access_points/real_survey"; EV = RS / "2026-12-21-replication-metadata"
+sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+integrity = {p.name: sha(p) == json.loads(p.with_suffix(".manifest.json").read_text())["response_sha256"] for p in sorted(EV.glob("*.bin"))}
+assert all(integrity.values()), integrity
+CRUISES = {"NF2202": "NF2202", "NF-13-02": "NF1302", "NF-14-01T": "NF1401T"}
+text = lambda p: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style).*?</\1>", " ", p.read_bytes().decode("utf-8", "replace")))))
+
+# ---- item 1a: dates, sonar, project, speed, beams per record (R1, quoted)
+meta = {}
+for cid, stem in CRUISES.items():
+    t = text(EV / f"{stem}_R1_mb_page.bin")
+    g = lambda pat: (re.search(pat, t).group(1).strip() if re.search(pat, t) else None)
+    beams, recs = int(g(r"Number of Beams (\d+)")), int(g(r"Number of Records: (\d+)"))
+    meta[cid] = {"start": g(r"Start Date: (\S+)"), "end": g(r"End Date: (\S+)"), "project": g(r"Project: (.*?) Instrument:"),
+                 "instrument": g(r"Instrument: (.*?) Data Quality"), "chief_scientist": g(r"Chief Scientist: (.*?) (?:National|Source)"),
+                 "average_speed_kn": float(g(r"\(([\d.]+) knots\)")), "files_on_page": int(g(r"Number of Files: (\d+)")),
+                 "beams_per_record_mean": round(beams / recs, 1), "depth_range_m": [float(g(r"Minimum Depth ([\d.]+)")), float(g(r"Maximum Depth ([\d.]+)"))]}
+
+# ---- item 1b: expected spacing at 75 m. Beam count and swath angle are not stated per sonar on R1
+# (it gives only a cruise-wide mean per record), so NOMINAL manufacturer values are used, labelled.
+NOMINAL = {"em710": (400, 140.0), "em2040": (400, 140.0), "em1002": (111, 150.0), "7125": (512, 128.0)}
+def spacing(sonar, kn, depth=75.0):
+    n, sw = NOMINAL[sonar]; half = math.radians(sw / 2)
+    across = 2 * depth * math.tan(half) / n
+    ping = 2 * (depth / math.cos(half)) / 1500.0
+    return {"soundings_per_ping": n, "swath_deg": sw, "basis": "NOMINAL (manufacturer values, not fetched)",
+            "across_track_m": round(across, 2), "ping_interval_s": round(ping, 3), "speed_kn": kn,
+            "along_track_m": round(ping * kn * 0.514444, 2),
+            "meets_62.5_m": max(across, ping * kn * 0.514444) <= 62.5, "meets_230_m": max(across, ping * kn * 0.514444) <= 230}
+
+# ---- item 2: NF-13-02 and W00247
+w247 = text(RS / "2026-11-18-offshore/catalogue/nos_w00247_landing.bin")
+w247_raw = (RS / "2026-11-18-offshore/catalogue/nos_w00247_landing.bin").read_bytes().decode("utf-8", "replace")
+nf13_raw = (EV / "NF1302_R1_mb_page.bin").read_bytes().decode("utf-8", "replace")
+nf13_links = re.findall(r'href=["\']([^"\']+)["\']', nf13_raw)
+sub = {}
+for h in nf13_links:
+    m = re.search(r"/MB/([^/]+)/(W\d{5})/", h)
+    if m: sub.setdefault(m.group(2), {}).setdefault(m.group(1), 0); sub[m.group(2)][m.group(1)] += 1
+facts = {
+    "w00247_page_links_nf13_02_mb_page": "https://www.ngdc.noaa.gov/ships/nancy_foster/NF-13-02_mb.html" in w247_raw,
+    "w00247_collected_by_nancy_foster": "Original data was collected or contracted by NOAA Ship Nancy Foster" in w247,
+    "w00247_dates": [re.search(r"Start Date: (\S+)", w247).group(1), re.search(r"End Date: (\S+)", w247).group(1)],
+    "nf13_02_dates": [meta["NF-13-02"]["start"], meta["NF-13-02"]["end"]],
+    "w00247_backscatter_files": sorted(set(re.findall(r"W00247_MBAB_R352_\w+?\.tiff", w247_raw))),
+    "nf13_02_raw_files_by_nos_subfolder_and_sonar": sub,
+}
+within = facts["nf13_02_dates"][0] <= facts["w00247_dates"][0] and facts["w00247_dates"][1] <= facts["nf13_02_dates"][1]
+same = facts["w00247_page_links_nf13_02_mb_page"] and facts["w00247_collected_by_nancy_foster"] and within
+item2 = {"facts": facts, "w00247_dates_within_nf13_02": within,
+         "verdict": "SAME_ACQUISITION" if same else "UNDETERMINED",
+         "independent": not same,
+         "note": "NCEI files NF-13-02's raw multibeam under NOS survey subfolders W00246 and W00247, for both sonars; W00247's backscatter mosaics are named R352 400 kHz (SeaBat 7125) and 95 kHz (EM1002)."}
+INDEP = {c for c in CRUISES if not (c == "NF-13-02" and same)}
+
+# ---- items 1c and 3: files per depression box (R3 boxes; R2 = union box)
+def files(name):
+    d = json.loads((EV / name).read_text()); assert d.get("count") == len(d["items"]), name
+    out = []
+    for it in d["items"]:
+        p = it["filePath"]; m = re.search(r"/MB/([^/]+)/", p)
+        out.append({"survey": it["surveyId"], "sonar": m.group(1).lower() if m else None, "subfolder": (re.search(r"/(W\d{5})/", p) or [None, None])[1],
+                    "file": p.rsplit("/", 1)[1], "size_bytes": it["fileSize"], "category": it["category"], "path": p})
+    return out
+union = files("NF2202_R2_file_footprints.bin")
+assert sha(EV / "NF2202_R2_file_footprints.bin") == sha(EV / "NF1302_R2_file_footprints.bin") == sha(EV / "NF1401T_R2_file_footprints.bin")
+BOXF = {"6.50_m": "R3_files_box_6p50.bin", "4.78_m": "R3_files_box_4p78.bin", "2.78_m": "R3_files_box_2p78.bin"}
+EQD = {"6.50_m": 230.0, "4.78_m": 230.0, "2.78_m": 62.5}
+per = {}
+for dep_, fn in BOXF.items():
+    fl = files(fn)
+    others = sorted({f["survey"] for f in fl} - set(CRUISES))
+    by = {}
+    for f in fl:
+        if f["survey"] in CRUISES and f["category"] == "MB RAW":
+            by.setdefault(f["survey"], []).append(f)
+    summary = {c: {"files": len(v), "total_bytes": sum(x["size_bytes"] for x in v), "sonars": sorted({x["sonar"] for x in v}),
+                   "subfolders": sorted({x["subfolder"] for x in v if x["subfolder"]}), "independent_of_w00247": c in INDEP,
+                   "file_list": sorted(({"file": x["file"], "sonar": x["sonar"], "size_bytes": x["size_bytes"]} for x in v), key=lambda z: z["file"])}
+               for c, v in sorted(by.items())}
+    # smallest set: per independent cruise and sonar, all files returned for the box (box-level crossing, so
+    # every returned file of that sonar is needed to be sure the crossing is included); choose the sonar
+    # group with the finer expected spacing, then the smaller total size
+    cands = []
+    for c, v in by.items():
+        if c not in INDEP: continue
+        for s in sorted({x["sonar"] for x in v}):
+            grp = [x for x in v if x["sonar"] == s]
+            sp = spacing(s, meta[c]["average_speed_kn"])
+            cands.append({"cruise": c, "sonar": s, "files": sorted(x["file"] for x in grp), "n_files": len(grp),
+                          "total_bytes": sum(x["size_bytes"] for x in grp), "urls": sorted("https://data.ngdc.noaa.gov/platforms/ocean/ships/" + x["path"].split("/trackline/")[1].replace("/nf-13-02/", "/NF-13-02/").replace("/nf2202/", "/NF2202/").replace("/nf-14-01t/", "/NF-14-01T/") for x in grp),
+                          "expected_spacing_m": max(sp["across_track_m"], sp["along_track_m"]), "spacing_ok": sp["meets_62.5_m"] if EQD[dep_] == 62.5 else sp["meets_230_m"]})
+    # declared order (amendment): fewest files, then finer expected spacing, then smaller total size;
+    # a group whose spacing cannot resolve the depression is ranked last
+    for z in cands:  # every named URL must be one the cruise's own NCEI page links
+        page = (EV / f"{CRUISES[z['cruise']]}_R1_mb_page.bin").read_bytes().decode("utf-8", "replace").replace("http://", "https://")
+        z["urls_listed_on_cruise_page"] = all(u in page for u in z["urls"])
+    cands.sort(key=lambda z: (not z["spacing_ok"], z["n_files"], z["expected_spacing_m"], z["total_bytes"]))
+    per[dep_] = {"files_returned": len(fl), "other_surveys_returned": others, "by_cruise": summary,
+                 "candidate_sets": cands, "smallest_set": cands[0] if cands else None,
+                 "crossing_level": "POSSIBLE (box-level; NCEI does not expose file geometry, so covering the deepest point is not determinable)"}
+
+spac = {c: {s: spacing(s, meta[c]["average_speed_kn"]) for s in sorted({f["sonar"] for f in union if f["survey"] == c and f["category"] == "MB RAW"})} for c in CRUISES}
+non_raw = {k: sorted({(f["survey"], f["category"], f["file"], f["size_bytes"]) for f in files(fn) if f["category"] != "MB RAW"}) for k, fn in BOXF.items()}
+result = {"integrity_sha256_match": integrity,
+          "fetch_log": {"R1": "3 cruise pages, HTTP 200", "R2": "3 identical responses (survey parameter ignored, geometry filter applied): 67 files in the union box",
+                        "R3_declared": "not used: no cruise page names a data directory", "R3_amended": "3 geometry queries, one per depression box, HTTP 200",
+                        "requests_total": 9, "not_fetched": "no data file; RB0604 and EX1502L3 not fetched"},
+          "item1_cruise_metadata": meta, "item1_expected_spacing_at_75_m": spac,
+          "union_box_files_by_cruise": {c: sum(1 for f in union if f["survey"] == c) for c in CRUISES},
+          "item2_nf13_02_vs_w00247": item2, "per_depression": per,
+          "non_raw_files_returned_per_box": {"note": "cruise-level ancillary and metadata files, returned for every box; not survey lines", **non_raw}}
+OUT.write_text(json.dumps(result, indent=1) + "\n")
+print(json.dumps({"meta": meta, "item2": {k: item2[k] for k in ("verdict", "independent")}, "subfolders": sub,
+                  "spacing": {c: {s: (v["across_track_m"], v["along_track_m"]) for s, v in d.items()} for c, d in spac.items()},
+                  "per": {k: {"returned": v["files_returned"], "others": v["other_surveys_returned"],
+                              "by": {c: (s["files"], s["total_bytes"], s["sonars"], s["subfolders"]) for c, s in v["by_cruise"].items()},
+                              "smallest": v["smallest_set"] and {x: v["smallest_set"][x] for x in ("cruise", "sonar", "files", "total_bytes", "expected_spacing_m")}}
+                          for k, v in per.items()}}, indent=1))

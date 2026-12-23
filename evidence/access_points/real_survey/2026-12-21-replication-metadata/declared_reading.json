@@ -1,0 +1,66 @@
+{
+  "what": "Declared reading for replication metadata of NF2202, NF-13-02 and NF-14-01T over the three W00247 depressions. Committed before any fetch. Metadata and file listings only; no sounding or grid data. Earlier readings are unchanged.",
+  "requested_by": "the repository owner, relayed via the session handoff queue 2026-12-21 (approved there)",
+  "depression_boxes_lonlat": {
+    "source": "2026-12-21-positions-and-replication/positions_and_replication_result.json item3_replication.depression_bbox_lonlat",
+    "6.50_m": [
+      -65.940054,
+      17.799417,
+      -65.921867,
+      17.805465
+    ],
+    "4.78_m": [
+      -65.930537,
+      17.805339,
+      -65.913517,
+      17.81368
+    ],
+    "2.78_m": [
+      -65.934796,
+      17.813941,
+      -65.931149,
+      17.815729
+    ]
+  },
+  "deepest_points_lonlat": {
+    "6.50_m": [
+      -65.930673,
+      17.803312
+    ],
+    "4.78_m": [
+      -65.924774,
+      17.811491
+    ],
+    "2.78_m": [
+      -65.932078,
+      17.815426
+    ]
+  },
+  "fetches_authorised": {
+    "per_cruise_budget": "at most 3 requests, hosts www.ngdc.noaa.gov, data.ngdc.noaa.gov or www.ncei.noaa.gov only; a redirect to any other host is not followed; nothing is retried",
+    "R1_metadata_record": "the cruise's NCEI multibeam page named in the held 2026-11-20 footprint catalog (DOWNLOAD_URL): https://www.ngdc.noaa.gov/ships/nancy_foster/{NF2202,NF-13-02,NF-14-01T}_mb.html",
+    "R2_file_footprints": "the NCEI next-catalogs multibeam file query, same API family as the survey query used on 2026-11-16 (https://www.ngdc.noaa.gov/next-catalogs/rest/multibeam/catalog/survey): https://www.ngdc.noaa.gov/next-catalogs/rest/multibeam/catalog/file?survey=<ID>&geometry=-65.9401,17.7994,-65.9135,17.8158&max=1000&offset=0. Its parameter names are inferred from the survey query, not documented here; a non-200, non-JSON or unfiltered response is reported as failed and not retried with other parameters",
+    "R3_file_listing": "only a URL named on R1 for the cruise's multibeam data (a data.ngdc.noaa.gov directory listing), first such link; if R1 names none, R3 is not used. No URL is guessed",
+    "handling": "responses frozen with their manifests and committed (metadata); no file listed in them is downloaded",
+    "not_fetched": [
+      "any MB RAW, ancillary or gridded file",
+      "RB0604 data",
+      "EX1502L3 track or data",
+      "manufacturer sonar documentation"
+    ]
+  },
+  "item1": {
+    "dates_and_sonar": "as stated in R1 (quoted); where R1 is silent, the held 2026-11-16 survey catalog and 2026-11-20 footprint catalog values, labelled as such",
+    "lines_crossing": "A survey line is a raw file. A file crosses a depression if its footprint geometry from R2 intersects the depression box; it is also reported whether it covers the deepest point. The geometry kind (track, polygon or bounding box) is reported as R2 gives it; a bounding box counts only as POSSIBLE crossing.",
+    "expected_spacing_at_75_m": "across-track spacing = 2 * 75 m * tan(half swath angle) / soundings per ping (equidistant mode); along-track = ping interval * speed, ping interval = 2 * slant range to the outer beam / 1500 m/s, speed 8 kn unless R1 states one. Beam count and swath angle are taken from R1 if stated; otherwise nominal manufacturer values are used and labelled NOMINAL (not fetched). The result is compared with 62.5 m and 230 m (a quarter of each depression's equivalent diameter)."
+  },
+  "item2_nf13_02_vs_w00247": {
+    "held_facts_before_fetch": [
+      "W00247 landing page (2026-11-18-offshore/catalogue/nos_w00247_landing.bin): 'Original data was collected or contracted by NOAA Ship Nancy Foster', Start 2013-03-05, End 2013-03-14, backscatter files named R352 (Nancy Foster's hull code), and a link to https://www.ngdc.noaa.gov/ships/nancy_foster/NF-13-02_mb.html and to the DAPR M-I907-NF-13",
+      "held catalogs: NF-13-02 is NOAA Ship NANCY FOSTER (R352), 2013-03-05 to 2013-04-05"
+    ],
+    "rule": "SAME_ACQUISITION (not independent) if W00247's page links NF-13-02's multibeam page, the platform matches, and W00247's dates lie within NF-13-02's, unless R1 for NF-13-02 contradicts it (a different area, platform or dates). A contradiction makes it UNDETERMINED. If SAME_ACQUISITION, NF-13-02 is removed from the replication options."
+  },
+  "item3_smallest_file_set": "Per depression: the fewest raw files whose R2 footprints cover its deepest point, from independent cruises only (not NF-13-02 if SAME_ACQUISITION), preferring a track or polygon over a bounding box, then the smaller total size. Sizes as R2 or R3 state them. Reported and not downloaded. If no file covers a deepest point, that depression has no named file set.",
+  "consequences": "metadata only: no closure verdict or confidence changes; no registry record, status or detection changes"
+}

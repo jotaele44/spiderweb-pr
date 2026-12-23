@@ -1,0 +1,146 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>USGS Open-File Report 2013–1125: Bathymetric Terrain Model of the Puerto Rico Trench and the Northeastern Caribbean Region for Marine Geological Investigations</title>
+<meta name="Description" content="Bathymetric Terrain Model of the Puerto Rico Trench and the Northeastern Caribbean Region for Marine Geological Investigations" />
+<meta name="author" content="By Brian D. Andrews, Uri S. ten Brink, William W. Danforth, Jason D. Chaytor, José-Luis Granja Bruña, Pilar Llanes Estrada, and Andrés Carbó-Gorosabel" />
+<meta name="Keywords" content="geological survey, usgs, geology, geologic, hazards, earthquake, seismic, global, assessment" />
+<meta name="publisher" content="U.S. Geological Survey (USGS)" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="Version" content="2.0" />
+<!-- Posting Metadata -->
+<meta name="Originating PSC" content="Pembroke (Susan Gentner)" />
+<meta name="Originating Poster" content="Angela Hall (Reston, VA)" />
+<!-- End Posting Metadata -->
+<link href="/style/common.css" rel="stylesheet" type="text/css" />
+<link href="/style/custom_pub2.0.css" rel="stylesheet" type="text/css" />
+   <script async type="text/javascript" src="https://www2.usgs.gov/scripts/analytics/usgs-analytics.js"></script>
+
+</head>
+<body>
+<!-- Accessibility Link to Skip to Contents Anchor -->
+<p class="off-left"><a href="#content">Skip Links</a></p>
+<!-- BEGIN USGS Header Template -->
+<div id="usgscolorband">
+  <div id="usgsbanner">
+    <div id="usgsidentifier"><a href="https://www.usgs.gov/"><img src="/images/header_graphic_usgsIdentifier_white.jpg" alt="USGS - science for a changing world" title="U.S. Geological Survey Home Page" width="178" height="72" /></a></div>
+    <div id="usgsccsabox">
+      <div id="usgsccsa"> <br />
+        <a href="https://www.usgs.gov/">USGS Home</a> <a href="https://answers.usgs.gov/">Contact USGS</a> <a href="https://www.usgs.gov/search/">Search USGS</a> </div>
+    </div>
+  </div>
+</div>
+<!-- Series Name and Number as Site Title -->
+<div id="usgstitle">
+  <p>Open-File Report 2013–1125</p>
+</div>
+<!-- END USGS Header Template -->
+<!-- Bookmark -->
+<div class="breadCrumb">&gt;&gt; <a href="http://pubs.usgs.gov/" title="USGS Publications Warehouse">Pubs Warehouse</a> &gt; OF 2013–1125</div>
+<!-- Anchor for Acessibility Skip Links to Content -->
+<a name="content" id="content"></a>
+
+<!-- If applicable: Message for superceded reports--><!-- If applicable: Cooperator or Association. Do not add line breaks to this field-->
+<h3 class="pubCoop">Prepared in cooperation with the National Oceanic and Atmospheric Administration</h3>
+<!-- Title -->
+<h1>Bathymetric Terrain Model of the Puerto Rico Trench and the Northeastern Caribbean Region for Marine Geological Investigations</h1>
+<!-- Author or Editor -->
+<h4>By Brian D. Andrews, Uri S. ten Brink, William W. Danforth, Jason D. Chaytor, José-Luis Granja Bruña, Pilar Llanes Estrada, and Andrés Carbó-Gorosabel</h4>
+<table>
+  <tr>
+    <td id="leftContent"><!-- Begin Abstract Area -->
+      <div id="abstract">
+        <h3 style="margin-top: 5px;">
+        <!-- Insert Thumbnail Image --><a href="pdf/ofr2013-1125.pdf"><img src="images/coverthb.jpg" alt="Thumbnail of and link to report PDF (1.51 MB)" height="192" width="353" hspace="7" vspace="2" border="0" align="left" style="margin-right: 12px; margin-bottom: "/></a>Abstract</h3><!-- Thumbnail Image should be the front cover page, about the size of 324.height and 250.width with small shadow/shading around the border, saved as medium quality. If the publication is just a map, try to keep the thumbnail of the map <=450.width in size. -->
+        <!-- BEGIN Abstract Text -->
+        <p>Multibeam bathymetric data collected in the Puerto Rico Trench and northeastern Caribbean region are compiled into a seamless bathymetric terrain model for broad-scale geological investigations of the trench system. These data, collected during eight separate surveys between 2002 and 2013 and covering almost 180,000 square kilometers, are published here in large-format map sheet and digital spatial data. This report describes the common multibeam data collection and processing methods used to produce the bathymetric terrain model and corresponding data-source polygon. Details documenting the complete provenance of the data are provided in the metadata in the Data Catalog section.</p>
+   
+        <!-- END Abstract Text -->
+      </div></td>
+    <!-- BEGIN Right Menu/Navigation Area -->
+    <td id="rightContent"><!-- BEGIN Publication Something -->
+      <div id="verHist">
+        <!-- Posted Date of Most Recent Publication Modification -->
+        <p>First posted November 12, 2014</p>
+		<!-- If applicable: Link to Text File for History of Online Publication --><!-- END Publication Something -->
+      </div>
+      <!-- BEGIN Link(s) to PDF, HTML, and/or Supplemental Files -->
+      <ul class="fileslist">
+        <li> <a href="pdf/ofr2013-1125.pdf" target="_blank" title="OF 2013–1125 Report"><strong>Report </strong> PDF (1.51 MB)</a> </li>
+      </ul>
+      <ul class="fileslist">
+        <li> <a href="attachments/ofr2013-1125_plate.pdf" target="_blank" title="OF 2013–1125 Plate 1"><strong>Plate</strong> PDF (79.2 MB)</a>
+          <!-- Optional: Include Notes or Additial Information for the Corresponding Link/Download -->
+          <div class="apdf">Bathymetric Terrain Model of the Puerto Rico Trench and the Northeastern Caribbean Region for Marine Geological Investigations</div>
+        </li>
+      </ul>
+      <ul class="fileslist">
+        <li> <a href="downloads/" target="_blank" title="OF 2013–1125 Downloads Directory"><strong>Downloads</strong> Directory</a>
+          <div class="apdf"><a href="downloads/ofr2013-1125_readme.txt">Readme</a>  file for more information.</div>
+        </li>
+      </ul>
+      <!-- Optional: Rather than Link to Each Supplemental File, Provide a Downloads Folder Link -->      <!-- Author and/or Team Contact Information -->
+      <div class="pubContact">
+        <p><strong>For additional information, contact:</strong><br />
+        <!-- ** [ Insert Colophon information if available. If not, use SC Director ] ** --><a href="/cdn-cgi/l/email-protection#3f485d5e4d51575e4d5b4b7f4a4c584c11585049">Director</a>, Woods Hole Coastal and Marine Science Center <br />
+U.S. Geological Survey <br />
+384 Woods Hole Road<br />
+Quissett Campus <br />
+Woods Hole, MA 02543 <br />
+(508) 548-8700 <br />
+<a href="http://woodshole.er.usgs.gov/">http://woodshole.er.usgs.gov</a></p>
+      </div>
+      <!-- END Right Menu/Navigation Area -->
+      <!-- Adobe Reader Download/Link -->
+      <p class="adobeReader">Part or all of this report is presented in Portable Document Format   (PDF). For best results viewing and printing PDF documents, it is   recommended that you download the documents to your computer and open   them with Adobe Reader. PDF documents opened from your browser may not   display or print as intended. Download the latest version of <a href="http://get.adobe.com/reader/">Adobe Reader</a>, free of charge. More information about viewing, downloading, and printing report files can be found <a href="http://pubs.usgs.gov/potential_problems.html">here</a>.</p>
+	  
+	  <!-- Microsoft Excel reader Download/Link -->
+	  <!--<p class="adobeReader">Part of this report is presented in Microsoft Excel format (XLSX); the latest version of Excel Viewer is required to view it. Download the latest version of <a href="http://www.microsoft.com/en-us/download/details.aspx?id=10">Excel Viewer</a>, free of charge.</p>-->
+	  
+	  </td>
+  </tr>
+</table>
+<hr />
+<!-- Suggested Citation -->
+<h3>Suggested citation:</h3>
+<p class="reference">Andrews, B.D., ten Brink, U.S., Danforth, W.W., Chaytor, J.D., Granja Bruña, José-Luis, Llanes Estrada, Pilar, and Carbó-Gorosabel, Andrés, 2014, Bathymetric terrain model of the Puerto Rico trench and the northeastern Caribbean region for marine geological investigations: U.S. Geological Survey Open-File Report 2013–1125, 10 p., 1 pl., <em>http://dx.doi.org/10.3133/ofr20131125</em>.</p>
+
+<p class="issn">ISSN 2331-1258 (online)</p>
+<br />
+<hr />
+<!-- Table of Contents (TOC): First Order Headings Only -->
+<h3>Contents</h3>
+<p class="indent0">Acknowledgments</p>
+<p class="indent0">Abstract</p>
+<p class="indent0">Introduction</p>
+<p class="indent0">Multibeam Data</p>
+<p class="indent0">Common Processing Methods</p>
+<p class="indent0">Data Catalog</p>
+<p class="indent0">Map Sheet</p>
+<p class="indent0">References Cited</p>
+<br />
+<!-- BEGIN Your USGS Footer -->
+
+<!-- BEGIN USGS Footer Template -->
+      <div id="usgsfooter">
+         <p id="usgsfooterbar">
+            <a href="http://www.usgs.gov/laws/accessibility.html" title="Accessibility Policy (Section 508)">Accessibility</a>
+            <a href="http://www.usgs.gov/foia/" title="Freedom of Information Act">FOIA</a>
+            <a href="http://www.usgs.gov/laws/privacy.html" title="Privacy policies of the U.S. Geological Survey.">Privacy</a>
+            <a href="http://www.usgs.gov/laws/policies_notices.html" title="Policies and notices that govern information posted on USGS Web sites.">Policies and Notices</a>
+	 </p>
+	 <p id="usgsfootertext">
+            <a href="http://www.takepride.gov/"><img src="/images/footer_graphic_takePride.jpg" alt="Take Pride in America logo" title="Take Pride in America Home Page" width="60" height="58" /></a>
+            <a href="http://usa.gov/"><img src="/images/footer_graphic_usagov.jpg" alt="USA.gov logo" title="USAGov: Government Made Easy" width="90" height="26" /></a>
+            <a href="http://www.doi.gov/" title="U.S. Department of the Interior">U.S. Department of the Interior</a> |
+            <a href="http://www.usgs.gov/" title="U.S. Geological Survey">U.S. Geological Survey</a><br />
+           	URL: <em>http://pubsdata.usgs.gov/pubs/of/2013/1125/index.html</em><br />
+            Page Contact Information: <a href="https://pubs.usgs.gov/contact">GS Pubs Web Contact</a><br />
+           	Page Last Modified: Wednesday, 12-Nov-2014 10:43:37 EST
+         </p>
+      </div>
+<!-- END USGS Footer Template -->
+
+<!-- END USGS Footer -->
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d2886f59cf1759',t:'MTc5NzgxMDQ1NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d2886f59cf1759',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

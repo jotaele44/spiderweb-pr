@@ -1,0 +1,23 @@
+{
+  "filename": "H09595_h93.htm",
+  "headers": {
+    "content-type": "text/html; charset=UTF-8",
+    "date": "Mon, 21 Dec 2026 22:44:29 GMT",
+    "last-modified": "Mon, 25 Feb 2008 18:31:46 GMT"
+  },
+  "length_declared_by_server": false,
+  "products_version": "access-point-products/1.0",
+  "request": {
+    "metadata_uri": null,
+    "native_identifier": "H09595_h93",
+    "provider": "ncei-nos",
+    "published": null,
+    "size_bytes": null,
+    "title": "H09595 GEODAS H93 survey metadata",
+    "url": "https://data.ngdc.noaa.gov/platforms/ocean/nos/coast/H08001-H10000/H09595/GEODAS/H09595_h93.htm"
+  },
+  "response_sha256": "86d8f39531c036ff4beeb99c194ddbd6dd18b6689d04e25926131481dd598729",
+  "response_size": 14270,
+  "retrieved_utc": "2026-12-21T22:44:29+00:00",
+  "schema": "access_point_product_manifest/1.0"
+}

@@ -1,0 +1,12 @@
+{
+  "headers": {
+    "content-type": "text/html; charset=UTF-8",
+    "date": "Sun, 20 Dec 2026 23:47:34 GMT",
+    "last-modified": "Mon, 15 Jun 2026 16:20:29 GMT"
+  },
+  "request_url": "https://www.ngdc.noaa.gov/nos/H08001-H10000/H09595.html",
+  "response_sha256": "a7c7e1cc33fdaa204ecf29cbd1e3414871259505461e9e2777b82170b1296fb7",
+  "response_size": 42450,
+  "retrieved_utc": "2026-12-20T23:47:34.826717+00:00",
+  "status": 200
+}

@@ -350,6 +350,83 @@ GitHub Release using the matching section below (T6-53).
   `tools/pr_dem_batch_runner.py` forwards the flag.
 
 ### Notes
+- Replication stage 1 (2026-12-21): two raw files downloaded under a reading
+  committed beforehand: NF2202 0005 (86,525,737 B) and NF-14-01T 001_0657
+  (69,585,066 B). Both match the catalog sizes and are held outside the
+  repository; their manifests are committed.
+  - 6.50 m: NOT COVERED by NF2202 0005. The NF-14-01T HSX file states no
+    projection, so it is NOT DECIDED (decode).
+  - 4.78 m: PARTLY COVERED in all six runs. 67% of the footprint is covered;
+    the floor of 77.84 m equals W00247's; the N and SW rim sectors are empty.
+    The remaining seven NF2202 files (1,267,382,675 B) are named and were not
+    downloaded.
+  - 2.78 m: NOT DECIDED (position). It is fully covered, but one NE rim cell
+    swings the result between replicated and not.
+  - Confidence is unchanged for all three, and no registry record changed.
+- Replication metadata for NF2202, NF-13-02 and NF-14-01T over the three
+  W00247 depressions (2026-12-21, third request). The reading and its one
+  amendment were committed before the fetches they govern.
+  - There were nine NCEI requests and no data file was downloaded.
+  - NF-13-02 is the acquisition W00247 was built from (SAME_ACQUISITION,
+    not independent), so it is removed from the replication options.
+  - The smallest independent file sets are:
+    - 6.50 m: one NF-14-01T SeaBat 7125 file (69.6 MB);
+    - 4.78 m: eight NF2202 EM2040 files (1.35 GB);
+    - 2.78 m: one NF2202 EM2040 file (86.5 MB).
+  - Crossings are box-level only, and the spacing figures are nominal.
+  - No registry record changed.
+- The 1976 H09595 positions are fixed and the three depressions' closure is
+  re-run (2026-12-21, second request). The reading was committed before
+  anything was fetched.
+  - The H93 header states the digital positions are already on NAD 83
+    (originally "Early Puerto Rico Island Datums"), so no conversion applies.
+    An unconverted file is ruled out independently: the Puerto Rico grid shift
+    of +38 m east, −219 m north would raise the depth mismatch to 9.1 m.
+  - The empirical −56 m shift is not a datum effect.
+  - The descriptive report gives Hi-Fix range-range and Del Norte positioning,
+    with no accuracy figure.
+  - Robustness was tested within 32 m. The 6.50 m depression is **closed and
+    robust**. The 4.78 m and 2.78 m closures change class within 32 m, so they
+    are not decidable from the 1976 soundings.
+  - The 69.7 m sounding in the 2.78 m basin fits a rim position a few tens of
+    metres south. Without it, nothing about that basin's closure can be
+    decided.
+  - The catalogs already held name five multibeam cruises whose footprints
+    cover the deepest points: NF2202, NF-13-02, NF-14-01T, EX1502L3 and
+    RB0604. None states a resolution, and none was fetched.
+
+  Evidence is in
+  `evidence/access_points/real_survey/2026-12-21-positions-and-replication/`.
+- The two items left open by the sounding-density check are closed
+  (2026-12-21). The reading was committed before anything was computed or
+  fetched. In H09595's 1976 soundings:
+  - the 2.78 m depression is sampled (4 soundings in its box) and agrees with
+    W00247 on 3 soundings;
+  - the 6.50 m depression is **closed**: all eight sectors of its rim are
+    2.9 m or more shallower than its floor;
+  - the 4.78 m depression's closure depends on H09595's position within the
+    registration error, so it is not decidable;
+  - the 2.78 m depression's closure cannot be decided at 126 m spacing.
+
+  The USGS source layer (`ofr2013-1125_PRBathSource.zip`, from the
+  `downloads/` listing) has no source polygon at any of the three points. The
+  nearest is RB0604's interpolated 150 m surface, 294 to 1,561 m away. No
+  registry record changed. Evidence is in
+  `evidence/access_points/real_survey/2026-12-21-closure-and-source/`.
+- The 2026-12-09 GMRT result is now withdrawn as evidence against all three
+  W00247 depressions (2026-12-20). The only earlier NOS survey under them,
+  H09595 (1976, 1:100,000), has 70 and 64 soundings, about 126 m apart, in the
+  6.50 m and 4.78 m basins' boxes. Its depths there match W00247 to a median of
+  −0.01 and −0.15 m. GMRT credits no swath cruise anywhere in either box, so
+  its miss comes from gridding or mixing sources, not from missing soundings.
+  H3 (different survey or epoch) is not supported for those two basins.
+  H09595's stated datum is Puerto Rico Datum and no transformation was
+  applied. Registering it against W00247 places it within about 100 m, and
+  the result is the same at zero shift and at the best fit. The USGS
+  source-polygon zip was not fetched: its landing page does not name it. The
+  reading was committed before the fetches. No registry record changed.
+  Evidence is in
+  `evidence/access_points/real_survey/2026-12-20-sounding-density/`.
 - H1 of the GMRT-offset check is settled as SUPPORTED under its rule
   (2026-12-16). The 2026-12-09 GMRT result is withdrawn as evidence against
   the 2.78 m depression and stays suspended for the 6.50 m and 4.78 m ones,

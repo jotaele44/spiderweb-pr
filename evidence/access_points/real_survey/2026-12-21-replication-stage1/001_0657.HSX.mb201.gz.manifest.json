@@ -1,0 +1,23 @@
+{
+  "filename": "001_0657.HSX.mb201.gz",
+  "headers": {
+    "content-length": "69585066",
+    "content-type": "application/x-gzip",
+    "date": "Mon, 21 Dec 2026 23:53:57 GMT",
+    "last-modified": "Mon, 10 Mar 2014 07:23:49 GMT"
+  },
+  "products_version": "access-point-products/1.0",
+  "request": {
+    "metadata_uri": null,
+    "native_identifier": "NCEI:multibeam:NF-14-01T:001_0657.HSX.mb201.gz",
+    "provider": "NCEI_MULTIBEAM",
+    "published": null,
+    "size_bytes": 69585066,
+    "title": "001_0657.HSX.mb201.gz",
+    "url": "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF-14-01T/multibeam/data/version1/MB/7125/001_0657.HSX.mb201.gz"
+  },
+  "response_sha256": "4e20186c57f0f7199f73c235aa3c09e0a104ef6c2bc7ba2d2a4c9069f2a3ca5f",
+  "response_size": 69585066,
+  "retrieved_utc": "2026-12-21T23:54:04+00:00",
+  "schema": "access_point_product_manifest/1.0"
+}

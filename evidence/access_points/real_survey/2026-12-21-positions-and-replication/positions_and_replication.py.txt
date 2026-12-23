@@ -1,0 +1,340 @@
+"""Positions, closure and replication of the three W00247 depressions, per
+declared_reading.json in this directory (committed before any fetch or computation).
+
+Usage: python3 positions_and_replication.py <repo_root> <H09595.a93.gz> <grid_dir with us_noaa_prvi.tif>
+       <H09595.pdf> <PRBathSource.shp> <out.json>
+Needs numpy, scipy, rasterio, pyproj, shapely, pyshp. The H09595 file, the PROJ grid, the
+descriptive report and PRBathSource are held outside the repository; manifests are committed.
+"""
+import gzip, hashlib, json, re, sys
+from pathlib import Path
+import numpy as np, rasterio, shapefile, pyproj
+from pyproj.transformer import TransformerGroup
+from rasterio.warp import transform as rio_transform
+from scipy import ndimage
+from shapely import wkt
+from shapely.geometry import Point, box, shape, Polygon
+
+R, A93, GRID, DR, SHP, OUT = (Path(a) for a in sys.argv[1:7])
+RS = R / "evidence/access_points/real_survey"
+EV, PREV, CLOS = RS / "2026-12-21-positions-and-replication", RS / "2026-12-20-sounding-density", RS / "2026-12-21-closure-and-source"
+sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+man = lambda p: json.loads(Path(p).read_text())["response_sha256"]
+integrity = {
+    "H09595.a93.gz": sha(A93) == man(PREV / "H09595.a93.gz.manifest.json"),
+    "H09595_h93.htm": sha(EV / "H09595_h93.htm") == man(EV / "H09595_h93.htm.manifest.json"),
+    "us_noaa_prvi.tif": sha(GRID / "us_noaa_prvi.tif") == man(EV / "us_noaa_prvi.tif.manifest.json"),
+    "H09595.pdf": sha(DR) == man(EV / "H09595.pdf.manifest.json"),
+}
+assert all(integrity.values()), integrity
+pyproj.network.set_network_enabled(False)
+pyproj.datadir.append_data_dir(str(GRID))
+
+# ---- H09595, decoded as in 2026-12-20 sounding_density.py.txt
+rows = [l.decode().split() for l in gzip.open(A93)]
+assert all(len(r) == 4 and r[0] == "H09595" and r[3].endswith("0711") for r in rows)
+lat = np.array([int(r[1]) / 1e6 for r in rows]); lon = np.array([int(r[2]) / 1e6 for r in rows])
+dep = np.array([int(r[3][:-4]) / 10 for r in rows])
+
+# ---- P1: the frame. F1 (H09595_h93.htm) states the datum of the records; quoted below.
+h93 = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", (EV / "H09595_h93.htm").read_bytes().decode("latin-1")))
+P1_quotes = {k: v in h93 for k, v in {
+    "horizontal_datum_of_records": "Horizontal Datum of Records Code Original Horizontal Datum Seq NOS31 North American Datum 1983 MGGPR Early Puerto Rico Island Datums",
+    "position_determination_field_blank": "Position Determination Seq 06",
+    "scale_100000": "1976 1976 100,000",
+}.items()}
+assert P1_quotes["horizontal_datum_of_records"], "F1 no longer states NAD 83 for the records"
+FRAME = "a: digital positions on NAD 83 (EPSG:4269), projected to EPSG:26920 with no datum change"
+X0, Y0 = (np.array(v) for v in rio_transform("EPSG:4326", "EPSG:26920", list(lon), list(lat)))  # 2026-12-20/21 'as_given'
+t_conv = pyproj.Transformer.from_crs("EPSG:4269", "EPSG:26920", always_xy=True)
+XC, YC = t_conv.transform(lon, lat)
+BEST = json.loads((PREV / "sounding_density_result.json").read_text())["position_frame"]["empirical_registration"]["best_shift_m"]
+E = (BEST["dx"], BEST["dy"])
+FRAMES = {"converted": (XC, YC), "as_given": (X0, Y0), "best_registration": (X0 + E[0], Y0 + E[1])}
+
+# ---- P2: positioning (descriptive report read page by page; it has no text layer). Quoted.
+P2 = {
+    "method": "Hi-Fix in range-range mode, with Del Norte (DR section G, report page 3: 'The Range-Range Mode of the Hi Fix Navigation System was employed along with Del Norte for Positioning Control'; Verifier's Report: 'CONTROL: Hi-Fix, Del-Norte (Range-Range)')",
+    "calibration": "three-point sextant fixes and direct Del Norte comparisons; calibration corrections averaged and applied throughout (DR section G, report page 4)",
+    "stated_horizontal_accuracy": None,
+    "other_position_statements": [
+        "DR section P (report page 6): Del Norte P1/P2 values used on days 101 and 108 were incorrect; 'These sheets were not replotted since this difference was insignificant at this scale.'",
+        "Hydrographic Survey Statistics: 913 positions on sheet; 86 checked and 12 revised in verification",
+        "Verifier's Report: 'The projection parameter was revised during verification.'",
+        "F1: Position Determination field (seq 06) is blank; scale of survey 1:100,000",
+    ],
+    "datum_in_report": "the descriptive report names no horizontal datum; F1 states the records are on NAD 83 and the original datum was 'Early Puerto Rico Island Datums'",
+}
+r_pos = 32.0  # P2 default: no accuracy stated
+P2["r_m"] = r_pos; P2["r_basis"] = "default (half a W00247 cell): no horizontal accuracy is stated in F1 or the descriptive report; F2 was not obtained"
+
+# ---- W00247 grid, footprints, closure exactly as 2026-12-21 closure_and_source.py.txt
+with rasterio.open(RS / "2026-11-18-offshore/subsets/base_grid.tif") as s:
+    z = s.read(1).astype(float); z[z == s.nodata] = np.nan; T = s.transform; H, W = z.shape
+def cell(xx, yy):
+    c, r = ~T * (xx, yy); return np.floor(r).astype(int), np.floor(c).astype(int)
+def w_elev(xx, yy):
+    r, c = cell(xx, yy); ok = (r >= 0) & (r < H) & (c >= 0) & (c < W)
+    out = np.full(np.shape(xx), np.nan); out[ok] = z[r[ok], c[ok]]; return out
+det = json.loads((RS / "2026-11-18-offshore/seabed_report.json").read_text())["products"][0]["result"]["detections"]
+NAMES = ["6.50_m", "4.78_m", "2.78_m"]
+assert [round(d["max_depth_m"], 2) for d in det] == [6.5, 4.78, 2.78]
+FOOT, DIST = {}, {}
+lab4 = ndimage.generate_binary_structure(2, 1)
+for name, d in zip(NAMES, det):
+    lab, _ = ndimage.label(np.nan_to_num(z, nan=1e9) < d["spill_elevation_m"], structure=lab4)
+    r, c = cell(np.array([d["deepest_xy"][0]]), np.array([d["deepest_xy"][1]]))
+    fp = lab == lab[r[0], c[0]]; FOOT[name] = fp
+    DIST[name] = np.maximum(ndimage.distance_transform_edt(~fp) * 64.0 - 32.0, 0.0)
+INSIDE_DIST = {n: ndimage.distance_transform_edt(FOOT[n]) * 64.0 - 32.0 for n in NAMES}  # inside: distance to the edge
+
+def e1_e2(xx, yy, d, keep=None):
+    keep = np.ones(len(xx), bool) if keep is None else keep
+    x0, y0, x1, y1 = d["bbox_xy"]
+    inb = keep & (xx >= x0) & (xx <= x1) & (yy >= y0) & (yy <= y1)
+    nearest = float(np.min(np.hypot(xx[keep] - d["deepest_xy"][0], yy[keep] - d["deepest_xy"][1])))
+    e1 = "SAMPLED" if inb.sum() >= 3 and nearest <= 62.5 else ("UNSAMPLED" if inb.sum() == 0 else "SPARSE")
+    we = w_elev(xx, yy); sel = inb & ~np.isnan(we) & (we < d["spill_elevation_m"])
+    med = float(np.median(dep[sel] + we[sel])) if sel.sum() else None
+    e2 = None if e1 != "SAMPLED" else ("UNDECIDED" if med is None else "AGREES" if abs(med) <= 1.0 else "SHALLOWER" if med <= -3.0 else "UNCLEAR")
+    return {"E1": e1, "soundings_in_bbox": int(inb.sum()), "nearest_sounding_m": round(nearest, 1), "E2": e2,
+            "E2_median_h09595_minus_w00247_m": None if med is None else round(med, 2), "E2_soundings_below_spill": int(sel.sum())}
+
+def closure(xx, yy, name, d, keep=None):
+    keep = np.ones(len(xx), bool) if keep is None else keep
+    r, c = cell(xx, yy); ok = (r >= 0) & (r < H) & (c >= 0) & (c < W)
+    inside = np.zeros(len(xx), bool); inside[ok] = FOOT[name][r[ok], c[ok]]; inside &= keep
+    dist = np.full(len(xx), np.inf); dist[ok] = DIST[name][r[ok], c[ok]]
+    we = w_elev(xx, yy)
+    floor = np.sort(dep[inside])[::-1]
+    out = {"floor_soundings": int(inside.sum()), "floor_depths_deepest_first": [float(v) for v in floor[:6]]}
+    if inside.sum() < 3:
+        out.update(verdict="NOT_DECIDABLE_AT_SPACING", reason="fewer than 3 H09595 soundings inside the footprint"); return out
+    hf = float(np.median(floor[:3])); out["H_floor_m"] = hf
+    rim = keep & ~inside & (dist > 0) & (dist <= 192) & ~np.isnan(we) & (we >= d["spill_elevation_m"])
+    az = (np.degrees(np.arctan2(xx - d["deepest_xy"][0], yy - d["deepest_xy"][1])) + 22.5) % 360
+    sec = (az // 45).astype(int); per = {}
+    for k, lbl in enumerate(["N", "NE", "E", "SE", "S", "SW", "W", "NW"]):
+        m = rim & (sec == k); depths = dep[m]
+        if not m.any(): st = "EMPTY"
+        elif (depths >= hf - 0.5).any(): st = "OPEN"
+        elif (depths <= hf - 1.0).all(): st = "CLOSED"
+        else: st = "UNCLEAR"
+        per[lbl] = {"state": st, "rim_soundings": int(m.sum()), "rim_depths_m": sorted(float(v) for v in depths)[-5:]}
+        if st in ("OPEN", "UNCLEAR"):  # reporting only: the soundings that keep the sector from CLOSED
+            per[lbl]["deciding_soundings"] = [{"h09595_depth_m": float(dep[i]), "x": round(float(xx[i]), 1), "y": round(float(yy[i]), 1),
+                                               "w00247_depth_at_cell_m": round(float(-we[i]), 2), "spill_depth_m": round(float(-d["spill_elevation_m"]), 2),
+                                               "outside_footprint_m": round(float(dist[i]), 1)}
+                                              for i in np.where(m)[0] if dep[i] > hf - 1.0]
+    states = [v["state"] for v in per.values()]
+    v = "OPEN" if "OPEN" in states else "CLOSED" if all(s == "CLOSED" for s in states) else "NOT_DECIDABLE_AT_SPACING" if "EMPTY" in states else "UNCLEAR"
+    out.update(sectors=per, verdict=v); return out
+
+# ---- 2026-12-20 registration misfit (identical definition)
+def w_depth(xx, yy): return -w_elev(xx, yy)
+near_basins = np.zeros(len(X0), bool)
+for d in det[:2]:
+    x0, y0, x1, y1 = d["bbox_xy"]
+    near_basins |= (X0 >= x0 - 200) & (X0 <= x1 + 200) & (Y0 >= y0 - 200) & (Y0 <= y1 + 200)
+def misfit(xx, yy):
+    w = w_depth(xx, yy); m = ~np.isnan(w) & ~near_basins
+    return {"median_abs_m": round(float(np.median(np.abs(dep[m] - w[m]))), 3), "median_signed_m": round(float(np.median(dep[m] - w[m])), 3), "n": int(m.sum())}
+
+# ---- P4: displacement of the converted frame at the three deepest points, and reference conversions
+PTS = {"6.50_m": (-65.930673, 17.803312), "4.78_m": (-65.924774, 17.811491), "2.78_m": (-65.932078, 17.815426)}
+def pick(src, dst, name):
+    ops = [t for t in TransformerGroup(src, dst, always_xy=True).transformers if t.name == name or name in t.description]
+    assert ops, (src, dst, name); return ops[0]
+t_pr_nad83 = pick("EPSG:4139", "EPSG:4269", "Puerto Rico to NAD83 (1)")
+t_pr_wgs3 = pick("EPSG:4139", "EPSG:4326", "Puerto Rico to WGS 84 (3)")
+disp = {}
+for n, (lo, la) in PTS.items():
+    ax, ay = (v[0] for v in rio_transform("EPSG:4326", "EPSG:26920", [lo], [la]))
+    cx, cy = t_conv.transform(lo, la)
+    gx, gy = t_conv.transform(*t_pr_nad83.transform(lo, la))       # if the positions had been on Puerto Rico Datum
+    hx, hy = (v[0] for v in rio_transform("EPSG:4326", "EPSG:26920", *[[v] for v in t_pr_wgs3.transform(lo, la)]))
+    disp[n] = {"converted_minus_as_given_m": [round(cx - ax, 3), round(cy - ay, 3)],
+               "pr_to_nad83_grid_m": [round(gx - cx, 2), round(gy - cy, 2)],
+               "pr_to_wgs84_3param_m": [round(hx - ax, 2), round(hy - ay, 2)]}
+mean = lambda k: [round(float(np.mean([disp[n][k][i] for n in PTS])), 2) for i in (0, 1)]
+spread = lambda k: [round(float(np.ptp([disp[n][k][i] for n in PTS])), 2) for i in (0, 1)]
+c = mean("converted_minus_as_given_m"); dgrid = mean("pr_to_nad83_grid_m")
+gap = float(np.hypot(E[0] - c[0], E[1] - c[1]))
+P4 = {"c_m": c, "c_spread_m": spread("converted_minus_as_given_m"), "e_m": list(E), "abs_e_minus_c_m": round(gap, 1),
+      "verdict": "AGREES" if gap <= 32 else "DISAGREES" if gap > 64 else "INDETERMINATE",
+      "misfit_at_c": misfit(X0 + c[0], Y0 + c[1]), "misfit_at_e": misfit(X0 + E[0], Y0 + E[1]),
+      "pr_to_nad83_grid_displacement_m": dgrid, "pr_to_nad83_grid_spread_m": spread("pr_to_nad83_grid_m"),
+      "misfit_if_positions_were_unconverted_puerto_rico_datum": misfit(X0 + c[0] + dgrid[0], Y0 + c[1] + dgrid[1]),
+      "pr_to_wgs84_3param_displacement_m": mean("pr_to_wgs84_3param_m"),
+      "grid_vs_3param_difference_m": round(float(np.hypot(*(np.array(dgrid) - np.array(mean("pr_to_wgs84_3param_m"))))), 1),
+      "operations": {"grid": t_pr_nad83.description, "3param": t_pr_wgs3.description}, "per_point": disp}
+
+# ---- P3: closure at converted positions; robustness on a 16 m grid within r
+SH = [(dx, dy) for dx in range(-32, 33, 16) for dy in range(-32, 33, 16) if np.hypot(dx, dy) <= r_pos]
+runs = {}
+for tag, (xx, yy) in FRAMES.items():
+    runs[tag] = {"E1_E2_2.78_m": e1_e2(xx, yy, det[2]), "C_closure": {n: closure(xx, yy, n, d) for n, d in zip(NAMES, det)}}
+robust = {}
+for n, d in zip(NAMES, det):
+    outs = [closure(XC + dx, YC + dy, n, d) for dx, dy in SH]; cls = [o["verdict"] for o in outs]
+    stated = runs["converted"]["C_closure"][n]["verdict"]
+    shares = {k: round(cls.count(k) / len(cls), 3) for k in sorted(set(cls))}
+    robust[n] = {"stated_verdict": stated, "robustness": "ROBUST" if all(k == stated for k in cls) else "POSITION-SENSITIVE",
+                 "class_shares_within_r": shares, "shifts_tested": len(SH),
+                 "shifts_giving_other_class": [{"dx": dx, "dy": dy, "verdict": o["verdict"], "H_floor_m": o.get("H_floor_m"),
+                                                "sectors_not_closed": {k: v for k, v in o.get("sectors", {}).items() if v["state"] != "CLOSED"}}
+                                               for (dx, dy), o in zip(SH, outs) if o["verdict"] != stated]}
+final = {n: (v["stated_verdict"] if v["robustness"] == "ROBUST" else "NOT_DECIDABLE (position)") for n, v in robust.items()}
+
+# ---- item 2: the 2.78 m depression from held data
+d2 = det[2]; n2 = "2.78_m"
+def floor_detail(xx, yy):
+    r, cc = cell(xx, yy); ok = (r >= 0) & (r < H) & (cc >= 0) & (cc < W)
+    inside = np.zeros(len(xx), bool); inside[ok] = FOOT[n2][r[ok], cc[ok]]
+    out = []
+    for i in np.where(inside)[0]:
+        out.append({"index": int(i), "lon": float(lon[i]), "lat": float(lat[i]), "x": round(float(xx[i]), 1), "y": round(float(yy[i]), 1),
+                    "h09595_depth_m": float(dep[i]), "from_deepest_xy_m": round(float(np.hypot(xx[i] - d2["deepest_xy"][0], yy[i] - d2["deepest_xy"][1])), 1),
+                    "inside_edge_m": round(float(INSIDE_DIST[n2][r[i], cc[i]]), 1), "cell_row_col": [int(r[i]), int(cc[i])],
+                    "w00247_depth_at_cell_m": round(float(-z[r[i], cc[i]]), 2), "h09595_minus_w00247_m": round(float(dep[i] + z[r[i], cc[i]]), 2)})
+    return sorted(out, key=lambda o: -o["h09595_depth_m"])
+fl = {"converted": floor_detail(XC, YC), "as_given": floor_detail(X0, Y0)}
+odd = [o for o in fl["converted"] if o["h09595_depth_m"] == 69.7]
+assert len(odd) == 1, odd
+i69 = odd[0]["index"]
+rows_, cols_ = np.mgrid[0:H, 0:W]
+cx_, cy_ = T * (cols_ + 0.5, rows_ + 0.5)
+near = np.hypot(cx_ - XC[i69], cy_ - YC[i69]) <= r_pos + 32
+nd = -z[near & ~np.isnan(z)]
+lo_, hi_ = float(nd.min()), float(nd.max())
+r69, c69 = cell(np.array([XC[i69]]), np.array([YC[i69]]))
+nb = -z[max(r69[0] - 1, 0):r69[0] + 2, max(c69[0] - 1, 0):c69[0] + 2]
+keep = np.ones(len(dep), bool); keep[i69] = False
+without = {"E1_E2": e1_e2(XC, YC, d2, keep), "C_closure": closure(XC, YC, n2, d2, keep),
+           "C_closure_within_r": sorted({closure(XC + dx, YC + dy, n2, d2, keep)["verdict"] for dx, dy in SH})}
+with_r = sorted({closure(XC + dx, YC + dy, n2, d2)["verdict"] for dx, dy in SH})
+nearest_others = sorted((float(np.hypot(XC[j] - XC[i69], YC[j] - YC[i69])), float(dep[j])) for j in range(len(dep)) if j != i69)[:4]
+item2 = {
+    "floor_soundings": fl, "sounding_69.7_m": {**odd[0],
+        "w00247_depth_range_within_r_plus_32_m": [round(lo_, 2), round(hi_, 2)], "cells_in_range": int(near.sum()),
+        "w00247_3x3_depths_m": [[round(float(v), 2) for v in row] for row in nb],
+        "nearest_other_h09595_soundings_m": [{"distance_m": round(a, 1), "depth_m": b} for a, b in nearest_others],
+        "explanation": "POSITION_CONSISTENT" if lo_ - 1.0 <= 69.7 <= hi_ + 1.0 else "DISAGREES_WITH_W00247",
+        "rule": "69.7 m within the W00247 depth range over cells whose centres lie within r + 32 m, widened by 1.0 m"},
+    "with_it": {"E1_E2": runs["converted"]["E1_E2_2.78_m"], "C_closure": runs["converted"]["C_closure"][n2], "C_closure_within_r": with_r},
+    "without_it": without,
+}
+item2["cannot_decide"] = (with_r == ["NOT_DECIDABLE_AT_SPACING"] and without["C_closure_within_r"] == ["NOT_DECIDABLE_AT_SPACING"])
+
+# ---- item 3: replication options from held catalogs (no fetch)
+FP_LL = {}
+for n, d in zip(NAMES, det):
+    x0, y0, x1, y1 = d["bbox_xy"]
+    lo4, la4 = rio_transform("EPSG:26920", "EPSG:4326", [x0, x1, x1, x0], [y0, y0, y1, y1])
+    FP_LL[n] = box(min(lo4), min(la4), max(lo4), max(la4))
+DEEP = {n: Point(*PTS[n]) for n in NAMES}
+EQD = {"6.50_m": 230.0, "4.78_m": 230.0, "2.78_m": 62.5}
+EXCL = {"W00247", "H09595"}
+entries = []
+def add(catalog, ident, geom, kind, year, typ, res, compilation=False, lidar=False, note=None):
+    if ident in EXCL: return
+    entries.append(dict(catalog=catalog, id=ident, geom=geom, kind=kind, year=year, type=typ, resolution=res,
+                        compilation=compilation, lidar=lidar, note=note))
+def rings_poly(g):
+    rings = g.get("rings") or []
+    polys = [Polygon(rg) for rg in rings if len(rg) >= 4]
+    from shapely.ops import unary_union
+    return unary_union([p.buffer(0) for p in polys]) if polys else None
+D = RS.parent / "source_discovery/2026-11-16/raw/guayama_punta_tuna_discovery_v0_1"
+artefacts = []
+for it in json.loads((D / "NCEI_SOUNDING_CATALOG_00.bin").read_text())["items"]:
+    g = wkt.loads(it["geometry"]); minx, miny, maxx, maxy = g.bounds
+    if maxx < -70 or minx < -70:  # H01514 is named in the reading; any other such polygon is recorded the same way
+        artefacts.append({"id": it["surveyId"], "bounds": [round(v, 3) for v in g.bounds], "reason": "geometry outside the Caribbean (artefact), excluded",
+                          "would_intersect_a_depression": any(g.intersects(b) for b in FP_LL.values())}); continue
+    add("NCEI_SOUNDING_CATALOG_00", it["surveyId"], g, "polygon", it.get("surveyYear") or (it.get("startTime") or "")[:4] or "not stated",
+        "NOS hydrographic survey (" + str(it.get("platform")) + ")", "not stated")
+for it in json.loads((D / "NCEI_MULTIBEAM_CATALOG_00.bin").read_text())["items"]:
+    b = [float(v) for v in it["geometry"].split(",")]
+    add("NCEI_MULTIBEAM_CATALOG_00", it["surveyId"], box(*b), "bbox", (it.get("startTime") or "")[:4] or "not stated", "multibeam (" + str(it.get("instrument")) + ")", "not stated")
+for f in json.loads((D / "NOS_BAG_INVENTORY_00.bin").read_text())["features"]:
+    a = f["attributes"]; g = rings_poly(f["geometry"])
+    add("NOS_BAG_INVENTORY_00", a["SURVEY_ID"], g, "polygon", a["SURVEY_YEAR"], "NOS survey with BAG (" + str(a["PLATFORM"]) + ")", "not stated")
+for nm in ["USIEI_BATHYMETRIC_LIDAR_00", "USIEI_OTHER_BATHYMETRIC_00", "USIEI_TOPOBATHY_LIDAR_00"]:
+    for f in json.loads((D / f"{nm}.bin").read_text()).get("features", []):
+        a = f["attributes"]; g = rings_poly(f["geometry"])
+        add(nm, a["ProjectName"], g, "polygon", a.get("CollectionDate"), a.get("SourceDataType"), "point spacing " + str(a.get("PointSpacing")),
+            lidar="lidar" in str(a.get("SourceDataType")).lower())
+for f in json.loads((RS / "2026-11-20-offshore-replication/catalogue/ncei_multibeam_footprints.bin").read_text())["features"]:
+    a = f["attributes"]; g = rings_poly(f["geometry"])
+    add("ncei_multibeam_footprints (2026-11-20)", a["SURVEY_ID"], g, "polygon", a["SURVEY_YEAR"], "multibeam (" + str(a["INSTRUMENT"]) + ")", "not stated")
+for f in sorted((RS / "2026-11-23-nccos-metadata").glob("*.bin")):
+    t = f.read_text(encoding="utf-8", errors="replace")
+    bb = [float(re.search(rf"<gmd:{k}>\s*<gco:Decimal>([^<]+)", t).group(1)) for k in ("westBoundLongitude", "southBoundLatitude", "eastBoundLongitude", "northBoundLatitude")]
+    title = re.search(r"<gmd:title>\s*<gco:CharacterString>([^<]+)", t).group(1)
+    add("nccos-metadata (2026-11-23)", f.stem, box(*bb), "bbox", re.search(r"<gml:beginPosition>([^<]+)", t).group(1)[:4], "multibeam: " + title, "not stated")
+tnm = json.loads((RS / "2026-11-17/catalogue/tnm_dem_1m_products.bin").read_text())
+for it in tnm["items"]:
+    bb = it["boundingBox"]
+    add("tnm_dem_1m_products (2026-11-17)", it["title"], box(bb["minX"], bb["minY"], bb["maxX"], bb["maxY"]), "bbox", it.get("publicationDate", "")[:4], "USGS 1 m lidar DEM (bare earth)", "1 m", lidar=True)
+gm = {}
+for p in sorted(RS.glob("2026-12-*/*attribution*.bin")):
+    t = p.read_text(encoding="utf-8", errors="replace")
+    sb = [float(re.search(rf"<specified_bounds>.*?<{k}>([^<]+)</{k}>", t, re.S).group(1)) for k in ("west", "south", "east", "north")]
+    gbox = box(*sb)
+    for m in re.finditer(r"<data_set [^>]*?title=\"([^\"]+)\".*?<ds_entry id=\"([^\"]+)\"[^>]*start_date=\"(\d{4})", t, re.S):
+        dev = re.search(r'<device type="([^"]+)" make="[^"]*" make_full="[^"]*" make_term="[^"]*" model="([^"]+)"', t[m.start():])
+        gm.setdefault(m.group(2), {"title": m.group(1), "year": m.group(3), "device": dev.groups() if dev else None, "boxes": []})["boxes"].append((str(p.relative_to(RS)), gbox))
+    for g in re.finditer(r'<gmrt_grid info_url="([^"]+)"[^>]*?(?:max_resolution_meters="([^"]+)")?\s*><display_name>([^<]+)', t):
+        add("GMRT attribution grids", g.group(3) + " [" + str(p.relative_to(RS)) + "]", gbox, "attribution box", None, "compilation grid", (g.group(2) + " m") if g.group(2) else "not stated", compilation=True)
+for ident, v in gm.items():
+    for src, gbox in v["boxes"]:
+        add("GMRT attribution cruises", ident, gbox, "attribution box", v["year"], "multibeam (" + " ".join(v["device"]) + ")" if v["device"] else v["title"], "not stated",
+            note=v["title"] + " [" + src + "]")
+sf = shapefile.Reader(str(SHP)); flds = [f[0] for f in sf.fields[1:]]
+for sr in sf.iterShapeRecords():
+    rec = dict(zip(flds, [str(x) for x in sr.record]))
+    add("PRBathSource (USGS OFR 2013-1125)", rec.get("SurveyName") or rec.get("Source"), shape(sr.shape.__geo_interface__), "polygon", None,
+        "source polygon of a USGS compilation: " + json.dumps(rec), "as named in Source: " + rec.get("Source", ""))
+
+def capability(e, n):
+    reasons = []
+    if e["lidar"]: return "CANNOT", ["lidar without stated coverage to 80 m"]
+    if e["compilation"]: return "CANNOT", ["a compilation of other sources"]
+    m = re.search(r"(\d+(?:\.\d+)?)\s*m\b", e["resolution"]) if e["resolution"] and e["resolution"] != "not stated" else None
+    if m and float(m.group(1)) > EQD[n]: return "CANNOT", [f"stated resolution {m.group(1)} m > {EQD[n]} m"]
+    if e["kind"] in ("bbox", "attribution box"): reasons.append("intersects by " + e["kind"] + " only")
+    elif not e["geom"].covers(DEEP[n]): reasons.append("polygon does not cover the deepest point")
+    if not m: reasons.append("resolution not stated")
+    return ("POSSIBLE", reasons) if reasons else ("CAN_TEST", ["stated resolution and coverage meet the rule"])
+item3 = {}
+for n in NAMES:
+    hits = []
+    for e in entries:
+        if e["geom"] is None or not e["geom"].intersects(FP_LL[n]): continue
+        cap, why = capability(e, n)
+        hits.append({k: e[k] for k in ("catalog", "id", "kind", "year", "type", "resolution", "note")} | {
+            "covers_deepest_point": bool(e["geom"].covers(DEEP[n])), "capability": cap, "why": why})
+    item3[n] = sorted(hits, key=lambda h: (h["capability"] != "CAN_TEST", h["capability"] != "POSSIBLE", h["catalog"], str(h["id"])))
+bbox_ll = {n: [round(v, 6) for v in FP_LL[n].bounds] for n in NAMES}
+gmrt_basin_boxes_credit_nothing = {str(p.relative_to(RS)): ("<data_set " not in p.read_text()) for p in sorted(RS.glob("2026-12-*/attribution_cruises_*.bin"))}
+
+result = {
+    "integrity_sha256_match": integrity,
+    "fetches": {"F1": "H09595_h93.htm, 14,270 bytes", "F2": "not obtained: the server redirected to https://data.noaa.gov/waf/NOAA/NESDIS/NGDC/MGG/NOS/H08001-H10000/iso/xml/H09595.xml (another host); the fetch layer refused to follow it and the item stopped, as declared",
+                "F3": "H09595.pdf, 1,687,503 bytes, 30 scanned pages with no text layer, read page by page; fetched because the positioning method was still unstated after F1 and F2", "F4": "us_noaa_prvi.tif, 14,254 bytes"},
+    "P1_frame": {"chosen": FRAME, "quotes_found_in_F1": P1_quotes},
+    "P2_positioning": P2,
+    "P3_closure": {"runs": runs, "robustness": robust, "verdict": final},
+    "P4_empirical_vs_conversion": P4,
+    "item2_2.78_m": item2,
+    "item3_replication": {"depression_bbox_lonlat": bbox_ll, "excluded_artefacts": artefacts,
+                          "gmrt_cruise_boxes_with_no_cruise_credited": gmrt_basin_boxes_credit_nothing, "per_depression": item3},
+}
+OUT.write_text(json.dumps(result, indent=1, default=str) + "\n")
+print(json.dumps({"integrity": integrity, "P4": {k: P4[k] for k in ("c_m", "abs_e_minus_c_m", "verdict", "misfit_at_c", "misfit_at_e", "pr_to_nad83_grid_displacement_m",
+      "misfit_if_positions_were_unconverted_puerto_rico_datum", "pr_to_wgs84_3param_displacement_m", "grid_vs_3param_difference_m")},
+      "closure": {n: {k: robust[n][k] for k in ("stated_verdict", "robustness", "class_shares_within_r")} for n in NAMES},
+      "final": final, "69.7": {k: item2["sounding_69.7_m"][k] for k in ("x", "y", "from_deepest_xy_m", "inside_edge_m", "w00247_depth_at_cell_m", "w00247_depth_range_within_r_plus_32_m", "explanation")},
+      "without_69.7": without, "cannot_decide_2.78": item2["cannot_decide"],
+      "item3_counts": {n: {c: sum(h["capability"] == c for h in item3[n]) for c in ("CAN_TEST", "POSSIBLE", "CANNOT")} for n in NAMES}}, indent=1, default=str))

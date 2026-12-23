@@ -1,0 +1,11 @@
+{
+  "headers": {
+    "content-type": "application/json;charset=UTF-8",
+    "date": "Mon, 21 Dec 2026 23:01:30 GMT"
+  },
+  "request_url": "https://www.ngdc.noaa.gov/next-catalogs/rest/multibeam/catalog/file?geometry=-65.930537,17.805339,-65.913517,17.81368&max=1000&offset=0",
+  "response_sha256": "8c9f94ae73a17ca20418fe0a5132a2db59f32d6c99a2b8b8136ee8bbfd03ebeb",
+  "response_size": 15232,
+  "retrieved_utc": "2026-12-21T23:01:31.556096+00:00",
+  "status": 200
+}
