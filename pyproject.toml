@@ -112,9 +112,9 @@ geo = [
 dem = [
     "rasterio>=1.4,<2",
 ]
-# Lidar point-cloud reads (scripts/attribute_lidar_2016_offsets.py fetch): laspy
-# opens LAZ and COPC files over HTTP byte ranges (the script's own reader, so no
-# `requests`), lazrs decompresses LAZ chunks and COPC nodes. The script's analysis
+# Lidar point-cloud reads (scripts/attribute_lidar_2016_offsets.py fetch and lists):
+# laspy opens LAZ and COPC files over HTTP byte ranges (the script's own reader, so
+# no `requests`), lazrs decompresses LAZ chunks and COPC nodes. The script's analysis
 # step and its tests need neither.
 lidar = [
     "laspy[lazrs]>=2.5,<3",

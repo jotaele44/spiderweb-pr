@@ -61,6 +61,7 @@ Usage
     python scripts/attribute_lidar_2016_offsets.py fetch --source usgs [--workers 3] ...
     python scripts/attribute_lidar_2016_offsets.py depth [--only TILE,...]
     python scripts/attribute_lidar_2016_offsets.py analyze
+    python scripts/attribute_lidar_2016_offsets.py lists
 
 ``fetch`` caches one JSON per tile under ``outputs/lidar_2016_flight_lines_noaa/`` (git-ignored)
 and can be rerun to resume. ``--source usgs`` reads four LAZ chunks per tile of the USGS copy
@@ -70,12 +71,17 @@ sampled points start after NOAA's file-name day, until that day shows (``file_da
 cache, which ``analyze`` adds to the receipt). ``analyze`` writes ``attribution.json``,
 ``segments.json``, ``pairs.json``, ``scan.json``, ``tiles.json`` and ``tiles_provenance.json`` under
 ``evidence/dem_sources/lidar_2016_flight_lines_<date>/``. No point cloud or raster is kept.
-Needs ``laspy`` with the ``lazrs`` backend (the ``lidar`` extra) for ``fetch`` only.
+``lists`` checks the two tile lists ``fetch`` takes from the TNM API (2018 1 m DEM tiles; USGS copies of
+the 2016 tiles) against the USGS S3 staged listings, the rockyweb index and NOAA 8630, accounts for each
+listed 2018 tile D never read, and reads the header of any tile only the USGS copy has; it writes
+``evidence/dem_sources/lidar_2016_tile_lists_<date>/tile_lists.json``.
+Needs ``laspy`` with the ``lazrs`` backend (the ``lidar`` extra) for ``fetch`` and ``lists``.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import http.client
 import io
 import json
@@ -88,7 +94,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -100,7 +106,18 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from scripts.check_3dep_vertical_realization import CA_BUNDLE, GEOID_GRIDS, TNM_API, _gdal_env, etag, get  # noqa: E402
+from scripts.check_3dep_vertical_realization import (  # noqa: E402
+    BUCKET,
+    CA_BUNDLE,
+    GEOID_GRIDS,
+    TNM_ANSWERS,
+    TNM_API,
+    _gdal_env,
+    etag,
+    get,
+    list_keys,
+    tnm_listing,
+)
 from scripts.compare_lidar_2016_2018 import (  # noqa: E402
     CORE_CRS,
     CONFIG_PATH,
@@ -145,6 +162,16 @@ CORS_BINS_KM = (0, 10, 20, 30, 80)
 REPORT_2016_ETAG = "8ccde8d0ff55fca0a37b6793f667f791"     # read 2026-12-13 (Last-Modified 2022-12-08)
 REPORT_2016 = ("https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/PR_PuertoRico_2015/PR_PuertoRico_2015/"
                "reports/USGS_PuertoRico_QL2_Lidar_Project_Report_Final_Delivery_20171228_rev1.pdf")
+# ``lists``: the tile lists D used, checked against listings that do not come from the TNM API
+D_RECEIPT = REPO_ROOT / "evidence" / "dem_sources" / "lidar_2016_flight_lines_2026-12-13"
+DEM_STAGED_PREFIX = "StagedProducts/Elevation/1m/Projects/PR_PRVI_"
+LPC_PROJECT = "USGS_LPC_PR_PuertoRico_2015_LAS_2018"
+LPC_STAGED_PREFIX = f"StagedProducts/Elevation/LPC/Projects/{LPC_PROJECT}/"
+LPC_ROCKYWEB = f"https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/{LPC_PROJECT}/laz/"
+LPC_LAZ = LPC_ROCKYWEB + "USGS_LPC_PR_PuertoRico_2015_{tile}_LAS_2018.laz"
+LPC_TILE_META = f"{BUCKET}/{LPC_STAGED_PREFIX}metadata/USGS_LPC_PR_PuertoRico_2015_{{tile}}_LAS_2018_meta.xml"
+_STAGED_DEM = re.compile(r"/Projects/(PR_PRVI_[A-Z0-9_]+?_2018)/TIFF/(USGS_1m_x\d+y\d+_PR_PRVI_[A-Z0-9_]+_2018\.tif)$")
+_LPC_NAME = re.compile(r"USGS_LPC_PR_PuertoRico_2015_(\d{2}Q[A-Z]{2}\d{8})_LAS_2018")
 
 # 1 and 2: the project report's campaigns. 0: points dated before the report's first day; it starts on
 # 2015-09-19, the begin date NOAA InPort 54852 and the elevation inventory give for this survey.
@@ -535,30 +562,34 @@ def _chunk_size(header) -> int:
 
 # -- catalogues -------------------------------------------------------------------
 
-def _tnm_items(dataset: str, bbox: Sequence[float]) -> list[dict]:
-    items, offset = [], 0
-    while True:
-        q = urllib.parse.urlencode({"datasets": dataset, "bbox": ",".join(f"{v}" for v in bbox), "max": "1000",
-                                    "offset": str(offset)})
-        page = json.loads(get(f"{TNM_API}?{q}"))
-        got = page.get("items", [])
-        items.extend(got)
-        offset += len(got)
-        if not got or offset >= int(page.get("total", 0)):
-            return items
+def tnm_params(dataset: str, bbox: Sequence[float] = PR_BBOX) -> dict:
+    """The TNM API query of one dataset over ``bbox`` (paging is added by ``tnm_listing``)."""
+    return {"datasets": dataset, "bbox": ",".join(f"{v}" for v in bbox)}
 
 
-def lpc_tiles() -> dict[str, dict]:
-    out = {}
-    for it in _tnm_items(LPC_DATASET, PR_BBOX):
+def lpc_tiles() -> tuple[dict[str, dict], dict]:
+    """USGS LPC tiles of the 2016 survey over PR_BBOX, by tile, and the lookup's answers (``tnm_listing``).
+
+    The listing is paged strictly: a page that is incomplete is asked again rather than read as the end
+    (an earlier pager stopped at the first empty page). A tile listed twice with one URL counts once;
+    with two different URLs it raises.
+    """
+    items, info = tnm_listing(tnm_params(LPC_DATASET))
+    out: dict[str, dict] = {}
+    for it in items:
         if not str(it.get("title", "")).startswith(LPC_TITLE):
             continue
         url = it.get("downloadLazURL") or it.get("downloadURL")
         t = tile_id(url or "")
-        if t and url and url.endswith(".laz"):
-            out[t] = {"tile": t, "url": url, "size_bytes": it.get("sizeInBytes"), "bbox": it.get("boundingBox"),
-                      "metadata_url": it.get("metaUrl")}
-    return out
+        if not (t and url and url.endswith(".laz")):
+            continue
+        if t in out:
+            if out[t]["url"] != url:
+                raise ValueError(f"tile {t} listed with two URLs: {out[t]['url']} and {url}")
+            continue
+        out[t] = {"tile": t, "url": url, "size_bytes": it.get("sizeInBytes"), "bbox": it.get("boundingBox"),
+                  "metadata_url": it.get("metaUrl")}
+    return out, {**info, "kept": len(out)}
 
 
 def noaa_tiles() -> dict[str, dict]:
@@ -591,13 +622,19 @@ def noaa_tiles() -> dict[str, dict]:
             raise ValueError("truncated S3 listing without a continuation token")
 
 
-def dem_2018_tiles() -> list[dict]:
-    out = []
-    for it in _tnm_items(DEM_2018_DATASET, PR_BBOX):
+def dem_2018_tiles() -> tuple[list[dict], dict]:
+    """2018 1 m DEM tiles (``_PR_PRVI_*_2018.tif``) over PR_BBOX, once each by URL, and the lookup's answers.
+
+    The API repeats an item at a later offset and counts it in ``total`` (D's runs listed one tile
+    twice); ``tnm_listing`` drops the repeat and this keeps one row per URL in any case.
+    """
+    items, info = tnm_listing(tnm_params(DEM_2018_DATASET))
+    out: dict[str, dict] = {}
+    for it in items:
         url = str(it.get("downloadURL", ""))
-        if "_PR_PRVI_" in url and url.endswith("_2018.tif"):
-            out.append({"url": url, "bbox": it.get("boundingBox"), "title": it.get("title")})
-    return sorted(out, key=lambda d: d["url"])
+        if "_PR_PRVI_" in url and url.endswith("_2018.tif") and url not in out:
+            out[url] = {"url": url, "bbox": it.get("boundingBox"), "title": it.get("title")}
+    return [out[u] for u in sorted(out)], {**info, "kept": len(out)}
 
 
 def core_tiles(config: Mapping) -> dict[str, str]:
@@ -969,14 +1006,15 @@ def fetch(args) -> int:
     _gdal_env()
     config = json.loads(CONFIG_PATH.read_text())
     cores = core_boxes(config)
-    dem = dem_2018_tiles()
+    dem, dem_lookup = dem_2018_tiles()
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     dem_query = f"{TNM_API}?datasets={DEM_2018_DATASET}&bbox={','.join(map(str, PR_BBOX))} (_PR_PRVI_*_2018.tif)"
     if args.source == "usgs":
-        work, entries, reader = USGS_DIR, lpc_tiles(), fetch_tile_laz
+        entries, lpc_lookup = lpc_tiles()
+        work, reader = USGS_DIR, fetch_tile_laz
         chosen = sorted(t for t in entries if t in cores or every_third(t))
         meta = {"lpc_query": f"{TNM_API}?datasets={LPC_DATASET}&bbox={','.join(map(str, PR_BBOX))} (title {LPC_TITLE!r})",
-                "lpc_tiles": len(entries)}
+                "lpc_tiles": len(entries), "lpc_lookup": lpc_lookup}
     else:
         work, entries, reader = WORK_DIR, noaa_tiles(), fetch_tile_copc
         chosen = read_order(entries, first=cores)
@@ -994,7 +1032,8 @@ def fetch(args) -> int:
     cache = work / "tiles"
     cache.mkdir(parents=True, exist_ok=True)
     (work / "catalogue.json").write_text(json.dumps({
-        "fetched": now, "source": args.source, **meta, "dem_2018_query": dem_query, "dem_2018_tiles": dem,
+        "fetched": now, "source": args.source, **meta, "dem_2018_query": dem_query, "dem_2018_lookup": dem_lookup,
+        "dem_2018_tiles": dem,
         "core_tiles": cores, "chosen": full}, indent=1))
     needs = "scan_bins_deg" if args.source == "noaa" else None
     todo = ([t for t in chosen if not (cache / f"{t}.json").exists()]          # tiles never read come first,
@@ -1692,6 +1731,296 @@ def analyze(args) -> int:
     return 0
 
 
+# -- lists: the tile lists D used, against independent listings --------------------
+
+def url_digest(urls: Iterable[str]) -> str:
+    """sha256 of the sorted, unique URLs (or tile ids), one per line: a list's fingerprint."""
+    return hashlib.sha256("\n".join(sorted(set(urls))).encode()).hexdigest()
+
+
+def compare_sets(a: Iterable[str], b: Iterable[str]) -> dict:
+    """Two lists as sets: sizes, how many both hold, what only one holds, and whether they are equal."""
+    sa, sb = set(a), set(b)
+    return {"a": len(sa), "b": len(sb), "both": len(sa & sb), "only_a": sorted(sa - sb), "only_b": sorted(sb - sa),
+            "equal": sa == sb}
+
+
+def staged_dem_tiles(keys: Iterable[str]) -> dict[str, list[str]]:
+    """2018 1 m DEM GeoTIFFs of an S3 listing of the PR_PRVI projects, by project: {project: [url]}."""
+    out: dict[str, list[str]] = {}
+    for k in keys:
+        m = _STAGED_DEM.search(k)
+        if m and m.group(2).endswith(f"_{m.group(1)}.tif"):
+            out.setdefault(m.group(1), []).append(f"{BUCKET}/{k}")
+    return {p: sorted(v) for p, v in sorted(out.items())}
+
+
+def lpc_names(text: str) -> set[str]:
+    """Tile ids of the 2016 LPC files named in a listing (an index page or S3 keys)."""
+    return set(_LPC_NAME.findall(text))
+
+
+def boxes_overlap(a: Mapping | None, b: Mapping | None) -> bool:
+    """Whether two lon/lat boxes ({minX, maxX, minY, maxY}) overlap, edges included: ``dem_tiles_over``'s test."""
+    if not a or not b:
+        return False
+    return a["minX"] <= b["maxX"] and b["minX"] <= a["maxX"] and a["minY"] <= b["maxY"] and b["minY"] <= a["maxY"]
+
+
+def unread_tile_rows(unread: Sequence[Mapping], d_tiles: Sequence[str], lpc_box: Mapping[str, Mapping],
+                     rasters: Mapping[str, Sequence[str]] | None, ground: Mapping[str, int] | None = None) -> list[dict]:
+    """For each listed 2018 DEM tile D never read: the D tiles whose footprint overlaps it, and why it went unread.
+
+    ``unread`` is [{url, bbox}], ``lpc_box`` the TNM lon/lat box of each 2016 tile and ``rasters`` the DEM tiles
+    each D tile read (the per-tile cache), or None without the cache. A tile no 2016 footprint overlaps could not
+    give a reference ("no_overlap"). ``_reference`` reads a tile's DEM tiles in URL order and stops once every point
+    has a height, so an overlapping tile is "earlier_tile_filled" when every overlapping D tile read a DEM tile that
+    sorts before it; otherwise it is "not_explained" (or "no_cache") and is reported as such.
+
+    ``ground`` (D's ground points read per tile, from its receipt) is a second look, outside the rule: each examined
+    tile carries it, and a "not_explained" row lists it for the tiles that read no earlier DEM tile. A tile with no
+    ground point read never asked the 2018 DEM for a height.
+    """
+    rows = []
+    for d in unread:
+        hits = sorted(t for t in d_tiles if boxes_overlap(d.get("bbox"), lpc_box.get(t)))
+        examined = []
+        for t in hits:
+            read = None if rasters is None or t not in rasters else sorted(u for u in rasters[t] if "_PR_PRVI_" in u)
+            examined.append({"tile": t, "dem_read": read, "ground_read": (ground or {}).get(t),
+                             "earlier_read": None if read is None else any(u < d["url"] for u in read)})
+        if not hits:
+            why = "no_overlap"
+        elif rasters is None:
+            why = "no_cache"
+        elif all(e["earlier_read"] for e in examined):
+            why = "earlier_tile_filled"
+        else:
+            why = "not_explained"
+        row = {"url": d["url"], "bbox": d.get("bbox"), "overlapping_2016_tiles": len(hits), "why_unread": why,
+               "examined": examined}
+        if why == "not_explained":
+            row["second_look_ground_read"] = {e["tile"]: e["ground_read"] for e in examined if not e["earlier_read"]}
+        rows.append(row)
+    return rows
+
+
+def tiles_around(tile: str, boxes: Mapping[str, Mapping | None]) -> list[str]:
+    """The tiles whose lon/lat box touches or overlaps ``tile``'s, by geometry: tile names cannot be used, because
+    the 100 km square letter of the 2016 tiles changes along a row (19QGA58002700 has 19QGV56502700 to its west)."""
+    box = boxes.get(tile)
+    return sorted(t for t, b in boxes.items() if t != tile and boxes_overlap(box, b))
+
+
+def _raster_lonlat_box(url: str) -> dict:
+    """A GeoTIFF's bounds as a lon/lat box, from its header only."""
+    import rasterio
+    from pyproj import Transformer
+
+    with rasterio.open("/vsicurl/" + url) as src:
+        b = src.bounds
+        xs, ys = Transformer.from_crs(src.crs, "EPSG:4326", always_xy=True).transform(
+            [b.left, b.left, b.right, b.right], [b.bottom, b.top, b.bottom, b.top])
+    return {"minX": round(min(xs), 6), "maxX": round(max(xs), 6), "minY": round(min(ys), 6), "maxY": round(max(ys), 6)}
+
+
+def _worldcover_share(box: Mapping) -> dict:
+    """ESA WorldCover 2021 classes inside a lon/lat box: cells and share per class (80 = permanent water)."""
+    import rasterio
+    from rasterio.windows import Window
+
+    url = WORLDCOVER.format(tile=worldcover_tile((box["minX"] + box["maxX"]) / 2, (box["minY"] + box["maxY"]) / 2))
+    with rasterio.open("/vsicurl/" + url) as src:
+        r0, c0 = src.index(box["minX"], box["maxY"])
+        r1, c1 = src.index(box["maxX"], box["minY"])
+        a = src.read(1, window=Window(c0, r0, c1 - c0 + 1, r1 - r0 + 1), boundless=True, fill_value=0)
+    vals, counts = np.unique(a, return_counts=True)
+    return {"worldcover_tile": url, "cells": int(a.size),
+            "share": {str(int(v)): round(float(c) / a.size, 4) for v, c in zip(vals, counts)}}
+
+
+def usgs_only_tile(tile: str, lpc: Mapping[str, Mapping], noaa: set[str]) -> dict:
+    """What the USGS copy holds where NOAA's has no tile: LAZ header (ranges only), tile metadata, neighbours, cover."""
+    import laspy
+
+    lpc_entry = lpc.get(tile)
+    f = RangeFile(LPC_LAZ.format(tile=tile))
+    with laspy.open(io.BufferedReader(f, buffer_size=1 << 16)) as r:
+        h = r.header
+        crs = h.parse_crs()
+        header = {"las_version": str(h.version), "point_format": h.point_format.id, "point_count": int(h.point_count),
+                  "points_by_return": [int(v) for v in h.number_of_points_by_return if int(v)],
+                  "mins": [round(float(v), 3) for v in h.mins], "maxs": [round(float(v), 3) for v in h.maxs],
+                  "crs": crs.name if crs is not None else None,
+                  "creation_date": h.creation_date.isoformat() if h.creation_date else None,
+                  "generating_software": str(h.generating_software).strip("\x00 ") or None}
+    meta_url = LPC_TILE_META.format(tile=tile)
+    meta = get(meta_url).decode("utf-8", "replace")
+    bc = {k: float(v) for k, v in re.findall(r"<(westbc|eastbc|northbc|southbc)>\s*([-0-9.]+)\s*<", meta)}
+    around = tiles_around(tile, {t: e.get("bbox") for t, e in lpc.items()})
+    box = (lpc_entry or {}).get("bbox")
+    return {"tile": tile, "url": LPC_LAZ.format(tile=tile), "head": f.head, "bytes_read": f.bytes_read,
+            "requests": f.requests, "header": header, "tnm_bbox": box,
+            "tnm_size_bytes": (lpc_entry or {}).get("size_bytes"),
+            "tile_metadata": {"url": meta_url, "etag": etag(meta_url), "bounding": bc},
+            "tiles_around_in_noaa": {t: t in noaa for t in around},
+            "cover": _worldcover_share(box) if box else None}
+
+
+def _local_catalogue(path: Path, tnm_now: set[str], staged: set[str]) -> dict | None:
+    """Counts and fingerprint of a fetch catalogue's 2018 DEM list (a git-ignored local cache), or None."""
+    if not path.exists():
+        return None
+    cat = json.loads(path.read_text())
+    urls = [d["url"] for d in cat.get("dem_2018_tiles", [])]
+    return {"path": str(path.relative_to(REPO_ROOT)), "fetched": cat.get("fetched"), "source": cat.get("source"),
+            "dem_2018_rows": len(urls), "dem_2018_unique": len(set(urls)),
+            "repeated": sorted(u for u in set(urls) if urls.count(u) > 1),
+            "sha256_unique": url_digest(urls), "equals_tnm_now": set(urls) == tnm_now, "equals_staged": set(urls) == staged,
+            "lpc_tiles": cat.get("lpc_tiles"), "noaa_tiles": cat.get("noaa_tiles")}
+
+
+def tile_list_verdict(comparisons: Mapping[str, Mapping], excluded: Mapping[str, Mapping], local: Mapping,
+                      rows: Sequence[Mapping], second: Mapping[str, int], only_usgs: Sequence[str]) -> dict:
+    """The receipt's verdict. A staged project the TNM answers lack entirely is left out of the staged set the
+    lists are compared with, so the DEM list is complete only if no such project overlaps the query box; no
+    reference can be called safe unless the list is complete in that full sense."""
+    dem_complete = comparisons["dem_tnm_vs_staged"]["equal"] and not any(e["overlaps_bbox"] for e in excluded.values())
+    return {
+        "dem_list_complete": dem_complete,
+        "excluded_projects_off_box": sorted(p for p, e in excluded.items() if not e["overlaps_bbox"]),
+        "lpc_list_complete": comparisons["lpc_tnm_vs_rockyweb"]["equal"],
+        "d_read_only_listed_tiles": not comparisons["d_dem_read_vs_staged"]["only_a"],
+        "local_catalogues_match_staged": [c["equals_staged"] for c in (local["usgs"], local["noaa"]) if c],
+        "unread_tiles": len(rows), "unread_why": dict(sorted(Counter(r["why_unread"] for r in rows).items())),
+        "unread_all_explained": all(r["why_unread"] in ("no_overlap", "earlier_tile_filled") for r in rows),
+        "second_look": {"2016_tiles_reading_no_earlier_dem_tile": len(second),
+                        "of_which_without_ground_points": sum(1 for g in second.values() if g == 0)},
+        "no_reference_lost": (dem_complete
+                              and all(r["why_unread"] != "no_cache" for r in rows)
+                              and all(g == 0 for g in second.values())),
+        "usgs_only_tiles": list(only_usgs), "noaa_only_tiles": comparisons["lpc_usgs_vs_noaa"]["only_b"],
+    }
+
+
+def lists(args) -> int:
+    """Check the tile lists D used against listings that do not come from the TNM API; write tile_lists.json."""
+    _gdal_env()
+    now = datetime.now(timezone.utc)
+    dem, dem_lookup = dem_2018_tiles()
+    lpc, lpc_lookup = lpc_tiles()
+    dem_urls, lpc_ids = {d["url"] for d in dem}, set(lpc)
+
+    staged_by = staged_dem_tiles(list_keys(DEM_STAGED_PREFIX))
+    excluded = {}
+    for p in [p for p in staged_by if not dem_urls & set(staged_by[p])]:
+        boxes = [_raster_lonlat_box(u) for u in staged_by[p]]
+        box = {"minX": min(b["minX"] for b in boxes), "maxX": max(b["maxX"] for b in boxes),
+               "minY": min(b["minY"] for b in boxes), "maxY": max(b["maxY"] for b in boxes)}
+        bbox = dict(zip(("minX", "minY", "maxX", "maxY"), PR_BBOX))
+        excluded[p] = {"tiles": len(staged_by[p]), "lonlat_box_from_headers": box, "overlaps_bbox": boxes_overlap(box, bbox)}
+    staged = {u for p, v in staged_by.items() if p not in excluded for u in v}
+
+    rocky = lpc_names(get(LPC_ROCKYWEB).decode("utf-8", "replace"))
+    lpc_keys = list_keys(LPC_STAGED_PREFIX)
+    by_folder: dict[str, set[str]] = {}
+    for k in lpc_keys:
+        by_folder.setdefault(k[len(LPC_STAGED_PREFIX):].split("/")[0], set()).update(lpc_names(k))
+    prov = json.loads((D_RECEIPT / "tiles_provenance.json").read_text())
+    noaa = {row[0] for row in prov["noaa_tiles"]}
+    read_dem = sorted(u for u in prov["rasters_read"] if "_PR_PRVI_" in u)
+    d_table = json.loads((D_RECEIPT / "tiles.json").read_text())
+    d_tiles = [row[0] for row in d_table["tiles"]]
+    ground = {row[0]: row[d_table["columns"].index("ground_read")] for row in d_table["tiles"]}
+
+    cache = WORK_DIR / "tiles"
+    rasters = None
+    if cache.is_dir():
+        rasters = {}
+        for t in d_tiles:
+            p = cache / f"{t}.json"
+            if p.exists():
+                rasters[t] = json.loads(p.read_text()).get("rasters", [])
+    read_set = set(read_dem)
+    unread = [d for d in dem if d["url"] not in read_set]
+    rows = unread_tile_rows(unread, d_tiles, {t: e.get("bbox") for t, e in lpc.items()}, rasters, ground)
+    second = {t: g for r in rows for t, g in r.get("second_look_ground_read", {}).items()}
+
+    only_usgs = sorted(lpc_ids - noaa)
+    extra = {t: usgs_only_tile(t, lpc, noaa) for t in only_usgs}
+    local = {"note": "D's fetch catalogues are git-ignored local caches; null where this checkout has none",
+             "usgs": _local_catalogue(USGS_DIR / "catalogue.json", dem_urls, staged),
+             "noaa": _local_catalogue(WORK_DIR / "catalogue.json", dem_urls, staged)}
+    comparisons = {
+        "dem_tnm_vs_staged": compare_sets(dem_urls, staged),
+        "lpc_tnm_vs_rockyweb": compare_sets(lpc_ids, rocky),
+        **{f"lpc_rockyweb_vs_s3_{k}": compare_sets(rocky, v) for k, v in sorted(by_folder.items())},
+        "lpc_usgs_vs_noaa": compare_sets(lpc_ids, noaa),
+        "d_dem_read_vs_staged": compare_sets(read_dem, staged),
+    }
+    verdict = tile_list_verdict(comparisons, excluded, local, rows, second, only_usgs)
+    receipt = {
+        "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "question": ("Did the TNM API lookups give vector D every 2018 1 m DEM tile and every 2016 point-cloud tile over "
+                     "its box, and could its earlier pager (which stopped at the first empty page and kept repeats) "
+                     "have cost D a reference?"),
+        "receipt_checked": str(D_RECEIPT.relative_to(REPO_ROOT)),
+        "method": {
+            "tnm": (f"{TNM_API}?datasets=<dataset>&bbox={','.join(map(str, PR_BBOX))}, paged strictly by tnm_listing: "
+                    f"an error, malformed or empty page before total is asked again (6 tries); {TNM_ANSWERS} answers, "
+                    "union by downloadURL, a URL repeated inside one answer counted once"),
+            "dem_filter": "downloadURL contains _PR_PRVI_ and ends _2018.tif",
+            "lpc_filter": f"title starts {LPC_TITLE!r}, LAZ URL, keyed by tile id",
+            "staged_dem": f"anonymous S3 listing of {BUCKET}/{DEM_STAGED_PREFIX}*: <project>/TIFF/USGS_1m_*_<project>.tif; "
+                          "a project none of whose tiles the TNM answer lists is excluded, and its box is read from "
+                          "the GeoTIFF headers to show whether it lies off the query box",
+            "lpc_rockyweb": f"tile ids named in the index page {LPC_ROCKYWEB}",
+            "lpc_s3": f"tile ids named in the S3 listing of {BUCKET}/{LPC_STAGED_PREFIX} (per folder; S3 holds no LAZ)",
+            "noaa": f"NOAA 8630 tiles of {D_RECEIPT.name}/tiles_provenance.json (not fetched again)",
+            "unread_rule": ("fixed before the run: a listed 2018 tile D never read is 'no_overlap' when no 2016 tile's TNM "
+                            "lon/lat box overlaps its own (edges included, as dem_tiles_over tests); otherwise each "
+                            "overlapping tile's cached DEM reads are examined and it is 'earlier_tile_filled' when every "
+                            "one read a DEM tile sorting before it (_reference stops once each point has a height), "
+                            "else 'not_explained'"),
+            "second_look": ("added after a first run gave 'not_explained' rows, and kept apart from the rule: the ground "
+                            "points D read in each 2016 tile that read no earlier DEM tile (tiles.json ground_read). "
+                            "A tile with none never asked the 2018 DEM for a height"),
+            "usgs_only": "LAZ header by HTTP range reads, the tile's S3 metadata record, whether NOAA 8630 holds each 2016 "
+                         "tile whose TNM box touches its own, and ESA WorldCover 2021 classes inside its TNM box",
+        },
+        "tnm": {
+            "dem_2018": {**dem_lookup, "sha256_kept": url_digest(dem_urls)},
+            "lpc": {**{k: v for k, v in lpc_lookup.items() if k != "duplicates"},
+                    "duplicates": len(lpc_lookup["duplicates"]), "sha256_kept": url_digest(lpc_ids)},
+        },
+        "independent": {
+            "dem_2018_staged": {"prefix": f"{BUCKET}/{DEM_STAGED_PREFIX}",
+                                "projects": {p: len(v) for p, v in staged_by.items() if p not in excluded},
+                                "excluded": excluded, "tiles": len(staged), "sha256": url_digest(staged)},
+            "lpc_rockyweb": {"url": LPC_ROCKYWEB, "tiles": len(rocky), "sha256": url_digest(rocky)},
+            "lpc_s3": {"prefix": f"{BUCKET}/{LPC_STAGED_PREFIX}", "keys": len(lpc_keys),
+                       "laz_keys": sum(k.endswith(".laz") for k in lpc_keys),
+                       "tiles_by_folder": {k: len(v) for k, v in sorted(by_folder.items())}},
+            "noaa_8630": {"source": f"{D_RECEIPT.name}/tiles_provenance.json", "tiles": len(noaa),
+                          "sha256": url_digest(noaa)},
+            "d_dem_read": {"source": f"{D_RECEIPT.name}/tiles_provenance.json rasters_read", "tiles": len(read_dem)},
+        },
+        "comparisons": comparisons,
+        "local_catalogues": local,
+        "unread_tiles": {"rows": rows, "cache": "outputs/lidar_2016_flight_lines_noaa/tiles (git-ignored)"
+                         if rasters is not None else None},
+        "usgs_only": extra,
+        "verdict": verdict,
+    }
+    day = now.strftime("%Y-%m-%d")
+    out = Path(args.out) if args.out else REPO_ROOT / "evidence" / "dem_sources" / f"lidar_2016_tile_lists_{day}"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "tile_lists.json").write_text(_dump(receipt, []))
+    print(json.dumps(verdict, indent=1))
+    print("receipt:", out)
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1705,8 +2034,10 @@ def main(argv=None) -> int:
     d.add_argument("--only", default="", help="comma-separated tile ids (default: every such tile in the cache)")
     a = sub.add_parser("analyze", help="write the receipt from the cached tiles")
     a.add_argument("--out", default="")
+    s = sub.add_parser("lists", help="check D's tile lists against listings that do not come from the TNM API")
+    s.add_argument("--out", default="")
     args = ap.parse_args(argv)
-    return {"fetch": fetch, "depth": depth, "analyze": analyze}[args.cmd](args)
+    return {"fetch": fetch, "depth": depth, "analyze": analyze, "lists": lists}[args.cmd](args)
 
 
 if __name__ == "__main__":
