@@ -30,6 +30,12 @@ package is small (1 structure sighting + 9 airport reference locations) and the 
 for operator review. No synthetic data was promoted to production.
 (Ref: P1-SPIDERWEB-NON-SYNTHETIC-ROWS — real-rows half closed.)
 
+> **Superseded, noted 2026-12-20.** This section records the state on 2026-07-03. Since then
+> the flip was made: `federation.json` sets `ready_for_hub_live_execution` to `true` with
+> `production_status: PRODUCTION`, and `export_canonical` runs
+> `--package exports/real --mode production`. The committed `exports/real` package now holds
+> 374 observations and 53 sources, not the 10 and 2 described above.
+
 ## Cross-repo handoff — seam closed 2026-07-03
 
 The June-2026 retirement of moneysweep's `spiderweb_pr_derivatives.csv` writer (which left

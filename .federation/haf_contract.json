@@ -13,5 +13,5 @@
   "adapter_state": "COMPATIBLE_PENDING_CI",
   "native_contract": "federation.json",
   "native_test_command": "python -m pytest tests/ -q --tb=short",
-  "canonical_export_command": "python3 scripts/federation_export.py --mode test"
+  "canonical_export_command": "python3 scripts/federation_export.py --package exports/real --mode production --access-point-registries registry/access_points"
 }
