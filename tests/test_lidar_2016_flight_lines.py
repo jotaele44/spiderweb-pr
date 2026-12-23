@@ -696,6 +696,27 @@ def test_boxes_overlap_edges_included() -> None:
     assert not mod.boxes_overlap(box, None) and not mod.boxes_overlap({}, box)
 
 
+def test_a_missing_project_in_the_box_stops_the_all_clear() -> None:
+    same = {"equal": True, "only_a": [], "only_b": []}
+    comparisons = {k: same for k in ("dem_tnm_vs_staged", "lpc_tnm_vs_rockyweb", "d_dem_read_vs_staged",
+                                     "lpc_usgs_vs_noaa")}
+    local = {"usgs": None, "noaa": None}
+    rows = [{"why_unread": "earlier_tile_filled"}]
+
+    def verdict(overlaps: bool) -> dict:
+        excluded = {"PR_PRVI_X_2018": {"tiles": 5, "overlaps_bbox": overlaps}}
+        return mod.tile_list_verdict(comparisons, excluded, local, rows, {"T1": 0}, [])
+
+    off_box, in_box = verdict(False), verdict(True)
+    assert off_box["dem_list_complete"] and off_box["no_reference_lost"]
+    assert off_box["excluded_projects_off_box"] == ["PR_PRVI_X_2018"]
+    # TNM lacking a whole project inside the box leaves it out of the staged set too, so the two sets still
+    # agree: only the overlap check sees the gap, and no reference may then be called safe.
+    assert not in_box["dem_list_complete"] and not in_box["no_reference_lost"]
+    assert in_box["excluded_projects_off_box"] == []
+    assert not mod.tile_list_verdict(comparisons, {}, local, rows, {"T1": 3}, [])["no_reference_lost"]
+
+
 def test_unread_tiles_are_sorted_by_why() -> None:
     box = {"minX": 0.0, "maxX": 1.0, "minY": 0.0, "maxY": 1.0}
     unread = [{"url": "u/2_E.tif", "bbox": box}, {"url": "u/9_far.tif", "bbox": {"minX": 5.0, "maxX": 6.0, "minY": 5.0, "maxY": 6.0}}]
@@ -932,6 +953,14 @@ def test_d_read_only_tiles_its_list_held(tile_lists: dict, d_provenance: dict) -
     assert sorted(r["url"] for r in tile_lists["unread_tiles"]["rows"]) == c["only_b"]
     noaa = [row[0] for row in d_provenance["noaa_tiles"]]
     assert tile_lists["independent"]["noaa_8630"]["sha256"] == mod.url_digest(noaa)
+
+
+def test_the_verdict_follows_from_the_receipt(tile_lists: dict) -> None:
+    rows = tile_lists["unread_tiles"]["rows"]
+    second = {t: g for r in rows for t, g in r.get("second_look_ground_read", {}).items()}
+    got = mod.tile_list_verdict(tile_lists["comparisons"], tile_lists["independent"]["dem_2018_staged"]["excluded"],
+                                tile_lists["local_catalogues"], rows, second, sorted(tile_lists["usgs_only"]))
+    assert got == tile_lists["verdict"]
 
 
 def test_unread_tiles_follow_the_rule_fixed_before_the_run(tile_lists: dict) -> None:

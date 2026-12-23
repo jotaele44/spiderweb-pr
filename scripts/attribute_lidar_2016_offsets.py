@@ -1880,6 +1880,29 @@ def _local_catalogue(path: Path, tnm_now: set[str], staged: set[str]) -> dict | 
             "lpc_tiles": cat.get("lpc_tiles"), "noaa_tiles": cat.get("noaa_tiles")}
 
 
+def tile_list_verdict(comparisons: Mapping[str, Mapping], excluded: Mapping[str, Mapping], local: Mapping,
+                      rows: Sequence[Mapping], second: Mapping[str, int], only_usgs: Sequence[str]) -> dict:
+    """The receipt's verdict. A staged project the TNM answers lack entirely is left out of the staged set the
+    lists are compared with, so the DEM list is complete only if no such project overlaps the query box; no
+    reference can be called safe unless the list is complete in that full sense."""
+    dem_complete = comparisons["dem_tnm_vs_staged"]["equal"] and not any(e["overlaps_bbox"] for e in excluded.values())
+    return {
+        "dem_list_complete": dem_complete,
+        "excluded_projects_off_box": sorted(p for p, e in excluded.items() if not e["overlaps_bbox"]),
+        "lpc_list_complete": comparisons["lpc_tnm_vs_rockyweb"]["equal"],
+        "d_read_only_listed_tiles": not comparisons["d_dem_read_vs_staged"]["only_a"],
+        "local_catalogues_match_staged": [c["equals_staged"] for c in (local["usgs"], local["noaa"]) if c],
+        "unread_tiles": len(rows), "unread_why": dict(sorted(Counter(r["why_unread"] for r in rows).items())),
+        "unread_all_explained": all(r["why_unread"] in ("no_overlap", "earlier_tile_filled") for r in rows),
+        "second_look": {"2016_tiles_reading_no_earlier_dem_tile": len(second),
+                        "of_which_without_ground_points": sum(1 for g in second.values() if g == 0)},
+        "no_reference_lost": (dem_complete
+                              and all(r["why_unread"] != "no_cache" for r in rows)
+                              and all(g == 0 for g in second.values())),
+        "usgs_only_tiles": list(only_usgs), "noaa_only_tiles": comparisons["lpc_usgs_vs_noaa"]["only_b"],
+    }
+
+
 def lists(args) -> int:
     """Check the tile lists D used against listings that do not come from the TNM API; write tile_lists.json."""
     _gdal_env()
@@ -1935,23 +1958,7 @@ def lists(args) -> int:
         "lpc_usgs_vs_noaa": compare_sets(lpc_ids, noaa),
         "d_dem_read_vs_staged": compare_sets(read_dem, staged),
     }
-    why = dict(sorted(Counter(r["why_unread"] for r in rows).items()))
-    verdict = {
-        "dem_list_complete": comparisons["dem_tnm_vs_staged"]["equal"] and not any(
-            e["overlaps_bbox"] for e in excluded.values()),
-        "excluded_projects_off_box": sorted(p for p, e in excluded.items() if not e["overlaps_bbox"]),
-        "lpc_list_complete": comparisons["lpc_tnm_vs_rockyweb"]["equal"],
-        "d_read_only_listed_tiles": not comparisons["d_dem_read_vs_staged"]["only_a"],
-        "local_catalogues_match_staged": [c["equals_staged"] for c in (local["usgs"], local["noaa"]) if c],
-        "unread_tiles": len(rows), "unread_why": why,
-        "unread_all_explained": all(r["why_unread"] in ("no_overlap", "earlier_tile_filled") for r in rows),
-        "second_look": {"2016_tiles_reading_no_earlier_dem_tile": len(second),
-                        "of_which_without_ground_points": sum(1 for g in second.values() if g == 0)},
-        "no_reference_lost": (comparisons["dem_tnm_vs_staged"]["equal"]
-                              and all(r["why_unread"] != "no_cache" for r in rows)
-                              and all(g == 0 for g in second.values())),
-        "usgs_only_tiles": only_usgs, "noaa_only_tiles": comparisons["lpc_usgs_vs_noaa"]["only_b"],
-    }
+    verdict = tile_list_verdict(comparisons, excluded, local, rows, second, only_usgs)
     receipt = {
         "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "question": ("Did the TNM API lookups give vector D every 2018 1 m DEM tile and every 2016 point-cloud tile over "
