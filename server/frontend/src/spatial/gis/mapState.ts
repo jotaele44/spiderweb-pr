@@ -66,39 +66,93 @@ export function decodeMapState(hash: string): MapViewState | null {
   return { center: [lon, lat], zoom, bearing, pitch, layers };
 }
 
-export function readBookmarks(storage: Pick<Storage, "getItem">): MapBookmark[] {
+export type BookmarkStorage = Pick<Storage, "getItem" | "setItem">;
+export interface BookmarkResult {
+  bookmarks: MapBookmark[];
+  /** False means persistence is disabled, not that the store was empty. */
+  available: boolean;
+}
+
+/** Accessing the property itself can throw or be absent in native/private views. */
+export function resolveBookmarkStorage(): BookmarkStorage | null {
   try {
-    const raw: unknown = JSON.parse(storage.getItem(BOOKMARK_STORAGE_KEY) ?? "[]");
-    if (!Array.isArray(raw)) return [];
-    return raw.filter(
-      (item): item is MapBookmark =>
-        typeof item === "object" && item !== null &&
-        typeof (item as MapBookmark).name === "string" &&
-        decodeMapState(`#${encodeMapState((item as MapBookmark).state)}`) !== null,
-    );
+    return globalThis.localStorage ?? null;
   } catch {
-    return [];
+    return null;
   }
 }
 
+function isBookmark(item: unknown): item is MapBookmark {
+  try {
+    return typeof item === "object" && item !== null &&
+      typeof (item as MapBookmark).name === "string" &&
+      decodeMapState(`#${encodeMapState((item as MapBookmark).state)}`) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** Read failures are distinct from a successfully read empty store. */
+export function readBookmarkResult(storage: Pick<Storage, "getItem"> | null | undefined): BookmarkResult {
+  if (!storage) return { bookmarks: [], available: false };
+  try {
+    const raw: unknown = JSON.parse(storage.getItem(BOOKMARK_STORAGE_KEY) ?? "[]");
+    if (!Array.isArray(raw)) return { bookmarks: [], available: false };
+    const bookmarks = raw.filter(isBookmark);
+    // Preserve readable entries, but never overwrite a partially malformed store.
+    return { bookmarks, available: bookmarks.length === raw.length };
+  } catch {
+    return { bookmarks: [], available: false };
+  }
+}
+
+export function readBookmarks(storage: Pick<Storage, "getItem"> | null | undefined): MapBookmark[] {
+  return readBookmarkResult(storage).bookmarks;
+}
+
+function writeBookmarkResult(storage: BookmarkStorage, previous: BookmarkResult, next: MapBookmark[]): BookmarkResult {
+  try {
+    storage.setItem(BOOKMARK_STORAGE_KEY, JSON.stringify(next));
+    return { bookmarks: next, available: true };
+  } catch {
+    // Do not present an unsuccessful write as a saved/deleted bookmark.
+    return { bookmarks: previous.bookmarks, available: false };
+  }
+}
+
+export function saveBookmarkResult(
+  storage: BookmarkStorage | null | undefined,
+  name: string,
+  state: MapViewState,
+  now: Date = new Date(),
+): BookmarkResult {
+  const previous = readBookmarkResult(storage);
+  const trimmed = name.trim();
+  if (!storage || !previous.available || !trimmed) return previous;
+  const next = [
+    ...previous.bookmarks.filter((bookmark) => bookmark.name !== trimmed),
+    { name: trimmed, savedAt: now.toISOString(), state },
+  ];
+  return writeBookmarkResult(storage, previous, next);
+}
+
+/** Compatibility API for callers that only need the resulting bookmark list. */
 export function saveBookmark(
-  storage: Pick<Storage, "getItem" | "setItem">,
+  storage: BookmarkStorage | null | undefined,
   name: string,
   state: MapViewState,
   now: Date = new Date(),
 ): MapBookmark[] {
-  const trimmed = name.trim();
-  if (!trimmed) return readBookmarks(storage);
-  const next = [
-    ...readBookmarks(storage).filter((bookmark) => bookmark.name !== trimmed),
-    { name: trimmed, savedAt: now.toISOString(), state },
-  ];
-  storage.setItem(BOOKMARK_STORAGE_KEY, JSON.stringify(next));
-  return next;
+  return saveBookmarkResult(storage, name, state, now).bookmarks;
 }
 
-export function deleteBookmark(storage: Pick<Storage, "getItem" | "setItem">, name: string): MapBookmark[] {
-  const next = readBookmarks(storage).filter((bookmark) => bookmark.name !== name);
-  storage.setItem(BOOKMARK_STORAGE_KEY, JSON.stringify(next));
-  return next;
+export function deleteBookmarkResult(storage: BookmarkStorage | null | undefined, name: string): BookmarkResult {
+  const previous = readBookmarkResult(storage);
+  if (!storage || !previous.available) return previous;
+  const next = previous.bookmarks.filter((bookmark) => bookmark.name !== name);
+  return writeBookmarkResult(storage, previous, next);
+}
+
+export function deleteBookmark(storage: BookmarkStorage | null | undefined, name: string): MapBookmark[] {
+  return deleteBookmarkResult(storage, name).bookmarks;
 }
