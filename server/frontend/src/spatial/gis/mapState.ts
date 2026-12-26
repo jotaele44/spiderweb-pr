@@ -82,14 +82,27 @@ export function resolveBookmarkStorage(): BookmarkStorage | null {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isBoundedNumber(value: unknown, min: number, max: number): value is number {
+  return typeof value === "number" && finite(value, min, max) !== null;
+}
+
+/** Validate the persisted state directly: URL encoding rounds and drops invalid fields. */
+function isMapViewState(state: unknown): state is MapViewState {
+  return isRecord(state) && Array.isArray(state.center) && state.center.length === 2 &&
+    isBoundedNumber(state.center[0], -180, 180) && isBoundedNumber(state.center[1], -90, 90) &&
+    isBoundedNumber(state.zoom, 0, 24) && isBoundedNumber(state.bearing, -360, 360) &&
+    isBoundedNumber(state.pitch, 0, 85) && isRecord(state.layers) &&
+    Object.entries(state.layers).every(([id, value]) => LAYER_ID.test(id) && isBoundedNumber(value, 0, 1));
+}
+
 function isBookmark(item: unknown): item is MapBookmark {
-  try {
-    return typeof item === "object" && item !== null &&
-      typeof (item as MapBookmark).name === "string" &&
-      decodeMapState(`#${encodeMapState((item as MapBookmark).state)}`) !== null;
-  } catch {
-    return false;
-  }
+  return isRecord(item) && typeof item.name === "string" && item.name.trim().length > 0 &&
+    typeof item.savedAt === "string" && Number.isFinite(Date.parse(item.savedAt)) &&
+    isMapViewState(item.state);
 }
 
 /** Read failures are distinct from a successfully read empty store. */
@@ -100,7 +113,8 @@ export function readBookmarkResult(storage: Pick<Storage, "getItem"> | null | un
     if (!Array.isArray(raw)) return { bookmarks: [], available: false };
     const bookmarks = raw.filter(isBookmark);
     // Preserve readable entries, but never overwrite a partially malformed store.
-    return { bookmarks, available: bookmarks.length === raw.length };
+    const uniqueNames = new Set(bookmarks.map((bookmark) => bookmark.name)).size === bookmarks.length;
+    return { bookmarks, available: bookmarks.length === raw.length && uniqueNames };
   } catch {
     return { bookmarks: [], available: false };
   }
@@ -112,7 +126,14 @@ export function readBookmarks(storage: Pick<Storage, "getItem"> | null | undefin
 
 function writeBookmarkResult(storage: BookmarkStorage, previous: BookmarkResult, next: MapBookmark[]): BookmarkResult {
   try {
-    storage.setItem(BOOKMARK_STORAGE_KEY, JSON.stringify(next));
+    const serialized = JSON.stringify(next);
+    storage.setItem(BOOKMARK_STORAGE_KEY, serialized);
+    // Injected stores can silently discard writes or revoke read access. Never
+    // report success without byte agreement, and never roll back an ambiguous
+    // write (another owner may already have changed the store).
+    if (storage.getItem(BOOKMARK_STORAGE_KEY) !== serialized) {
+      return { bookmarks: previous.bookmarks, available: false };
+    }
     return { bookmarks: next, available: true };
   } catch {
     // Do not present an unsuccessful write as a saved/deleted bookmark.
@@ -129,6 +150,9 @@ export function saveBookmarkResult(
   const previous = readBookmarkResult(storage);
   const trimmed = name.trim();
   if (!storage || !previous.available || !trimmed) return previous;
+  if (!isMapViewState(state) || !Number.isFinite(now.getTime())) {
+    return { bookmarks: previous.bookmarks, available: false };
+  }
   const next = [
     ...previous.bookmarks.filter((bookmark) => bookmark.name !== trimmed),
     { name: trimmed, savedAt: now.toISOString(), state },

@@ -102,6 +102,21 @@ describe("canonical viewer bookmark capability", () => {
     expect(data.get(BOOKMARK_STORAGE_KEY)).toContain("Existing");
   });
 
+  it("keeps the unsaved name visible after a silent storage no-op", async () => {
+    const value = JSON.stringify([{ name: "Existing", savedAt: "2026-10-31T00:00:00Z", state: view }]);
+    const storage = { getItem: () => value, setItem: vi.fn() };
+    render(<Viewer options={{ ...makeOptions(), bookmarkStorage: storage }} />);
+    await act(() => Promise.resolve());
+    const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Bookmark name" });
+    fireEvent.change(input, { target: { value: "Unsaved" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save bookmark" }));
+    expect(screen.getByRole("status").textContent).toContain("Bookmark storage unavailable");
+    expect(input.value).toBe("Unsaved");
+    expect(input.disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "Unsaved" })).toBeNull();
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+  });
+
   it("drops access to a prior store when the host revokes the capability", async () => {
     const data = new Map<string, string>();
     const storage = { getItem: (key: string) => data.get(key) ?? null, setItem: vi.fn((key: string, value: string) => void data.set(key, value)) };
