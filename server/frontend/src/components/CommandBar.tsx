@@ -1,3 +1,5 @@
+import appIcon from "../assets/icon-64.png";
+
 type RunState = "idle" | "running" | "done" | "error";
 
 const RUN_LABEL: Record<RunState, string> = {
@@ -44,7 +46,7 @@ export function CommandBar({
   return (
     <header className="cmdbar">
       <div className="brand">
-        <div className="seal">PR</div>
+        <div className="seal app-brand-mark" aria-hidden="true"><img src={appIcon} alt="" /></div>
         <div>
           <div className="brand-name">Spiderweb</div>
           <div className="brand-sub">SPATIAL / OPERATIONAL</div>
