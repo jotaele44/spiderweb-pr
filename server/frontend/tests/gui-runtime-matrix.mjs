@@ -157,7 +157,6 @@ async function waitForModuleReady(page, moduleName, externalFixtures, graphics) 
         state: 'visible',
         timeout: 30000,
       })
-      await page.waitForLoadState('networkidle', { timeout: 30000 })
       basemapQuiescenceSamples = await waitForBasemapRequestQuiescence(page, externalFixtures)
       await page.waitForTimeout(RASTER_FADE_HORIZON_MS)
     } else {
@@ -272,6 +271,10 @@ for (const [engineName, engine] of Object.entries(engines)) {
           }
         })
         await page.getByRole('tab', { name: 'Command', exact: true }).waitFor({ timeout: 30000 })
+        // Before any map starts: Playwright never sees the MapLibre worker's
+        // request finish, so network idle cannot be reached after that. The
+        // Spatial tab waits for its basemap requests to settle instead.
+        await page.waitForLoadState('networkidle', { timeout: 30000 })
 
         for (const moduleName of modules) {
           const errorOffset = runtimeErrors.length
