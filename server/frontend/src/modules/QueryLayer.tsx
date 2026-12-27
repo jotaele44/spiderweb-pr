@@ -88,7 +88,7 @@ export function QueryLayer({
         </div>
       </div>
 
-      <div className="panel-grid" style={{ alignContent: "start" }}>
+      <div className="panel-grid" style={{ alignContent: "start", gridTemplateColumns: "minmax(0, 1fr)" }}>
         <p className="subtle">Live RAG requires an admitted Spiderweb evidence corpus. No model or cross-domain index is used by this lookup.</p>
         <div className="query-box">
           <label htmlFor="query-input" className="subtle mono">ANOMALY ID, TITLE PHRASE OR CATEGORY</label>
@@ -107,29 +107,29 @@ export function QueryLayer({
             <h2>Lookup result</h2>
             <p className="desc">{result.finding}</p>
             {result.confidence !== null && <>
-            <div className="cards" style={{ gridTemplateColumns: "1fr 1fr" }}>
-              <div className="card"><h2>Recorded confidence</h2>{result.confidence === null ? <p>Not applicable</p> : <ConfidenceMeter value={result.confidence} />}</div>
-              <div className="card"><h2>Linked event tiers</h2>
-                <div className="row">
-                  <TierBadge tier="T1" /> {result.sourceTierBreakdown.T1}
-                  <TierBadge tier="T2" /> {result.sourceTierBreakdown.T2}
-                  <TierBadge tier="T3" /> {result.sourceTierBreakdown.T3}
-                  <TierBadge tier="T4" /> {result.sourceTierBreakdown.T4}
+              <div className="cards" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 230px), 1fr))" }}>
+                <div className="card"><h2>Recorded confidence</h2><ConfidenceMeter value={result.confidence} /></div>
+                <div className="card"><h2>Linked event tiers</h2>
+                  <div className="row" style={{ flexWrap: "wrap" }}>
+                    <TierBadge tier="T1" /> {result.sourceTierBreakdown.T1}
+                    <TierBadge tier="T2" /> {result.sourceTierBreakdown.T2}
+                    <TierBadge tier="T3" /> {result.sourceTierBreakdown.T3}
+                    <TierBadge tier="T4" /> {result.sourceTierBreakdown.T4}
+                  </div>
+                  <p className="subtle">Unclassified: {result.untieredCount}</p>
                 </div>
-                <p className="subtle">Unclassified: {result.untieredCount}</p>
               </div>
-            </div>
-            <div className="card"><h2>Evidence</h2>
-              {result.evidence.length === 0 && <p className="subtle">No linked events in the loaded records.</p>}
-              {result.evidence.map((ev) => (
-                <button key={ev.entity?.id ?? `${ev.label}-${ev.detail}`} className="navbtn" onClick={() => ev.entity && setSelection(ev.entity)}>
-                  <span>{ev.tier ? <TierBadge tier={ev.tier} /> : <span className="subtle">Unclassified</span>} {ev.label}</span>
-                  <span>{ev.entity?.id}</span>
-                </button>
-              ))}
-            </div>
-            <ContradictionFlag items={result.contradictions} />
-            <div className="card"><h2>Missing data</h2><ul>{result.missingData.map((item) => <li key={item}>{item}</li>)}</ul></div>
+              <div className="card"><h2>Linked events</h2>
+                {result.evidence.length === 0 && <p className="subtle">No linked events in the loaded records.</p>}
+                {result.evidence.map((ev) => (
+                  <button key={ev.entity?.id ?? `${ev.label}-${ev.detail}`} className="navbtn" onClick={() => ev.entity && setSelection(ev.entity)}>
+                    <span>{ev.tier ? <TierBadge tier={ev.tier} /> : <span className="subtle">Unclassified</span>} {ev.label}</span>
+                    <span>{ev.entity?.id}</span>
+                  </button>
+                ))}
+              </div>
+              <ContradictionFlag items={result.contradictions} />
+              <div className="card"><h2>Missing data</h2><ul>{result.missingData.map((item) => <li key={item}>{item}</li>)}</ul></div>
             </>}
             <div className="card"><h2>Recommended action</h2><p>{result.recommendedAction}</p></div>
           </div>
