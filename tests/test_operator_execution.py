@@ -77,17 +77,17 @@ def test_authorized_process_routes_dispatch_only_after_admission(execution, monk
     assert client.delete("/pipeline/fixture-job", headers=AUTH).status_code == 200
     process.terminate.assert_called_once()
     response = client.post("/rag/query", json={"query": "fixture question"}, headers=AUTH)
-    assert response.status_code == 200 and "fixture output" in response.text
-    assert '"returncode": 0' in response.text
-    assert client.post("/rag/index", headers=AUTH).status_code == 200
-    assert child.call_count == 3
+    assert response.status_code == 503
+    assert "no admitted Spiderweb evidence corpus" in response.json()["detail"]
+    assert client.post("/rag/index", headers=AUTH).status_code == 503
+    assert child.call_count == 1
     for call in child.call_args_list:
         assert TOKEN_ENV not in call.kwargs["env"]
         assert TOKEN not in str(call.args)
     # Credential revocation applies to subsequent requests, not to already-started jobs.
     monkeypatch.delenv(TOKEN_ENV)
     assert client.post("/pipeline/run", headers=AUTH).status_code == 503
-    assert child.call_count == 3
+    assert child.call_count == 1
 
 
 def test_token_is_never_accepted_in_url(execution, monkeypatch):

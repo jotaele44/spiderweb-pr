@@ -121,9 +121,10 @@ export interface PriisData {
 
 export interface QueryResponse {
   finding: string;
-  evidence: { tier: EvidenceTier; label: string; detail: string; entity?: Selection }[];
+  evidence: { tier: EvidenceTier | null; label: string; detail: string; entity?: Selection }[];
   sourceTierBreakdown: Record<EvidenceTier, number>;
-  confidence: Confidence;
+  untieredCount: number;
+  confidence: Confidence | null;
   contradictions: string[];
   missingData: string[];
   recommendedAction: string;

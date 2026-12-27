@@ -774,56 +774,25 @@ app.include_router(
 # ─── RAG / Query ───────────────────────────────────────────────────────────────
 
 class RagQueryRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     query: str = Field(min_length=1, max_length=1000)
     top_k: int = Field(default=5, ge=1, le=20)
     no_context: bool = False
 
 
-def _rag_query_command(query: str, top_k: int, no_context: bool) -> list[str]:
-    """Fixed executable and options, followed by positional-only user text."""
-    validated = RagQueryRequest(query=query, top_k=top_k, no_context=no_context)
-    cmd = [sys.executable, str(ROOT / "query_llm.py"), "--top-k", str(validated.top_k)]
-    if validated.no_context:
-        cmd.append("--no-context")
-    cmd.extend(["--", validated.query])
-    return cmd
-
-
-async def _stream_rag(query: str, top_k: int, no_context: bool) -> AsyncGenerator[dict, None]:
-    cmd = _rag_query_command(query, top_k, no_context)
-    proc = subprocess.Popen(
-        cmd,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-        cwd=str(ROOT),
-        env=execution_environment(),
-    )
-    loop = asyncio.get_event_loop()
-    while True:
-        line = await loop.run_in_executor(None, proc.stdout.readline)
-        if not line:
-            break
-        yield {"data": line.rstrip()}
-    rc = proc.wait()
-    yield {"event": "done", "data": json.dumps({"returncode": rc})}
+# The historical CLI is explicitly a PRUAP social-data pipeline, not an
+# admitted Spiderweb geographic corpus. The index entrypoint was also wrong.
+# Do not repair the path by silently activating cross-domain indexing, model
+# downloads, or context-free answers under a GIS evidence claim.
+_RAG_UNAVAILABLE = "Live RAG unavailable: no admitted Spiderweb evidence corpus"
 
 
 @app.post("/rag/query", dependencies=[Depends(require_write_access)])
 async def rag_query(req: RagQueryRequest):
-    return EventSourceResponse(_stream_rag(req.query, req.top_k, req.no_context))
+    raise HTTPException(503, _RAG_UNAVAILABLE)
 
 
 @app.post("/rag/index", dependencies=[Depends(require_write_access)])
 async def rag_index():
-    job_id = str(uuid.uuid4())
-    proc = subprocess.Popen(
-        ["python", str(ROOT / "rag_pipeline.py")],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        cwd=str(ROOT),
-        env=execution_environment(),
-    )
-    _jobs[job_id] = proc
-    return {"job_id": job_id, "status": "indexing"}
+    raise HTTPException(503, _RAG_UNAVAILABLE)
