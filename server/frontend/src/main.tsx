@@ -23,8 +23,11 @@ import "./styles/glass-rail.css";
 import "./styles/overlay-shell.css";
 import App from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { initializeOperatorAccess } from "./api/operatorAccess";
 import { readPreference } from "./lib/shellPreferences";
 import { THEME_STORAGE_KEY, resolveInitialTheme } from "./theme";
+
+initializeOperatorAccess();
 
 document.documentElement.dataset.repo = "spiderweb-pr";
 // Set the initial theme before first paint to avoid a flash of the wrong theme.

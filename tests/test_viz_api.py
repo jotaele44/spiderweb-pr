@@ -25,7 +25,9 @@ def cfg(view: str) -> dict:
 
 
 @pytest.fixture
-def env(tmp_path):
+def env(tmp_path, monkeypatch):
+    monkeypatch.setenv("SPIDERWEB_WRITE_TOKEN", "t" * 40)
+    monkeypatch.delenv("PRII_ACCESS_MODE", raising=False)
     snaps = tmp_path / "snaps"
     shutil.copytree(FIX / "pilot_snapshot", snaps / "pilot")
     app = FastAPI()
@@ -38,6 +40,7 @@ def env(tmp_path):
 def post(client, view="xy", snapshot="pilot", config=None):
     return client.post(
         "/v1/viz/render",
+        headers={"Authorization": "Bearer " + "t" * 40},
         json={
             "snapshot": snapshot,
             "view": view,
@@ -85,7 +88,7 @@ def test_empty_when_the_directory_does_not_exist(tmp_path):
     [("xy", "image/svg+xml"), ("section", "image/svg+xml"), ("3d", "model/gltf+json")],
 )
 def test_a_passing_render_returns_receipt_artifact_and_export(env, view, media):
-    client, *_ = env
+    client, _, out = env
     r = post(client, view)
     assert r.status_code == 200
     body = r.json()
@@ -96,8 +99,12 @@ def test_a_passing_render_returns_receipt_artifact_and_export(env, view, media):
     assert "sandbox" in art.headers["content-security-policy"]
     assert art.headers["x-content-type-options"] == "nosniff"
     assert client.get(body["receipt_url"]).json() == body["receipt"]
+    before = {str(p.relative_to(out)): p.read_bytes() for p in out.rglob("*") if p.is_file()}
     exported = client.get(body["export_url"])
     assert exported.status_code == 200 and exported.content == art.content
+    assert "attachment" in exported.headers["content-disposition"]
+    assert not (out / body["render_id"] / "publication").exists()
+    assert {str(p.relative_to(out)): p.read_bytes() for p in out.rglob("*") if p.is_file()} == before
 
 
 def test_the_same_request_lands_in_the_same_place_with_the_same_bytes(env):
