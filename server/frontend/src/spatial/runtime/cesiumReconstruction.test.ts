@@ -1,7 +1,7 @@
 import * as Cesium from "cesium";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ReconstructionLayer } from "./cesiumReconstruction";
+import { framingInUncoveredArea, ReconstructionLayer } from "./cesiumReconstruction";
 import type { ReconstructionScene, SceneVolume } from "./reconstructionScene";
 
 // Real Cesium geometry and appearance classes; only the viewer (WebGL) is faked.
@@ -10,6 +10,7 @@ function fakeViewer() {
   const imagery: Cesium.ImageryLayer[] = [];
   const position = new Cesium.Cartesian3(1, 2, 3);
   const viewer = {
+    canvas: { clientWidth: 1000, clientHeight: 500 },
     entities: { show: true },
     camera: {
       position,
@@ -20,6 +21,8 @@ function fakeViewer() {
       flyToBoundingSphere: vi.fn(),
     },
     scene: {
+      preRender: new Cesium.Event(),
+      splitPosition: 0,
       globe: { baseColor: "before" },
       screenSpaceCameraController: { minimumZoomDistance: 250 },
       primitives: {
@@ -49,9 +52,10 @@ describe("ReconstructionLayer", () => {
   let fake: ReturnType<typeof fakeViewer>;
   let layer: ReconstructionLayer;
   const onGroundError = vi.fn();
+  const insets = { top: 0, right: 400, bottom: 0, left: 200 };
   beforeEach(() => {
     fake = fakeViewer();
-    layer = new ReconstructionLayer(fake.viewer as unknown as Cesium.Viewer, onGroundError);
+    layer = new ReconstructionLayer(fake.viewer as unknown as Cesium.Viewer, () => insets, onGroundError);
   });
   const primitive = (index: number) => fake.collections[0].get(index) as Cesium.Primitive;
   const fragment = (index: number) => primitive(index).appearance.fragmentShaderSource;
@@ -72,6 +76,12 @@ describe("ReconstructionLayer", () => {
     expect(fragment(2)).toContain("gl_FragCoord.x > czm_splitPosition");
     expect(fragment(3)).toContain("gl_FragCoord.x > czm_splitPosition");
     expect(fragment(4)).toContain("gl_FragCoord.x < czm_splitPosition");
+  });
+
+  it("keeps the divider inside the uncovered area", () => {
+    layer.setSplit(0.5);
+    fake.viewer.scene.preRender.raiseEvent();
+    expect(fake.viewer.scene.splitPosition).toBeCloseTo(0.4); // middle of 200-600 of 1000 px
   });
 
   it("draws a planned volume translucent", () => {
@@ -102,5 +112,41 @@ describe("ReconstructionLayer", () => {
       expect.objectContaining({ destination: new Cesium.Cartesian3(1, 2, 3) }),
     );
     expect(fake.collections).toHaveLength(0);
+  });
+});
+
+describe("framingInUncoveredArea", () => {
+  const view = { target: [-66.35, 17.75] as [number, number], targetHeightM: 5, headingDegrees: 35, pitchDegrees: -25, rangeM: 300 };
+  const canvas = { width: 1400, height: 700 };
+  const fov = Cesium.Math.PI_OVER_THREE;
+  const target = Cesium.Cartesian3.fromDegrees(-66.35, 17.75, 5);
+
+  /** Where the target lands on the canvas, projected through a real Cesium camera. */
+  function pixelOfTarget(insets: { top: number; right: number; bottom: number; left: number }) {
+    const { center, rangeM } = framingInUncoveredArea(view, canvas, insets, fov);
+    const camera = new Cesium.Camera({
+      drawingBufferWidth: canvas.width,
+      drawingBufferHeight: canvas.height,
+      mapProjection: new Cesium.GeographicProjection(),
+      mode: Cesium.SceneMode.SCENE3D,
+    } as unknown as Cesium.Scene);
+    camera.lookAt(center, new Cesium.HeadingPitchRange(Cesium.Math.toRadians(35), Cesium.Math.toRadians(-25), rangeM));
+    const eye = Cesium.Matrix4.multiplyByPoint(camera.viewMatrix, target, new Cesium.Cartesian3());
+    const scale = canvas.width / 2 / Math.tan(fov / 2) / -eye.z;
+    return { x: canvas.width / 2 + eye.x * scale, y: canvas.height / 2 - eye.y * scale, rangeM };
+  }
+
+  it("changes nothing when nothing is covered", () => {
+    const pixel = pixelOfTarget({ top: 0, right: 0, bottom: 0, left: 0 });
+    expect(pixel.x).toBeCloseTo(700, 0);
+    expect(pixel.y).toBeCloseTo(350, 0);
+    expect(pixel.rangeM).toBe(300);
+  });
+
+  it("puts the target in the middle of the uncovered area, and backs off to fit", () => {
+    const pixel = pixelOfTarget({ top: 100, right: 500, bottom: 0, left: 200 });
+    expect(pixel.x).toBeCloseTo(550, 0);
+    expect(pixel.y).toBeCloseTo(400, 0);
+    expect(pixel.rangeM).toBeCloseTo(600);
   });
 });

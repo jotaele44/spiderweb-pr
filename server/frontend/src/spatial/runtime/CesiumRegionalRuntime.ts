@@ -12,7 +12,7 @@ import { framedCameraDestination, viewCenterOnGround } from "./cameraFraming";
 import { ReconstructionLayer } from "./cesiumReconstruction";
 import type { ReconstructionCamera, ReconstructionScene } from "./reconstructionScene";
 import { EMPTY_OVERLAYS, type SceneOverlays, type SceneSiteTone } from "./sceneOverlays";
-import type { CameraView, SpatialRuntime, SpatialSceneConfig, Unsubscribe } from "./SpatialRuntime";
+import type { CameraView, SpatialRuntime, SpatialSceneConfig, Unsubscribe, ViewInsets } from "./SpatialRuntime";
 
 // Cesium resolves Workers/ThirdParty/Assets/Widgets via runtime string paths
 // (Web Workers, textures) rather than import statements, so Rollup can't
@@ -133,6 +133,7 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
   private googleBase = false;
   private gridLayer: Cesium.ImageryLayer | null = null;
   private reconstruction: ReconstructionLayer | null = null;
+  private insets: ViewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
   private readonly groundErrorListeners = new Set<() => void>();
 
   initialize(container: HTMLElement, config: SpatialSceneConfig): Promise<void> {
@@ -299,11 +300,12 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     };
   }
 
-  setInsets(): void {
-    // Accepted for interface parity and ignored: the regional 3D camera frames
-    // a ground point by pitch and height, and has no screen-space offset to
-    // apply. A 3D flight therefore centres on the whole viewport, not on the
-    // area left uncovered by overlays.
+  setInsets(insets: ViewInsets): void {
+    // Only a reconstruction uses these. The regional 3D camera frames a ground
+    // point by pitch and height, and has no screen-space offset to apply, so
+    // its flights centre on the whole viewport, not on the uncovered area.
+    this.insets = insets;
+    this.viewer?.scene.requestRender();
   }
 
   resize(): void {
@@ -381,9 +383,11 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     const viewer = this.viewer;
     if (!viewer || viewer.isDestroyed()) return;
     if (scene) {
-      if (!this.reconstruction) {
-        this.reconstruction = new ReconstructionLayer(viewer, () => this.groundErrorListeners.forEach((listener) => listener()));
-      }
+      this.reconstruction ??= new ReconstructionLayer(
+        viewer,
+        () => this.insets,
+        () => this.groundErrorListeners.forEach((listener) => listener()),
+      );
       this.reconstruction.update(scene);
     } else {
       this.reconstruction?.destroy();
@@ -394,9 +398,8 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
   }
 
   setReconstructionSplit(position: number): void {
-    if (!this.viewer) return;
-    this.viewer.scene.splitPosition = position;
-    this.viewer.scene.requestRender();
+    this.reconstruction?.setSplit(position);
+    this.viewer?.scene.requestRender();
   }
 
   flyToReconstruction(view: ReconstructionCamera, options?: { animate?: boolean }): void {

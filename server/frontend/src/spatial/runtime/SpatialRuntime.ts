@@ -72,9 +72,9 @@ export interface SpatialRuntime {
    * the normal scene and its camera back with null.
    */
   setReconstruction?(scene: ReconstructionScene | null): void;
-  /** Swipe divider position, 0 (left edge) to 1 (right edge). */
+  /** Swipe divider position across the uncovered area, 0 (left) to 1 (right). */
   setReconstructionSplit?(position: number): void;
-  /** Aim the camera at a point of the shown reconstruction. */
+  /** Aim the camera so the view fits, centred, in the uncovered area. */
   flyToReconstruction?(view: ReconstructionCamera, options?: { animate?: boolean }): void;
   /** Called when an aerial photo under a reconstruction fails to load. */
   onReconstructionGroundError?(listener: () => void): Unsubscribe;

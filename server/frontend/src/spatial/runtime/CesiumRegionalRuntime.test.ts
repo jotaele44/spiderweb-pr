@@ -146,11 +146,12 @@ vi.mock("./cameraFraming", () => ({
 
 // cesiumReconstruction.ts is covered against real Cesium in its own test; here
 // only what the runtime does around it matters.
-const layer = vi.hoisted(() => ({ update: vi.fn(), flyTo: vi.fn(), destroy: vi.fn() }));
+const layer = vi.hoisted(() => ({ update: vi.fn(), flyTo: vi.fn(), setSplit: vi.fn(), destroy: vi.fn() }));
 vi.mock("./cesiumReconstruction", () => ({
   ReconstructionLayer: class {
     update = layer.update;
     flyTo = layer.flyTo;
+    setSplit = layer.setSplit;
     destroy = layer.destroy;
   },
 }));

@@ -1,6 +1,7 @@
 import * as Cesium from "cesium";
 
 import type { ReconstructionCamera, ReconstructionScene, SceneGround, SceneSide, SceneVolume } from "./reconstructionScene";
+import type { ViewInsets } from "./SpatialRuntime";
 
 /**
  * Draws a ReconstructionScene in a Cesium viewer: footprints raised into
@@ -72,6 +73,39 @@ function volumePrimitives(volume: SceneVolume): Cesium.Primitive[] {
   ];
 }
 
+/**
+ * Where to look, and from how far, so that a view authored for a full window
+ * is centred and as wide in the part of the canvas no panel covers. Cesium's
+ * field of view spans the longer side of the canvas.
+ */
+export function framingInUncoveredArea(
+  view: ReconstructionCamera,
+  canvas: { width: number; height: number },
+  insets: ViewInsets,
+  fovRadians: number,
+): { center: Cesium.Cartesian3; rangeM: number } {
+  const target = Cesium.Cartesian3.fromDegrees(...view.target, view.targetHeightM);
+  const longSide = Math.max(canvas.width, canvas.height);
+  if (longSide <= 0) return { center: target, rangeM: view.rangeM };
+  // Never zoom out more than fourfold, however little is uncovered.
+  const freeWidth = Math.max(canvas.width - insets.left - insets.right, longSide / 4);
+  const rangeM = view.rangeM * (longSide / freeWidth);
+  const metresPerPixel = (2 * rangeM * Math.tan(fovRadians / 2)) / longSide;
+  const rightM = -((insets.left - insets.right) / 2) * metresPerPixel;
+  const upM = ((insets.top - insets.bottom) / 2) * metresPerPixel;
+
+  const heading = Cesium.Math.toRadians(view.headingDegrees);
+  const pitch = Cesium.Math.toRadians(view.pitchDegrees);
+  // The view plane's right and up axes, in east-north-up at the target.
+  const offset = new Cesium.Cartesian3(
+    rightM * Math.cos(heading) - upM * Math.sin(pitch) * Math.sin(heading),
+    -rightM * Math.sin(heading) - upM * Math.sin(pitch) * Math.cos(heading),
+    upM * Math.cos(pitch),
+  );
+  const frame = Cesium.Transforms.eastNorthUpToFixedFrame(target);
+  return { center: Cesium.Matrix4.multiplyByPoint(frame, offset, new Cesium.Cartesian3()), rangeM };
+}
+
 const SPLIT: Record<SceneSide, Cesium.SplitDirection> = {
   both: Cesium.SplitDirection.NONE,
   left: Cesium.SplitDirection.LEFT,
@@ -83,12 +117,15 @@ export class ReconstructionLayer {
   private readonly drawn = new Map<string, Cesium.Primitive[]>();
   private readonly photos = new Map<string, Cesium.ImageryLayer>();
   private readonly restore: () => void;
+  private split = 0.5;
 
   constructor(
     private readonly viewer: Cesium.Viewer,
+    private readonly insets: () => ViewInsets,
     private readonly onGroundError: () => void,
   ) {
-    this.primitives = viewer.scene.primitives.add(new Cesium.PrimitiveCollection()) as Cesium.PrimitiveCollection;
+    this.primitives = new Cesium.PrimitiveCollection();
+    viewer.scene.primitives.add(this.primitives);
     const { camera, entities, scene } = viewer;
     const controller = scene.screenSpaceCameraController;
     // Everything the scene normally shows is present-day context. Put it back,
@@ -102,7 +139,14 @@ export class ReconstructionLayer {
     entities.show = false;
     scene.globe.baseColor = Cesium.Color.fromCssColorString(BASE_COLOR);
     controller.minimumZoomDistance = MIN_ZOOM_DISTANCE_M;
+    // Worked out per frame: panels and the window can change size at any time.
+    const stopSplit = scene.preRender.addEventListener(() => {
+      const width = viewer.canvas.clientWidth;
+      const { left, right } = this.insets();
+      if (width > 0) scene.splitPosition = (left + this.split * Math.max(0, width - left - right)) / width;
+    });
     this.restore = () => {
+      stopSplit();
       entities.show = true;
       scene.globe.baseColor = before.baseColor;
       controller.minimumZoomDistance = before.minimumZoomDistance;
@@ -152,15 +196,26 @@ export class ReconstructionLayer {
     return layer;
   }
 
+  setSplit(split: number): void {
+    this.split = split;
+  }
+
   flyTo(view: ReconstructionCamera, animate: boolean): void {
-    this.viewer.camera.flyToBoundingSphere(
-      new Cesium.BoundingSphere(Cesium.Cartesian3.fromDegrees(...view.target, view.targetHeightM), 1),
+    const { camera, canvas } = this.viewer;
+    const { center, rangeM } = framingInUncoveredArea(
+      view,
+      { width: canvas.clientWidth, height: canvas.clientHeight },
+      this.insets(),
+      (camera.frustum as Cesium.PerspectiveFrustum).fov ?? Cesium.Math.PI_OVER_THREE,
+    );
+    camera.flyToBoundingSphere(
+      new Cesium.BoundingSphere(center, 1),
       {
         duration: animate ? 2.5 : 0,
         offset: new Cesium.HeadingPitchRange(
           Cesium.Math.toRadians(view.headingDegrees),
           Cesium.Math.toRadians(view.pitchDegrees),
-          view.rangeM,
+          rangeM,
         ),
       },
     );

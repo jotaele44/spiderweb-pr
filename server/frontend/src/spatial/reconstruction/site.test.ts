@@ -35,8 +35,7 @@ function file() {
 function raw(change: (f: ReturnType<typeof file>) => void = () => undefined): unknown {
   const value = file();
   change(value);
-  const { state: _state, ...rest } = value;
-  return rest;
+  return Object.fromEntries(Object.entries(value).filter(([key]) => key !== "state"));
 }
 
 describe("dates", () => {
