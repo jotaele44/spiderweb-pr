@@ -1,5 +1,6 @@
 import type * as maplibregl from "maplibre-gl";
 
+import type { ReconstructionCamera, ReconstructionScene } from "./reconstructionScene";
 import type { SceneOverlays } from "./sceneOverlays";
 
 export interface CameraView {
@@ -66,4 +67,15 @@ export interface SpatialRuntime {
   onBasemapError(listener: () => void): Unsubscribe;
   /** Replace the site markers and boundary outlines drawn over the scene. */
   setOverlays?(overlays: SceneOverlays): void;
+  /**
+   * 3D only. Show a site reconstruction in place of the normal scene, or put
+   * the normal scene and its camera back with null.
+   */
+  setReconstruction?(scene: ReconstructionScene | null): void;
+  /** Swipe divider position, 0 (left edge) to 1 (right edge). */
+  setReconstructionSplit?(position: number): void;
+  /** Aim the camera at a point of the shown reconstruction. */
+  flyToReconstruction?(view: ReconstructionCamera, options?: { animate?: boolean }): void;
+  /** Called when an aerial photo under a reconstruction fails to load. */
+  onReconstructionGroundError?(listener: () => void): Unsubscribe;
 }

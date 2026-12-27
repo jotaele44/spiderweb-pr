@@ -9,6 +9,8 @@ import "cesium/Build/Cesium/Widgets/widgets.css";
 import { CESIUM_ION_TOKEN } from "../../config";
 import { clampRegionalCameraHeight, REGIONAL_CAMERA_CONSTRAINTS } from "../config/regionalScene";
 import { framedCameraDestination, viewCenterOnGround } from "./cameraFraming";
+import { ReconstructionLayer } from "./cesiumReconstruction";
+import type { ReconstructionCamera, ReconstructionScene } from "./reconstructionScene";
 import { EMPTY_OVERLAYS, type SceneOverlays, type SceneSiteTone } from "./sceneOverlays";
 import type { CameraView, SpatialRuntime, SpatialSceneConfig, Unsubscribe } from "./SpatialRuntime";
 
@@ -63,8 +65,8 @@ function createGoogleTileset(): Promise<Cesium.Cesium3DTileset> {
   return creation;
 }
 
-function addDeterministicGrid(viewer: Cesium.Viewer): void {
-  viewer.imageryLayers.addImageryProvider(new Cesium.GridImageryProvider({
+function addDeterministicGrid(viewer: Cesium.Viewer): Cesium.ImageryLayer {
+  return viewer.imageryLayers.addImageryProvider(new Cesium.GridImageryProvider({
     cells: 8,
     color: Cesium.Color.fromCssColorString("#3b8793").withAlpha(0.75),
     glowColor: Cesium.Color.fromCssColorString("#06111a").withAlpha(0.35),
@@ -127,6 +129,11 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
   // Kept so overlays handed over before the viewer exists are drawn once it does.
   private overlays: SceneOverlays = EMPTY_OVERLAYS;
   private overlayEntities: Cesium.Entity[] = [];
+  // True while Google's mesh is the ground; false on the grid globe.
+  private googleBase = false;
+  private gridLayer: Cesium.ImageryLayer | null = null;
+  private reconstruction: ReconstructionLayer | null = null;
+  private readonly groundErrorListeners = new Set<() => void>();
 
   initialize(container: HTMLElement, config: SpatialSceneConfig): Promise<void> {
     const realWorldEnabled = CESIUM_ION_TOKEN.length > 0;
@@ -151,9 +158,10 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     // Google's textured 3D mesh supplies both surface and buildings. Hiding
     // the globe prevents z-fighting and ensures no other basemap is combined
     // with Google content. The token-free fallback keeps the globe visible.
-    viewer.scene.globe.show = !realWorldEnabled;
+    this.googleBase = realWorldEnabled;
+    this.applyBase(viewer);
     if (!realWorldEnabled) {
-      addDeterministicGrid(viewer);
+      this.gridLayer = addDeterministicGrid(viewer);
     } else {
       // The scene exposes no geocoder. If one is added later, Google's usage
       // rules require that it be the Google geocoder; keep this acknowledgment
@@ -233,6 +241,11 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     this.providerLoadGeneration += 1;
     if (this.firstFrame !== null) window.cancelAnimationFrame(this.firstFrame);
     this.firstFrame = null;
+    // The viewer takes everything the reconstruction added with it.
+    this.reconstruction = null;
+    this.groundErrorListeners.clear();
+    this.gridLayer = null;
+    this.googleBase = false;
     this.viewer?.destroy();
     this.viewer = null;
     // The viewer took its entities with it; the overlay data is kept for a re-initialize.
@@ -317,7 +330,7 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     for (const entity of this.overlayEntities) viewer.entities.remove(entity);
     this.overlayEntities = [];
     const outline = Cesium.Color.fromCssColorString("#06111a");
-    const drape = !viewer.scene.globe.show;
+    const drape = this.googleBase;
     for (const line of this.overlays.boundaries) {
       this.overlayEntities.push(
         viewer.entities.add({
@@ -362,6 +375,52 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
         }),
       );
     }
+  }
+
+  setReconstruction(scene: ReconstructionScene | null): void {
+    const viewer = this.viewer;
+    if (!viewer || viewer.isDestroyed()) return;
+    if (scene) {
+      if (!this.reconstruction) {
+        this.reconstruction = new ReconstructionLayer(viewer, () => this.groundErrorListeners.forEach((listener) => listener()));
+      }
+      this.reconstruction.update(scene);
+    } else {
+      this.reconstruction?.destroy();
+      this.reconstruction = null;
+    }
+    this.applyBase(viewer);
+    viewer.scene.requestRender();
+  }
+
+  setReconstructionSplit(position: number): void {
+    if (!this.viewer) return;
+    this.viewer.scene.splitPosition = position;
+    this.viewer.scene.requestRender();
+  }
+
+  flyToReconstruction(view: ReconstructionCamera, options?: { animate?: boolean }): void {
+    this.reconstruction?.flyTo(view, options?.animate !== false);
+  }
+
+  onReconstructionGroundError(listener: () => void): Unsubscribe {
+    this.groundErrorListeners.add(listener);
+    return () => this.groundErrorListeners.delete(listener);
+  }
+
+  /**
+   * What the scene stands on. A reconstruction shows a past or planned state,
+   * so Google's present-day mesh is hidden while one is open, everywhere and
+   * not only at the site: a dated aerial photo may be on the ground, and Google
+   * content must not be combined with another base map. While the mesh is still
+   * loading it is left alone, because a hidden tileset never loads and would
+   * trip the startup timeout; onTileLoad calls back here.
+   */
+  private applyBase(viewer: Cesium.Viewer): void {
+    const reconstructing = this.reconstruction !== null;
+    viewer.scene.globe.show = reconstructing || !this.googleBase;
+    if (this.gridLayer) this.gridLayer.show = !reconstructing;
+    if (this.providerTileset && !this.detachTilesetListeners) this.providerTileset.show = !reconstructing;
   }
 
   onBasemapError(listener: () => void): Unsubscribe {
@@ -453,6 +512,7 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
       this.detachTilesetListeners = null;
       this.clearProviderLoadTimeout();
       container.dataset.spatialBasemap = "google-photorealistic";
+      this.applyBase(viewer);
       this.drawOverlays(viewer);
       viewer.scene.requestRender();
     };
@@ -519,8 +579,9 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     ) return;
     this.clearProviderLoadTimeout();
     this.removeProviderTileset(viewer);
-    viewer.scene.globe.show = true;
-    addDeterministicGrid(viewer);
+    this.googleBase = false;
+    this.gridLayer = addDeterministicGrid(viewer);
+    this.applyBase(viewer);
     container.dataset.spatialBasemap = "grid-fallback";
     this.drawOverlays(viewer);
     viewer.scene.requestRender();
