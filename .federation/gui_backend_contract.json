@@ -1,7 +1,7 @@
 {
   "schema_version": "federation.gui-backend-contract/1.0",
   "repository": "jotaele44/spiderweb-pr",
-  "source_commit": "8415e81daa79cf11b5efcd6130333d2e884ccaa5",
+  "source_commit": "17cb982ff90f1e7c08d37950b44e06967f21854c",
   "policy": {
     "require_zero_material_residue": true,
     "dimensions": [
@@ -91,7 +91,30 @@
     "native_evidence_files": [],
     "intentional_restrictions": []
   },
-  "backend_only_allowlist": [],
+  "backend_only_allowlist": [
+    {
+      "pattern": "^POST /rag/query$",
+      "classification": "BLOCKED",
+      "rationale": "Legacy PRUAP social corpus is not admitted as Spiderweb GIS evidence. The actual retained operator-protected endpoint returns HTTP 503 without subprocess, corpus read, index write, or model execution. This classifies the unavailable route, not an operational RAG pass. Corpus ownership and durable indexing remain OPEN.",
+      "evidence": [
+        "server/backend/main.py",
+        "tests/test_rag_command_boundary.py",
+        "tests/test_operator_execution.py",
+        "llm/README.md"
+      ]
+    },
+    {
+      "pattern": "^POST /rag/index$",
+      "classification": "BLOCKED",
+      "rationale": "Legacy PRUAP social corpus is not admitted as Spiderweb GIS evidence. The actual retained operator-protected endpoint returns HTTP 503 without subprocess, corpus read, index write, or model execution. This classifies the unavailable route, not an operational RAG pass. Corpus ownership and durable indexing remain OPEN.",
+      "evidence": [
+        "server/backend/main.py",
+        "tests/test_rag_command_boundary.py",
+        "tests/test_operator_execution.py",
+        "llm/README.md"
+      ]
+    }
+  ],
   "gui_only_allowlist": [
     {
       "pattern": "^server/frontend/src/modules/GisViewerControls\\.tsx:313:Home$",
@@ -168,7 +191,7 @@
     "state": "OPEN",
     "material_residue": [
       "Source-scoped baseline; repair actual storage-disabled shell and Command Center overlap. Home/Back/Forward verified on real MapLibre with blocked external routes, not geometry rendering certification. Read-only POST method classifications verified for public gazetteer and non-public export rejection.",
-      "All four canonical runtime dimensions remain OPEN; no canonical runtime receipt. The five execution routes require producer-local operator bearer admission; Guest and missing or invalid credentials fail closed before effects. Actual HTTP negative tests and bounded operator handoff are recorded in tests/test_operator_execution.py and tests/test_desktop_launchpad.py; worker dispatch is fixture-only. Visualization HTTP export now returns verified bytes without a server write. Existing RAG index entrypoint and live worker execution need separate functional qualification. Remaining coverage, provenance, controls, claims, source authenticity, native and production gates remain OPEN."
+      "All four canonical runtime dimensions remain OPEN; no canonical runtime receipt. The five execution routes require producer-local operator bearer admission; Guest and missing or invalid credentials fail closed before effects. Actual HTTP negative tests and bounded operator handoff are recorded in tests/test_operator_execution.py and tests/test_desktop_launchpad.py; worker dispatch is fixture-only. Visualization HTTP export now returns verified bytes without a server write. RAG query/index now fail closed as BLOCKED: historical CLI targets PRUAP social data and is not an admitted Spiderweb corpus. Actual CLI entrypoint verified with fixture-only storage/model adapters; no live index, model, or source execution. Query Layer local literal lookup no longer invents evidence, confidence, or source tiers. Corpus admission and durable index lifecycle remain OPEN. Remaining coverage, provenance, controls, claims, source authenticity, native and production gates remain OPEN."
     ]
   }
 }
