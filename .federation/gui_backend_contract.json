@@ -167,6 +167,18 @@
         "server/frontend/src/components/programActivityEvent.ts",
         "server/frontend/tests/shell-storage-runtime.mjs"
       ]
+    },
+    {
+      "claim_id": "spiderweb-rag-corpus-not-admitted",
+      "frontend_pattern": "^Live\\ RAG\\ requires\\ an\\ admitted\\ Spiderweb\\ evidence\\ corpus\\.\\ No\\ model\\ or\\ cross\\-domain\\ index\\ is\\ used\\ by\\ this\\ lookup\\.$",
+      "backend_predicate": "Both historical RAG API endpoints always return 503 after operator authorization without dispatch; QueryLayer invokes only the loaded-record literal adapter. The claim is explicitly unavailable, not a claim of live model execution or any corpus completeness. Actual no-dispatch and UI lookup tests cover this boundary.",
+      "evidence": [
+        "server/backend/main.py",
+        "server/frontend/src/modules/QueryLayer.tsx",
+        "server/frontend/src/adapters/queryAdapter.ts",
+        "tests/test_rag_command_boundary.py",
+        "server/frontend/src/modules/QueryLayer.test.tsx"
+      ]
     }
   ],
   "runtime_evidence": {
