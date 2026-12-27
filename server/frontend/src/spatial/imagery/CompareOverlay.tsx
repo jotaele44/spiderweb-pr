@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import type { EriDataset } from "./eriApi";
 import { addEriImagery, setEriImageryOpacity } from "./eriLayers";
+import { SwipeDivider } from "./SwipeDivider";
 
 /**
  * Swipe comparison: a second, non-interactive map stacked on the main one and
@@ -29,7 +30,6 @@ export function CompareOverlay({
   leftLabel: string;
 }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const shellRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<maplibregl.Map | null>(null);
   const [overlayReady, setOverlayReady] = useState(false);
   const [split, setSplit] = useState(50);
@@ -89,34 +89,8 @@ export function CompareOverlay({
     overlay.setLayoutProperty(basemapLayerId, "visibility", basemapVisible ? "visible" : "none");
   }, [overlayReady, basemapLayerId, basemapVisible]);
 
-  function splitFromPointer(clientX: number) {
-    const rect = shellRef.current?.getBoundingClientRect();
-    if (!rect || rect.width === 0) return;
-    setSplit(Math.min(98, Math.max(2, ((clientX - rect.left) / rect.width) * 100)));
-  }
-
-  function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    splitFromPointer(event.clientX);
-  }
-
-  function onPointerMove(event: React.PointerEvent<HTMLDivElement>) {
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) splitFromPointer(event.clientX);
-  }
-
-  function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    const step = event.shiftKey ? 10 : 2;
-    if (event.key === "ArrowLeft") setSplit((value) => Math.max(2, value - step));
-    else if (event.key === "ArrowRight") setSplit((value) => Math.min(98, value + step));
-    else if (event.key === "Home") setSplit(2);
-    else if (event.key === "End") setSplit(98);
-    else return;
-    event.preventDefault();
-  }
-
   return (
-    <div ref={shellRef} className="map-compare" data-testid="map-compare">
+    <div className="map-compare" data-testid="map-compare">
       <div
         ref={hostRef}
         className="map-compare-host"
@@ -138,22 +112,7 @@ export function CompareOverlay({
       >
         {dataset.label}
       </span>
-      <div
-        className="map-compare-divider"
-        style={{ left: `${split}%` }}
-        role="slider"
-        tabIndex={0}
-        aria-label="Imagery comparison divider"
-        aria-orientation="horizontal"
-        aria-valuemin={2}
-        aria-valuemax={98}
-        aria-valuenow={Math.round(split)}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onKeyDown={onKeyDown}
-      >
-        <span className="map-compare-grip" aria-hidden="true" />
-      </div>
+      <SwipeDivider split={split} onSplit={setSplit} label="Imagery comparison divider" />
     </div>
   );
 }

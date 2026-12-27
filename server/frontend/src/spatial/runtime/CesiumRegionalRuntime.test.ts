@@ -29,6 +29,7 @@ const h = vi.hoisted(() => {
     /** Mirrors Cesium3DTileset.tilesLoaded: true when nothing is left in flight. */
     tilesLoaded = false;
     destroyed = false;
+    show = true;
     readonly destroy = vi.fn(() => {
       this.destroyed = true;
     });
@@ -60,7 +61,7 @@ const h = vi.hoisted(() => {
       requestRender: vi.fn(),
       render: vi.fn(),
     };
-    readonly imageryLayers = { addImageryProvider: vi.fn() };
+    readonly imageryLayers = { addImageryProvider: vi.fn(() => ({ show: true })) };
     /** Entities currently in the scene, as the option objects they were added with. */
     readonly entityList: Record<string, unknown>[] = [];
     readonly entities = {
@@ -141,6 +142,18 @@ vi.mock("cesium", () => {
 vi.mock("./cameraFraming", () => ({
   framedCameraDestination: h.framedCameraDestination,
   viewCenterOnGround: h.viewCenterOnGround,
+}));
+
+// cesiumReconstruction.ts is covered against real Cesium in its own test; here
+// only what the runtime does around it matters.
+const layer = vi.hoisted(() => ({ update: vi.fn(), flyTo: vi.fn(), setSplit: vi.fn(), destroy: vi.fn() }));
+vi.mock("./cesiumReconstruction", () => ({
+  ReconstructionLayer: class {
+    update = layer.update;
+    flyTo = layer.flyTo;
+    setSplit = layer.setSplit;
+    destroy = layer.destroy;
+  },
 }));
 
 const CONFIG = {
@@ -619,5 +632,59 @@ describe("CesiumRegionalRuntime overlays", () => {
     expect(second).not.toBe(first);
     expect(overlayEntities(second).map((entity) => entity.id)).toEqual(["site:s1"]);
     expect(second.entities.remove).not.toHaveBeenCalled(); // nothing stale carried over from the destroyed viewer
+  });
+});
+
+describe("CesiumRegionalRuntime reconstruction", () => {
+  const SCENE = { bounds: [0, 0, 1, 1] as [number, number, number, number], volumes: [], ground: [] };
+  beforeEach(() => {
+    layer.update.mockClear();
+    layer.destroy.mockClear();
+  });
+
+  it("hides Google's present-day mesh while open and restores it on close", async () => {
+    const { runtime, viewer, tileset } = await startWithRoot();
+    tileset.tileLoad.raise();
+
+    runtime.setReconstruction(SCENE);
+    expect(tileset.show).toBe(false);
+    expect(viewer.scene.globe.show).toBe(true);
+
+    runtime.setReconstruction(null);
+    expect(layer.destroy).toHaveBeenCalledTimes(1);
+    expect(tileset.show).toBe(true);
+    expect(viewer.scene.globe.show).toBe(false);
+  });
+
+  it("lets Google finish loading while open, then hides it at once", async () => {
+    const { runtime, container, tileset } = await startWithRoot();
+    runtime.setReconstruction(SCENE);
+    // Hidden now, it would never load and the startup timeout would drop it.
+    expect(tileset.show).toBe(true);
+
+    tileset.tileLoad.raise();
+    expect(tileset.show).toBe(false);
+    expect(marker(container)).toBe("google-photorealistic");
+  });
+
+  it("closes onto the grid when Google failed while open", async () => {
+    const { runtime, viewer } = await startWithRoot();
+    runtime.setReconstruction(SCENE);
+    await vi.advanceTimersByTimeAsync(TIMEOUT_MS);
+    const grid = viewer.imageryLayers.addImageryProvider.mock.results[0].value as { show: boolean };
+    expect(grid.show).toBe(false);
+
+    runtime.setReconstruction(null);
+    expect(grid.show).toBe(true);
+    expect(viewer.scene.globe.show).toBe(true);
+  });
+
+  it("reuses one layer for later dates", async () => {
+    h.state.token = "";
+    const { runtime } = await start();
+    runtime.setReconstruction(SCENE);
+    runtime.setReconstruction({ ...SCENE });
+    expect(layer.update).toHaveBeenCalledTimes(2);
+    expect(layer.destroy).not.toHaveBeenCalled();
   });
 });
