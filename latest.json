@@ -1,9 +1,9 @@
 {
   "schema_version": "spiderweb.jp-flood-live-receipt/v1",
-  "generated_at": "2026-12-20T10:25:12.655707+00:00",
-  "source_main_sha": "fd5c69d4458da508fdd20909564c0cbf35d5984e",
-  "workflow_run_id": 50612748264,
-  "workflow_run_number": 20,
+  "generated_at": "2026-12-27T10:25:54.620228+00:00",
+  "source_main_sha": "968bde9d09b9064c77ab6e2553c1b571f90a7b2e",
+  "workflow_run_id": 52094202289,
+  "workflow_run_number": 21,
   "event_name": "schedule",
   "transition": {
     "status": "PASS",
