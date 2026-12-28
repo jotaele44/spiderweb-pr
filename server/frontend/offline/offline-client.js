@@ -28,6 +28,7 @@ function render() {
   if (failure && !mount() && !status.isConnected) document.body.prepend(status);
 }
 function inspect() {
+  if (!window.isSecureContext || !navigator.serviceWorker) return;
   const worker = navigator.serviceWorker.controller;
   if (!worker) return;
   const channel = new MessageChannel();

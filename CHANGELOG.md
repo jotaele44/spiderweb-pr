@@ -10,6 +10,14 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Added
+- **Reconstruction mode in the 3D view.** A new panel on the Spatial tab plays
+  a site's history: dated steps, structures that appear, change and disappear, a
+  camera that flies to each step, and a swipe comparison of any two dates. Every
+  step shows its date, sources and "geometry approximate"; inferred and planned
+  structures look different from documented ones, and a site file with an
+  unsourced structure is refused. Ships with one made-up demo site. Google's 3D
+  buildings are hidden while the panel is open. Format and limits:
+  `docs/RECONSTRUCTION_MODE.md`.
 - **Pin information panel on the Spatial map.** Hovering a site marker, or a
   point of a catalog layer that is switched on, opens a preview at once on the
   side of the map with fewer pins, or on the other side where it would cover
@@ -78,6 +86,11 @@ GitHub Release using the matching section below (T6-53).
   `spiderweb_pr_road_name_gazetteer_ingest/pipeline/build_route_registry.py`.
 
 ### Fixed
+- **One failed tile no longer drops a reconstruction's whole aerial photo.**
+  Failed tiles are retried twice, the rest of the photo stays, and the caption
+  says when part of it is missing. When two dates are compared, a photo that
+  cannot be loaded no longer takes the other date's photo with it. A flight used
+  by two sites is now laid out afresh when the site changes.
 - **Pins that share a point now each get their own entry in the pin information panel.** The panel told
   features apart by layer, feature id, coordinates and cluster id, so features without an id
   at the same point merged into one, and the overlapping-pin arrows and picker could not reach
