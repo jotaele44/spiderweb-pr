@@ -92,9 +92,11 @@ is absent; existing user state is left untouched.
 runtime shows after setup and before Spiderweb starts. On it you choose:
 
 - **Guest or Operator.** Guest is read-only: you can explore every module and
-  ask questions in Query, and the app refuses starting or stopping pipeline
-  and indexing jobs. Operator allows them from this computer and can be
-  protected with a passphrase.
+  browse existing results. Starting/stopping pipeline jobs, running the Query
+  model, rebuilding the index and rendering visualization products require
+  Operator. Operator can be protected with a passphrase. The shared launcher
+  supplies a producer-local session credential; a Guest cannot invoke these
+  operations even if a shell credential is inherited.
 - **Launch option**: an optional Hugging Face token for the Query module's
   local language model. It is used for that session and never saved, and only
   matters in a source checkout with the RAG extras installed.
@@ -109,7 +111,19 @@ with `--skip-launchpad`, opens straight into the Command Center with the last
 choices; `--launchpad` shows it again.
 
 Guest mode keeps a shared desktop tidy. It does not stop someone who can already
-run programs under your account.
+run programs under your account. The five execution endpoints also enforce
+backend admission independently of the desktop wrapper. Unmanaged API starts
+are read-only for execution unless the operator explicitly configures
+`SPIDERWEB_WRITE_TOKEN` (32–256 URL-safe characters; generate a random value) and
+sends it as `Authorization: Bearer …`. This token is distinct from TheHub
+credentials. For browser/desktop operator sessions the existing launcher
+provides the token; the SPA removes the launch parameter and retains it only
+in the current tab session or memory if session storage is unavailable.
+Use the explicit Operator launch path after closing a session.
+The visualization export HTTP GET downloads already-validated bytes without
+creating server-side publication copies; explicit CLI export retains its file
+output. This does not authorize publication or provide general read access
+certification for protected sources.
 
 `requirements-desktop.txt` pins a `prii-desktop` that includes the Launch Pad
 (0.3.0). If you set the app up before that pin moved, run

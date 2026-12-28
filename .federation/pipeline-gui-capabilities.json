@@ -1,0 +1,38 @@
+{
+  "schema_version": "prii.gui-capability/v1",
+  "repository": "jotaele44/spiderweb-pr",
+  "policy": {"scope": "Reviewed pipeline bindings only; not a repository-wide capability census or runtime certification."},
+  "discovery": {
+    "backend_roots": ["server/backend"],
+    "frontend_roots": ["server/frontend/src"],
+    "route_files": ["server/frontend/src/App.tsx"],
+    "navigation_files": ["server/frontend/src/components/CommandBar.tsx"],
+    "implicit_routes": [{"path": "/", "file": "server/frontend/src/App.tsx"}]
+  },
+  "capabilities": [
+    {
+      "id": "operator-pipeline-tracking",
+      "classification": "operator",
+      "status": "active",
+      "requires_terminal": false,
+      "rationale": "Actual global Run/Stop/Check Status UI and Query Layer log. All four routes require local operator bearer admission. A bounded transient log tail supports independent readers, status loss remains unknown rather than completed, and a second active local writer is refused. Worker execution is fixture-only in tests; corpus, source sensitivity, durable recovery and production certification remain open.",
+      "backend": {
+        "files": ["server/backend/main.py", "server/backend/pipeline_job.py"],
+        "endpoints": ["POST /pipeline/run", "GET /pipeline/status/{job_id}", "GET /pipeline/events/{job_id}", "DELETE /pipeline/{job_id}"],
+        "symbols": ["server/backend/main.py:pipeline_run", "server/backend/main.py:pipeline_status", "server/backend/main.py:pipeline_events", "server/backend/main.py:pipeline_stop", "server/backend/pipeline_job.py:PipelineJob"]
+      },
+      "frontend": {
+        "routes": ["/"],
+        "e2e_routes": ["/"],
+        "components": ["server/frontend/src/App.tsx", "server/frontend/src/components/CommandBar.tsx", "server/frontend/src/modules/QueryLayer.tsx", "server/frontend/src/api/client.ts"],
+        "discoverability": ["server/frontend/src/components/CommandBar.tsx"]
+      },
+      "tests": {
+        "backend": ["tests/test_operator_execution.py", "tests/test_pipeline_tracking.py", "tests/test_desktop_launchpad.py"],
+        "unit": ["server/frontend/src/api/operatorAccess.test.ts", "server/frontend/src/api/resilience.test.ts"],
+        "e2e": ["server/frontend/tests/pipeline-tracking-runtime.mjs"]
+      }
+    }
+  ],
+  "exceptions": []
+}

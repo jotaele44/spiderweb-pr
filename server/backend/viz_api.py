@@ -38,16 +38,19 @@ import re
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from viz_engine.engine import (
     PublicationBlocked,
     RenderResult,
-    export_publication,
+    validated_publication_bytes,
     render,
 )
+from server.backend.operator_access import require_write_access
+from urllib.parse import quote
+
 from viz_engine.receipt import render_id_for
 from viz_engine.snapshot import SnapshotIntegrityError, load_snapshot
 
@@ -151,7 +154,7 @@ def create_router(
                     log.warning("viz snapshot %s unreadable: %s", child.name, exc)
         return {"snapshots": found}
 
-    @router.post("/render")
+    @router.post("/render", dependencies=[Depends(require_write_access)])
     def render_view(body: RenderRequest) -> dict[str, Any]:
         src = snapshot_dir(body.snapshot)
         errors = sorted(validator.iter_errors(body.config), key=lambda e: list(e.path))
@@ -199,19 +202,16 @@ def create_router(
         return stored(render_id).receipt
 
     @router.get("/renders/{render_id}/export")
-    def export(render_id: str) -> FileResponse:
+    def export(render_id: str) -> Response:
         result = stored(render_id)
         try:
-            published = export_publication(
-                result, render_dir(render_id) / "publication"
-            )
+            data, _ = validated_publication_bytes(result)
         except PublicationBlocked as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
-        return FileResponse(
-            published,
-            media_type=MEDIA_TYPES.get(published.suffix, "application/octet-stream"),
-            filename=published.name,
-            headers=ARTIFACT_HEADERS,
+        return Response(
+            data,
+            media_type=MEDIA_TYPES.get(result.artifact.suffix, "application/octet-stream"),
+            headers={**ARTIFACT_HEADERS, "Content-Disposition": "attachment; filename*=UTF-8''" + quote(result.artifact.name, safe="")},
         )
 
     return router

@@ -303,3 +303,35 @@ checkout in this container):
      minimal dependency set installed for this audit (`run_all.py` needs the
      project's full heavy dependency stack) — included here as a caveat, not
      counted as a defect.
+
+### Query Layer successor qualification
+
+The original observations above are historical. The governed query successor
+replaces the arbitrary first-record stub with a literal anomaly lookup and
+displays RAG as unavailable. The legacy PRUAP CLI is not an admitted GIS
+corpus; authenticated API index/query requests return 503 without dispatch.
+See `llm/README.md` and `tests/test_rag_command_boundary.py`. Actual live
+model execution, corpus provenance and index replacement remain open.
+
+### Pipeline tracking successor qualification
+
+Pipeline status and log retrieval now require the same local operator admission
+as start and stop. The frontend uses authenticated fetch/SSE and status polling,
+never a URL credential or anonymous fallback. The server drains stdout once
+into a bounded, transient per-job tail, so disconnected readers do not block
+a worker or consume one another's output. A lost stream/denied status does not
+confirm completion; the GUI retains the job identity and offers CHECK STATUS.
+Stop requires observed process exit, and a second active writer is rejected
+in the same server process. No persistent job recovery, distributed worker
+coordination, actual producer pipeline, or source qualification is implied.
+
+Manual browser replay: build the frontend; run two loopback instances of
+`tests/fixtures/pipeline_browser_fixture.py` with arguments `guest PORT OUT`
+and `operator PORT OUT` using the pinned desktop runtime. Use an isolated
+temporary OUT directory and do not include launcher text files in receipts.
+From `server/frontend`, run `EVIDENCE=OUT CHROME_BIN=PATH node
+tests/pipeline-tracking-runtime.mjs`. Stop both fixture servers and remove
+their private launcher files after the test. This fixture never invokes
+the producer pipeline. The scoped manifest is
+`.federation/pipeline-gui-capabilities.json`; it maps these four operator
+routes only, not the remaining repository capabilities.

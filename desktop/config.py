@@ -147,8 +147,8 @@ def _launchpad_status() -> list[dict[str, str]]:
 
 # Pre-launch screen shown by the shared runtime (prii_desktop.launchpad).
 #
-# The API has no auth of its own. Guest refuses the routes that start or stop
-# background jobs; Operator leaves the API exactly as it was. The app has no URL
+# The backend requires the shared launcher's producer-specific Operator
+# credential for execution. Guest has no execution authority. The app has no URL
 # router (the six modules are in-memory tabs that always open on Command), so
 # there is one start page.
 LAUNCHPAD = {
@@ -172,20 +172,21 @@ LAUNCHPAD = {
     "guest": {
         "label": "Guest",
         "description": (
-            "Read-only. Explore every module and ask questions in Query. "
-            "Starting or stopping pipeline and indexing jobs is refused."
+            "Read-only. Explore existing records. Running pipeline, Query model, "
+            "indexing and visualization jobs requires Operator."
         ),
     },
     "operator": {
         "label": "Operator",
         "description": (
-            "Full access from this computer, including running the data "
-            "pipeline and rebuilding the query index."
+            "Execution access from this computer for the pipeline, Query model, "
+            "index and visualization. The launcher supplies a session credential."
         ),
+        "token_env": "SPIDERWEB_WRITE_TOKEN",
+        "url_param": "write_token",
     },
-    # POST /rag/query answers a question and changes nothing, so a guest may use
-    # it. The other three non-GET routes start or stop background jobs.
-    "guest_guard": {"allow": ["POST /rag/query"]},
+    # RAG query spawns a model process and is not a read-only operation.
+    "guest_guard": {"allow": []},
     "options": [
         {
             "id": "hf_token",
