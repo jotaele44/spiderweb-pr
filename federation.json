@@ -8,7 +8,7 @@
   "branding": {
     "icon": "assets/branding/icon.png",
     "icon_dir": "assets/branding",
-    "accent_color": "#ca0c02"
+    "accent_color": "#8d0210"
   },
   "jurisdiction": "Puerto Rico",
   "active_vector": "SPIDERWEB_SPATIAL_OPERATIONAL_PRODUCER",

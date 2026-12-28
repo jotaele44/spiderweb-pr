@@ -8,4 +8,4 @@ sse-starlette>=2.1,<4
 aiosqlite>=0.20,<1
 # Shared federation runtime pinned to an immutable TheHub commit so this
 # repository installs from an isolated clone.
-prii-desktop @ git+https://github.com/jotaele44/thehub-pr.git@92d91b480fca7f398cf3b70d21932594b54809a9#subdirectory=packages/prii_desktop
+prii-desktop @ git+https://github.com/jotaele44/thehub-pr.git@13f056cdfd3b82c1617d846f7da194037f363690#subdirectory=packages/prii_desktop
