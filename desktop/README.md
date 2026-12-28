@@ -112,7 +112,7 @@ Guest mode keeps a shared desktop tidy. It does not stop someone who can already
 run programs under your account.
 
 `requirements-desktop.txt` pins a `prii-desktop` that includes the Launch Pad
-(0.3.0). If you set the app up before that pin moved, run
+(0.4.0). If you set the app up before that pin moved, run
 `python desktop/setup.py --reinstall` once to install the newer runtime (the
 launcher now does this by itself when the pin changes).
 
