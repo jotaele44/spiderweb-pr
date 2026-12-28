@@ -10,14 +10,22 @@
     "contract_finance_bundle@1"
   ],
   "drift_reconciliation": {
-    "cause": "repository owner's decision of 2026-12-27 on the program colour",
-    "cause_change": "branding.accent_color goes from #ca0c02 to #8d0210 (red to maroon); no other key of federation.json changes",
+    "cause": "repository owner's decision of 2026-12-27 to revert the program colour",
+    "cause_change": "branding.accent_color goes from #8d0210 to #ca0c02 (maroon back to red); no other key of federation.json changes",
     "reviewed_at": "2026-12-27",
-    "reviewed_head": "42c409515b5482124f62f4032ebd248f8daf182b",
+    "reviewed_head": "34f1f8f2aab04f82eec4f057d9606d7fb15b9330",
     "finding": "COMPATIBLE",
-    "rationale": "accent_color is display metadata; the new value matches the hub schema pattern and the full manifest validates against thehub-pr schemas/repo_federation_manifest.schema.json; hub_callable_commands, canonical_outputs, exports and every listed contract are unchanged"
+    "rationale": "federation.json is identical to the version on main before the colour change; accent_color is display metadata, and hub_callable_commands, canonical_outputs, exports and every listed contract are unchanged"
   },
   "earlier_drift_reconciliations": [
+    {
+      "cause": "repository owner's decision of 2026-12-27 on the program colour",
+      "cause_change": "branding.accent_color goes from #ca0c02 to #8d0210 (red to maroon); no other key of federation.json changes",
+      "reviewed_at": "2026-12-27",
+      "reviewed_head": "42c409515b5482124f62f4032ebd248f8daf182b",
+      "finding": "COMPATIBLE",
+      "rationale": "accent_color is display metadata; the new value matches the hub schema pattern and the full manifest validates against thehub-pr schemas/repo_federation_manifest.schema.json; hub_callable_commands, canonical_outputs, exports and every listed contract are unchanged"
+    },
     {
       "cause": "repository owner's in-session authorisation of 2026-11-20 to export access-point records to the hub",
       "cause_change": "hub_callable_commands.export_canonical gains --access-point-registries registry/access_points, an opt-in lane of scripts/federation_export.py",
