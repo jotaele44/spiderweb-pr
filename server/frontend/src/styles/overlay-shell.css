@@ -270,3 +270,52 @@
 @media (forced-colors: active) {
   .ov-panel, .ov-launcher, .module-surface[data-overlay="true"], .immersive-restore { background: Canvas; border: 1px solid CanvasText; }
 }
+
+/* ---- Reconstruction: caption and swipe over the 3D scene ---------------- */
+
+.recon-overlay { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+/* The divider's 0-100% is the uncovered area, as in the 3D runtime. */
+.recon-swipe { position: absolute; inset: 0 var(--map-inset-right, 0px) 0 var(--map-inset-left, 0px); }
+.recon-caption {
+  position: absolute;
+  top: calc(var(--map-inset-top, 0px) + 10px);
+  left: calc(var(--map-inset-left, 0px) + 10px);
+  max-width: min(21rem, calc(100% - var(--map-inset-left, 0px) - var(--map-inset-right, 0px) - 20px));
+  display: grid; gap: 4px; padding: 8px 10px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  font-size: 12px; line-height: 1.4; pointer-events: auto;
+}
+.recon-caption p { margin: 0; }
+.recon-synthetic { justify-self: start; padding: 2px 6px; background: var(--ink); color: var(--surface); font-size: 11px; }
+.recon-date { display: block; font: 600 18px/1.25 var(--font-serif); }
+.recon-title { display: block; font-weight: 600; }
+.recon-disclaimer { font-size: 11px; color: var(--ink-2); }
+.recon-planned { padding-left: 8px; border-left: 10px solid #6fb1ff; font-size: 11px; }
+.recon-ground-issue { padding-left: 8px; border-left: 3px solid var(--warn); font-size: 11px; }
+.recon-side {
+  position: absolute; bottom: calc(var(--map-inset-bottom, 0px) + 40px); white-space: nowrap;
+  padding: 3px 8px; background: #fff; color: #1a1a1a; border: 1px solid rgb(0 0 0 / .55); font: 600 12px var(--font-sans);
+}
+.recon-sources { margin: 0; padding: 0; list-style: none; font-size: 11px; color: var(--ink-2); }
+.recon-sources a { color: inherit; }
+
+.recon-panel { display: grid; gap: 10px; }
+.recon-panel .subtle { margin: 0; font-size: 12px; }
+.recon-panel .imagery-field input { width: 100%; }
+.recon-transport { display: flex; flex-wrap: wrap; gap: 4px; }
+.recon-transport .act:disabled { opacity: .45; cursor: not-allowed; }
+.recon-steps, .recon-structures { margin: 0; padding: 0; list-style: none; }
+.recon-steps .navbtn { text-align: left; gap: 10px; }
+.recon-steps .navbtn > span:last-child { text-align: right; }
+.recon-check { display: flex; gap: 6px; align-items: center; font-size: 12px; }
+.recon-structures { display: grid; gap: 8px; font-size: 12px; }
+.recon-structures > li { padding-left: 8px; border-left: 4px solid #a99f8a; }
+.recon-structures > li[data-certainty="inferred"] { border-left: 4px dashed #e0a93b; }
+.recon-structures > li[data-certainty="planned"] { border-left: 4px double #6fb1ff; }
+.recon-certainty { display: block; font-size: 11px; color: var(--ink-2); }
+
+/* Phones: the sheet below repeats the description and sources. */
+@media (max-width: 767px) {
+  .recon-caption p, .recon-caption .recon-sources { display: none; }
+  .recon-date { font-size: 15px; }
+}
