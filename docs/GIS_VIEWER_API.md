@@ -122,7 +122,15 @@ Identify and area query run against exactly the catalog layers switched on
 in the layer control. The three query areas are the `polygon`, `bbox` and
 `radius` geometries of `gis-query/1.0`; "current view" sends the map bounds at
 the moment the query is run, and an export always covers the area of the query
-whose counts are on screen, even if the map has moved since. These tools are not available in the Cesium 3D mode,
+whose counts are on screen, even if the map has moved since. Editing the
+drawn vertices, radius or centre, changing the active catalog selection or
+export eligibility, starting a new query, or clearing/changing the tool revokes
+the prior result and its pending export. Only the newest admitted read-only
+request can update the display; an old network completion cannot revive a
+cleared result or trigger a download. Closing the tools panel, leaving the 2D
+runtime or unmounting releases map interaction and retires tool state.
+Measurement and area are local spherical computations; query results are
+spatial relations, not identity promotion. These tools are not available in the Cesium 3D mode,
 the same as the existing measure, buffer and nearest tools.
 
 ## Tests

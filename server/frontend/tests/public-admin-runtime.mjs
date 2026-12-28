@@ -77,6 +77,14 @@ for(const width of [1440,390]){
  await page.mouse.click(width/2,450);
  const identify=await (await identifyResponse).json();
  record.checks.identifyIds=identify.hits.length>0&&identify.hits.every(h=>h.feature_id===h.properties.GEOID);
+ const coords=identify.point.lat.toFixed(6)+','+identify.point.lon.toFixed(6);
+ const maps=tools.getByRole('link',{name:'Google Maps',exact:true});
+ const street=tools.getByRole('link',{name:'Street View',exact:true});await maps.waitFor();
+ const mapsUrl=new URL(await maps.getAttribute('href'));const streetUrl=new URL(await street.getAttribute('href'));
+ record.checks.mapsHandoff=mapsUrl.origin==='https://www.google.com'&&mapsUrl.pathname==='/maps/search/'&&mapsUrl.searchParams.get('query')===coords&&await maps.getAttribute('target')==='_blank'&&(await maps.getAttribute('rel')).includes('noopener');
+ record.checks.streetHandoff=streetUrl.origin==='https://www.google.com'&&streetUrl.pathname==='/maps/@'&&streetUrl.searchParams.get('map_action')==='pano'&&streetUrl.searchParams.get('viewpoint')===coords&&await street.getAttribute('target')==='_blank'&&(await street.getAttribute('rel')).includes('noreferrer');
+ // Links are inspected only. No coordinates are sent to an external service.
+
  await tools.getByRole('button',{name:/Close /}).click();
  await page.getByRole('button',{name:'2D',exact:true}).click();
  await page.getByText('Cesium (regional)',{exact:true}).waitFor({timeout:60000});

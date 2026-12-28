@@ -597,7 +597,7 @@ export function SpatialIntelligence({
 
   // Only attaches when the MapLibre (2D) runtime is active — mapRef stays
   // null in Cesium mode, so these tools simply don't render there yet.
-  const spatialTools = useSpatialTools({ mapRef, mapReady, targets: spatialToolTargets, interactionLockRef: spatialToolActiveRef, gis: spatialToolsGis });
+  const spatialTools = useSpatialTools({ mapRef, mapReady, active: mode === "full" && activeMode === "maplibre" && panels.isOpen("tools"), targets: spatialToolTargets, interactionLockRef: spatialToolActiveRef, gis: spatialToolsGis });
 
   // Gazetteer-density choropleth: off by default, and only meaningful with
   // the municipios boundary layer itself on (there's nothing to shade
