@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { operatorRequest } from "../../api/operatorAccess";
 import { fetchWithTimeout } from "../../api/client";
 import { API_BASE } from "../../config";
 import { AccessPointsContractError, AccessPointsRequestError, getValidated } from "../accessPoints/accessPointsApi";
@@ -95,9 +96,10 @@ export function fetchVizSnapshots(): Promise<VizSnapshot[]> {
 }
 
 export async function postVizRender(request: VizRenderRequest): Promise<VizRenderResponse> {
+  const url = `${vizBaseUrl()}/render`;
   const response = await fetchWithTimeout(
-    `${vizBaseUrl()}/render`,
-    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request) },
+    url,
+    operatorRequest(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request) }),
     60000,
   );
   if (!response.ok) {

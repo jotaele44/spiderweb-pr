@@ -32,13 +32,14 @@ def _spec():
 def test_declaration_is_valid_two_mode_with_one_start_page():
     spec = _spec()
     assert spec is not None and spec.has_modes
-    assert spec.operator.token_env is None
+    assert spec.operator.token_env == "SPIDERWEB_WRITE_TOKEN"
+    assert spec.operator.url_param == "write_token"
     # No URL router: a second start page would have nothing to open.
     assert [page.route for page in spec.start_pages] == ["/"]
     assert "react-router" not in (ROOT / "server/frontend/package.json").read_text()
 
 
-def test_guest_allow_list_is_exactly_the_read_only_post():
+def test_guest_allow_list_excludes_all_execution_routes():
     backend = "\n".join(
         (ROOT / "server/backend" / name).read_text()
         for name in ("main.py", "eri_imagery.py", "access_points_api.py")
@@ -62,7 +63,8 @@ def test_guest_allow_list_is_exactly_the_read_only_post():
             for allowed, pattern in guard.allow
         )
     ]
-    assert passes == [("post", "/rag/query")]
+    assert passes == []
+    assert not _spec().guest_allow
 
 
 def test_option_binds_a_variable_the_query_model_reads():
@@ -120,3 +122,33 @@ def test_status_reports_an_unreadable_database(tmp_path, monkeypatch):
     conn.close()
     row = config._launchpad_status()[0]
     assert row["value"] == "Unreadable" and row["status"] == "fail"
+
+
+def test_pinned_launcher_handoff_and_guest_denial(monkeypatch):
+    from fastapi.testclient import TestClient
+    from server.backend.main import app
+    from server.backend.operator_access import TOKEN_ENV
+    from unittest.mock import Mock
+    from server.backend import main
+
+    spec = _spec()
+    session = launchpad.build_session(spec, mode="operator", start_route="/", options={})
+    env = {}
+    query = launchpad.apply_session(spec, session, environ=env)
+    token = env[TOKEN_ENV]
+    assert len(token) >= 32 and query == {"write_token": token}
+    monkeypatch.setenv(TOKEN_ENV, token)
+    monkeypatch.setenv("PRII_ACCESS_MODE", env["PRII_ACCESS_MODE"])
+    monkeypatch.setattr(main, "_jobs", {})
+    child = Mock()
+    monkeypatch.setattr(main.subprocess, "Popen", child)
+    client = TestClient(app)
+    assert client.post("/pipeline/run", headers={"Authorization": "Bearer " + token}).status_code == 200
+    child.assert_called_once()
+    guest = launchpad.build_session(spec, mode="guest", start_route="/", options={})
+    assert launchpad.apply_session(spec, guest, environ=env) == {}
+    monkeypatch.setenv("PRII_ACCESS_MODE", env["PRII_ACCESS_MODE"])
+    # The pinned runtime may preserve an inherited shell token; the backend
+    # still refuses all execution in Guest mode.
+    assert client.post("/pipeline/run", headers={"Authorization": "Bearer " + token}).status_code == 403
+    child.assert_called_once()

@@ -1,0 +1,209 @@
+{
+  "schema_version": "federation.gui-backend-contract/1.0",
+  "repository": "jotaele44/spiderweb-pr",
+  "source_commit": "213757c1edd8c2b7b919182be519edaffc435f36",
+  "policy": {
+    "require_zero_material_residue": true,
+    "dimensions": [
+      "executability",
+      "semantic",
+      "state",
+      "auth",
+      "data",
+      "provenance",
+      "device",
+      "identity",
+      "geometry",
+      "authority"
+    ]
+  },
+  "discovery": {
+    "backend_roots": [
+      "server/backend",
+      "desktop"
+    ],
+    "frontend_roots": [
+      "server/frontend/src"
+    ],
+    "route_files": [
+      "server/frontend/src/App.tsx"
+    ],
+    "navigation_files": [
+      "server/frontend/src/App.tsx"
+    ],
+    "existing_gui_capability_manifests": []
+  },
+  "authority": {
+    "semantic_authority": "bounded-spatial-relations-and-spatial-analysis",
+    "mutation_authority": "spatial-substrate-state-only",
+    "identity_authority": "spatial-manifestation-identities-not-domain-entity-semantics",
+    "geometry_authority": "canonical-bounded-spatial-substrate",
+    "provenance_authority": "geometry-transformation-and-spatial-relation-provenance"
+  },
+  "auth": {
+    "mutating_route_policy": "require_guard_or_explicit_public",
+    "guard_patterns": [
+      "Depends\\(",
+      "require_admin",
+      "require_write",
+      "_WRITE_GUARD",
+      "dependencies\\s*="
+    ],
+    "explicit_public_mutations": [],
+    "read_only_post_routes": [
+      {
+        "route": "POST /gis/query",
+        "rationale": "Read-only AOI calculation. Handler calls validated catalog and feature loader, then computes bounded in-memory results, no write or job launch. This declares HTTP method semantics, not authority to access non-public records; source sensitivity and admission remain independently open.",
+        "evidence": [
+          "server/backend/gis_api.py:100-148",
+          "server/backend/main.py:741-752",
+          "tests/test_gis_api.py"
+        ]
+      },
+      {
+        "route": "POST /gis/export",
+        "rationale": "In-memory serialization of a bounded AOI query response, not a repository or publication mutation. Handler checks exportable catalog entries and refuses non-public export with 403. No broad authorization exception; actual public-query/response read-only regression verified.",
+        "evidence": [
+          "server/backend/gis_api.py:262-318",
+          "tests/test_gis_api.py"
+        ]
+      }
+    ]
+  },
+  "provenance": {
+    "required_fields_when_available": [
+      "source_ref",
+      "source_hash",
+      "geometry_state",
+      "crs",
+      "authority"
+    ],
+    "frontend_evidence_files": [
+      "server/frontend/src/App.tsx",
+      "server/frontend/src/config.ts",
+      "server/frontend/src/spatial/viz/ReceiptSummary.tsx"
+    ]
+  },
+  "devices": {
+    "desktop": true,
+    "mobile_web": true,
+    "native_ios": false,
+    "native_evidence_files": [],
+    "intentional_restrictions": []
+  },
+  "backend_only_allowlist": [
+    {
+      "pattern": "^POST /rag/query$",
+      "classification": "BLOCKED",
+      "rationale": "Legacy PRUAP social corpus is not admitted as Spiderweb GIS evidence. The actual retained operator-protected endpoint returns HTTP 503 without subprocess, corpus read, index write, or model execution. This classifies the unavailable route, not an operational RAG pass. Corpus ownership and durable indexing remain OPEN.",
+      "evidence": [
+        "server/backend/main.py",
+        "tests/test_rag_command_boundary.py",
+        "tests/test_operator_execution.py",
+        "llm/README.md"
+      ]
+    },
+    {
+      "pattern": "^POST /rag/index$",
+      "classification": "BLOCKED",
+      "rationale": "Legacy PRUAP social corpus is not admitted as Spiderweb GIS evidence. The actual retained operator-protected endpoint returns HTTP 503 without subprocess, corpus read, index write, or model execution. This classifies the unavailable route, not an operational RAG pass. Corpus ownership and durable indexing remain OPEN.",
+      "evidence": [
+        "server/backend/main.py",
+        "tests/test_rag_command_boundary.py",
+        "tests/test_operator_execution.py",
+        "llm/README.md"
+      ]
+    }
+  ],
+  "gui_only_allowlist": [
+    {
+      "pattern": "^server/frontend/src/modules/GisViewerControls\\.tsx:313:Home$",
+      "classification": "CLIENT_STATE",
+      "rationale": "The scanner does not resolve the local hook callback. Home moves the actual MapLibre camera to configured home view; the actual browser verifies camera round-trip and no non-GET request. This is client camera state, not backend geometry, source identity or authorization proof.",
+      "evidence": [
+        "server/frontend/src/modules/GisViewerControls.tsx:217-229",
+        "server/frontend/src/spatial/gis/extentHistory.ts",
+        "server/frontend/tests/map-camera-history-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/modules/GisViewerControls\\.tsx:314:Back$",
+      "classification": "CLIENT_STATE",
+      "rationale": "The scanner does not resolve the local hook callback. Back moves the actual camera to the prior settled extent through the local ExtentHistory stack; the actual browser verifies camera round-trip and no non-GET request. This is client camera state, not backend geometry, source identity or authorization proof.",
+      "evidence": [
+        "server/frontend/src/modules/GisViewerControls.tsx:217-229",
+        "server/frontend/src/spatial/gis/extentHistory.ts",
+        "server/frontend/tests/map-camera-history-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/modules/GisViewerControls\\.tsx:315:Forward$",
+      "classification": "CLIENT_STATE",
+      "rationale": "The scanner does not resolve the local hook callback. Forward restores the next settled extent through the same local history; the actual browser verifies camera round-trip and no non-GET request. This is client camera state, not backend geometry, source identity or authorization proof.",
+      "evidence": [
+        "server/frontend/src/modules/GisViewerControls.tsx:217-229",
+        "server/frontend/src/spatial/gis/extentHistory.ts",
+        "server/frontend/tests/map-camera-history-runtime.mjs"
+      ]
+    }
+  ],
+  "state_claims": [
+    {
+      "claim_id": "spiderweb-declared-program-objective-1",
+      "frontend_pattern": "^Acquire\\ bounded\\ authoritative\\ datasets\\ with\\ frozen\\ source/query/retrieval\\ manifests\\ before\\ parsing\\.$",
+      "backend_predicate": "Declared workflow objective in PROGRAM_TIMELINE, not an observed acquisition or completed analysis. ProgramTimeline constructs DECLARED entries and shows phase; no claim of source authenticity or runtime capability.",
+      "evidence": [
+        "server/frontend/src/modules/CommandCenter.tsx",
+        "server/frontend/src/components/programActivityEvent.ts",
+        "server/frontend/tests/shell-storage-runtime.mjs"
+      ]
+    },
+    {
+      "claim_id": "spiderweb-declared-program-objective-2",
+      "frontend_pattern": "^Extend\\ authoritative\\ spatial\\ analysis\\ through\\ hydrology,\\ bathymetry,\\ infrastructure,\\ and\\ offshore\\ context\\.$",
+      "backend_predicate": "Declared workflow objective in PROGRAM_TIMELINE, not an observed acquisition or completed analysis. ProgramTimeline constructs DECLARED entries and shows phase; no claim of source authenticity or runtime capability.",
+      "evidence": [
+        "server/frontend/src/modules/CommandCenter.tsx",
+        "server/frontend/src/components/programActivityEvent.ts",
+        "server/frontend/tests/shell-storage-runtime.mjs"
+      ]
+    },
+    {
+      "claim_id": "spiderweb-rag-corpus-not-admitted",
+      "frontend_pattern": "^Live\\ RAG\\ requires\\ an\\ admitted\\ Spiderweb\\ evidence\\ corpus\\.\\ No\\ model\\ or\\ cross\\-domain\\ index\\ is\\ used\\ by\\ this\\ lookup\\.$",
+      "backend_predicate": "Both historical RAG API endpoints always return 503 after operator authorization without dispatch; QueryLayer invokes only the loaded-record literal adapter. The claim is explicitly unavailable, not a claim of live model execution or any corpus completeness. Actual no-dispatch and UI lookup tests cover this boundary.",
+      "evidence": [
+        "server/backend/main.py",
+        "server/frontend/src/modules/QueryLayer.tsx",
+        "server/frontend/src/adapters/queryAdapter.ts",
+        "tests/test_rag_command_boundary.py",
+        "server/frontend/src/modules/QueryLayer.test.tsx"
+      ]
+    }
+  ],
+  "runtime_evidence": {
+    "data": {
+      "state": "OPEN",
+      "evidence": []
+    },
+    "identity": {
+      "state": "OPEN",
+      "evidence": []
+    },
+    "geometry": {
+      "state": "OPEN",
+      "evidence": []
+    },
+    "device": {
+      "state": "OPEN",
+      "evidence": []
+    }
+  },
+  "certification": {
+    "state": "OPEN",
+    "material_residue": [
+      "Source-scoped baseline; repair actual storage-disabled shell and Command Center overlap. Home/Back/Forward verified on real MapLibre with blocked external routes, not geometry rendering certification. Read-only POST method classifications verified for public gazetteer and non-public export rejection.",
+      "All four canonical runtime dimensions remain OPEN; no canonical runtime receipt. The five execution routes require producer-local operator bearer admission; Guest and missing or invalid credentials fail closed before effects. Actual HTTP negative tests and bounded operator handoff are recorded in tests/test_operator_execution.py and tests/test_desktop_launchpad.py; worker dispatch is fixture-only. Visualization HTTP export now returns verified bytes without a server write. RAG query/index now fail closed as BLOCKED: historical CLI targets PRUAP social data and is not an admitted Spiderweb corpus. Actual CLI entrypoint verified with fixture-only storage/model adapters; no live index, model, or source execution. Query Layer local literal lookup no longer invents evidence, confidence, or source tiers. Corpus admission and durable index lifecycle remain OPEN. Remaining coverage, provenance, controls, claims, source authenticity, native and production gates remain OPEN."
+    ]
+  }
+}

@@ -303,3 +303,12 @@ checkout in this container):
      minimal dependency set installed for this audit (`run_all.py` needs the
      project's full heavy dependency stack) — included here as a caveat, not
      counted as a defect.
+
+### Query Layer successor qualification
+
+The original observations above are historical. The governed query successor
+replaces the arbitrary first-record stub with a literal anomaly lookup and
+displays RAG as unavailable. The legacy PRUAP CLI is not an admitted GIS
+corpus; authenticated API index/query requests return 503 without dispatch.
+See `llm/README.md` and `tests/test_rag_command_boundary.py`. Actual live
+model execution, corpus provenance and index replacement remain open.

@@ -6,6 +6,7 @@
 import type { PriisData } from "../types/priis";
 import { priisData } from "../data/mockData";
 import { API_BASE as BASE } from "../config";
+import { operatorRequest } from "./operatorAccess";
 import { loadLocalDataset } from './localDataset';
 import {
   parseArray,
@@ -124,11 +125,12 @@ export interface PipelineJob {
 }
 
 export async function startPipeline(phase?: number): Promise<PipelineJob> {
-  const res = await fetchWithTimeout(`${BASE}/pipeline/run`, {
+  const url = `${BASE}/pipeline/run`;
+  const res = await fetchWithTimeout(url, operatorRequest(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ phase: phase ?? null }),
-  });
+  }));
   // Without this check a 5xx body is cast straight to PipelineJob, yielding
   // `job_id: undefined` and an SSE subscription to `/pipeline/events/undefined`.
   if (!res.ok) throw new Error(`/pipeline/run → ${res.status}`);
@@ -138,7 +140,9 @@ export async function startPipeline(phase?: number): Promise<PipelineJob> {
 }
 
 export async function stopPipeline(jobId: string): Promise<void> {
-  await fetchWithTimeout(`${BASE}/pipeline/${jobId}`, { method: "DELETE" });
+  const url = `${BASE}/pipeline/${encodeURIComponent(jobId)}`;
+  const res = await fetchWithTimeout(url, operatorRequest(url, { method: "DELETE" }));
+  if (!res.ok) throw new Error(`Pipeline stop → ${res.status}`);
 }
 
 /** Poll a job's terminal state. Used to resolve a run whose SSE stream dropped. */
@@ -307,11 +311,12 @@ export function streamRagQuery(
     }
 
     try {
-      const res = await fetchWithTimeout(`${BASE}/rag/query`, {
+      const url = `${BASE}/rag/query`;
+      const res = await fetchWithTimeout(url, operatorRequest(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query, top_k: 5 }),
-      });
+      }));
       if (!res.ok) {
         finishError(`RAG backend returned ${res.status}`);
         return;

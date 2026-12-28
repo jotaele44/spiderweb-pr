@@ -4,6 +4,7 @@ import type { ModuleId, PriisData, Selection } from "./types/priis";
 import { priisData as mockData } from "./data/mockData";
 import type { PipelineStream } from "./api/client";
 import { fetchPriisDataWithFallback, startPipeline, stopPipeline, streamPipeline } from "./api/client";
+import { readPreference, readSessionPreference, saveShellSession, writePreference } from "./lib/shellPreferences";
 import { THEME_STORAGE_KEY, resolveInitialTheme, type Theme } from "./theme";
 import { CommandBar } from "./components/CommandBar";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -89,9 +90,9 @@ export default function App() {
   // "Missing record", blanked the Anomaly detail pane, and parked the temporal
   // cursor outside the dataset. Start empty and derive from whatever loads.
   const [selection, setSelection] = useState<Selection | null>(null);
-  const [activeInvestigation, setActiveInvestigation] = useState("");
+  const [activeInvestigation, setActiveInvestigation] = useState(() => readSessionPreference("priis_investigation"));
   const [query, setQuery] = useState("vendors with concentration near restricted sites");
-  const [cursor, setCursor] = useState("");
+  const [cursor, setCursor] = useState(() => readSessionPreference("priis_cursor"));
 
   // Pipeline state
   const [runState, setRunState] = useState<RunState>("idle");
@@ -108,7 +109,7 @@ export default function App() {
 
   // Collapsible chrome — left rail and right inspector slide out of frame.
   const [leftCollapsed, setLeftCollapsed] = useState(
-    () => localStorage.getItem("priis_left_collapsed") === "true",
+    () => readPreference("priis_left_collapsed") === "true",
   );
   // Glass sidebar: from 768px the persisted desktop choice applies; below it the
   // rail is a full-screen overlay that always starts closed.
@@ -136,7 +137,7 @@ export default function App() {
     railToggleRef.current?.focus();
   };
   const [rightCollapsed, setRightCollapsed] = useState(
-    () => localStorage.getItem("priis_right_collapsed") === "true",
+    () => mobile || readPreference("priis_right_collapsed") === "true",
   );
 
   // Spatial-first profile: the map is the backdrop and the chrome floats on it.
@@ -151,10 +152,10 @@ export default function App() {
   const overlayModule = spatialFirst && moduleId !== "spatial";
   const [modulePanelHidden, setModulePanelHidden] = useState(false);
   const [timelineCollapsed, setTimelineCollapsed] = useState(
-    () => localStorage.getItem("spiderweb_timeline_collapsed") === "true",
+    () => readPreference("spiderweb_timeline_collapsed") === "true",
   );
   useEffect(() => {
-    localStorage.setItem("spiderweb_timeline_collapsed", String(timelineCollapsed));
+    writePreference("spiderweb_timeline_collapsed", String(timelineCollapsed));
   }, [timelineCollapsed]);
   // Immersive: one action hides every overlay, one visible control (or Esc)
   // brings them back. Only meaningful where there is a map behind the chrome.
@@ -206,7 +207,7 @@ export default function App() {
   // Theme — initialized in main.tsx from storage/prefers-color-scheme; mirror it
   // here so the toggle and persistence live in React.
   const [theme, setTheme] = useState<Theme>(
-    () => resolveInitialTheme(localStorage.getItem(THEME_STORAGE_KEY)),
+    () => resolveInitialTheme(readPreference(THEME_STORAGE_KEY)),
   );
 
   // Load real data on mount; fall back to mock if API is down
@@ -224,41 +225,25 @@ export default function App() {
     });
   }, []);
 
-  // Versioned localStorage — bump STORAGE_VERSION to wipe stale state on schema change
-  const STORAGE_VERSION = "1";
+  // Versioned preferences keep their existing keys. Capability revocation
+  // leaves the React-owned current session usable without claiming persistence.
+  useEffect(() => {
+    if (!loading) saveShellSession(activeInvestigation, cursor);
+  }, [activeInvestigation, cursor, loading]);
 
   useEffect(() => {
-    if (localStorage.getItem("priis_storage_version") !== STORAGE_VERSION) {
-      localStorage.removeItem("priis_investigation");
-      localStorage.removeItem("priis_cursor");
-      localStorage.setItem("priis_storage_version", STORAGE_VERSION);
-      return;
-    }
-    const stored = localStorage.getItem("priis_investigation");
-    if (stored) setActiveInvestigation(stored);
-    const storedCursor = localStorage.getItem("priis_cursor");
-    if (storedCursor) setCursor(storedCursor);
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem("priis_investigation", activeInvestigation);
-  }, [activeInvestigation]);
-
-  useEffect(() => {
-    localStorage.setItem("priis_cursor", cursor);
-  }, [cursor]);
-
-  useEffect(() => {
-    localStorage.setItem("priis_left_collapsed", String(leftCollapsed));
+    writePreference("priis_left_collapsed", String(leftCollapsed));
   }, [leftCollapsed]);
 
   useEffect(() => {
-    localStorage.setItem("priis_right_collapsed", String(rightCollapsed));
-  }, [rightCollapsed]);
+    // A phone starts with the drawer closed; that viewport default must not
+    // overwrite the user's desktop inspector preference.
+    if (!mobile) writePreference("priis_right_collapsed", String(rightCollapsed));
+  }, [rightCollapsed, mobile]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
+    writePreference(THEME_STORAGE_KEY, theme);
   }, [theme]);
 
   // Keyboard chrome toggles: "[" left rail, "]" inspector. Ignore while typing.
