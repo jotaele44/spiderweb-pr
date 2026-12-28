@@ -1,0 +1,239 @@
+import { useEffect, useEffectEvent, useMemo, useState, type RefObject } from "react";
+
+import { eriTileUrlTemplate, fetchEriCatalog, formatAcquired, type EriCatalog } from "../imagery/eriApi";
+import type { GroundStatus, SceneGround, SceneSide } from "../runtime/reconstructionScene";
+import type { SpatialRuntime } from "../runtime/SpatialRuntime";
+import { formatDay } from "./dates";
+import { SITE_CATALOG, type ReconstructionSite, type ReconstructionStep, type SiteCatalog } from "./site";
+import { activeStepIndex, groundAt, groundPad, sceneVolumes, siteRange, statesAt, type VisibleState } from "./timeline";
+
+/** How long playback stays on a step, including the camera flight to it. */
+export const STEP_PLAY_MS = 5_000;
+
+type PhotoState = { status: "idle" } | { status: "ready"; catalog: EriCatalog } | { status: "error" };
+
+function photoDataset(photos: PhotoState, id: string | null) {
+  return photos.status === "ready" ? photos.catalog.datasets.find((entry) => entry.id === id) : undefined;
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+export interface ReconstructionController {
+  catalog: SiteCatalog;
+  site: ReconstructionSite | null;
+  selectSite: (id: string) => void;
+  range: { start: number; end: number };
+  day: number;
+  setDay: (day: number) => void;
+  step: ReconstructionStep | null;
+  stepIndex: number;
+  goToStep: (index: number) => void;
+  /** The date as its source gives it on a step, the plain day between steps. */
+  dateLabel: string;
+  visible: VisibleState[];
+  /** Something planned is on screen, on either side of a comparison. */
+  plannedShown: boolean;
+  playing: boolean;
+  setPlaying: (playing: boolean) => void;
+  follow: boolean;
+  setFollow: (follow: boolean) => void;
+  refocus: () => void;
+  /** Left-hand day of the comparison, or null when not comparing. */
+  compareDay: number | null;
+  setCompareDay: (day: number | null) => void;
+  /** Divider position, percent across the area no panel covers. */
+  split: number;
+  setSplit: (split: number) => void;
+  /** What the ground shows: aerial photo and its own date, or the plain base. */
+  groundNote: string;
+  /** Aerial photos on screen, on either side, that are missing in part or whole. */
+  groundIssues: string[];
+}
+
+/**
+ * State of the Reconstruction tool, and the one place that pushes it into the
+ * 3D runtime. While `active` is false the runtime shows its normal scene.
+ */
+export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }: {
+  runtimeRef: RefObject<SpatialRuntime | null>;
+  active: boolean;
+  catalog?: SiteCatalog;
+}): ReconstructionController {
+  const [siteId, setSiteId] = useState(catalog.sites[0]?.id ?? null);
+  const site = catalog.sites.find((entry) => entry.id === siteId) ?? null;
+  const range = useMemo(() => (site ? siteRange(site) : { start: 0, end: 0 }), [site]);
+  const [day, setDayState] = useState(range.start);
+  const [compareDay, setCompareDay] = useState<number | null>(null);
+  const [wantsPlay, setPlayingState] = useState(false);
+  const [follow, setFollow] = useState(true);
+  const [split, setSplit] = useState(50);
+  const [photos, setPhotos] = useState<PhotoState>({ status: "idle" });
+  // By flight, since the last time the tool opened.
+  const [groundStatus, setGroundStatus] = useState<Partial<Record<string, GroundStatus>>>({});
+  const playing = wantsPlay && active;
+
+  const stepIndex = site ? activeStepIndex(site, day) : 0;
+  const step = site?.steps[stepIndex] ?? null;
+
+  function flyToStep(index: number) {
+    const target = site?.steps[index];
+    if (target) runtimeRef.current?.flyToReconstruction?.(target.camera, { animate: !prefersReducedMotion() });
+  }
+
+  function moveTo(next: number) {
+    if (!site) return;
+    const clamped = Math.min(range.end, Math.max(range.start, next));
+    const nextIndex = activeStepIndex(site, clamped);
+    setDayState(clamped);
+    if (follow && nextIndex !== stepIndex) flyToStep(nextIndex);
+  }
+
+  // The drawn scene.
+  const wantsPhotos = active && site !== null && site.ground.length > 0;
+  useEffect(() => {
+    if (!wantsPhotos) return;
+    const controller = new AbortController();
+    fetchEriCatalog(controller.signal)
+      .then((loaded) => setPhotos({ status: "ready", catalog: loaded }))
+      .catch((error: unknown) => {
+        if (!(error instanceof DOMException && error.name === "AbortError")) setPhotos({ status: "error" });
+      });
+    return () => controller.abort();
+  }, [wantsPhotos]);
+
+  const scene = useMemo(() => {
+    if (!site) return null;
+    const volumes = sceneVolumes(site, day, compareDay);
+    const ground: SceneGround[] = [];
+    const lay = (side: SceneSide, on: number) => {
+      const datasetId = groundAt(site, on);
+      const dataset = photoDataset(photos, datasetId);
+      if (!dataset || photos.status !== "ready" || groundStatus[dataset.id] === "failed") {
+        volumes.push(groundPad(site, side));
+        return;
+      }
+      ground.push({
+        datasetId: dataset.id,
+        urlTemplate: eriTileUrlTemplate(dataset.id),
+        minZoom: dataset.min_zoom,
+        maxZoom: dataset.max_zoom,
+        attribution: photos.catalog.attribution,
+        side,
+      });
+    };
+    if (compareDay === null || groundAt(site, day) === groundAt(site, compareDay)) lay("both", day);
+    else {
+      lay("left", compareDay);
+      lay("right", day);
+    }
+    return { bounds: site.bounds, volumes, ground };
+  }, [site, day, compareDay, photos, groundStatus]);
+
+  useEffect(() => {
+    if (!active || !scene) return;
+    runtimeRef.current?.setReconstruction?.(scene);
+  }, [active, scene, runtimeRef]);
+  useEffect(() => {
+    if (active) runtimeRef.current?.setReconstructionSplit?.(split / 100);
+  }, [active, split, runtimeRef]);
+  // Opening the tool, or another site, always frames the site. After the scene
+  // effect above, which is what puts the runtime into reconstruction.
+  const frameSite = useEffectEvent(() => flyToStep(stepIndex));
+  useEffect(() => {
+    if (active && siteId) frameSite();
+  }, [active, siteId]);
+  useEffect(() => {
+    if (!active) return;
+    const runtime = runtimeRef.current;
+    const unsubscribe = runtime?.onReconstructionGroundStatus?.((datasetId, status) =>
+      setGroundStatus((current) => ({ ...current, [datasetId]: status })));
+    return () => {
+      unsubscribe?.();
+      runtime?.setReconstruction?.(null);
+      setGroundStatus({});
+    };
+  }, [active, runtimeRef]);
+
+  // Playback: one timer per step, so pausing or dragging simply replaces it.
+  const advance = useEffectEvent(() => {
+    const next = site?.steps[stepIndex + 1];
+    if (next) moveTo(next.date.earliest);
+    else setPlayingState(false);
+  });
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => advance(), STEP_PLAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [playing, day]);
+
+  const visible = useMemo(() => (site ? statesAt(site, day) : []), [site, day]);
+
+  const compared = compareDay !== null && site ? statesAt(site, compareDay) : [];
+  const plannedShown = [...visible, ...compared].some(({ state }) => state.certainty === "planned");
+
+  const datasetId = site ? groundAt(site, day) : null;
+  const dataset = photoDataset(photos, datasetId);
+  const datasetStatus = dataset && groundStatus[dataset.id];
+  let groundNote = "Plain base, no aerial photo for this date";
+  if (dataset && datasetStatus !== "failed") {
+    groundNote = `Aerial photo: ${dataset.label}, taken ${formatAcquired(dataset.acquired)}`;
+    if (datasetStatus === "partial") groundNote += ", part of it could not be loaded";
+  }
+  else if (datasetId && photos.status === "idle") groundNote = "Loading aerial photo…";
+  else if (datasetId) groundNote = "Aerial photo unavailable, showing a plain base";
+  const comparedId = site && compareDay !== null ? groundAt(site, compareDay) : null;
+  const groundIssues = [...new Set([comparedId, datasetId])].flatMap((id) => {
+    const shown = photoDataset(photos, id);
+    const status = shown && groundStatus[shown.id];
+    if (status === "partial") return [`Part of the aerial photo could not be loaded (${shown?.label})`];
+    if (status === "failed") return [`Aerial photo unavailable, showing a plain base (${shown?.label})`];
+    return [];
+  });
+
+  return {
+    catalog,
+    site,
+    selectSite: (id) => {
+      const next = catalog.sites.find((entry) => entry.id === id);
+      if (!next) return;
+      setSiteId(id);
+      setDayState(siteRange(next).start);
+      setCompareDay(null);
+      setPlayingState(false);
+    },
+    range,
+    day,
+    setDay: (next) => {
+      setPlayingState(false);
+      moveTo(next);
+    },
+    step,
+    stepIndex,
+    goToStep: (index) => {
+      const target = site?.steps[index];
+      if (!target) return;
+      setPlayingState(false);
+      moveTo(target.date.earliest);
+    },
+    dateLabel: step?.date.earliest === day ? step.date.label : formatDay(day),
+    visible,
+    plannedShown,
+    playing,
+    setPlaying: (next) => {
+      // Play from the last step starts over.
+      if (next && site && stepIndex === site.steps.length - 1) moveTo(range.start);
+      setPlayingState(next);
+    },
+    follow,
+    setFollow,
+    refocus: () => flyToStep(stepIndex),
+    compareDay,
+    setCompareDay: (next) => setCompareDay(next === null ? null : Math.min(range.end, Math.max(range.start, next))),
+    split,
+    setSplit,
+    groundNote,
+    groundIssues,
+  };
+}
