@@ -12,6 +12,7 @@ export interface VisibleState {
   state: StructureState;
   /** The day falls inside a vague start or end date, so this state may not have applied yet, or still. */
   timingUncertain: boolean;
+  timingLabels: string[];
 }
 
 /** First and last day of the site's timeline. */
@@ -39,11 +40,15 @@ export function statesAt(site: ReconstructionSite, day: number): VisibleState[] 
       .map((state) => {
         const starting = day < state.from.latest;
         // The state this one replaced may have ended on a vague date too.
-        const replacing = structure.states.some((other) =>
+        const replacing = structure.states.filter((other) =>
           other !== state && other.until !== undefined
           && other.certainty !== "planned" && state.certainty !== "planned"
           && other.until.earliest <= day && day < other.until.latest);
-        return { structure, state, timingUncertain: starting || replacing };
+        const timingLabels = [...new Set([
+          ...(starting ? [state.from.label] : []),
+          ...replacing.map((other) => other.until!.label),
+        ])];
+        return { structure, state, timingUncertain: timingLabels.length > 0, timingLabels };
       }));
 }
 
