@@ -10,6 +10,8 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Fixed
+- **Opening Reconstruction from the 3D view now centres the site.** The camera
+  aimed before the panel's size was known, which left part of the site behind it.
 - **A reconstruction's aerial photo now stops at the site's boundary.** Its edge
   pixels were stretched over everything beyond it, which could pass for real
   ground. Outside the site there is now only the plain background.
