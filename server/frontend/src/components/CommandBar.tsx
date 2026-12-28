@@ -1,17 +1,23 @@
 import appIcon from "../assets/icon-64.png";
 
-type RunState = "idle" | "running" | "done" | "error";
+type RunState = "idle" | "starting" | "running" | "stopping" | "unknown" | "done" | "error";
 
 const RUN_LABEL: Record<RunState, string> = {
   idle: "RUN PIPELINE",
+  starting: "STARTING",
   running: "STOP",
+  stopping: "STOPPING",
+  unknown: "CHECK STATUS",
   done: "RUN AGAIN",
   error: "RETRY",
 };
 
 const RUN_COLOR: Record<RunState, string> = {
   idle: "var(--ok)",
+  starting: "var(--warn)",
   running: "var(--warn)",
+  stopping: "var(--warn)",
+  unknown: "var(--warn)",
   done: "var(--t1)",
   error: "var(--alert)",
 };
@@ -58,7 +64,7 @@ export function CommandBar({
         <span className="kbd">ENTER</span>
       </form>
       <div className="runstate">
-        <div className="runstate-actions" style={{ flexWrap: "wrap" }}>
+        <div className="runstate-actions">
           {onSaveDataset && <button className="act" disabled={savingDataset} onClick={onSaveDataset} title={datasetStatus ?? 'Save this dataset on this device; demo data stays labeled demo'}>SAVE LOCAL COPY</button>}
           {onToggleTheme && (
             <button
@@ -75,13 +81,14 @@ export function CommandBar({
               className="act"
               style={{ color: RUN_COLOR[runState], borderColor: RUN_COLOR[runState] }}
               onClick={onRunPipeline}
+              disabled={runState === "starting" || runState === "stopping"}
             >
               {RUN_LABEL[runState]}
             </button>
           )}
         </div>
         <span>
-          {dataLabel ?? (live ? "LIVE" : "DEMO")} · {runState === "running" ? "PIPELINE ACTIVE" : "STANDBY"}
+          {dataLabel ?? (live ? "LIVE" : "DEMO")} · {runState === "unknown" ? "JOB STATUS UNKNOWN" : ["starting", "running", "stopping"].includes(runState) ? "PIPELINE ACTIVE" : "STANDBY"}
         </span>
         <div data-offline-status-host style={{ order: -1, flex: 1, minWidth: 0 }} />
         {datasetStatus && <div role="status" style={{ fontSize: 10, overflowWrap: 'anywhere' }}>{datasetStatus}</div>}

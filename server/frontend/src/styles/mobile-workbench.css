@@ -161,3 +161,45 @@
     display: none;
   }
 }
+
+/* Command is data-first: all panels live in one bounded, scrollable grid.
+   Container width (not screen width) accounts for the actual sidebars. */
+.command-content {
+  container-type: inline-size;
+  align-content: start;
+  min-height: 0;
+  min-width: 0;
+}
+.command-activity-grid, .command-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+.command-activity-grid > *, .command-detail-grid > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@container (min-width: 340px) and (max-width: 639px) {
+  .command-content > .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 640px) {
+  .command-activity-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, .8fr); }
+  .command-detail-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+}
+/* The shared desktop command bar is 44px high. Keep the actual controls
+   on one line; status text may scroll rather than covering the banner. */
+@media (min-width: 768px) {
+  .cmdbar .query, .cmdbar .query input { min-width: 0; }
+  .cmdbar .runstate {
+    width: auto;
+    max-width: min(55vw, 680px);
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: auto;
+  }
+  .cmdbar .runstate-actions { flex: 0 0 auto; flex-wrap: nowrap; }
+  .cmdbar .runstate > span { flex: 0 0 auto; }
+}

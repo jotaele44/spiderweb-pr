@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import json
-import shutil
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+from federation.spatial_core import canonical_json_sha256
 
 from . import RENDERER, VERSION
 from .frame import footer, watermark
@@ -88,8 +89,8 @@ def render(
     return RenderResult(out / name, receipt_path, receipt)
 
 
-def export_publication(result: RenderResult, dest_dir: str | Path) -> Path:
-    """Copy artifact + receipt to *dest_dir*; refuses anything that failed validation."""
+def validated_publication_bytes(result: RenderResult) -> tuple[bytes, bytes]:
+    """Return the verified bytes without creating a publication directory."""
     if result.status != "PASS" or not result.receipt.get("publication_ready"):
         codes = sorted(
             {
@@ -101,20 +102,30 @@ def export_publication(result: RenderResult, dest_dir: str | Path) -> Path:
         raise PublicationBlocked(
             f"validation FAIL ({', '.join(codes)}); not exportable as publication"
         )
-    on_disk = json.loads(result.receipt_path.read_text(encoding="utf-8"))
-    artifact_sha = hashlib.sha256(result.artifact.read_bytes()).hexdigest()
+    receipt_bytes = result.receipt_path.read_bytes()
+    on_disk = json.loads(receipt_bytes)
+    artifact_bytes = result.artifact.read_bytes()
+    artifact_sha = hashlib.sha256(artifact_bytes).hexdigest()
+    receipt_body = {key: value for key, value in on_disk.items() if key != "receipt_sha256"}
     if (
-        on_disk.get("receipt_sha256") != result.receipt["receipt_sha256"]
+        on_disk != result.receipt
+        or canonical_json_sha256(receipt_body) != result.receipt["receipt_sha256"]
         or artifact_sha != result.receipt["output"]["sha256"]
     ):
         raise PublicationBlocked(
             "artifact or receipt on disk no longer matches the validated render "
             "(overwritten by a later render?); not exportable as publication"
         )
+    return artifact_bytes, receipt_bytes
+
+
+def export_publication(result: RenderResult, dest_dir: str | Path) -> Path:
+    """Persist verified artifact and receipt for explicit CLI publication export."""
+    artifact_bytes, receipt_bytes = validated_publication_bytes(result)
     dest = Path(dest_dir)
     dest.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(result.artifact, dest / result.artifact.name)
-    shutil.copy2(result.receipt_path, dest / result.receipt_path.name)
+    (dest / result.artifact.name).write_bytes(artifact_bytes)
+    (dest / result.receipt_path.name).write_bytes(receipt_bytes)
     return dest / result.artifact.name
 
 
