@@ -1,0 +1,66 @@
+{
+  "what": "Declared reading for replication stage 2: the remaining seven NF2202 EM2040 files, one at a time, tested with stage-1 file 0005 against the three W00247 depressions. Committed and pushed before any download. Earlier readings are unchanged.",
+  "requested_by": "the repository owner, relayed via the session handoff queue 2026-12-28 (approved there)",
+  "definitions": "unchanged from 2026-12-21-replication-stage1/declared_reading.json: decoding (D1, XYZ 88 plus P datagrams, EPSG:4326 to EPSG:26920, invalid and cleaned beams dropped, no lever arms, no tide), binning into W00247's 64 m cells (>= 3 soundings, median), coverage, the closure rule on cells, relief D, the verdicts NOT_COVERED / PARTLY_COVERED / REPLICATED / NOT_REPLICATED / NOT_REPLICATED_DEPTH / NOT_DECIDED, the six robustness runs, and the confidence consequences",
+  "combined_soundings": "the valid soundings of every NF2202 file held so far (0005 from stage 1 plus each file downloaded here), pooled before binning",
+  "downloads_authorised": {
+    "files_in_order": [
+      {
+        "order": 1,
+        "file": "0004_20220416_063118_NancyFoster.all.mb58.gz",
+        "catalog_size_bytes": 199669222,
+        "url": "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0004_20220416_063118_NancyFoster.all.mb58.gz"
+      },
+      {
+        "order": 2,
+        "file": "0006_20220416_072244_NancyFoster.all.mb58.gz",
+        "catalog_size_bytes": 219512220,
+        "url": "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0006_20220416_072244_NancyFoster.all.mb58.gz"
+      },
+      {
+        "order": 3,
+        "file": "0009_20220416_083918_NancyFoster.all.mb58.gz",
+        "catalog_size_bytes": 206487159,
+        "url": "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0009_20220416_083918_NancyFoster.all.mb58.gz"
+      },
+      {
+        "order": 4,
+        "file": "0010_20220416_092143_NancyFoster.all.mb58.gz",
+        "catalog_size_bytes": 221714954,
+        "url": "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0010_20220416_092143_NancyFoster.all.mb58.gz"
+      },
+      {
+        "order": 5,
+        "file": "0001_20220416_045210_NancyFoster.all.mb58.gz",
+        "catalog_size_bytes": 115847619,
+        "url": "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0001_20220416_045210_NancyFoster.all.mb58.gz"
+      },
+      {
+        "order": 6,
+        "file": "0002_20220416_052700_NancyFoster.all.mb58.gz",
+        "catalog_size_bytes": 208481030,
+        "url": "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0002_20220416_052700_NancyFoster.all.mb58.gz"
+      },
+      {
+        "order": 7,
+        "file": "0025_20220417_073252_NancyFoster.all.mb58.gz",
+        "catalog_size_bytes": 95670471,
+        "url": "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0025_20220417_073252_NancyFoster.all.mb58.gz"
+      }
+    ],
+    "cap_bytes": 1267382675,
+    "order_basis": "0004 and 0006 first as requested; then 0009 and 0010, the only two of the seven that the 2026-12-21 NCEI file query returned for the 6.50 m box; then 0001, 0002, 0025",
+    "handling": "one DownloadSession per file, host data.ngdc.noaa.gov only, byte ceiling equal to the catalog size, a declared Content-Length required; stop if the declared or received length differs from the catalog size; no redirect followed; no retry. Held outside the repository; manifests committed.",
+    "stage1_0005": "still held; its SHA-256 is checked against the committed stage-1 manifest before use, and the run stops if it differs. Re-fetching it (86,525,737 B, outside the cap) is allowed only if it is no longer held",
+    "nothing_else": "no other file, no RB0604, no EX1502L3, no registry change"
+  },
+  "after_each_file": "re-run the stage-1 test for all three depressions on the combined soundings, in all six runs",
+  "stop_rule": {
+    "condition": "stop downloading as soon as BOTH (a) the 4.78 m depression has no EMPTY rim sector in any of the six runs AND (b) the 6.50 m depression is COVERED or OUT_OF_REACH",
+    "covered_6.50": "the stage-1 covered condition in all six runs: coverage >= 50%, deepest point covered, no EMPTY rim sector",
+    "out_of_reach_6.50": "the remaining files cannot reach it once every remaining file that the 2026-12-21 NCEI geometry query returned for the 6.50 m box (0009 and 0010) has been downloaded and tested and (a)-style coverage is still not met. Files the query did not return for that box (0001, 0002, 0004, 0006, 0025) are taken as unable to reach it. This uses NCEI's own geometry filter, which is box-level (an inference about reach, not a measured track); the NF2202 files returned for the 6.50 m box that are outside the seven (0012, 0014, 0016, 0017, 0018, 0019, 0028) are named and not downloaded",
+    "if_all_seven_fetched": "the run ends after the seventh file whatever the result"
+  },
+  "report": "per depression: coverage, floor and rim depths, verdict, updated confidence; which files were fetched and which were not needed",
+  "unchanged": "NF-14-01T 001_0657 stays NOT DECIDED (decode); it is not re-read here"
+}
