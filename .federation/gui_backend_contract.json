@@ -1,7 +1,7 @@
 {
   "schema_version": "federation.gui-backend-contract/1.0",
   "repository": "jotaele44/spiderweb-pr",
-  "source_commit": "07dababbda7b031b24a2010be3ad057b04f6ace6",
+  "source_commit": "ff1febf96e8d5871e2244606d11e59462fe851ee",
   "policy": {
     "require_zero_material_residue": true,
     "dimensions": [
@@ -147,6 +147,116 @@
         "server/frontend/src/spatial/gis/extentHistory.ts",
         "server/frontend/tests/map-camera-history-runtime.mjs"
       ]
+    },
+    {
+      "pattern": "^server/frontend/src/spatial/reconstruction/ReconstructionPanel\\.tsx:64:Reconstruction\\ site$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Site selection is local to the validated build-time catalog. Actual Chromium verified the bundled synthetic option; a two-fixture unit test proves a different admitted synthetic site resets date, comparison and playback. No source acquisition or backend mutation.",
+      "evidence": [
+        "server/frontend/src/spatial/reconstruction/ReconstructionPanel.tsx:64",
+        "server/frontend/src/spatial/reconstruction/useReconstruction.ts",
+        "server/frontend/src/spatial/reconstruction/reconstruction.test.tsx",
+        "server/frontend/tests/reconstruction-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/spatial/reconstruction/ReconstructionPanel\\.tsx:70:Previous$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Actual Chromium traversed back to the prior synthetic step/date and verified the initial disabled boundary. Local timeline state; no backend mutation.",
+      "evidence": [
+        "server/frontend/src/spatial/reconstruction/ReconstructionPanel.tsx:70",
+        "server/frontend/src/spatial/reconstruction/useReconstruction.ts",
+        "server/frontend/src/spatial/reconstruction/reconstruction.test.tsx",
+        "server/frontend/tests/reconstruction-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/spatial/reconstruction/ReconstructionPanel\\.tsx:78:unlabeled\\-control$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Dynamic Play/Pause text is accessible in the actual browser, advances the local timeline and pauses; exit/reopen cancels playback. Unit test covers the entire step loop. The scanner cannot resolve the JSX ternary, not a missing accessible name.",
+      "evidence": [
+        "server/frontend/src/spatial/reconstruction/ReconstructionPanel.tsx:78",
+        "server/frontend/src/spatial/reconstruction/useReconstruction.ts",
+        "server/frontend/src/spatial/reconstruction/reconstruction.test.tsx",
+        "server/frontend/tests/reconstruction-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/spatial/reconstruction/ReconstructionPanel\\.tsx:81:Next$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Actual Chromium traversed the next synthetic step and verified the new date; local controller clamps step indices and last-step boundary. No backend mutation.",
+      "evidence": [
+        "server/frontend/src/spatial/reconstruction/ReconstructionPanel.tsx:81",
+        "server/frontend/src/spatial/reconstruction/useReconstruction.ts",
+        "server/frontend/src/spatial/reconstruction/reconstruction.test.tsx",
+        "server/frontend/tests/reconstruction-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/spatial/reconstruction/ReconstructionPanel\\.tsx:89:Show\\ site$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Actual Chromium invokes the local refocus action, and controller tests bind it to the current authored synthetic camera. It is a client framing operation, not a spatial data request or an exact real-world camera qualification.",
+      "evidence": [
+        "server/frontend/src/spatial/reconstruction/ReconstructionPanel.tsx:89",
+        "server/frontend/src/spatial/reconstruction/useReconstruction.ts",
+        "server/frontend/src/spatial/reconstruction/reconstruction.test.tsx",
+        "server/frontend/tests/reconstruction-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/spatial/reconstruction/ReconstructionPanel\\.tsx:94:Reconstruction\\ date$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Actual Chromium ArrowRight changed the UTC day and respected the source date label; validated local range control, not a new observation or authoritative date.",
+      "evidence": [
+        "server/frontend/src/spatial/reconstruction/ReconstructionPanel.tsx:94",
+        "server/frontend/src/spatial/reconstruction/useReconstruction.ts",
+        "server/frontend/src/spatial/reconstruction/reconstruction.test.tsx",
+        "server/frontend/tests/reconstruction-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/spatial/reconstruction/ReconstructionPanel\\.tsx:109:unlabeled\\-control$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Dynamic step title/date buttons have actual accessible names. Browser selected the uncertain foundation and planned steps and verified distinct source labels; unit tests verify local scene states. Scanner does not resolve dynamic JSX labels.",
+      "evidence": [
+        "server/frontend/src/spatial/reconstruction/ReconstructionPanel.tsx:109",
+        "server/frontend/src/spatial/reconstruction/useReconstruction.ts",
+        "server/frontend/src/spatial/reconstruction/reconstruction.test.tsx",
+        "server/frontend/tests/reconstruction-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/spatial/reconstruction/ReconstructionPanel\\.tsx:124:Move\\ the\\ camera\\ with\\ each\\ step$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Actual browser switches follow off, selects steps, and invokes explicit Show site; unit tests verify no automatic fly call while follow is disabled. Local camera preference, not backend evidence.",
+      "evidence": [
+        "server/frontend/src/spatial/reconstruction/ReconstructionPanel.tsx:124",
+        "server/frontend/src/spatial/reconstruction/useReconstruction.ts",
+        "server/frontend/src/spatial/reconstruction/reconstruction.test.tsx",
+        "server/frontend/tests/reconstruction-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/spatial/reconstruction/ReconstructionPanel\\.tsx:128:Compare\\ with\\ an\\ earlier\\ or\\ later\\ date$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Actual Chromium toggles comparison, exposes the divider and independent left/right evidence, then removes the comparison. Synthetic site has no live imagery; optional existing read-only imagery path remains unqualified.",
+      "evidence": [
+        "server/frontend/src/spatial/reconstruction/ReconstructionPanel.tsx:128",
+        "server/frontend/src/spatial/reconstruction/useReconstruction.ts",
+        "server/frontend/src/spatial/reconstruction/reconstruction.test.tsx",
+        "server/frontend/tests/reconstruction-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/spatial/reconstruction/ReconstructionPanel\\.tsx:139:Left\\ of\\ the\\ divider\\ \u00b7\\ Comparison\\ date$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Actual Chromium date input selects October 1, 2024 and independently retains July 1, 2026 on the right; pointer and keyboard divider controls replay at both widths. This is local display comparison, not measured imagery or source authenticity.",
+      "evidence": [
+        "server/frontend/src/spatial/reconstruction/ReconstructionPanel.tsx:139",
+        "server/frontend/src/spatial/reconstruction/useReconstruction.ts",
+        "server/frontend/src/spatial/reconstruction/reconstruction.test.tsx",
+        "server/frontend/tests/reconstruction-runtime.mjs"
+      ]
     }
   ],
   "state_claims": [
@@ -246,6 +356,32 @@
         "tests/test_pipeline_tracking.py",
         "tests/test_operator_execution.py"
       ]
+    },
+    {
+      "claim_id": "spiderweb-reconstruction-step-sources",
+      "frontend_pattern": "^Current\\ step\\ sources$",
+      "backend_predicate": "Local presentation of the selected step from a schema-validated, build-time synthetic site. All source titles are explicitly made up and dates/notes are shown as supplied; actual browser shows synthetic notice and distinct left/right source lists, and panel repeats source and description. No verified real source, imagery, observation, or backend authority is claimed.",
+      "evidence": [
+        "server/frontend/src/spatial/reconstruction/sites/demo-plaza.json",
+        "server/frontend/src/spatial/reconstruction/site.ts",
+        "server/frontend/src/spatial/reconstruction/ReconstructionPanel.tsx",
+        "server/frontend/src/spatial/reconstruction/ReconstructionOverlay.tsx",
+        "server/frontend/src/spatial/reconstruction/reconstruction.test.tsx",
+        "server/frontend/tests/reconstruction-runtime.mjs"
+      ]
+    },
+    {
+      "claim_id": "spiderweb-reconstruction-step-evidence",
+      "frontend_pattern": "^Current\\ date\\ evidence$",
+      "backend_predicate": "Local presentation of the selected step from a schema-validated, build-time synthetic site. All source titles are explicitly made up and dates/notes are shown as supplied; actual browser shows synthetic notice and distinct left/right source lists, and panel repeats source and description. No verified real source, imagery, observation, or backend authority is claimed.",
+      "evidence": [
+        "server/frontend/src/spatial/reconstruction/sites/demo-plaza.json",
+        "server/frontend/src/spatial/reconstruction/site.ts",
+        "server/frontend/src/spatial/reconstruction/ReconstructionPanel.tsx",
+        "server/frontend/src/spatial/reconstruction/ReconstructionOverlay.tsx",
+        "server/frontend/src/spatial/reconstruction/reconstruction.test.tsx",
+        "server/frontend/tests/reconstruction-runtime.mjs"
+      ]
     }
   ],
   "runtime_evidence": {
@@ -271,7 +407,8 @@
     "material_residue": [
       "Source-scoped baseline; repair actual storage-disabled shell and Command Center overlap. Home/Back/Forward verified on real MapLibre with blocked external routes, not geometry rendering certification. Read-only POST method classifications verified for public gazetteer and non-public export rejection.",
       "All four canonical runtime dimensions remain OPEN; no canonical runtime receipt. The five execution routes require producer-local operator bearer admission; Guest and missing or invalid credentials fail closed before effects. Actual HTTP negative tests and bounded operator handoff are recorded in tests/test_operator_execution.py and tests/test_desktop_launchpad.py; worker dispatch is fixture-only. Visualization HTTP export now returns verified bytes without a server write. RAG query/index now fail closed as BLOCKED: historical CLI targets PRUAP social data and is not an admitted Spiderweb corpus. Actual CLI entrypoint verified with fixture-only storage/model adapters; no live index, model, or source execution. Query Layer local literal lookup no longer invents evidence, confidence, or source tiers. Corpus admission and durable index lifecycle remain OPEN. Remaining coverage, provenance, controls, claims, source authenticity, native and production gates remain OPEN.",
-      "Reconciled merged #574 reconstruction source with the query draft without overriding upstream behavior. Scoped operator pipeline manifest records four actual GUI-bound routes. Known job IDs no longer authorize status or logs; both routes require the dedicated operator credential. Bounded process-local collection, authenticated fetch SSE/polling, unknown state retention and confirmed termination were exercised with fixture-only worker and real local Chromium. A second active local writer is refused. Native/runtime dimensions, real producer execution, source privacy, cross-process job ownership and reconstruction imagery/provenance remain OPEN. No release qualification."
+      "Reconciled merged #574 reconstruction source with the query draft without overriding upstream behavior. Scoped operator pipeline manifest records four actual GUI-bound routes. Known job IDs no longer authorize status or logs; both routes require the dedicated operator credential. Bounded process-local collection, authenticated fetch SSE/polling, unknown state retention and confirmed termination were exercised with fixture-only worker and real local Chromium. A second active local writer is refused. Native/runtime dimensions, real producer execution, source privacy, cross-process job ownership and reconstruction imagery/provenance remain OPEN. No release qualification.",
+      "Ten exact ReconstructionPanel client-state controls now have local synthetic-runtime bindings. Chromium 390/1440 replay checks selector, previous/next, play/pause and cancelled reopening, date, follow, refocus, comparison switch/date, keyboard and pointer divider, independent source lists, exit focus, one Cesium canvas and no non-GET requests. Actual sources remain explicitly made up; no live external imagery, producer data, native or true offline package qualification. Multiple-site switching and precise camera/entity/split restoration are unit-bound, not numeric browser geometry proof. All four canonical runtime dimensions remain OPEN."
     ]
   }
 }
