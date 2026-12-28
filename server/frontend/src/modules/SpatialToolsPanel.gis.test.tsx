@@ -123,4 +123,17 @@ describe("SpatialToolsPanel backend GIS modes", () => {
     rerender(<SpatialToolsPanel {...baseState({ mode: "query", drawVertices: [[0, 0], [1, 0], [1, 1]], queryState, exportable: () => true })} />);
     expect(screen.getByRole("button", { name: "Export CSV" })).toBeTruthy();
   });
+  it("distinguishes unavailable public boundaries from a verified zero and hides export", () => {
+    render(<SpatialToolsPanel {...baseState({
+      mode: "query",
+      exportable: () => true,
+      queryState: {status:"ready", data:{
+        contract_version:"gis-query/1.0", total_matched:0, summary:{}, evidence_state:"COMPUTED",
+        layers:[{layer_id:"municipios", matched_count:0, returned_count:0, excluded_count:0, truncated:false, error:"no backing artifact on this deployment",features:[]}],
+      }},
+    })} />);
+    expect(screen.getByText("No queried layer available; no count established.")).toBeTruthy();
+    expect(screen.getByText(/municipios: unavailable/)).toBeTruthy();
+    expect(screen.queryByRole("button", {name:"Export CSV"})).toBeNull();
+  });
 });

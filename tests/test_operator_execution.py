@@ -23,10 +23,12 @@ def execution(tmp_path, monkeypatch):
     app.include_router(viz_api.create_router(tmp_path / "snapshots", tmp_path / "renders"))
     process = Mock()
     process.stdout = io.StringIO("fixture output\n")
-    process.wait.return_value = 0
+    process.wait.return_value = -15
+    process.poll.return_value = None
+    process.terminate.side_effect = lambda: setattr(process.poll, "return_value", -15)
     child = Mock(return_value=process)
     monkeypatch.setattr(main.subprocess, "Popen", child)
-    monkeypatch.setattr(main, "_jobs", {"fixture-job": process})
+    monkeypatch.setattr(main, "_jobs", {"fixture-job": main.PipelineJob(process)})
     monkeypatch.delenv("PRII_ACCESS_MODE", raising=False)
     monkeypatch.delenv(TOKEN_ENV, raising=False)
     return TestClient(app), child, process, tmp_path
@@ -34,6 +36,8 @@ def execution(tmp_path, monkeypatch):
 
 ROUTES = [
     ("POST", "/pipeline/run", {}),
+    ("GET", "/pipeline/status/fixture-job", None),
+    ("GET", "/pipeline/events/fixture-job", None),
     ("DELETE", "/pipeline/fixture-job", None),
     ("POST", "/rag/query", {"query": "fixture question"}),
     ("POST", "/rag/index", None),
@@ -71,11 +75,20 @@ def test_authorized_process_routes_dispatch_only_after_admission(execution, monk
     client, child, process, _ = execution
     monkeypatch.setenv(TOKEN_ENV, TOKEN)
     monkeypatch.setenv("PRII_ACCESS_MODE", "operator")
+    # An existing active job cannot be duplicated. The same operator can read
+    # its status and buffered fixture log, then stop it before another dispatch.
+    assert client.post("/pipeline/run", headers=AUTH).status_code == 409
+    status = client.get("/pipeline/status/fixture-job", headers=AUTH)
+    assert status.status_code == 200 and status.json()["status"] == "running"
+    assert status.headers["cache-control"] == "no-store"
+    events = client.get("/pipeline/events/fixture-job", headers=AUTH)
+    assert events.status_code == 200 and "fixture output" in events.text
+    assert events.headers["cache-control"] == "no-store"
+    assert client.delete("/pipeline/fixture-job", headers=AUTH).status_code == 200
+    process.terminate.assert_called_once()
     run = client.post("/pipeline/run", json={"phase": 2}, headers=AUTH)
     assert run.status_code == 200
     assert run.json()["job_id"] in main._jobs
-    assert client.delete("/pipeline/fixture-job", headers=AUTH).status_code == 200
-    process.terminate.assert_called_once()
     response = client.post("/rag/query", json={"query": "fixture question"}, headers=AUTH)
     assert response.status_code == 503
     assert "no admitted Spiderweb evidence corpus" in response.json()["detail"]
@@ -94,4 +107,6 @@ def test_token_is_never_accepted_in_url(execution, monkeypatch):
     client, child, _, _ = execution
     monkeypatch.setenv(TOKEN_ENV, TOKEN)
     assert client.post("/pipeline/run", params={"write_token": TOKEN}).status_code == 401
+    assert client.get("/pipeline/status/fixture-job", params={"write_token": TOKEN}).status_code == 401
+    assert client.get("/pipeline/events/fixture-job", params={"write_token": TOKEN}).status_code == 401
     child.assert_not_called()
