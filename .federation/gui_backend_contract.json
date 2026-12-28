@@ -1,7 +1,7 @@
 {
   "schema_version": "federation.gui-backend-contract/1.0",
   "repository": "jotaele44/spiderweb-pr",
-  "source_commit": "213757c1edd8c2b7b919182be519edaffc435f36",
+  "source_commit": "07dababbda7b031b24a2010be3ad057b04f6ace6",
   "policy": {
     "require_zero_material_residue": true,
     "dimensions": [
@@ -31,7 +31,9 @@
     "navigation_files": [
       "server/frontend/src/App.tsx"
     ],
-    "existing_gui_capability_manifests": []
+    "existing_gui_capability_manifests": [
+      ".federation/pipeline-gui-capabilities.json"
+    ]
   },
   "authority": {
     "semantic_authority": "bounded-spatial-relations-and-spatial-analysis",
@@ -56,7 +58,7 @@
         "rationale": "Read-only AOI calculation. Handler calls validated catalog and feature loader, then computes bounded in-memory results, no write or job launch. This declares HTTP method semantics, not authority to access non-public records; source sensitivity and admission remain independently open.",
         "evidence": [
           "server/backend/gis_api.py:100-148",
-          "server/backend/main.py:741-752",
+          "server/backend/main.py:775-786",
           "tests/test_gis_api.py"
         ]
       },
@@ -179,6 +181,71 @@
         "tests/test_rag_command_boundary.py",
         "server/frontend/src/modules/QueryLayer.test.tsx"
       ]
+    },
+    {
+      "claim_id": "spiderweb-pipeline-stop-unconfirmed",
+      "frontend_pattern": "^Pipeline\\ termination\\ not\\ confirmed$",
+      "backend_predicate": "Stop response identity, terminal status and integer exit code are required by stopPipeline; malformed responses throw, and backend wait timeout returns 409 while retaining the job.",
+      "evidence": [
+        "server/frontend/src/api/client.ts",
+        "server/frontend/src/App.tsx",
+        "server/frontend/src/api/resilience.test.ts",
+        "server/frontend/tests/pipeline-tracking-runtime.mjs",
+        "tests/test_pipeline_tracking.py",
+        "tests/test_operator_execution.py"
+      ]
+    },
+    {
+      "claim_id": "spiderweb-pipeline-stop-unknown",
+      "frontend_pattern": "^stop\\ not\\ confirmed:\\ \\$\\{\u2026\\}$",
+      "backend_predicate": "App catches a rejected stop response, retains job identity and sets unknown rather than treating termination as verified. Backend timeout regression confirms retained identity.",
+      "evidence": [
+        "server/frontend/src/api/client.ts",
+        "server/frontend/src/App.tsx",
+        "server/frontend/src/api/resilience.test.ts",
+        "server/frontend/tests/pipeline-tracking-runtime.mjs",
+        "tests/test_pipeline_tracking.py",
+        "tests/test_operator_execution.py"
+      ]
+    },
+    {
+      "claim_id": "spiderweb-pipeline-status-unavailable",
+      "frontend_pattern": "^Pipeline\\ tracking\\ unavailable\\ \\(\\$\\{\u2026\\}\\);\\ job\\ completion\\ not\\ confirmed\\.$",
+      "backend_predicate": "Authenticated status 401/403/404 prevents further automatic tracking instead of fabricating terminal status; App retains the job identity.",
+      "evidence": [
+        "server/frontend/src/api/client.ts",
+        "server/frontend/src/App.tsx",
+        "server/frontend/src/api/resilience.test.ts",
+        "server/frontend/tests/pipeline-tracking-runtime.mjs",
+        "tests/test_pipeline_tracking.py",
+        "tests/test_operator_execution.py"
+      ]
+    },
+    {
+      "claim_id": "spiderweb-pipeline-tracking-lost",
+      "frontend_pattern": "^Pipeline\\ tracking\\ lost;\\ backend\\ unreachable\\ or\\ status\\ invalid\\.\\ Job\\ completion\\ not\\ confirmed\\.$",
+      "backend_predicate": "Five failed authenticated status checks call onError without onDone. Actual Chromium transport interruption shows CHECK STATUS and resolves only after a verified backend response, without a second launch.",
+      "evidence": [
+        "server/frontend/src/api/client.ts",
+        "server/frontend/src/App.tsx",
+        "server/frontend/src/api/resilience.test.ts",
+        "server/frontend/tests/pipeline-tracking-runtime.mjs",
+        "tests/test_pipeline_tracking.py",
+        "tests/test_operator_execution.py"
+      ]
+    },
+    {
+      "claim_id": "spiderweb-pipeline-log-unavailable",
+      "frontend_pattern": "^Pipeline\\ log\\ unavailable\\ \\(\\$\\{\u2026\\}\\);\\ job\\ completion\\ not\\ confirmed\\.$",
+      "backend_predicate": "Authenticated log 401/403/404 calls onError without onDone; negative Guest and client tests demonstrate no anonymous fallback.",
+      "evidence": [
+        "server/frontend/src/api/client.ts",
+        "server/frontend/src/App.tsx",
+        "server/frontend/src/api/resilience.test.ts",
+        "server/frontend/tests/pipeline-tracking-runtime.mjs",
+        "tests/test_pipeline_tracking.py",
+        "tests/test_operator_execution.py"
+      ]
     }
   ],
   "runtime_evidence": {
@@ -203,7 +270,8 @@
     "state": "OPEN",
     "material_residue": [
       "Source-scoped baseline; repair actual storage-disabled shell and Command Center overlap. Home/Back/Forward verified on real MapLibre with blocked external routes, not geometry rendering certification. Read-only POST method classifications verified for public gazetteer and non-public export rejection.",
-      "All four canonical runtime dimensions remain OPEN; no canonical runtime receipt. The five execution routes require producer-local operator bearer admission; Guest and missing or invalid credentials fail closed before effects. Actual HTTP negative tests and bounded operator handoff are recorded in tests/test_operator_execution.py and tests/test_desktop_launchpad.py; worker dispatch is fixture-only. Visualization HTTP export now returns verified bytes without a server write. RAG query/index now fail closed as BLOCKED: historical CLI targets PRUAP social data and is not an admitted Spiderweb corpus. Actual CLI entrypoint verified with fixture-only storage/model adapters; no live index, model, or source execution. Query Layer local literal lookup no longer invents evidence, confidence, or source tiers. Corpus admission and durable index lifecycle remain OPEN. Remaining coverage, provenance, controls, claims, source authenticity, native and production gates remain OPEN."
+      "All four canonical runtime dimensions remain OPEN; no canonical runtime receipt. The five execution routes require producer-local operator bearer admission; Guest and missing or invalid credentials fail closed before effects. Actual HTTP negative tests and bounded operator handoff are recorded in tests/test_operator_execution.py and tests/test_desktop_launchpad.py; worker dispatch is fixture-only. Visualization HTTP export now returns verified bytes without a server write. RAG query/index now fail closed as BLOCKED: historical CLI targets PRUAP social data and is not an admitted Spiderweb corpus. Actual CLI entrypoint verified with fixture-only storage/model adapters; no live index, model, or source execution. Query Layer local literal lookup no longer invents evidence, confidence, or source tiers. Corpus admission and durable index lifecycle remain OPEN. Remaining coverage, provenance, controls, claims, source authenticity, native and production gates remain OPEN.",
+      "Reconciled merged #574 reconstruction source with the query draft without overriding upstream behavior. Scoped operator pipeline manifest records four actual GUI-bound routes. Known job IDs no longer authorize status or logs; both routes require the dedicated operator credential. Bounded process-local collection, authenticated fetch SSE/polling, unknown state retention and confirmed termination were exercised with fixture-only worker and real local Chromium. A second active local writer is refused. Native/runtime dimensions, real producer execution, source privacy, cross-process job ownership and reconstruction imagery/provenance remain OPEN. No release qualification."
     ]
   }
 }
