@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
 import * as maplibregl from "maplibre-gl";
 import { featureCollection, point } from "@turf/helpers";
@@ -9,7 +9,7 @@ import turfCircle from "@turf/circle";
 import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 import turfNearestPoint from "@turf/nearest-point";
 import { bboxGeometry, type GisClient, type IdentifyResponse, type QueryGeometry, type QueryResponse } from "../spatial/gis/gisApi";
-import { drawPolygonCollection, formatArea, polygonFromVertices, ringAreaM2 } from "../spatial/gis/measure";
+import { drawPolygonCollection, formatArea, polygonFromVertices, polygonProblem, ringAreaM2 } from "../spatial/gis/measure";
 import { googleMapsPointUrl, googleStreetViewUrl } from "../spatial/gis/externalLinks";
 import { downloadBlob } from "../spatial/gis/printMap";
 
@@ -165,6 +165,12 @@ function setSourceData(map: maplibregl.Map | null, id: string, data: FeatureColl
   if (!map) return;
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
   const source = map.getSource(id) as maplibregl.GeoJSONSource | undefined;
+  // GeoJSON source updates are asynchronous. Hide the previous polygon fill
+  // immediately when the current drawn ring is invalid or cleared.
+  if (id === DRAW_SOURCE && map.getLayer(`${id}-fill`)) {
+    const visibility = data.features.some(f => f.geometry.type === "Polygon") ? "visible" : "none";
+    map.setLayoutProperty(`${id}-fill`, "visibility", visibility);
+  }
   void source?.setData(data);
 }
 
@@ -189,11 +195,13 @@ function candidateLabel(properties: GeoJsonProperties) {
 export function useSpatialTools(opts: {
   mapRef: MutableRefObject<maplibregl.Map | null>;
   mapReady: boolean;
+  /** True only while the host exposes this tool panel on the active 2D map. */
+  active?: boolean;
   targets: Record<string, () => Feature[]>;
   interactionLockRef: MutableRefObject<boolean>;
   gis?: SpatialToolsGisOptions;
 }) {
-  const { gis, interactionLockRef, mapRef, mapReady, targets } = opts;
+  const { gis, interactionLockRef, mapRef, mapReady, targets, active = true } = opts;
   const targetKeys = Object.keys(targets);
   const [mode, setMode] = useState<ToolMode>("off");
   const [targetKey, setTargetKey] = useState(targetKeys[0] ?? "");
@@ -213,13 +221,60 @@ export function useSpatialTools(opts: {
   // The geometry of the last query that was run: an export must cover exactly
   // the area whose counts are on screen, even if the map has moved since.
   const [queriedGeometry, setQueriedGeometry] = useState<QueryGeometry | null>(null);
+  // One generation for the currently admitted read-only request and its
+  // exports. Late completions must not revive cleared or superseded results.
+  const requestGeneration = useRef(0);
+  const scopeKey = JSON.stringify((gis?.activeLayers() ?? []).map((id) => [id, gis?.exportable(id) ?? false]));
 
-  useEffect(() => {
-    interactionLockRef.current = mode !== "off";
+  const invalidateRemote = () => {
+    requestGeneration.current += 1;
+    setIdentifyState({ status: "idle" });
+    setQueryState({ status: "idle" });
+    setQueriedGeometry(null);
+    setExportError(null);
+  };
+
+  // Reset rendered state synchronously when the host changes its binding;
+  // do not expose one render of results from a previous view or catalog.
+  const usable = active && mapReady;
+  const [binding, setBinding] = useState({ scopeKey, client: gis?.client, usable });
+  if (binding.scopeKey !== scopeKey || binding.client !== gis?.client || binding.usable !== usable) {
+    setBinding({ scopeKey, client: gis?.client, usable });
+    setIdentifyState({ status: "idle" });
+    setQueryState({ status: "idle" });
+    setQueriedGeometry(null);
+    setExportError(null);
+    if (!usable) {
+      setMode("off");
+      setMeasurePoints([]);
+      setBufferCenter(null);
+      setBufferResult(null);
+      setNearestOrigin(null);
+      setNearestResult(null);
+      setDrawVertices([]);
+      setQueryCenter(null);
+    }
+  }
+  // Commit-time invalidation protects pending asynchronous work; the JSX
+  // state above is already retired. The map is an external imperative sink.
+  useLayoutEffect(() => {
+    requestGeneration.current += 1;
+    if (!usable) {
+      const map = mapRef.current;
+      for (const id of [MEASURE_SOURCE, BUFFER_SOURCE, NEAREST_SOURCE, DRAW_SOURCE]) {
+        setSourceData(map, id, EMPTY_COLLECTION);
+      }
+    }
+  }, [scopeKey, gis?.client, usable, mapRef]);
+  // Unmount also revokes any pending completion or local file download.
+  useLayoutEffect(() => () => { requestGeneration.current += 1; }, []);
+
+  useLayoutEffect(() => {
+    interactionLockRef.current = active && mapReady && mode !== "off";
     return () => {
       interactionLockRef.current = false;
     };
-  }, [interactionLockRef, mode]);
+  }, [interactionLockRef, mode, active, mapReady]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -242,6 +297,7 @@ export function useSpatialTools(opts: {
     }
     if (map.isStyleLoaded()) setup();
     else map.once("styledata", setup);
+    return () => { map.off("styledata", setup); };
   }, [mapRef, mapReady]);
 
   const clearAll = () => {
@@ -251,11 +307,8 @@ export function useSpatialTools(opts: {
     setNearestOrigin(null);
     setNearestResult(null);
     setDrawVertices([]);
-    setIdentifyState({ status: "idle" });
-    setQueryState({ status: "idle" });
-    setExportError(null);
+    invalidateRemote();
     setQueryCenter(null);
-    setQueriedGeometry(null);
     const map = mapRef.current;
     setSourceData(map, MEASURE_SOURCE, EMPTY_COLLECTION);
     setSourceData(map, BUFFER_SOURCE, EMPTY_COLLECTION);
@@ -264,19 +317,20 @@ export function useSpatialTools(opts: {
   };
 
   const runIdentify = useCallback((lngLat: Position) => {
-    if (!gis) return;
+    if (!gis || !active || !mapReady) return;
+    const generation = ++requestGeneration.current;
     setIdentifyState({ status: "loading" });
     gis.client
       .identify(lngLat[0], lngLat[1], gis.activeLayers())
-      .then((data) => setIdentifyState({ status: "ready", data }))
-      .catch((error: unknown) => setIdentifyState({ status: "error", message: error instanceof Error ? error.message : String(error) }));
-  }, [gis]);
+      .then((data) => { if (requestGeneration.current === generation) setIdentifyState({ status: "ready", data }); })
+      .catch((error: unknown) => { if (requestGeneration.current === generation) setIdentifyState({ status: "error", message: error instanceof Error ? error.message : String(error) }); });
+  }, [gis, active, mapReady]);
 
   /** The area the query would cover right now, or why there is none yet. */
   const currentQueryGeometry = (): { geometry: QueryGeometry } | { problem: string } => {
     if (queryArea === "polygon") {
       const polygon = polygonFromVertices(drawVertices);
-      return polygon ? { geometry: { type: "polygon", geojson: polygon.geometry } } : { problem: "Add at least three points." };
+      return polygon ? { geometry: { type: "polygon", geojson: polygon.geometry } } : { problem: polygonProblem(drawVertices) ?? "Invalid polygon." };
     }
     if (queryArea === "radius") {
       if (!queryCenter) return { problem: "Click the map to set the centre." };
@@ -288,7 +342,10 @@ export function useSpatialTools(opts: {
   };
 
   const runAreaQuery = () => {
-    if (!gis) return;
+    if (!gis || !active || !mapReady) return;
+    const generation = ++requestGeneration.current;
+    setQueriedGeometry(null);
+    setExportError(null);
     const area = currentQueryGeometry();
     if ("problem" in area) {
       setQueryState({ status: "error", message: area.problem });
@@ -304,13 +361,14 @@ export function useSpatialTools(opts: {
     setQueriedGeometry(area.geometry);
     gis.client
       .query(area.geometry, layers)
-      .then((data) => setQueryState({ status: "ready", data }))
-      .catch((error: unknown) => setQueryState({ status: "error", message: error instanceof Error ? error.message : String(error) }));
+      .then((data) => { if (requestGeneration.current === generation) setQueryState({ status: "ready", data }); })
+      .catch((error: unknown) => { if (requestGeneration.current === generation) setQueryState({ status: "error", message: error instanceof Error ? error.message : String(error) }); });
   };
 
   const exportAreaQuery = (format: "geojson" | "csv") => {
-    if (!gis || !queriedGeometry || queryState.status !== "ready") return;
-    const layers = queryState.data.layers.map((layer) => layer.layer_id).filter((layerId) => gis.exportable(layerId));
+    if (!gis || !active || !mapReady || !queriedGeometry || queryState.status !== "ready") return;
+    const generation = requestGeneration.current;
+    const layers = queryState.data.layers.filter((layer) => !layer.error && gis.exportable(layer.layer_id)).map((layer) => layer.layer_id);
     if (layers.length === 0) {
       setExportError("None of the queried layers is exportable (only PUBLIC layers are).");
       return;
@@ -318,8 +376,10 @@ export function useSpatialTools(opts: {
     setExportError(null);
     gis.client
       .exportQuery(queriedGeometry, layers, format)
-      .then((blob) => downloadBlob(blob, `gis-export.${format === "csv" ? "csv" : "geojson"}`))
-      .catch((error: unknown) => setExportError(error instanceof Error ? error.message : String(error)));
+      .then((blob) => {
+        if (requestGeneration.current === generation) downloadBlob(blob, `gis-export.${format === "csv" ? "csv" : "geojson"}`);
+      })
+      .catch((error: unknown) => { if (requestGeneration.current === generation) setExportError(error instanceof Error ? error.message : String(error)); });
   };
 
   const showQueryCircle = (center: Position | null, radiusKm: number) => {
@@ -331,15 +391,13 @@ export function useSpatialTools(opts: {
     setQueryAreaState(next);
     setDrawVertices([]);
     setQueryCenter(null);
-    setQueriedGeometry(null);
-    setQueryState({ status: "idle" });
-    setExportError(null);
+    invalidateRemote();
     setSourceData(mapRef.current, DRAW_SOURCE, EMPTY_COLLECTION);
   };
 
   const setQueryRadiusKm = (next: number) => {
     setQueryRadiusKmState(next);
-    setQueryState({ status: "idle" });
+    invalidateRemote();
     showQueryCircle(queryCenter, next);
   };
 
@@ -414,14 +472,14 @@ export function useSpatialTools(opts: {
   };
 
   const onMapClick = useEffectEvent((map: maplibregl.Map, event: maplibregl.MapMouseEvent) => {
-    if (mode === "off") return;
+    if (!active || !mapReady || mode === "off") return;
     const lngLat: Position = [event.lngLat.lng, event.lngLat.lat];
     if (!finitePosition(lngLat)) return;
 
     if (mode === "query" && queryArea === "view") return;
     if (mode === "query" && queryArea === "radius") {
       setQueryCenter(lngLat);
-      setQueryState({ status: "idle" });
+      invalidateRemote();
       showQueryCircle(lngLat, queryRadiusKm);
       return;
     }
@@ -431,7 +489,7 @@ export function useSpatialTools(opts: {
         setSourceData(map, DRAW_SOURCE, drawPolygonCollection(next));
         return next;
       });
-      if (mode === "query") setQueryState({ status: "idle" });
+      if (mode === "query") invalidateRemote();
       return;
     }
     if (mode === "identify") {
@@ -471,7 +529,7 @@ export function useSpatialTools(opts: {
     ? turfLength({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: measurePoints } }, { units: "kilometers" })
     : 0;
 
-  const drawAreaM2 = drawVertices.length >= 3 ? ringAreaM2(drawVertices) : 0;
+  const drawAreaM2 = polygonProblem(drawVertices) === null ? ringAreaM2(drawVertices) : 0;
 
   return {
     mode,
@@ -575,16 +633,21 @@ function QueryReadout({ state, exportable, onExport, exportError }: {
   if (state.status === "idle") return null;
   if (state.status === "loading") return <p>Querying…</p>;
   if (state.status === "error") return <p role="alert">Query failed: {state.message}</p>;
-  const anyExportable = state.data.layers.some((layer) => exportable(layer.layer_id));
+  const anyExportable = state.data.layers.some((layer) => !layer.error && exportable(layer.layer_id));
+  const unavailable = state.data.layers.filter((layer) => Boolean(layer.error)).length;
   return (
     <div className="tools-readout">
-      <p><strong>{state.data.total_matched}</strong> feature{state.data.total_matched === 1 ? "" : "s"} in the area</p>
+      {unavailable === state.data.layers.length && unavailable > 0 ? (
+        <p>No queried layer available; no count established.</p>
+      ) : (
+        <p><strong>{state.data.total_matched}</strong> layer match{state.data.total_matched === 1 ? "" : "es"} in {unavailable ? "available layers" : "the area"} (not unique identities){unavailable > 0 && ` · ${unavailable} unavailable layer(s)`}</p>
+      )}
       {state.data.layers.map((layer) => (
         <p key={layer.layer_id}>
-          {layer.layer_id}: {layer.matched_count}{layer.truncated ? ` (first ${layer.returned_count} returned)` : ""}
+          {layer.layer_id}: {layer.error ? "unavailable" : layer.matched_count}{layer.truncated ? ` (first ${layer.returned_count} returned)` : ""}
           {layer.excluded_count > 0 ? ` · ${layer.excluded_count} without usable geometry` : ""}
           {layer.error ? ` · ${layer.error}` : ""}
-          {exportable(layer.layer_id) ? "" : " · not exportable"}
+          {layer.error ? " · export unavailable" : exportable(layer.layer_id) ? "" : " · not exportable"}
         </p>
       ))}
       <p>Evidence {state.data.evidence_state} · identity effect NONE</p>
@@ -617,6 +680,7 @@ const MODE_LABEL: Record<ToolMode, string> = {
 
 export function SpatialToolsPanel(state: ReturnType<typeof useSpatialTools>) {
   const { mode, setMode, targetKey, setTargetKey, targetKeys, measureLengthKm, measurePoints, bufferRadiusKm, setBufferRadiusKm, bufferResult, nearestResult, clearAll, gisEnabled, exportable, drawVertices, drawAreaM2, identifyState, queryState, exportError, queryArea, setQueryArea, queryCenter, queryRadiusKm, setQueryRadiusKm, runAreaQuery, exportAreaQuery } = state;
+  const drawProblem = polygonProblem(drawVertices);
   const modes = gisEnabled ? [...CLIENT_MODES, ...SERVER_MODES] : CLIENT_MODES;
 
   return (
@@ -656,7 +720,7 @@ export function SpatialToolsPanel(state: ReturnType<typeof useSpatialTools>) {
       {mode === "area" && (
         <div className="tools-readout">
           <p>Click to add polygon vertices; area updates after the third point.</p>
-          {drawVertices.length >= 3 && <p><strong>{formatArea(drawAreaM2)}</strong></p>}
+          {drawVertices.length >= 3 && (drawProblem ? <p role="alert">{drawProblem}</p> : <p><strong>{formatArea(drawAreaM2)}</strong></p>)}
         </div>
       )}
       {mode === "identify" && <IdentifyReadout state={identifyState} />}
@@ -672,7 +736,7 @@ export function SpatialToolsPanel(state: ReturnType<typeof useSpatialTools>) {
           {queryArea === "polygon" && (
             <>
               <p>Click to add polygon vertices, then run the query against the active catalog layers.</p>
-              {drawVertices.length >= 3 && <p>{formatArea(drawAreaM2)}</p>}
+              {drawVertices.length >= 3 && (drawProblem ? <p role="alert">{drawProblem}</p> : <p>{formatArea(drawAreaM2)}</p>)}
             </>
           )}
           {queryArea === "view" && <p>Queries everything inside the map as it is framed when you run it.</p>}
@@ -691,7 +755,7 @@ export function SpatialToolsPanel(state: ReturnType<typeof useSpatialTools>) {
           )}
           <button
             className="navbtn"
-            disabled={queryState.status === "loading" || (queryArea === "polygon" && drawVertices.length < 3) || (queryArea === "radius" && !queryCenter)}
+            disabled={queryState.status === "loading" || (queryArea === "polygon" && drawProblem !== null) || (queryArea === "radius" && !queryCenter)}
             onClick={runAreaQuery}
           >
             Run query

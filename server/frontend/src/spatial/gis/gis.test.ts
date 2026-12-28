@@ -7,9 +7,9 @@ import {
 } from "./mapState";
 import { ExtentHistory } from "./extentHistory";
 import { googleMapsPointUrl, googleStreetViewUrl } from "./externalLinks";
-import { drawPolygonCollection, formatArea, polygonFromVertices, ringAreaM2 } from "./measure";
+import { drawPolygonCollection, formatArea, polygonFromVertices, polygonProblem, ringAreaM2 } from "./measure";
 import { bboxGeometry, createGisClient, polygonQueryBody, queryBody } from "./gisApi";
-import { buildPrintSidecar, metresPerPixel, plainTextAttribution, scaleBar } from "./printMap";
+import { buildPrintSidecar, metresPerPixel, plainTextAttribution, scaleBar, wrapPrintText } from "./printMap";
 import { scaledOpacity, setSourceOpacity } from "./opacity";
 
 function memoryStorage() {
@@ -268,6 +268,15 @@ describe("print sidecar and scale bar", () => {
     expect(plainTextAttribution("<img src=x onerror=alert(1)>Tiles")).toBe("Tiles");
   });
 
+  it("wraps extent, timestamp and long attribution tokens without text loss or overflow", () => {
+    const measure = (s: string) => s.length;
+    const text = "Extent W -67.0000 S 18.0000 E -65.0000 N 19.0000 https://example.test/very-long-attribution";
+    const lines = wrapPrintText(text, 18, measure);
+    expect(lines.every((line) => line.length <= 18)).toBe(true);
+    expect(lines.join("").replace(/\s/g, "")).toBe(text.replace(/\s/g, ""));
+    expect(wrapPrintText("", 18, measure)).toEqual([]);
+  });
+
   it("records extent, layers and timestamp", () => {
     const sidecar = buildPrintSidecar({
       producerRepo: "spiderweb-pr", bbox: [-67, 17.9, -65.2, 18.6], center: [-66.1, 18.25], zoom: 8.456,
@@ -299,5 +308,29 @@ describe("layer opacity", () => {
     expect(setSourceOpacity(map, "geo-municipios", 0.5)).toBe(2);
     expect(paint.get("geo-municipios-fill")).toBeCloseTo(0.04);
     expect(paint.get("geo-municipios-line")).toBeCloseTo(0.45);
+  });
+});
+
+describe("drawn AOI admission", () => {
+  const invalid: [number, number][][] = [
+    [[0, 0], [1, 0], [1, 1], [1, 0]],
+    [[0, 0], [1, 0], [2, 0]],
+    [[0, 0], [2, 2], [0, 2], [2, 0]],
+    [[0, 0], [3, 0], [1, 0], [1, 2]],
+    [[0, 0], [3, 0], [3, 3], [1, 0], [0, 3]],
+    [[-179, 0], [179, 0], [179, 1]],
+  ];
+  invalid.forEach((points, i) => it(`rejects invalid ring ${i}`, () => {
+    expect(polygonProblem(points)).not.toBeNull();
+    expect(polygonFromVertices(points)).toBeNull();
+    expect(drawPolygonCollection(points).features.every(f => f.geometry.type !== "Polygon")).toBe(true);
+  }));
+  it("rejects the oversized ring and preserves valid concave rings", () => {
+    const big: [number, number][] = Array.from({length: 1025}, (_, i) => [Math.cos(i), Math.sin(i)]);
+    expect(polygonProblem(big)).toContain("1024");
+    const concave: [number, number][] = [[0, 0], [2, 0], [2, 2], [1, 1], [0, 2]];
+    expect(polygonProblem(concave)).toBeNull();
+    const tiny: [number, number][] = [[-66,18],[-65.99999,18],[-65.99999,18.00001]];
+    expect(polygonProblem(tiny)).toBeNull();
   });
 });

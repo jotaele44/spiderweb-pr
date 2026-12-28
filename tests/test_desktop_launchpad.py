@@ -129,6 +129,7 @@ def test_pinned_launcher_handoff_and_guest_denial(monkeypatch):
     from server.backend.main import app
     from server.backend.operator_access import TOKEN_ENV
     from unittest.mock import Mock
+    from io import StringIO
     from server.backend import main
 
     spec = _spec()
@@ -141,6 +142,9 @@ def test_pinned_launcher_handoff_and_guest_denial(monkeypatch):
     monkeypatch.setenv("PRII_ACCESS_MODE", env["PRII_ACCESS_MODE"])
     monkeypatch.setattr(main, "_jobs", {})
     child = Mock()
+    child.return_value.stdout = StringIO("fixture output\n")
+    child.return_value.wait.return_value = 0
+    child.return_value.poll.return_value = 0
     monkeypatch.setattr(main.subprocess, "Popen", child)
     client = TestClient(app)
     assert client.post("/pipeline/run", headers={"Authorization": "Bearer " + token}).status_code == 200

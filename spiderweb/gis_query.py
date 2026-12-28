@@ -40,6 +40,7 @@ CONTRACT_QUERY = "gis-query/1.0"
 QUERY_MODES = ("point", "radius", "bbox", "polygon")
 DEFAULT_TOLERANCE_M = 25.0
 MAX_LIMIT_PER_LAYER = 5000
+MAX_AOI_VERTICES = 1024
 _EARTH_RADIUS_M = 6371008.8
 _CIRCLE_SEGMENTS = 64
 
@@ -97,17 +98,84 @@ def _ring(value: Any) -> Ring:
     return tuple(points)
 
 
-def _polygon_from_geojson(geojson: Mapping[str, Any]) -> tuple[PolygonRings, ...]:
+def _aoi_ring(value: Any, remaining: list[int]) -> Ring:
+    """Validate user-requested rings only; never rewrite producer geometries.
+
+    Bounded planar ring validation, matching the PR-scoped intersection model.
+    A terminal closure is optional; no other duplicate, crossing, or retraced
+    segment is accepted. Cross-ring topology is not established here.
+    """
+    if not isinstance(value, (list, tuple)):
+        raise GisQueryError("a polygon ring must be an array of positions")
+    if len(value) > remaining[0] + 1:
+        raise GisQueryError(f"AOI maximum is {MAX_AOI_VERTICES} vertices")
+    for pos in value:
+        if (
+            not isinstance(pos, (list, tuple))
+            or len(pos) < 2
+            or any(
+                isinstance(v, bool) or not isinstance(v, (int, float)) for v in pos[:2]
+            )
+        ):
+            raise GisQueryError("AOI coordinates must be numeric [lon, lat]")
+    try:
+        ring = _ring(value)
+    except OverflowError as exc:
+        raise GisQueryError("AOI coordinates must be finite") from exc
+    vertices = ring[:-1]
+    remaining[0] -= len(vertices)
+    if remaining[0] < 0:
+        raise GisQueryError(f"AOI maximum is {MAX_AOI_VERTICES} vertices")
+    if len(set(vertices)) != len(vertices):
+        raise GisQueryError("AOI ring has repeated vertices")
+    if max(p[0] for p in vertices) - min(p[0] for p in vertices) > 180:
+        raise GisQueryError("AOI ring crosses the unsupported antimeridian")
+    # Translate before summing so small polygons do not lose precision to
+    # cancellation between large absolute longitude/latitude products.
+    origin = vertices[0]
+    twice_area = math.fsum(_orient(origin, a, b) for a, b in _segments(ring))
+    if abs(twice_area) <= 1e-12:
+        raise GisQueryError("AOI ring has zero or negligible planar area")
+    n = len(vertices)
+    for i, b in enumerate(vertices):
+        a, c = vertices[i - 1], vertices[(i + 1) % n]
+        if (
+            abs(_orient(a, b, c)) <= 1e-12
+            and ((a[0] - b[0]) * (c[0] - b[0]) + (a[1] - b[1]) * (c[1] - b[1])) > 0
+        ):
+            raise GisQueryError("AOI ring retraces an edge")
+    edges = list(_segments(ring))
+    for i, (a, b) in enumerate(edges):
+        for j in range(i + 2, n):
+            if i == 0 and j == n - 1:
+                continue  # consecutive edges share their endpoint
+            c, d = edges[j]
+            if segments_intersect(a, b, c, d):
+                raise GisQueryError(
+                    "AOI ring has crossing or touching nonadjacent edges"
+                )
+    return ring
+
+
+def _polygon_from_geojson(
+    geojson: Mapping[str, Any], *, aoi_budget: list[int] | None = None
+) -> tuple[PolygonRings, ...]:
     if not isinstance(geojson, Mapping):
         raise GisQueryError("polygon geometry must be a GeoJSON object")
     kind = geojson.get("type")
     if kind == "Feature":
-        return _polygon_from_geojson(geojson.get("geometry") or {})
+        return _polygon_from_geojson(
+            geojson.get("geometry") or {}, aoi_budget=aoi_budget
+        )
+
+    def parse_ring(r: Any) -> Ring:
+        return _ring(r) if aoi_budget is None else _aoi_ring(r, aoi_budget)
+
     if kind == "Polygon":
         rings = geojson.get("coordinates")
         if not isinstance(rings, list) or not rings:
             raise GisQueryError("Polygon needs coordinates")
-        return (tuple(_ring(r) for r in rings),)
+        return (tuple(parse_ring(r) for r in rings),)
     if kind == "MultiPolygon":
         polys = geojson.get("coordinates")
         if not isinstance(polys, list) or not polys:
@@ -116,7 +184,7 @@ def _polygon_from_geojson(geojson: Mapping[str, Any]) -> tuple[PolygonRings, ...
         for rings in polys:
             if not isinstance(rings, list) or not rings:
                 raise GisQueryError("MultiPolygon member needs rings")
-            out.append(tuple(_ring(r) for r in rings))
+            out.append(tuple(parse_ring(r) for r in rings))
         return tuple(out)
     raise GisQueryError(
         "polygon AOI must be a GeoJSON Polygon, MultiPolygon or Feature of one"
@@ -229,7 +297,9 @@ def parse_geometry(
             mode="bbox", envelope=(west, south, east, north), polygons=((ring,),)
         )
     if kind in ("polygon", "geojson"):
-        polygons = _polygon_from_geojson(geometry.get("geojson") or {})
+        polygons = _polygon_from_geojson(
+            geometry.get("geojson") or {}, aoi_budget=[MAX_AOI_VERTICES]
+        )
         return QueryArea(
             mode="polygon", envelope=_envelope_of_polygons(polygons), polygons=polygons
         )

@@ -1,0 +1,35 @@
+{
+  "schema_version": "prii.gui-capability/v1",
+  "repository": "jotaele44/spiderweb-pr",
+  "policy": {"scope": "Five frozen TIGER2025 public administrative references; not a repository-wide or non-public access census."},
+  "discovery": {
+    "backend_roots": ["server/backend"], "frontend_roots": ["server/frontend/src"],
+    "route_files": ["server/frontend/src/App.tsx"], "navigation_files": ["server/frontend/src/modules/SpatialIntelligence.tsx"],
+    "implicit_routes": [{"path": "/", "file": "server/frontend/src/App.tsx"}]
+  },
+  "capabilities": [
+    {
+      "id": "public-admin-reference-map",
+      "classification": "user",
+      "status": "active",
+      "requires_terminal": false,
+      "rationale": "Actual public administrative catalog, frozen raw geometry delivery, GEOID search/identify/area query/CSV and GeoJSON exports. Five original and regenerated source fingerprints match; actual MapLibre and regional Cesium render public geometry with external routes blocked and producer rows absent. No non-public read qualification, canonical 3D simplification parity, current source/true offline/native certification or source mutation is claimed.",
+      "backend": {
+        "files": ["server/backend/main.py", "server/backend/gis_api.py", "server/backend/admin_reference.py"],
+        "endpoints": ["GET /gis/catalog", "GET /geo/{layer}.geojson", "GET /gis/search", "GET /gis/identify", "POST /gis/query", "POST /gis/export"]
+      },
+      "frontend": {
+        "routes": ["/"], "e2e_routes": ["/"],
+        "components": ["server/frontend/src/modules/SpatialIntelligence.tsx", "server/frontend/src/modules/GisViewerControls.tsx", "server/frontend/src/modules/SpatialToolsPanel.tsx", "server/frontend/src/spatial/layers/LayerTree.tsx", "server/frontend/src/spatial/gis/gisApi.ts"],
+        "discoverability": ["server/frontend/src/modules/SpatialIntelligence.tsx"]
+      },
+      "tests": {
+        "backend": ["tests/test_admin_reference.py", "tests/test_gis_query.py", "tests/test_gis_aoi_admission.py"],
+        "contract": ["tests/fixtures/public_admin_replay.py"],
+        "unit": ["server/frontend/src/spatial/layers/LayerTree.test.tsx", "server/frontend/src/spatial/layers/layerAdapter.test.ts", "server/frontend/src/modules/SpatialToolsPanel.gis.test.tsx", "server/frontend/src/modules/GisViewerControls.storage.test.tsx", "server/frontend/src/spatial/gis/gis.test.ts"],
+        "e2e": ["server/frontend/tests/public-admin-runtime.mjs", "server/frontend/tests/public-viewer-runtime.mjs", "server/frontend/tests/public-aoi-runtime.mjs", "server/frontend/tests/public-ring-runtime.mjs"]
+      }
+    }
+  ],
+  "exceptions": []
+}
