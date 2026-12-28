@@ -22,6 +22,9 @@ GitHub Release using the matching section below (T6-53).
   Python file, also available as `make lint-bugs`. The coverage floor is raised
   from 62 to 64 to match the README badge. The Makefile `LINT_PATHS` now matches
   CI, and `make validate-schemas` calls `scripts/validate_schemas.py`.
+- **The coverage gate now measures the whole `spiderweb` package**, not just
+  `spiderweb.subsurface` and `spiderweb.access_points`. Total coverage is 78.69%,
+  and the CI floor is raised from 64 to 76.
 
 ### Fixed
 - `pipeline/normalize_locations.py` used `List` without importing it. Redundant

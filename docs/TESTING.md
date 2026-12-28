@@ -101,7 +101,7 @@ Dependencies: constrained editable install of
 | Step | Command |
 |------|---------|
 | Syntax check | Compile all active Python modules, excluding Git metadata, `.claude`, and `docs/legacy` |
-| Test suite | `python -m pytest tests/ -q --tb=short --ignore=tests/test_io.py --ignore=tests/test_terrain.py --cov --cov-fail-under=64` |
+| Test suite | `python -m pytest tests/ -q --tb=short --ignore=tests/test_io.py --ignore=tests/test_terrain.py --cov --cov-fail-under=76` |
 | EarthGPT selftest | `run_selftest()` — asserts 7/7 gates pass |
 | Prepare CLI DB | Load `tests/fixtures/downstream_phase_ready.sql` into `/tmp/ci_smoke.db` |
 | CLI smoke — status | `python run_all.py --db /tmp/ci_smoke.db --status` |

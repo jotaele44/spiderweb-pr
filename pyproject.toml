@@ -222,10 +222,12 @@ markers = [
 # base (non-gebco) suite. tests/, one-off scripts/, the gebco extra (not
 # installed in the base job), and the server backend (separate test concerns)
 # are omitted so the percentage reflects library code, not unrun tooling.
+# The whole spiderweb package is measured (SPW-014): 78.69% total on
+# 2026-12-28, floor 76.
 [tool.coverage.run]
 branch = true
 source = ["integration", "pipeline", "readiness", "federation", "llm",
-          "earthgpt", "imagery", "spiderweb.subsurface", "spiderweb.access_points",
+          "earthgpt", "imagery", "spiderweb",
           "provenance_utils", "run_modes", "release_check"]
 omit = [
     "tests/*",
