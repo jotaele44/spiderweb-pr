@@ -143,7 +143,7 @@ nothing committed there); renders are written under `SPIDERWEB_VIZ_OUTPUTS` (def
 | `GET /v1/viz/renders/{render_id}/artifact`, `/receipt` | The stored files. The artifact is served with `Content-Security-Policy: sandbox` and `nosniff`. |
 | `GET /v1/viz/renders/{render_id}/export` | The artifact as a download, or `409` unless the receipt is PASS and the files on disk still match it. |
 
-Clients name a snapshot by id (`^[a-z0-9_-]+$`); no client-supplied path is opened. A
+Clients name a snapshot by id (`^[a-z0-9_-]+$`); no client-supplied path is opened, and every id is also resolved with `realpath` and refused (422) if it leaves its directory, so a symlink inside the snapshots or outputs directory cannot lead elsewhere. A
 render is stored under its `render_id`, so the same request always gives the same files.
 A failed validation still returns the watermarked image and receipt, but never an export.
 
