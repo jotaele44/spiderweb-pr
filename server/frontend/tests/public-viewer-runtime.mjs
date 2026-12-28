@@ -63,7 +63,12 @@ for(const width of [1440,390]){
  await page.waitForTimeout(500);
  const downloads=[];page.on('download',d=>downloads.push(d));
  await s.getByRole('button',{name:'Print',exact:true}).click();
- try{await page.waitForFunction(()=>false,{},{timeout:2500});}catch{}
+ const deadline=Date.now()+20000;
+ while(downloads.length<2&&Date.now()<deadline){
+   const error=s.getByRole('alert').filter({hasText:'Print failed:'});
+   if(await error.count()){record.printAlert=await error.textContent();break;}
+   await page.waitForTimeout(100);
+ }
  for(const d of downloads){const fn=d.suggestedFilename();const ext=fn.endsWith('.json')?'json':fn.endsWith('.png')?'png':'other';const target=path.join(out,width+'-print.'+ext);await d.saveAs(target);record.downloads.push({ext,bytes:fs.statSync(target).size});}
  const jsonPath=path.join(out,width+'-print.json');const pngPath=path.join(out,width+'-print.png');
  record.checks.printPair=downloads.length===2&&fs.existsSync(jsonPath)&&fs.existsSync(pngPath);
