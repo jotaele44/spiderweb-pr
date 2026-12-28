@@ -108,6 +108,8 @@ def build_gis_router(
     async def run_query(
         req: GisQueryRequest,
     ) -> tuple[dict[str, Any], dict[str, Mapping[str, Any]]]:
+        if len(set(req.layers)) != len(req.layers):
+            raise HTTPException(422, "query layers must be unique")
         index = require_layers(req.layers)
         try:
             area = gq.parse_geometry(req.geometry, tolerance_m=req.tolerance_m)

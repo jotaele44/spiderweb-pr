@@ -241,3 +241,88 @@ def test_features_to_csv_has_anchor_and_union_of_properties():
 def test_summarize_counts_missing_values_explicitly():
     summary = gq.summarize([point(0, 0, k="a"), point(0, 0, k="a"), point(0, 0)], ["k"])
     assert summary == {"k": {"a": 2, "(missing)": 1}}
+
+
+@pytest.mark.parametrize(
+    "vertices",
+    [
+        [[0, 0], [1, 0], [0, 0]],
+        [[0, 0], [1, 0], [1, 1], [1, 0]],
+        [[0, 0], [1, 0], [2, 0]],
+        [[0, 0], [2, 2], [0, 2], [2, 0]],
+        [[0, 0], [3, 0], [1, 0], [1, 2]],
+        [[0, 0], [3, 0], [3, 3], [1, 0], [0, 3]],
+        [[False, 0], [1, 0], [1, 1]],
+        [[10**400, 0], [1, 0], [1, 1]],
+        [[float("nan"), 0], [1, 0], [1, 1]],
+        [["0", 0], [1, 0], [1, 1]],
+        [[-179, 0], [179, 0], [179, 1]],
+    ],
+)
+def test_invalid_aoi_ring_rejected(vertices):
+    with pytest.raises(gq.GisQueryError):
+        gq.parse_geometry(
+            {
+                "type": "polygon",
+                "geojson": {
+                    "type": "Polygon",
+                    "coordinates": [vertices],
+                },
+            }
+        )
+
+
+def test_aoi_ring_vertex_budget():
+    import math
+
+    vertices = [
+        [math.cos(i / 1025 * 2 * math.pi), math.sin(i / 1025 * 2 * math.pi)]
+        for i in range(1025)
+    ]
+    with pytest.raises(gq.GisQueryError, match="1024"):
+        gq.parse_geometry(
+            {
+                "type": "polygon",
+                "geojson": {
+                    "type": "Polygon",
+                    "coordinates": [vertices],
+                },
+            }
+        )
+
+
+@pytest.mark.parametrize(
+    "vertices",
+    [
+        [[0, 0], [2, 0], [2, 2], [1, 1], [0, 2]],
+        [[0, 0], [1, 0], [2, 0], [2, 2], [0, 2]],
+        [[0, 0], [0, 2], [2, 2], [2, 0], [0, 0]],
+        [[-66.0, 18.0], [-65.99999, 18.0], [-65.99999, 18.00001]],
+    ],
+)
+def test_valid_aoi_rings_preserved(vertices):
+    area = gq.parse_geometry(
+        {
+            "type": "polygon",
+            "geojson": {
+                "type": "Polygon",
+                "coordinates": [vertices],
+            },
+        }
+    )
+    assert list(area.polygons[0][0][:-1]) == [
+        tuple(p) for p in (vertices[:-1] if vertices[0] == vertices[-1] else vertices)
+    ]
+
+
+def test_aoi_rejects_invalid_members_without_altering_source_parser():
+    bad_ring = [[0, 0], [1, 0], [2, 0], [0, 0]]
+    # Producer parsing is unchanged; AOI validation must not change source admission.
+    geom = {"type": "Polygon", "coordinates": [bad_ring]}
+    assert gq.feature_parts({"type": "Feature", "geometry": geom})
+    for geom in [
+        {"type": "Polygon", "coordinates": [SQUARE["coordinates"][0], bad_ring]},
+        {"type": "MultiPolygon", "coordinates": [SQUARE["coordinates"], [bad_ring]]},
+    ]:
+        with pytest.raises(gq.GisQueryError):
+            gq.parse_geometry({"type": "polygon", "geojson": geom})
