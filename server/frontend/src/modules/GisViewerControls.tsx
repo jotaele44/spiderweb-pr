@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
-import * as maplibregl from "maplibre-gl";
+import type * as maplibregl from "maplibre-gl";
 import type { GisCatalog, GisClient, SearchHit } from "../spatial/gis/gisApi";
 import { ExtentHistory } from "../spatial/gis/extentHistory";
 import {
@@ -60,7 +60,7 @@ export function useGisViewer(options: GisViewerOptions) {
   const { mapRef, mapReady, client, producerRepo, homeView, activeLayers, sourceIdFor, applyLayerVisibility } = options;
   const historyRef = useRef(new ExtentHistory());
   const restoredRef = useRef(false);
-  const [nav, setNav] = useState({ canBack: false, canForward: false });
+  const [nav, setNav] = useState({ ready: false, canBack: false, canForward: false });
   const [cursor, setCursor] = useState<[number, number] | null>(null);
   // Opacity from a shared URL (#map=...&layers=id:opacity) seeds the initial state.
   // Freeze the initial link before another map controller writes the camera.
@@ -82,7 +82,7 @@ export function useGisViewer(options: GisViewerOptions) {
   const [opacity, setOpacity] = useState<Record<string, number>>(
     () => initialLink.validLayers ? initialLink.state?.layers ?? {} : {},
   );
-  const syncNav = () => setNav({ canBack: historyRef.current.canBack, canForward: historyRef.current.canForward });
+  const syncNav = () => setNav({ ready: true, canBack: historyRef.current.canBack, canForward: historyRef.current.canForward });
   const [catalog, setCatalog] = useState<GisCatalog | null>(null);
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const bookmarkStorage = options.bookmarkStorage === undefined ? resolveBookmarkStorage() : options.bookmarkStorage;
@@ -104,13 +104,11 @@ export function useGisViewer(options: GisViewerOptions) {
     return () => controller.abort();
   }, [client]);
 
-  // Scale bar, cursor readout and extent history are bound per map instance
+  // MapLibreRuntime owns the single scale bar. Cursor and extent history are bound per map instance
   // (a 2D/3D switch rebuilds the map behind the same ref).
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
-    const scale = new maplibregl.ScaleControl({ unit: "metric" });
-    map.addControl(scale, "bottom-left");
     const onMove = (event: maplibregl.MapMouseEvent) => setCursor([event.lngLat.lng, event.lngLat.lat]);
     const onOut = () => setCursor(null);
     const record = () => {
@@ -119,19 +117,18 @@ export function useGisViewer(options: GisViewerOptions) {
     };
     const onMoveEnd = () => {
       record();
-      setNav({ canBack: historyRef.current.canBack, canForward: historyRef.current.canForward });
+      setNav({ ready: true, canBack: historyRef.current.canBack, canForward: historyRef.current.canForward });
     };
     map.on("mousemove", onMove);
     map.on("mouseout", onOut);
     map.on("moveend", onMoveEnd);
     record();
+    setNav({ ready: true, canBack: historyRef.current.canBack, canForward: historyRef.current.canForward });
     return () => {
       map.off("mousemove", onMove);
       map.off("mouseout", onOut);
       map.off("moveend", onMoveEnd);
-      try {
-        map.removeControl(scale);
-      } catch { /* map already torn down */ }
+      setNav({ ready: false, canBack: false, canForward: false });
     };
   }, [mapRef, mapReady]);
 
@@ -247,6 +244,7 @@ export function useGisViewer(options: GisViewerOptions) {
     catalog,
     catalogError,
     cursor,
+    cameraReady: mapReady && nav.ready,
     canBack: nav.canBack,
     canForward: nav.canForward,
     goHome: () => goTo(homeView),
@@ -286,7 +284,7 @@ export function useGisViewer(options: GisViewerOptions) {
 const PUBLIC_ADMIN_IDS = new Set(["municipios", "tracts", "places", "barrios", "puma"]);
 
 export function GisViewerControls(state: ReturnType<typeof useGisViewer>) {
-  const { client, catalog, catalogError, cursor, canBack, canForward, goHome, goBack, goForward, flyToHit, layerOpacity, setLayerOpacity, saveViewToUrl, bookmarks, bookmarksAvailable, saveBookmark: save, deleteBookmark: remove, restoreBookmark, print, printError } = state;
+  const { client, catalog, catalogError, cursor, cameraReady, canBack, canForward, goHome, goBack, goForward, flyToHit, layerOpacity, setLayerOpacity, saveViewToUrl, bookmarks, bookmarksAvailable, saveBookmark: save, deleteBookmark: remove, restoreBookmark, print, printError } = state;
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<{ query: string; hits: SearchHit[]; error: string | null }>({ query: "", hits: [], error: null });
   const trimmedQuery = query.trim();
@@ -346,7 +344,7 @@ export function GisViewerControls(state: ReturnType<typeof useGisViewer>) {
         </ul>
       )}
       <div className="row">
-        <button className="navbtn" onClick={goHome} title="Full extent">Home</button>
+        <button className="navbtn" onClick={goHome} disabled={!cameraReady} title="Full extent">Home</button>
         <button className="navbtn" onClick={goBack} disabled={!canBack} title="Previous extent">Back</button>
         <button className="navbtn" onClick={goForward} disabled={!canForward} title="Next extent">Forward</button>
         <button className="navbtn" onClick={print} title="Download PNG with scale, north, attribution + JSON sidecar">Print</button>

@@ -72,6 +72,7 @@ for(const width of [1440,390]){
  await s.getByRole('button',{name:'Delete bookmark Empty public'}).click();
  await shot('print-controls');
  record.checks.oneCanvas=await page.locator('.map-host canvas').count()===1;
+ record.checks.oneScale=await page.locator('.maplibregl-ctrl-scale').count()===1;
  // Negative: deny the next public reference fetch in this disposable browser.
  await close(s);l=await layers();await toggle(l,'Municipios',false);
  await page.route('**/geo/municipios.geojson',route=>route.abort());await toggle(l,'Municipios',true);

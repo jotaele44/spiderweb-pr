@@ -139,12 +139,13 @@ describe("whole catalog view restore", () => {
     window.history.replaceState(null, "", hash || "/");
     const options = makeOptions();
     const map = options.mapRef.current!;
+    const jumpTo = vi.fn();
     Object.assign(map, {
       addControl: vi.fn(), removeControl: vi.fn(), on: vi.fn(), off: vi.fn(),
-      jumpTo: vi.fn(), getSource: vi.fn(() => null), getStyle: vi.fn(() => ({ sources: {}, layers: [] })),
+      jumpTo, getSource: vi.fn(() => null), getStyle: vi.fn(() => ({ sources: {}, layers: [] })),
       isMoving: () => false,
     });
-    return { ...options, mapReady: true, activeLayers: ["municipios"], bookmarkStorage: null };
+    return { ...options, mapReady: true, activeLayers: ["municipios"], bookmarkStorage: null, jumpTo };
   }
 
   it("restores an explicitly empty layer list, not the default currently active layer", async () => {
@@ -152,7 +153,7 @@ describe("whole catalog view restore", () => {
     const { unmount } = renderHook(() => useGisViewer(options));
     await act(() => Promise.resolve());
     expect(options.applyLayerVisibility).toHaveBeenCalledWith({});
-    expect(options.mapRef.current!.jumpTo).toHaveBeenCalledWith({center: [-66.5, 18.2], zoom: 9, bearing: 0, pitch: 0});
+    expect(options.jumpTo).toHaveBeenCalledWith({center: [-66.5, 18.2], zoom: 9, bearing: 0, pitch: 0});
     unmount(); window.history.replaceState(null, "", "/");
   });
 
@@ -173,7 +174,7 @@ describe("whole catalog view restore", () => {
     rerender({ready:true});
     await act(() => Promise.resolve());
     expect(options.applyLayerVisibility).toHaveBeenCalledWith({barrios:true});
-    expect(options.mapRef.current!.jumpTo).toHaveBeenCalledWith({center:[-66.5,18.2],zoom:11,bearing:25,pitch:30});
+    expect(options.jumpTo).toHaveBeenCalledWith({center:[-66.5,18.2],zoom:11,bearing:25,pitch:30});
     unmount(); window.history.replaceState(null, "", "/");
   });
 

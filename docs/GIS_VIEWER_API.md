@@ -93,7 +93,8 @@ Integrity rules carried by every response:
 | Area query (drawn polygon, current map view, or radius around a clicked point) with GeoJSON/CSV export | `SpatialToolsPanel.tsx`, `src/spatial/gis/gisApi.ts` |
 | Area measurement (spherical-excess ring area) | `SpatialToolsPanel.tsx`, `src/spatial/gis/measure.ts` |
 
-Saved views restore the entire **catalog layer selection**, including an explicitly
+The MapLibre runtime owns a single metric scale control; the viewer records
+its initial extent before Home is enabled. Saved views restore the entire **catalog layer selection**, including an explicitly
 empty selection, and replace saved opacity factors. A legacy camera-only link
 does not alter layer visibility. Invalid or duplicate layer entries do not
 clear the current selection; the original link is read before the imagery
