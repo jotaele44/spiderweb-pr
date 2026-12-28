@@ -1,7 +1,7 @@
 {
   "schema_version": "federation.gui-backend-contract/1.0",
   "repository": "jotaele44/spiderweb-pr",
-  "source_commit": "bf29f6563b27e21e076492f79b0fdf0297f054a1",
+  "source_commit": "108b4bcbabb981f625f0d3d50d115cc99eda2553",
   "policy": {
     "require_zero_material_residue": true,
     "dimensions": [
@@ -260,7 +260,7 @@
       ]
     },
     {
-      "pattern": "^server/frontend/src/modules/GisViewerControls\\.tsx:340:\u00b7\\ \\$/\\.test\\(hit\\.feature_id\\)\\ \\&\\&\\ <>\\ \u00b7\\ GEOID\\ \\}$",
+      "pattern": "^server/frontend/src/modules/GisViewerControls\\.tsx:338:\u00b7\\ \\$/\\.test\\(hit\\.feature_id\\)\\ \\&\\&\\ <>\\ \u00b7\\ GEOID\\ \\}$",
       "classification": "CLIENT_STATE",
       "rationale": "Actual public search result button presents the returned GEOID and flies/fits to that hit using the existing local MapLibre camera callback. The static extractor cannot resolve dynamic JSX; actual 390/1440 Chromium clicked San Juan and then executed the area query. Backend search is separately mapped. This is not a source record promotion.",
       "evidence": [
