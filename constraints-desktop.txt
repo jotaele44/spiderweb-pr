@@ -52,7 +52,7 @@ cuda-bindings==13.3.1
 cuda-pathfinder==1.6.0
 cuda-toolkit==13.2.2
 cycler==0.12.1
-cyclopts==4.22.2
+cyclopts==5.10.0
 dnspython==2.8.0
 docstring-parser==0.18.0
 duckdb==2.0.1
