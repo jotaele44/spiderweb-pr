@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { ReconstructionCamera } from "../runtime/reconstructionScene";
 import { parseDateSpec, type DateSpec } from "./dates";
+import { landProblems, landSchema, sliceSchema } from "./land";
 
 /**
  * A reconstruction site file: one site, its dated steps, its structures and the
@@ -25,12 +26,46 @@ const date = z.union([z.string(), z.strictObject({ from: z.string(), to: z.strin
   });
 const sourceIds = z.array(text).min(1, "needs at least one source");
 
-const partSchema = z.strictObject({
-  tone: z.enum(["stone", "concrete", "steel", "roof", "earth", "green", "water"]),
+const tone = z.enum(["stone", "concrete", "steel", "roof", "earth", "green", "water"]);
+
+/** A footprint raised from baseM to topM. What a part is when it names no shape. */
+const prismSchema = z.strictObject({
+  shape: z.literal("prism"),
+  tone,
   footprint: z.array(lngLat).min(3),
   baseM: z.number(),
   topM: z.number(),
 }).refine((part) => part.topM > part.baseM, "topM must be above baseM");
+
+/** A bowl cut from a sphere, open side up, without the areas in `gaps`. */
+const dishSchema = z.strictObject({
+  shape: z.literal("dish"),
+  tone,
+  center: lngLat,
+  lowestM: z.number(),
+  radiusM: z.number().positive(),
+  curvatureRadiusM: z.number().positive(),
+  gaps: z.array(z.array(lngLat).min(3)).default([]),
+}).refine((part) => part.curvatureRadiusM >= part.radiusM, "curvatureRadiusM must not be smaller than radiusM");
+
+/** Straight lines through [lon, lat, metres] points. */
+const cableSchema = z.strictObject({
+  shape: z.literal("cable"),
+  tone,
+  paths: z.array(z.array(z.tuple([...lngLat.def.items, z.number()])).min(2)).min(1),
+});
+
+const partSchema = z.preprocess(
+  (raw) => (typeof raw === "object" && raw !== null && !("shape" in raw) ? { shape: "prism", ...raw } : raw),
+  z.discriminatedUnion("shape", [prismSchema, dishSchema, cableSchema]),
+);
+
+/** Every [lon, lat] a part reaches, for the check against the site bounds. */
+function partCorners(part: z.infer<typeof partSchema>): [number, number][] {
+  if (part.shape === "prism") return part.footprint;
+  if (part.shape === "cable") return part.paths.flat().map(([lng, lat]) => [lng, lat]);
+  return [part.center];
+}
 
 const stateSchema = z.strictObject({
   label: text,
@@ -67,10 +102,18 @@ const siteSchema = z.strictObject({
       pitchDegrees: z.number().min(-90).max(-2),
       rangeM: z.number().min(20).max(20_000),
     }),
+    /** Where the ground is cut open on this step. Only for a site with land. */
+    slice: sliceSchema.optional(),
+    /** A height to point out: a measuring line in the scene and a figure in the caption. */
+    measure: z.strictObject({ label: text, at: lngLat, fromM: z.number(), toM: z.number() })
+      .refine((measure) => measure.toM > measure.fromM, "toM must be above fromM")
+      .optional(),
   })).min(1),
   structures: z.array(z.strictObject({ id: text, name: text, states: z.array(stateSchema).min(1) })).min(1),
   /** NOAA flights (ids from configs/eri_imagery_sources.yaml) to drape from a date on. */
   ground: z.array(z.strictObject({ from: date, dataset: text })).default([]),
+  /** Real terrain and the rock below it. Heights in the file are then altitudes. */
+  land: landSchema.optional(),
 });
 
 export type ReconstructionSite = z.infer<typeof siteSchema>;
@@ -78,6 +121,7 @@ export type ReconstructionStep = ReconstructionSite["steps"][number] & { camera:
 export type ReconstructionStructure = ReconstructionSite["structures"][number];
 export type StructureState = ReconstructionStructure["states"][number];
 export type StructurePart = StructureState["parts"][number];
+export type DishPart = Extract<StructurePart, { shape: "dish" }>;
 
 function repeated(ids: string[]): string | undefined {
   return ids.find((id, index) => ids.indexOf(id) !== index);
@@ -110,6 +154,13 @@ function crossChecks(site: ReconstructionSite): string[] {
     }
   });
 
+  if (site.land) {
+    problems.push(...landProblems(site.land));
+    if (site.ground.length > 0) problems.push("a site with land cannot also drape aerial photos");
+    for (const layer of site.land.layers) checkSources(`layer "${layer.id}"`, layer.sources);
+    checkSources("land", site.land.sources);
+  } else if (site.steps.some((step) => step.slice)) problems.push("a step has a slice but the site has no land");
+
   const end = site.steps[site.steps.length - 1].date.latest;
   for (const structure of site.structures) {
     for (const state of structure.states) {
@@ -118,7 +169,7 @@ function crossChecks(site: ReconstructionSite): string[] {
       if (state.until && state.until.earliest <= state.from.earliest) problems.push(`${owner} ends before it starts`);
       if (state.from.earliest > end) problems.push(`${owner} starts after the last step, so it would never show`);
       const outside = state.parts.some((part) =>
-        part.footprint.some(([lng, lat]) => lng < west || lng > east || lat < south || lat > north));
+        partCorners(part).some(([lng, lat]) => lng < west || lng > east || lat < south || lat > north));
       if (outside) problems.push(`${owner} reaches outside the site bounds`);
     }
     // A plan may be drawn over what stands; two built states at once may not.

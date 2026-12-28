@@ -78,4 +78,6 @@ export interface SpatialRuntime {
   flyToReconstruction?(view: ReconstructionCamera, options?: { animate?: boolean }): void;
   /** Called when an aerial photo is added, or some or all of it cannot be loaded. */
   onReconstructionGroundStatus?(listener: (datasetId: string, status: GroundStatus) => void): Unsubscribe;
+  /** 3D only. Follow clicks on parts of a reconstruction that have a `pickId`. */
+  onReconstructionPick?(listener: (id: string) => void): Unsubscribe;
 }

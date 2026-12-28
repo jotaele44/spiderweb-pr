@@ -5,14 +5,20 @@ time in the 3D view: pick a site, press Play or drag the date, and structures
 appear, change and disappear while the camera flies to each step. "Compare"
 puts two dates side by side behind a divider.
 
-The one bundled site, **Plaza Imaginaria**, is made up: the place, the dates and
-the sources. It lies in open sea south of Puerto Rico and is labelled as made up
-wherever it is shown.
+Two sites are bundled:
+
+- **Arecibo Observatory sinkhole**: real terrain, the rock below it, and the
+  telescope from before 1960 to its collapse in 2020. See
+  [Slicing the ground](#slicing-the-ground).
+- **Plaza Imaginaria** is made up: the place, the dates and the sources. It lies
+  in open sea south of Puerto Rico and is labelled as made up wherever it is
+  shown.
 
 ## What the picture claims
 
-- Every step shows its date, its sources and "Digital reconstruction, geometry
-  approximate".
+- Every step shows its date and "Digital reconstruction, geometry approximate" on
+  the picture, and its text and sources in the panel. On a wide window (2200
+  pixels and up) the picture carries the text and sources too.
 - A date is shown as precisely as its source gives it. "March to late April 2025"
   stays that; a structure is drawn from the earliest day the date can mean, and
   listed as "timing uncertain" until the latest.
@@ -28,6 +34,31 @@ Google's 3D buildings show the present, so they are hidden while the panel is
 open: all of them, not only those at the site, because Google content must not be
 combined with another base map. They return, with the camera where it was, when
 the panel closes.
+
+## Slicing the ground
+
+A site with `land` stands on a block of real terrain with rock layers below it.
+**Slice the ground** cuts it north-south or east-west; drag the position to move
+the cut. A north-south cut takes away the part to the east, an east-west cut the
+part to the south, and structures are cut with the ground. Click a layer, in the
+scene or in the list, for its rock, age, sources and altitudes on that cut. A
+step can bring its own slice and a measuring line with the height in metres and
+feet.
+
+A solid boundary is mapped, a dashed one is estimated, and grey means the evidence
+does not reach there. For the Arecibo site:
+
+| Part | Basis |
+|---|---|
+| Terrain | USGS lidar on a grid of about 12.5 m. It is recent on every date, so it shows the bowl shaped for the telescope. It is lowered by up to 7 m where the coarse grid would poke through the dish |
+| Rock at the surface | USGS maps I-525 (1968) and I-480 (1967), read by colour from the printed sheets |
+| Cibao/Lares boundary | A smooth surface that keeps every mapped rock where the maps put it |
+| Everything deeper | **Estimated** from the USGS cross-section on map I-480, 3 km to the east. No rock log of the 1961 well on the site was found; one would settle much of this |
+| The well | Drawn from the terrain with its recorded depths. The record gives the ground there as 280 m; lidar shows about 311 m, so its position or its height is off |
+| Telescope | Positions from USGS aerial imagery, sizes from the sources listed. The platform is drawn about 150 m above the dish; other sources say 137 m. The damage of 2020 is approximate |
+
+`python3 tools/build_reconstruction_land.py` rebuilds the terrain and layer grids
+from the USGS sources; `--check` only reports what would change.
 
 ## Adding a site
 
@@ -45,8 +76,17 @@ rules are in `server/frontend/src/spatial/reconstruction/site.ts`.
 | `steps[]` | `id`, `date`, `title`, `description`, `sources`, `camera`; in date order |
 | `structures[]` | `id`, `name`, `states[]` |
 | `structures[].states[]` | `label`, `from`, optional `until`, `certainty`, `sources`, `parts[]` |
-| `parts[]` | `tone`, `footprint` (`[lon, lat]` corners), `baseM`, `topM` in metres above the site's ground |
+| `parts[]` | `tone`, `footprint` (`[lon, lat]` corners), `baseM`, `topM` in metres above the site's ground, or above sea level when the site has `land` |
+| `parts[]` with `shape: "dish"` | `tone`, `center`, `lowestM`, `radiusM`, `curvatureRadiusM`, optional `gaps[]` (outlines left out) |
+| `parts[]` with `shape: "cable"` | `tone`, `paths[]` of `[lon, lat, metres]` points |
+| `steps[].slice` | Optional, needs `land`: `axis` (`"north-south"` or `"east-west"`) and `at`, 0 to 1 from the west or south edge |
+| `steps[].measure` | Optional measuring line: `label`, `at`, `fromM`, `toM` |
+| `land` | Optional: `columns`, `rows`, `floorM`, `groundM[]`, `groundNote`, `sources`, `layers[]`. Not together with `ground` |
+| `land.layers[]` | Top to bottom: `id`, `name`, `rock`, `age`, `color`, `certainty` (`documented`, `inferred`, `unknown`), `baseCertainty`, `description`, `sources`, and `baseM[]` for all but the lowest |
 | `ground[]` | Optional: `from`, `dataset` (a flight id from `configs/eri_imagery_sources.yaml`) |
+
+Grids run row by row from the south, each row from the west. A file whose layers
+cross, or rise above the ground, is refused.
 
 A date is `"2024"`, `"2024-03"`, `"2024-03-19"`, or
 `{ "from": "2025-03", "to": "2025-04-30", "label": "March to late April 2025" }`.
@@ -67,7 +107,10 @@ Reopening the panel tries again.
 
 ## Limits
 
-- Structures are footprints raised to a height: no textures, sloped roofs or
-  interiors. Terrain is flat.
+- Structures are footprints raised to a height, dishes and straight cables: no
+  textures, sloped roofs, interiors or imported 3D models. Without `land` the
+  terrain is flat.
+- A slice works only where a site file has `land`; it is not available anywhere on
+  the island. No caves are drawn.
 - There are no crowds, demolition effects, video export or automatic modelling
   from photographs.

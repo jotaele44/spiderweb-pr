@@ -1,5 +1,7 @@
 import { DAY_MS, formatDay, toISODay } from "./dates";
-import type { Certainty, ReconstructionSite } from "./site";
+import { LandSection } from "./LandSection";
+import { SourceList } from "./SourceList";
+import type { Certainty } from "./site";
 import type { ReconstructionController } from "./useReconstruction";
 
 const CERTAINTY_TEXT: Record<Certainty, string> = {
@@ -7,23 +9,6 @@ const CERTAINTY_TEXT: Record<Certainty, string> = {
   inferred: "inferred",
   planned: "planned, not built",
 };
-
-/** Source titles by id, linked where the site file gives an address. */
-export function SourceList({ site, ids }: { site: ReconstructionSite; ids: string[] }) {
-  return (
-    <ul className="recon-sources">
-      {ids.map((id) => {
-        const source = site.sources.find((entry) => entry.id === id);
-        if (!source) return null;
-        return (
-          <li key={id}>
-            {source.url ? <a href={source.url} target="_blank" rel="noreferrer">{source.title}</a> : source.title}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
 
 /** Controls of the Reconstruction tool. */
 export function ReconstructionPanel({ controller }: { controller: ReconstructionController }) {
@@ -95,13 +80,19 @@ export function ReconstructionPanel({ controller }: { controller: Reconstruction
                   <span>{step.title}</span>
                   <span>{step.date.label}</span>
                 </button>
+                {index === controller.stepIndex && (
+                  <div className="recon-step-text">
+                    <p>{step.description}</p>
+                    <SourceList site={site} ids={step.sources} />
+                  </div>
+                )}
               </li>
             ))}
           </ol>
 
           <label className="recon-check">
             <input type="checkbox" checked={controller.follow} onChange={(event) => controller.setFollow(event.target.checked)} />
-            Move the camera with each step
+            {site.land ? "Move the camera and the slice with each step" : "Move the camera with each step"}
           </label>
           <label className="recon-check">
             <input
@@ -123,6 +114,8 @@ export function ReconstructionPanel({ controller }: { controller: Reconstruction
               />
             </label>
           )}
+
+          {site.land && <LandSection controller={controller} site={site} />}
 
           <h2>Standing on this date</h2>
           <ul className="recon-structures">

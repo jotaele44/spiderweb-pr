@@ -22,12 +22,19 @@ GitHub Release using the matching section below (T6-53).
   findings. The routes remain off by default.
 
 ### Added
+- **Slice the ground in Reconstruction, starting with the Arecibo Observatory
+  sinkhole.** A block of real USGS terrain can be cut north-south or east-west to
+  show the rock layers below. Mapped boundaries are solid, estimated ones dashed,
+  and what is not known is grey. The telescope's dish, towers, platform and cables
+  follow its history from before 1960 to the collapse in 2020, with a measuring
+  line in metres and feet. `tools/build_reconstruction_land.py` rebuilds the
+  terrain and layers from the USGS sources.
 - **Reconstruction mode in the 3D view.** A new panel on the Spatial tab plays
   a site's history: dated steps, structures that appear, change and disappear, a
   camera that flies to each step, and a swipe comparison of any two dates. Every
   step shows its date, sources and "geometry approximate"; inferred and planned
   structures look different from documented ones, and a site file with an
-  unsourced structure is refused. Ships with one made-up demo site. Google's 3D
+  unsourced structure is refused. Ships with a made-up demo site. Google's 3D
   buildings are hidden while the panel is open. Format and limits:
   `docs/RECONSTRUCTION_MODE.md`.
 - **Pin information panel on the Spatial map.** Hovering a site marker, or a
