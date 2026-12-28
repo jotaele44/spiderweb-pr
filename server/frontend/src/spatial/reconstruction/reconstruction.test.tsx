@@ -30,6 +30,8 @@ function Tool({ active = true, catalog = DEMO }: { active?: boolean; catalog?: S
   );
 }
 
+/** Opening the tool aims the camera on the next frame. */
+const nextFrame = () => act(() => { vi.advanceTimersToNextFrame(); });
 const lastScene = () => calls.setReconstruction.mock.lastCall?.[0];
 const drawnIds = () => new Set(lastScene()?.volumes.map((volume) => volume.id.split("/").slice(0, 2).join("/")));
 const overlay = () => within(screen.getByTestId("reconstruction-overlay"));
@@ -47,6 +49,7 @@ afterEach(() => {
 describe("reconstruction tool", () => {
   it("opens on the first step with its date, labels and sources on the picture", () => {
     render(<Tool />);
+    nextFrame();
     expect(overlay().getByText("January 15, 2023")).toBeTruthy();
     expect(overlay().getByText("Digital reconstruction, geometry approximate")).toBeTruthy();
     expect(overlay().getByText("Made-up demo, not a real place")).toBeTruthy();
@@ -57,6 +60,7 @@ describe("reconstruction tool", () => {
 
   it("plays step by step, flying each time, and stops at the end", () => {
     render(<Tool />);
+    nextFrame();
     fireEvent.click(screen.getByRole("button", { name: "Play" }));
     act(() => { vi.advanceTimersByTime(STEP_PLAY_MS); });
     expect(overlay().getByText("September 18, 2024")).toBeTruthy();
@@ -109,6 +113,7 @@ describe("reconstruction tool", () => {
 
   it("holds the camera still when asked", () => {
     render(<Tool />);
+    nextFrame();
     fireEvent.click(screen.getByLabelText(/Move the camera/));
     step(/Frame complete/);
     expect(calls.flyToReconstruction).toHaveBeenCalledTimes(1);
@@ -117,6 +122,7 @@ describe("reconstruction tool", () => {
   it("jumps instead of flying when reduced motion is preferred", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     render(<Tool />);
+    nextFrame();
     expect(calls.flyToReconstruction).toHaveBeenLastCalledWith(expect.anything(), { animate: false });
   });
 
@@ -124,6 +130,13 @@ describe("reconstruction tool", () => {
     const { rerender } = render(<Tool />);
     rerender(<Tool active={false} />);
     expect(calls.setReconstruction).toHaveBeenLastCalledWith(null);
+  });
+
+  it("does not move the camera if it closes before the first frame", () => {
+    const { rerender } = render(<Tool />);
+    rerender(<Tool active={false} />);
+    nextFrame();
+    expect(calls.flyToReconstruction).not.toHaveBeenCalled();
   });
 
   it("shows why a site file was refused", () => {

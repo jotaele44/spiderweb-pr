@@ -10,6 +10,11 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Fixed
+- **Opening Reconstruction from the 3D view now centres the site.** The camera
+  aimed before the panel's size was known, which left part of the site behind it.
+- **A reconstruction's aerial photo now stops at the site's boundary.** Its edge
+  pixels were stretched over everything beyond it, which could pass for real
+  ground. Outside the site there is now only the plain background.
 - **Visualization API path handling.** `/v1/viz/*` now resolves snapshot and render ids with
   `realpath` and refuses any that leave their directory (symlinks included), and refuses a
   stored receipt that names a file outside its render. Ids were already restricted to

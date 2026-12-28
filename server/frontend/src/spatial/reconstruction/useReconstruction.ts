@@ -138,11 +138,15 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
   useEffect(() => {
     if (active) runtimeRef.current?.setReconstructionSplit?.(split / 100);
   }, [active, split, runtimeRef]);
-  // Opening the tool, or another site, always frames the site. After the scene
-  // effect above, which is what puts the runtime into reconstruction.
+  // Opening the tool, or another site, always frames the site. On the next
+  // frame, because the panel that opens with the tool is measured in a layout
+  // effect, and React runs this effect before the re-render that hands the
+  // runtime its size: aimed now, the site would end up partly behind it.
   const frameSite = useEffectEvent(() => flyToStep(stepIndex));
   useEffect(() => {
-    if (active && siteId) frameSite();
+    if (!active || !siteId) return;
+    const frame = requestAnimationFrame(() => frameSite());
+    return () => cancelAnimationFrame(frame);
   }, [active, siteId]);
   useEffect(() => {
     if (!active) return;
