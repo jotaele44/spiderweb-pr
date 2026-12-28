@@ -27,6 +27,9 @@ import { useImageryController } from "../spatial/imagery/useImageryController";
 import { AccessPointsPanel } from "../spatial/accessPoints/AccessPointsPanel";
 import { useAccessPointsController } from "../spatial/accessPoints/useAccessPointsController";
 import { ControlCrossSection } from "../spatial/transect/ControlCrossSection";
+import { ReconstructionOverlay } from "../spatial/reconstruction/ReconstructionOverlay";
+import { ReconstructionPanel } from "../spatial/reconstruction/ReconstructionPanel";
+import { useReconstruction } from "../spatial/reconstruction/useReconstruction";
 import { VizPanel } from "../spatial/viz/VizPanel";
 import type { SpatialRuntimeMode } from "../spatial/runtime/RuntimeFactory";
 import { useSpatialTools, SpatialToolsPanel } from "./SpatialToolsPanel";
@@ -334,6 +337,7 @@ const SPATIAL_PANELS = [
   { id: "imagery", label: "Imagery", title: "Aerial imagery", flatOnly: true },
   { id: "access", label: "Access points", title: "Access points", flatOnly: false },
   { id: "section", label: "Section", title: "Cross-section and visualization", flatOnly: true },
+  { id: "reconstruction", label: "Reconstruction", title: "Site reconstruction over time", flatOnly: false },
   { id: "anomalies", label: "Anomalies", title: "Top spatial anomalies", flatOnly: false },
 ] as const;
 type SpatialPanelId = (typeof SPATIAL_PANELS)[number]["id"];
@@ -395,6 +399,10 @@ export function SpatialIntelligence({
     exclusive: compact,
     legacyCollapsedKeys: LEGACY_PANEL_KEYS,
   });
+  // 3D only, and only while its panel is open: closing the panel, leaving the
+  // tab or switching to 2D puts the normal scene back.
+  const reconstructing = mode === "full" && mapReady && activeMode === "cesium" && panels.isOpen("reconstruction");
+  const reconstruction = useReconstruction({ runtimeRef, active: reconstructing });
   const launcherRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   // What the launcher and the dock cover, on top of the workbench chrome.
@@ -988,6 +996,14 @@ export function SpatialIntelligence({
         <VizPanel />
       </>
     ) : null,
+    reconstruction: flat ? (
+      <div className="recon-panel" role="note">
+        <span>Reconstructions are drawn in the 3D scene.</span>
+        <button className="act" onClick={() => setSpatialMode("cesium")}>Switch to 3D</button>
+      </div>
+    ) : (
+      <ReconstructionPanel controller={reconstruction} />
+    ),
     anomalies: (
       <>
         <h2>Top spatial anomalies</h2>
@@ -1040,6 +1056,7 @@ export function SpatialIntelligence({
             .map((def) => (
               <GeoJsonMapLayer key={def.id} mapRef={mapRef} ready={mapReady} def={def} onStatus={setStatus} />
             ))}
+        {reconstructing && <ReconstructionOverlay controller={reconstruction} />}
         {flat && <CoordinateReadout mapRef={mapRef} ready={mapReady} />}
         {graphicsUnavailableReason && (
           <div className="map-error" role="alert">
