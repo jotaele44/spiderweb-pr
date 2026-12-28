@@ -103,7 +103,7 @@ def _aoi_ring(value: Any, remaining: list[int]) -> Ring:
 
     Bounded planar ring validation, matching the PR-scoped intersection model.
     A terminal closure is optional; no other duplicate, crossing, or retraced
-    segment is accepted. Cross-ring topology is not established here.
+    segment is accepted. Cross-ring relationships are checked separately.
     """
     if not isinstance(value, (list, tuple)):
         raise GisQueryError("a polygon ring must be an array of positions")
@@ -300,6 +300,7 @@ def parse_geometry(
         polygons = _polygon_from_geojson(
             geometry.get("geojson") or {}, aoi_budget=[MAX_AOI_VERTICES]
         )
+        _validate_aoi_topology(polygons)
         return QueryArea(
             mode="polygon", envelope=_envelope_of_polygons(polygons), polygons=polygons
         )
@@ -460,6 +461,49 @@ def segments_intersect(p1: Position, p2: Position, q1: Position, q2: Position) -
 def _segments(path: Sequence[Position]) -> Iterator[tuple[Position, Position]]:
     for i in range(len(path) - 1):
         yield path[i], path[i + 1]
+
+
+def _aoi_rings_contact(first: Ring, second: Ring) -> bool:
+    """Detect crossing or contact under the existing planar segment predicate."""
+    return any(
+        segments_intersect(a, b, c, d)
+        for a, b in _segments(first)
+        for c, d in _segments(second)
+    )
+
+
+def _validate_aoi_topology(polygons: tuple[PolygonRings, ...]) -> None:
+    """Admit a conservative, unambiguous planar AOI subset.
+
+    Each ring is already simple and the request-wide vertex budget bounds all
+    pairwise segment comparisons. Holes are strictly inside their own shell
+    and disjoint from each other. Polygon members have disjoint filled areas
+    and no boundary contact. A component wholly inside another's hole is
+    valid. We deliberately refuse even point contact between rings/members
+    (some such geometries are valid in general OGC topology). No producer
+    feature geometry is subject to this request admission policy.
+    """
+    for shell, *holes in polygons:
+        for i, hole in enumerate(holes):
+            if _aoi_rings_contact(shell, hole) or not _point_in_ring(hole[0], shell):
+                raise GisQueryError("AOI hole must be strictly inside its shell")
+            for other in holes[:i]:
+                if (
+                    _aoi_rings_contact(hole, other)
+                    or _point_in_ring(hole[0], other)
+                    or _point_in_ring(other[0], hole)
+                ):
+                    raise GisQueryError("AOI holes must be disjoint and non-touching")
+    for i, member in enumerate(polygons):
+        for other in polygons[:i]:
+            if (
+                any(_aoi_rings_contact(a, b) for a in member for b in other)
+                or point_in_polygon(member[0][0], other)
+                or point_in_polygon(other[0][0], member)
+            ):
+                raise GisQueryError(
+                    "AOI MultiPolygon filled members must be disjoint and non-touching"
+                )
 
 
 def _local_xy(p: Position, origin: Position) -> tuple[float, float]:

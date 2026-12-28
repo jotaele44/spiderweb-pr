@@ -86,11 +86,16 @@ Integrity rules carried by every response:
   1e-12 square degrees), no retraced or crossing/touching nonadjacent edges, and
   no unsupported longitude span over 180 degrees. A request has a combined
   maximum of 1,024 non-closing vertices across all rings. An invalid request
-  returns HTTP 422 before any feature loader runs. This is ring-level validation,
-  not a complete topology validation of holes or MultiPolygon relationships;
-  source-feature parsing is unchanged. The drawn single-ring viewer shows an
-  explicit warning and no fill or numeric area, and disables Run query for invalid
-  geometry. Clear and redraw to recover.
+  returns HTTP 422 before any feature loader runs. Cross-ring admission also
+  requires holes strictly inside their own shell, no overlapping or nested
+  holes, and disjoint MultiPolygon filled areas. A separate component entirely
+  inside another component's hole is valid. Ring-to-ring boundary contact
+  (including isolated point contact otherwise valid in some OGC geometries)
+  is conservatively unsupported by this PR-scoped planar AOI API. This is not
+  a general GIS topology engine, and producer feature parsing is unchanged.
+  The drawn single-ring viewer shows an explicit warning, hides the fill and
+  numeric area, and disables Run query for invalid geometry. Clear and redraw
+  to recover.
 
 ## Map viewer tools (Spatial Intelligence, MapLibre runtime)
 

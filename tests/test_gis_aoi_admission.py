@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from server.backend.gis_api import build_gis_router
+from tests.test_gis_aoi_topology import INVALID, VALID
 
 
 @pytest.fixture
@@ -92,3 +93,27 @@ def test_distinct_layer_matches_not_distinct_identities(routed):
         len({record["id"] for layer in data["layers"] for record in layer["features"]})
         == 1
     )
+
+
+@pytest.mark.parametrize("route", ["/gis/query", "/gis/export"])
+@pytest.mark.parametrize(("name", "geometry"), INVALID, ids=[x[0] for x in INVALID])
+def test_cross_ring_aoi_rejected_before_loader(route, name, geometry, routed):
+    client, calls = routed
+    response = client.post(
+        route,
+        json={"geometry": {"type": "polygon", "geojson": geometry}, "layers": ["a"]},
+    )
+    assert response.status_code == 422
+    assert calls == []
+
+
+@pytest.mark.parametrize("route", ["/gis/query", "/gis/export"])
+@pytest.mark.parametrize(("name", "geometry"), VALID, ids=[x[0] for x in VALID])
+def test_valid_cross_ring_aoi_reaches_loader(route, name, geometry, routed):
+    client, calls = routed
+    response = client.post(
+        route,
+        json={"geometry": {"type": "polygon", "geojson": geometry}, "layers": ["a"]},
+    )
+    assert response.status_code == 200
+    assert calls == ["a"]
