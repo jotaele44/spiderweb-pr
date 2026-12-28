@@ -91,6 +91,10 @@ frontend, lock, and advisory security jobs provide the remaining gates.
 |------|---------|
 | Curated allowlist | `ruff check`, `black --check` and `mypy` over `LINT_PATHS` (`make lint-strict mypy`) |
 | Bug-class rules, repo-wide | `ruff check . --select F821,F811,F822,F823,F632,F7,E9` (`make lint-bugs`) |
+| Lint ratchet, repo-wide | `python tools/check_ruff_ratchet.py` (`make lint-ratchet`): every tracked Python file must pass `ruff check` unless it is listed in `tools/ruff_denylist.txt`. The check also fails when a listed file is clean, so the list only shrinks. After fixing files, run `--write` to regenerate it. |
+
+Ruff's E501 fires past 120 characters (`[tool.ruff.lint.pycodestyle]`). Black and
+ruff's import wrapping stay at 88.
 
 ### Job: `test` — Spiderweb + LLM Pipeline + EarthGPT
 

@@ -1,5 +1,5 @@
 .PHONY: help bootstrap test lint lint-strict format mypy check data-policy-lint \
-	validate-schemas preflight release-check clean lint-bugs
+	validate-schemas preflight release-check clean lint-bugs lint-ratchet
 
 .DEFAULT_GOAL := help
 
@@ -44,8 +44,11 @@ test-phase1:
 
 # ── Lint + type check ─────────────────────────────────────────────────────────
 
-lint:  ## Advisory repo-wide ruff (non-gating)
+lint:  ## Advisory repo-wide ruff (non-gating; shows every finding)
 	python -m ruff check . || true
+
+lint-ratchet:  ## Gating: ruff-clean everywhere except tools/ruff_denylist.txt
+	python tools/check_ruff_ratchet.py
 
 lint-strict:  ## Gating ruff + black --check on the curated allowlist
 	python -m ruff check $(LINT_PATHS)
@@ -65,7 +68,7 @@ lint-bugs:  ## Gating repo-wide ruff for bug-class rules only
 mypy:  ## Type-check the curated allowlist
 	python -m mypy $(LINT_PATHS)
 
-check: lint-bugs lint-strict mypy test  ## Local CI parity: lint + type + test
+check: lint-bugs lint-ratchet lint-strict mypy test  ## Local CI parity: lint + type + test
 
 data-policy-lint:  ## Reject tracked runtime and sensitive export artifacts
 	python scripts/check_data_policy.py

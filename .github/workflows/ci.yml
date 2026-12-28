@@ -48,8 +48,8 @@ jobs:
 
   # ── Lint + type check (ruff + black + mypy) on a curated allowlist ──────────
   # CI parity (T6-50): lint + type + test + release-check all gate. The allowlist
-  # is intentionally small (gradual per-package typing, T6-49) and grows over
-  # time — a repo-wide gate would face ~840 pre-existing ruff findings.
+  # is intentionally small (gradual per-package typing, T6-49) and covers black
+  # and mypy. Repo-wide ruff is gated by the ratchet step below (SPW-015).
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -84,6 +84,11 @@ jobs:
       # Must match BUG_RULES in the Makefile.
       - name: Lint bug-class rules (repo-wide)
         run: python -m ruff check . --select F821,F811,F822,F823,F632,F7,E9
+
+      # Every tracked Python file must pass ruff unless it is listed in
+      # tools/ruff_denylist.txt, and the list may only shrink.
+      - name: Lint ratchet (repo-wide ruff, shrinking denylist)
+        run: python tools/check_ruff_ratchet.py
 
   data-policy-lint:
     runs-on: ubuntu-latest

@@ -12,7 +12,7 @@ GitHub Release using the matching section below (T6-53).
 ### Changed
 - **One status authority and wider bug-class gate.**
   `docs/unfinished_implementation_ledger.v1.json` is now the single status
-  authority. It has been re-scored (71.2), every open item carries a
+  authority. It has been re-scored (71.8), every open item carries a
   `blocker_class`, and the new audit findings are tracked as SPW-009..017. The
   older audits (`AUDIT.md`, `MATURITY_AUDIT.md`, `ROAD_TO_100.md`,
   `BLOCKERS_AND_UNBLOCK_PLAN_2026-09-28.md`) are marked as superseded snapshots,
@@ -29,6 +29,11 @@ GitHub Release using the matching section below (T6-53).
   Black and ruff's import wrapping stay at 88. Safe ruff fixes (import sorting,
   unused imports, f-strings without placeholders, trailing newlines) are applied
   across 252 files. Repo-wide findings drop from 6,716 to 1,200.
+- **Repo-wide ruff ratchet.** The new `tools/check_ruff_ratchet.py` runs in the
+  CI `lint` job and as `make lint-ratchet`. Every tracked Python file must pass
+  `ruff check` unless it is listed in `tools/ruff_denylist.txt` (185 files; 626 of
+  811 are clean). It also fails when a listed file is clean, so the list only
+  shrinks.
 
 ### Fixed
 - `pipeline/normalize_locations.py` used `List` without importing it. Redundant
