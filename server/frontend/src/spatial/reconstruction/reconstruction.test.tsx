@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { ReconstructionScene } from "../runtime/reconstructionScene";
+import type { GroundStatus, ReconstructionScene } from "../runtime/reconstructionScene";
 import type { SpatialRuntime } from "../runtime/SpatialRuntime";
 import { ReconstructionOverlay } from "./ReconstructionOverlay";
 import { ReconstructionPanel } from "./ReconstructionPanel";
@@ -13,7 +13,9 @@ const calls = {
   setReconstruction: vi.fn<(scene: ReconstructionScene | null) => void>(),
   setReconstructionSplit: vi.fn(),
   flyToReconstruction: vi.fn(),
-  onReconstructionGroundError: vi.fn<(listener: () => void) => () => void>(() => () => undefined),
+  onReconstructionGroundStatus: vi.fn<(listener: (datasetId: string, status: GroundStatus) => void) => () => void>(
+    () => () => undefined,
+  ),
 };
 const runtimeRef = { current: calls as unknown as SpatialRuntime };
 const DEMO: SiteCatalog = { sites: [parseSite(demo)], refused: [] };
@@ -129,22 +131,61 @@ describe("reconstruction tool", () => {
     expect(screen.getByRole("alert").textContent).toContain("bad.json was refused: needs at least one source");
   });
 
-  it("drapes the site's aerial photo, dated, and falls back to the plain base when it fails", async () => {
-    const dataset = {
-      id: "f1", label: "2024 Pre-Event", event: "e", flight: "f", kind: "pre_event", acquired: "2024-03-19",
+  describe("with aerial photos", () => {
+    const dataset = (id: string, label: string, acquired: string) => ({
+      id, label, event: "e", flight: "f", kind: "pre_event", acquired,
       bbox: [-67, 17, -65, 19], min_zoom: 14, max_zoom: 20, source_url: "https://example.test",
-    };
-    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(JSON.stringify({ attribution: "NOAA", tile_size: 256, datasets: [dataset] })))));
-    const site = parseSite({ ...demo, ground: [{ from: "2023", dataset: "f1" }] });
-    render(<Tool catalog={{ sites: [site], refused: [] }} />);
-    await act(() => vi.advanceTimersByTimeAsync(0));
-    expect(lastScene()?.ground).toMatchObject([{ datasetId: "f1", side: "both" }]);
-    expect(drawnIds()).not.toContain("ground-pad");
-    expect(screen.getByText(/2024 Pre-Event, taken 19 Mar 2024/)).toBeTruthy();
+    });
+    const site = parseSite({ ...demo, ground: [{ from: "2023", dataset: "f1" }, { from: "2025", dataset: "f2" }] });
+    const catalog: SiteCatalog = { sites: [site], refused: [] };
+    const report = (id: string, status: GroundStatus) =>
+      act(() => calls.onReconstructionGroundStatus.mock.lastCall?.[0](id, status));
+    const pads = () => lastScene()?.volumes.filter((volume) => volume.id === "ground-pad").map((volume) => volume.side);
+    const settle = () => act(() => vi.advanceTimersByTimeAsync(0));
 
-    act(() => calls.onReconstructionGroundError.mock.lastCall?.[0]());
-    expect(lastScene()?.ground).toEqual([]);
-    expect(drawnIds()).toContain("ground-pad");
-    expect(screen.getByText(/Aerial photo unavailable/)).toBeTruthy();
+    beforeEach(() => {
+      const datasets = [dataset("f1", "2022 Fiona", "2022-09-24"), dataset("f2", "2024 Pre-Event", "2024-03-19")];
+      vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(JSON.stringify({ attribution: "NOAA", tile_size: 256, datasets })))));
+    });
+
+    it("drapes the photo with its own date", async () => {
+      render(<Tool catalog={catalog} />);
+      await settle();
+      expect(lastScene()?.ground).toMatchObject([{ datasetId: "f1", side: "both" }]);
+      expect(pads()).toEqual([]);
+      expect(screen.getByText(/2022 Fiona, taken 24 Sep 2022/)).toBeTruthy();
+    });
+
+    it("keeps a photo with missing tiles, and says so on the picture and in the panel", async () => {
+      render(<Tool catalog={catalog} />);
+      await settle();
+      report("f1", "partial");
+      expect(lastScene()?.ground).toMatchObject([{ datasetId: "f1" }]);
+      expect(overlay().getByText("Part of the aerial photo could not be loaded (2022 Fiona)")).toBeTruthy();
+      expect(screen.getByText(/taken 24 Sep 2022, part of it could not be loaded/)).toBeTruthy();
+
+      report("f1", "loading");
+      expect(overlay().queryByText(/could not be loaded/)).toBeNull();
+    });
+
+    it("puts the plain base under the failed date only, until it is reopened", async () => {
+      const { rerender } = render(<Tool catalog={catalog} />);
+      step(/Frame complete/);
+      fireEvent.click(screen.getByLabelText(/Compare with/));
+      await settle();
+      expect(lastScene()?.ground).toMatchObject([{ datasetId: "f1", side: "left" }, { datasetId: "f2", side: "right" }]);
+
+      report("f1", "failed");
+      expect(lastScene()?.ground).toMatchObject([{ datasetId: "f2", side: "right" }]);
+      expect(pads()).toEqual(["left"]);
+      expect(overlay().getByText("Aerial photo unavailable, showing a plain base (2022 Fiona)")).toBeTruthy();
+      expect(screen.getByText(/2024 Pre-Event, taken 19 Mar 2024/)).toBeTruthy();
+
+      rerender(<Tool active={false} catalog={catalog} />);
+      rerender(<Tool catalog={catalog} />);
+      await settle();
+      expect(lastScene()?.ground).toHaveLength(2);
+      expect(overlay().queryByText(/unavailable/)).toBeNull();
+    });
   });
 });
