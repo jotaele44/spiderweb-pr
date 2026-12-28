@@ -29,6 +29,7 @@ export function ReconstructionOverlay({ controller }: { controller: Reconstructi
         <span className="recon-disclaimer">Digital reconstruction, geometry approximate</span>
         <p>{step.description}</p>
         {controller.plannedShown && <span className="recon-planned">Blue: planned, not built</span>}
+        {controller.groundIssues.map((issue) => <span key={issue} className="recon-ground-issue">{issue}</span>)}
         <SourceList site={site} ids={step.sources} />
       </div>
     </div>

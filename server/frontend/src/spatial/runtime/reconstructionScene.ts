@@ -32,6 +32,12 @@ export interface SceneGround {
   side: SceneSide;
 }
 
+/**
+ * How an aerial photo is loading. "partial": some of it could not be loaded.
+ * "failed": none of it could.
+ */
+export type GroundStatus = "loading" | "partial" | "failed";
+
 export interface ReconstructionScene {
   /** [west, south, east, north] of the site. */
   bounds: [number, number, number, number];
