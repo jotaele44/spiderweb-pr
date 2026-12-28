@@ -228,10 +228,10 @@ export function validateProgramActivityEvent(event: ProgramActivityEvent): strin
 
 export function readLiveProgramActivity(
   producerId: string,
-  storage: Pick<Storage, "getItem"> = localStorage,
+  storage?: Pick<Storage, "getItem">,
 ): ProgramActivityEvent[] {
   try {
-    const raw = storage.getItem(PREFIX + producerId);
+    const raw = (storage ?? globalThis.localStorage)?.getItem(PREFIX + producerId);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];

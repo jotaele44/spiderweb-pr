@@ -66,8 +66,9 @@ export function ProgramTimeline({
       className="mono"
       style={{
         minWidth: 58,
+        alignSelf: "start",
         textAlign: "center",
-        border: "1px solid var(--border)",
+        border: "1px solid var(--line)",
         borderRadius: 999,
         padding: "4px 7px",
         fontSize: 9,
@@ -86,7 +87,7 @@ export function ProgramTimeline({
         gridTemplateColumns: "64px minmax(0,1fr)",
         gap: 10,
         padding: "11px 0",
-        borderBottom: "1px solid var(--border)",
+        borderBottom: "1px solid var(--line)",
       }}
     >
       {badge(item.phase)}
@@ -103,14 +104,7 @@ export function ProgramTimeline({
   );
 
   return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "minmax(0,1.6fr) minmax(260px,.8fr)",
-        gap: 14,
-        marginBottom: 14,
-      }}
-    >
+    <section className="command-activity-grid" aria-label="Program activity">
       <div className="card">
         <div
           style={{
@@ -131,6 +125,7 @@ export function ProgramTimeline({
             <button
               key={value}
               className={`act ${filter === value ? "primary" : ""}`}
+              aria-pressed={filter === value}
               onClick={() => setFilter(value)}
             >
               {value}
@@ -146,10 +141,10 @@ export function ProgramTimeline({
             width: "100%",
             marginTop: 9,
             minHeight: 34,
-            border: "1px solid var(--border)",
+            border: "1px solid var(--line)",
             borderRadius: 6,
             background: "var(--bg)",
-            color: "var(--text)",
+            color: "var(--ink)",
             padding: "0 10px",
           }}
         />
@@ -166,6 +161,6 @@ export function ProgramTimeline({
         </div>
         <div style={{ marginTop: 6 }}>{upcoming.map(itemRow)}</div>
       </div>
-    </div>
+    </section>
   );
 }

@@ -29,11 +29,13 @@ from pathlib import Path
 from typing import Any, AsyncGenerator, Literal, Optional
 
 import aiosqlite
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sse_starlette.sse import EventSourceResponse
+
+from server.backend.operator_access import execution_environment, require_write_access
 
 log = logging.getLogger("priis.backend")
 SERVICE_ID = "spiderweb-priis-api"
@@ -281,7 +283,7 @@ class PipelineRunRequest(BaseModel):
     phase: Literal[2, 3, 4] | None = None
 
 
-@app.post("/pipeline/run")
+@app.post("/pipeline/run", dependencies=[Depends(require_write_access)])
 async def pipeline_run(req: PipelineRunRequest = PipelineRunRequest()):
     job_id = str(uuid.uuid4())
     cmd = ["python", str(ROOT / "run_all.py")]
@@ -293,6 +295,7 @@ async def pipeline_run(req: PipelineRunRequest = PipelineRunRequest()):
         stderr=subprocess.STDOUT,
         text=True,
         cwd=str(ROOT),
+        env=execution_environment(),
     )
     _jobs[job_id] = proc
     return {"job_id": job_id, "status": "running"}
@@ -327,7 +330,7 @@ async def pipeline_events(job_id: str):
     return EventSourceResponse(_stream_stdout(proc))
 
 
-@app.delete("/pipeline/{job_id}")
+@app.delete("/pipeline/{job_id}", dependencies=[Depends(require_write_access)])
 async def pipeline_stop(job_id: str):
     proc = _jobs.get(job_id)
     if proc is None:
@@ -794,6 +797,7 @@ async def _stream_rag(query: str, top_k: int, no_context: bool) -> AsyncGenerato
         stderr=subprocess.PIPE,
         text=True,
         cwd=str(ROOT),
+        env=execution_environment(),
     )
     loop = asyncio.get_event_loop()
     while True:
@@ -805,12 +809,12 @@ async def _stream_rag(query: str, top_k: int, no_context: bool) -> AsyncGenerato
     yield {"event": "done", "data": json.dumps({"returncode": rc})}
 
 
-@app.post("/rag/query")
+@app.post("/rag/query", dependencies=[Depends(require_write_access)])
 async def rag_query(req: RagQueryRequest):
     return EventSourceResponse(_stream_rag(req.query, req.top_k, req.no_context))
 
 
-@app.post("/rag/index")
+@app.post("/rag/index", dependencies=[Depends(require_write_access)])
 async def rag_index():
     job_id = str(uuid.uuid4())
     proc = subprocess.Popen(
@@ -819,6 +823,7 @@ async def rag_index():
         stderr=subprocess.STDOUT,
         text=True,
         cwd=str(ROOT),
+        env=execution_environment(),
     )
     _jobs[job_id] = proc
     return {"job_id": job_id, "status": "indexing"}

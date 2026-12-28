@@ -58,7 +58,7 @@ export function CommandBar({
         <span className="kbd">ENTER</span>
       </form>
       <div className="runstate">
-        <div className="runstate-actions" style={{ flexWrap: "wrap" }}>
+        <div className="runstate-actions">
           {onSaveDataset && <button className="act" disabled={savingDataset} onClick={onSaveDataset} title={datasetStatus ?? 'Save this dataset on this device; demo data stays labeled demo'}>SAVE LOCAL COPY</button>}
           {onToggleTheme && (
             <button
