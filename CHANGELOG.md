@@ -86,6 +86,11 @@ GitHub Release using the matching section below (T6-53).
   `spiderweb_pr_road_name_gazetteer_ingest/pipeline/build_route_registry.py`.
 
 ### Fixed
+- **One failed tile no longer drops a reconstruction's whole aerial photo.**
+  Failed tiles are retried twice, the rest of the photo stays, and the caption
+  says when part of it is missing. When two dates are compared, a photo that
+  cannot be loaded no longer takes the other date's photo with it. A flight used
+  by two sites is now laid out afresh when the site changes.
 - **Pins that share a point now each get their own entry in the pin information panel.** The panel told
   features apart by layer, feature id, coordinates and cluster id, so features without an id
   at the same point merged into one, and the overlapping-pin arrows and picker could not reach

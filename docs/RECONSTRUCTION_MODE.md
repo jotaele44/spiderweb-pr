@@ -58,8 +58,11 @@ not overlap; a planned state may be drawn over a built one.
 shifts the view so the same scene fits the part no panel covers.
 
 Where `ground` names a flight, its NOAA photo is draped from that date on, with
-the date it was taken. Otherwise, or if the photo fails to load, the site stands
-on a plain base and the panel says so.
+the date it was taken; dates without one stand on a plain base. A tile that fails
+is retried twice. If it still fails the rest of the photo stays, and the caption
+says part of it could not be loaded. Only when none of a photo loads does the plain
+base take its place, for that date alone, and the caption says so. Reopening the
+panel tries again.
 
 ## Limits
 
