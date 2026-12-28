@@ -1,7 +1,7 @@
 {
   "schema_version": "federation.gui-backend-contract/1.0",
   "repository": "jotaele44/spiderweb-pr",
-  "source_commit": "108b4bcbabb981f625f0d3d50d115cc99eda2553",
+  "source_commit": "0c809cad80b184203a727decf30817733a332aa7",
   "policy": {
     "require_zero_material_residue": true,
     "dimensions": [
@@ -291,6 +291,28 @@
         "server/frontend/src/spatial/gis/gis.test.ts",
         "server/frontend/tests/public-viewer-runtime.mjs"
       ]
+    },
+    {
+      "pattern": "^server/frontend/src/modules/SpatialToolsPanel\\.tsx:599:Google\\ Maps$",
+      "classification": "EXTERNAL_NAVIGATION",
+      "rationale": "Client-only external map point query URL generated from the clicked public cursor point, not a protected record location or identity. Actual public-only browser verifies the encoded response coordinate and new-tab isolation at desktop/mobile widths without navigating or sending coordinates outside the local fixture. External service availability is not certified.",
+      "evidence": [
+        "server/frontend/src/modules/SpatialToolsPanel.tsx:599",
+        "server/frontend/src/spatial/gis/externalLinks.ts",
+        "server/frontend/src/spatial/gis/gis.test.ts",
+        "server/frontend/tests/public-admin-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/modules/SpatialToolsPanel\\.tsx:600:Street\\ View$",
+      "classification": "EXTERNAL_NAVIGATION",
+      "rationale": "Client-only external panorama viewpoint URL generated from the clicked public cursor point, not a protected record location or identity. Actual public-only browser verifies the encoded response coordinate and new-tab isolation at desktop/mobile widths without navigating or sending coordinates outside the local fixture. External service availability is not certified.",
+      "evidence": [
+        "server/frontend/src/modules/SpatialToolsPanel.tsx:600",
+        "server/frontend/src/spatial/gis/externalLinks.ts",
+        "server/frontend/src/spatial/gis/gis.test.ts",
+        "server/frontend/tests/public-admin-runtime.mjs"
+      ]
     }
   ],
   "state_claims": [
@@ -435,7 +457,7 @@
       "frontend_pattern": "^Current\\ view$",
       "backend_predicate": "The query derives a bbox from MapLibre getBounds at run time, validates it through bboxGeometry, and submits the same visible-area request form to the read-only GIS query route. Actual 390/1440 public-only runs returned nonempty verified GEOID sets; no record or source authority promotion.",
       "evidence": [
-        "server/frontend/src/modules/SpatialToolsPanel.tsx:275-309",
+        "server/frontend/src/modules/SpatialToolsPanel.tsx:323-377",
         "server/frontend/src/spatial/gis/gisApi.ts",
         "server/frontend/src/spatial/gis/gis.test.ts",
         "server/frontend/src/modules/SpatialToolsPanel.gis.test.tsx",
@@ -447,7 +469,7 @@
       "frontend_pattern": "^The\\ current\\ view\\ cannot\\ be\\ queried\\ as\\ one\\ box\\.$",
       "backend_predicate": "The local bboxGeometry guard rejects nonfinite, reversed, or out-of-range/antimeridian bounds. The query returns a visible error rather than substituting geometry; unit tests cover these rejection predicates. The actual public browser replay covers the valid case only.",
       "evidence": [
-        "server/frontend/src/modules/SpatialToolsPanel.tsx:275-309",
+        "server/frontend/src/modules/SpatialToolsPanel.tsx:323-377",
         "server/frontend/src/spatial/gis/gisApi.ts",
         "server/frontend/src/spatial/gis/gis.test.ts",
         "server/frontend/src/modules/SpatialToolsPanel.gis.test.tsx",
