@@ -22,6 +22,13 @@ GitHub Release using the matching section below (T6-53).
   findings. The routes remain off by default.
 
 ### Added
+- **A 3D model builder.** `python -m model_builder` turns a readable recipe into a
+  true-scale `.glb` model: walls with doors, windows and arches, roofs, stairs,
+  domes, towers, trusses and cables. It gathers lidar, aerial photos and archive
+  drawings for a place, measures them, and reports how far the model is from the
+  lidar. Every part says whether it was measured, taken from a source, or guessed.
+  The first two models are the Arecibo Telescope and Porta Coeli in San Germán.
+  See `docs/MODEL_BUILDER.md`.
 - **Slice the ground in Reconstruction, starting with the Arecibo Observatory
   sinkhole.** A block of real USGS terrain can be cut north-south or east-west to
   show the rock layers below. Mapped boundaries are solid, estimated ones dashed,

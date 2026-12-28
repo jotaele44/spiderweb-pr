@@ -714,6 +714,10 @@
               "maxItems": 2,
               "description": "[from, to] degrees, for part of a turn"
             },
+            "hollow": {
+              "type": "boolean",
+              "description": "true: the profile is a closed outline away from the axis, turned into a ring"
+            },
             "piece": {
               "const": "turned"
             },
@@ -2043,6 +2047,148 @@
             },
             "piece": {
               "const": "truss"
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn": {
+              "type": "number",
+              "description": "degrees anticlockwise, about `about`"
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "move": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/length"
+                },
+                "y": {
+                  "$ref": "#/$defs/length"
+                },
+                "keep": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "repeat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "step": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "around": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "angle": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "girder",
+          "description": "A lattice between an upper and a lower line, straight or curved: arched trusses, crane arms, ring girders.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piece",
+            "top",
+            "bottom",
+            "bays",
+            "chord",
+            "brace"
+          ],
+          "properties": {
+            "top": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/length"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "minItems": 2,
+              "description": "points along the middle of the upper edge; end where you start for a ring"
+            },
+            "bottom": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/length"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "minItems": 2,
+              "description": "points along the middle of the lower edge, one for each upper point"
+            },
+            "width": {
+              "$ref": "#/$defs/length",
+              "description": "between its two faces; a single flat lattice if left out"
+            },
+            "bays": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 400,
+              "description": "panels along its length"
+            },
+            "chord": {
+              "$ref": "#/$defs/length",
+              "description": "thickness of the main bars"
+            },
+            "brace": {
+              "$ref": "#/$defs/length",
+              "description": "thickness of the bracing"
+            },
+            "bracing": {
+              "enum": [
+                "x",
+                "zigzag"
+              ],
+              "description": "bracing"
+            },
+            "piece": {
+              "const": "girder"
             },
             "material": {
               "type": "string",

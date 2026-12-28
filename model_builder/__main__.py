@@ -142,6 +142,29 @@ def do_render(args) -> int:
     return 0
 
 
+def do_pieces(args) -> int:
+    from .pieces import OPENING_FIELDS, PIECES
+
+    unknown = [n for n in args.names if n not in PIECES]
+    if unknown:
+        print(f"No piece is called {', '.join(unknown)}. There are: {', '.join(PIECES)}", file=sys.stderr)
+        return 1
+
+    def fields(table, indent):
+        for name, f in table.items():
+            kind = " | ".join(f.choices) or f.kind
+            print(f"{indent}{name}{'' if f.required else '?'}: {kind}{'  - ' + f.help if f.help else ''}")
+
+    for name in args.names or PIECES:
+        print(f"{name}  - {PIECES[name].help}")
+        if args.names:
+            fields(PIECES[name].fields, "  ")
+            if name == "wall":
+                print("  each opening:")
+                fields(OPENING_FIELDS, "    ")
+    return 0
+
+
 def do_schema(args) -> int:
     path = ROOT / "schemas" / "model_recipe_v1.schema.json"
     text = json.dumps(schema.schema(), indent=2, ensure_ascii=False) + "\n"
@@ -194,6 +217,8 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("--floor", type=float, help="height of the ground in the picture")
     c.add_argument("--certainty", action="store_true", help="colour by how each part is known")
     c.add_argument("--out")
+    c = command("pieces", do_pieces, "list the pieces, or the fields of the ones named")
+    c.add_argument("names", nargs="*")
     c = command("schema", do_schema, "write the JSON schema of the recipe format")
     c.add_argument("--check", action="store_true")
     return top

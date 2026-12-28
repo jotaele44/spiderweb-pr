@@ -9,6 +9,7 @@ the relevant subsystem below.
 - [EXECUTION_GUIDE.md](EXECUTION_GUIDE.md) — running the pipeline end to end
 - [ARCHITECTURE.md](ARCHITECTURE.md) — spatial/operational and federation architecture
 - [RECONSTRUCTION_MODE.md](RECONSTRUCTION_MODE.md) — the 3D site-history tool and its site-file format
+- [MODEL_BUILDER.md](MODEL_BUILDER.md) — how to build a 3D model of any place, from a one-line request
 - [FR24_EXECUTABLE_RETIREMENT.md](FR24_EXECUTABLE_RETIREMENT.md) — bounded ownership-closure ledger
 - [TESTING.md](TESTING.md) — test tiers and how to run them
 - [RELEASE_READINESS.md](RELEASE_READINESS.md) — the release gate
