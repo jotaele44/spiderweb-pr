@@ -16,6 +16,8 @@ import type { ViewInsets } from "./SpatialRuntime";
 const BASE_COLOR = "#1c2f38";
 const MIN_ZOOM_DISTANCE_M = 15;
 const TILE_RETRIES = 2;
+const TRANSPARENT_PIXEL =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=";
 
 function shader(side: SceneSide, body: string): string {
   const discard = side === "both" ? "" : `if (gl_FragCoord.x ${side === "left" ? ">" : "<"} czm_splitPosition) discard;`;
@@ -172,6 +174,7 @@ export class ReconstructionLayer {
   private readonly primitives: Cesium.PrimitiveCollection;
   private readonly drawn = new Map<string, Cesium.Primitive[]>();
   private readonly photos = new Map<string, Cesium.ImageryLayer>();
+  private readonly underlay: Cesium.ImageryLayer;
   private readonly restore: () => void;
   private split = 0.5;
 
@@ -182,6 +185,12 @@ export class ReconstructionLayer {
   ) {
     this.primitives = new Cesium.PrimitiveCollection();
     viewer.scene.primitives.add(this.primitives);
+    // Cesium stretches the edges of the lowest visible imagery layer over the
+    // whole globe. With the normal grid hidden that would be a photo, smeared
+    // into ground nobody photographed, so an invisible layer goes beneath.
+    this.underlay = viewer.imageryLayers.addImageryProvider(
+      new Cesium.SingleTileImageryProvider({ url: TRANSPARENT_PIXEL, tileWidth: 1, tileHeight: 1 }),
+    );
     const { camera, entities, scene } = viewer;
     const controller = scene.screenSpaceCameraController;
     // Everything the scene normally shows is present-day context. Put it back,
@@ -284,6 +293,7 @@ export class ReconstructionLayer {
   destroy(): void {
     this.viewer.scene.primitives.remove(this.primitives);
     this.photos.forEach((layer) => this.viewer.imageryLayers.remove(layer));
+    this.viewer.imageryLayers.remove(this.underlay);
     this.drawn.clear();
     this.photos.clear();
     this.restore();
