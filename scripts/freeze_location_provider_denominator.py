@@ -8,11 +8,10 @@ from pathlib import Path
 
 from spiderweb.provider_denominators import (
     freeze_arcgis_layer_denominator,
-    freeze_arcgis_service_denominator,
     freeze_arcgis_service_contents_denominator,
+    freeze_arcgis_service_denominator,
     freeze_wms_layer_denominator,
 )
-
 
 PARSERS = {
     "arcgis-layers": freeze_arcgis_layer_denominator,

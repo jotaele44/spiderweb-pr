@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Dict, List
 
 from pipeline.normalize_locations import load_simple_yaml, normalize_location
-from pipeline.normalize_missions import normalize_mission, normalize_blackout
+from pipeline.normalize_missions import normalize_blackout, normalize_mission
 from pipeline.normalize_operators import normalize_aircraft_identity, normalize_operator
 
 ONTOLOGY_MANIFEST = "rlsm_operational_ontology.yaml"

@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from earthgpt.io_utils import read_jsonl, write_jsonl, load_done_ids
+from earthgpt.io_utils import load_done_ids, read_jsonl, write_jsonl
 from earthgpt.log_utils import log
 
 

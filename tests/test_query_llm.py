@@ -1,20 +1,17 @@
 """Tests for query_llm.py: build_prompt, get_context, generate (all mocked)."""
 
-import os
 from unittest.mock import MagicMock, patch
 
 import pytest
 
 from llm.query_llm import (
-    DEFAULT_DB,
     DEFAULT_MODEL,
     DEFAULT_TOP_K,
     MAX_NEW_TOKENS,
     build_prompt,
-    get_context,
     generate,
+    get_context,
 )
-
 
 # ------------------------------------------------------------------ build_prompt
 

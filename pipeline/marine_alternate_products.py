@@ -8,7 +8,12 @@ from dataclasses import dataclass
 from html import unescape
 from urllib.parse import urljoin
 
-from pipeline.marine_sources import BoundingBox, FrozenHttpResponse, Transport, default_transport
+from pipeline.marine_sources import (
+    BoundingBox,
+    FrozenHttpResponse,
+    Transport,
+    default_transport,
+)
 
 
 @dataclass(frozen=True, slots=True)

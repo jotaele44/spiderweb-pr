@@ -1,5 +1,5 @@
-from pathlib import Path
 import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -9,13 +9,16 @@ from scripts.source_adapters.census_partnership_pr.fetch import (
     sha256_bytes,
     write_coverage_ledger,
 )
-from scripts.source_adapters.census_partnership_pr.normalize import extract_zip, extract_zip_tree, find_vector_inputs
+from scripts.source_adapters.census_partnership_pr.normalize import (
+    extract_zip,
+    extract_zip_tree,
+    find_vector_inputs,
+)
 from scripts.source_adapters.census_partnership_pr.parse_form import (
     make_batches,
     parse_partnership_form,
     select_municipios,
 )
-
 
 SAMPLE_HTML = """
 <html>

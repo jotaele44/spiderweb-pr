@@ -4,9 +4,11 @@ This module is *not* USPS address validation. Its outputs never establish
 a delivery route, geolocation, postal contract, or currently valid address.
 """
 from __future__ import annotations
+
+import re
 from dataclasses import dataclass
 from enum import Enum
-import re
+
 
 class Classification(str, Enum):
     CANDIDATE = "CANDIDATE_NOT_IDENTITY"

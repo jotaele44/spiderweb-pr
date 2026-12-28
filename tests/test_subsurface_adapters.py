@@ -7,8 +7,8 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 from shapely.geometry import Polygon, mapping
 
-from spiderweb.subsurface.aoi import FrozenAOI
 from spiderweb.subsurface.adapters import run_arcgis_source, run_ogc_source
+from spiderweb.subsurface.aoi import FrozenAOI
 from spiderweb.subsurface.runner import certify_families, source_ledger
 from spiderweb.subsurface.sources import (
     DEFAULT_SOURCES,

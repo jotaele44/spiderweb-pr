@@ -4,8 +4,11 @@ String equality, postal type, municipality, and spatial proximity are not
 sufficient to bind canonical USPS route identities.
 """
 from __future__ import annotations
+
 from dataclasses import dataclass
+
 from .parser import Classification, DesignationCandidate
+
 
 @dataclass(frozen=True)
 class RouteContext:

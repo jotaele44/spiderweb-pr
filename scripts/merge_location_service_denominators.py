@@ -7,8 +7,8 @@ import json
 from pathlib import Path
 
 from spiderweb.provider_denominators import (
-    merge_arcgis_service_denominators,
     merge_arcgis_service_contents_denominators,
+    merge_arcgis_service_denominators,
 )
 
 

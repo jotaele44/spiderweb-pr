@@ -9,7 +9,6 @@ from typing import Any, Mapping, Sequence
 
 from .core import canonical_pid, matching_text, schema_fingerprint, sha256_bytes
 
-
 NID_JURISDICTION_NORMALIZATION = {
     "PR": "PR",
     "Puerto Rico": "PR",

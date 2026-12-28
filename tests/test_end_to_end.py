@@ -7,7 +7,6 @@ from pathlib import Path
 
 import pytest
 
-
 CLI = str(Path(__file__).parent.parent / "run_all.py")
 
 

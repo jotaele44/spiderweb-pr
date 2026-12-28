@@ -8,12 +8,10 @@ Always returns a valid dict even on failure.
 import time
 from typing import Any, Callable, Optional
 
-from .tiles import fetch_tile_rgb_xy
+from .log_utils import error
 from .metrics import compute_single_metrics
 from .tile_utils import node_id_for, tile_center
-from . import config
-from .log_utils import error
-
+from .tiles import fetch_tile_rgb_xy
 
 _FALLBACK_RESULT = {
     "score": 0.0,

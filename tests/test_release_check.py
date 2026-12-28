@@ -21,10 +21,8 @@ from release_check import (  # noqa: E402
     GATING_STAGES,
     PASS,
     SKIPPED,
-    WARNING,
     ReleaseCheck,
 )
-
 
 # ── populated-DB stage coverage (T5-36) ──────────────────────────────────────
 

@@ -20,7 +20,6 @@ from pipeline.marine_sources import (
     freeze_http_response,
 )
 
-
 AOI = BoundingBox(-66.25, 17.80, -65.75, 18.10)
 
 

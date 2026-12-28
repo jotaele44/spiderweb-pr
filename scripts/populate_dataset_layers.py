@@ -24,13 +24,12 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import math
 import sqlite3
 import struct
 import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))

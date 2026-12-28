@@ -13,8 +13,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from earthgpt.io_utils import read_jsonl, write_jsonl
 from earthgpt.corridor_graph import build_corridor_candidates
+from earthgpt.io_utils import read_jsonl, write_jsonl
 from earthgpt.log_utils import log, warn
 
 

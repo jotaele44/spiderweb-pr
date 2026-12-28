@@ -1,6 +1,11 @@
 import pytest
 
-from spiderweb.spatial.archipelago import GeometryManifestation, GeometryOrigin, GeometryRepresentation, IdentityState
+from spiderweb.spatial.archipelago import (
+    GeometryManifestation,
+    GeometryOrigin,
+    GeometryRepresentation,
+    IdentityState,
+)
 from spiderweb.spatial.archipelago_denominator import (
     CandidateEvidenceKind,
     GeometryCandidateEdge,

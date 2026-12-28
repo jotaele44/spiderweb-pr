@@ -22,7 +22,6 @@ from typing import Callable, Iterable, Mapping
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-
 NCEI_CATALOG_BASE = "https://www.ngdc.noaa.gov/next-catalogs/rest"
 NCEI_NOS_BAGS_LAYER = (
     "https://gis.ngdc.noaa.gov/arcgis/rest/services/"

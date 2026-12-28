@@ -15,10 +15,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from earthgpt.io_utils import read_jsonl, write_jsonl
-from earthgpt.log_utils import log, warn
+from earthgpt.io_utils import write_jsonl
+from earthgpt.log_utils import log
 from scripts.make_geo_grid_queue import _fallback_grid, _load_csv_grid
-
 
 _QUARTERS = {
     "NW": lambda row: row["lat"] >= 18.22 and row["lon"] <= -66.55,

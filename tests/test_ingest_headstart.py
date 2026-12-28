@@ -4,9 +4,12 @@ from pathlib import Path
 
 from spiderweb.enrichment.headstart_context_enricher import HeadStartContextEnricher
 from spiderweb.exports.headstart_context_grid import export_context_grid
-from spiderweb.ingestors.ingest_headstart import edge_rows, export_headstart, load_headstart_csv
+from spiderweb.ingestors.ingest_headstart import (
+    edge_rows,
+    export_headstart,
+    load_headstart_csv,
+)
 from spiderweb.schemas.headstart_schema import STANDALONE_CONFIDENCE_CAP
-
 
 FIXTURE = Path(__file__).parent / "fixtures" / "headstart_sample.csv"
 

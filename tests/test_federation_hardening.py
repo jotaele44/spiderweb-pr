@@ -51,7 +51,10 @@ def test_live_execution_blocked_on_synthetic_and_missing_correlations():
 
 
 def test_live_execution_ready_when_all_criteria_met():
-    from federation.readiness import REQUIRED_CORRELATIONS, evaluate_live_execution_readiness
+    from federation.readiness import (
+        REQUIRED_CORRELATIONS,
+        evaluate_live_execution_readiness,
+    )
 
     verdict = evaluate_live_execution_readiness(
         has_synthetic_rows=False,

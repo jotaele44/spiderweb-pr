@@ -7,11 +7,11 @@ so the adapter can run in constrained environments.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from typing import Iterable
 from urllib.parse import urljoin
-import re
 
 STATE_CODE_PR = "72"
 MUNICIPIO_CODE_RE = re.compile(r"\b72\d{3}\b")

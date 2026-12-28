@@ -8,6 +8,7 @@ from urllib.parse import urljoin, urlparse
 
 from pipeline.marine_sources import FrozenHttpResponse, Transport, default_transport
 
+
 @dataclass(frozen=True, slots=True)
 class ArchiveListing:
     request_url: str

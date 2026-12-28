@@ -5,7 +5,7 @@ Detects seam-like anomalies across adjacent tile pairs.
 """
 
 import math
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Tuple
 
 from .context_normalizer import normalize_seam_score
 from .tile_utils import tile_neighbors

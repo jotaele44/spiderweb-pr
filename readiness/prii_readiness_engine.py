@@ -23,7 +23,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-
 READINESS_STATUS_READY     = "READY"
 READINESS_STATUS_DEGRADED  = "DEGRADED"
 READINESS_STATUS_NOT_READY = "NOT_READY"

@@ -29,8 +29,8 @@ from .index import (
     record_normalized_names,
     record_point,
 )
-from .package_loader import load_package
 from .normalize import normalize_package
+from .package_loader import load_package
 
 _MONTHS = {m.upper(): i for i, m in enumerate(calendar.month_name) if m}
 _MONTHS.update({m.upper(): i for i, m in enumerate(calendar.month_abbr) if m})

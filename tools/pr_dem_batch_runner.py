@@ -23,7 +23,6 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import rasterio
 from rasterio.warp import transform_bounds
 
-
 FALLBACK_PROFILES = {
     "arecibo_utuado": {
         "label": "Arecibo / Utuado broad pilot bbox",

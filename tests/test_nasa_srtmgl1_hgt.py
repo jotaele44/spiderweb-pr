@@ -8,7 +8,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from source_adapters.nasa_srtmgl1.hgt import HGT_BYTES, NUM_BYTES, VOID, height_stats, read_hgt_zip, read_num_zip
+from source_adapters.nasa_srtmgl1.hgt import (
+    HGT_BYTES,
+    NUM_BYTES,
+    VOID,
+    height_stats,
+    read_hgt_zip,
+    read_num_zip,
+)
 
 N = 3601
 

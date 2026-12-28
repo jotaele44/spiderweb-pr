@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
+import scripts.validate_spatial_registry as gates
 from federation import spatial_resolver as resolver
 from pipeline import grid_georeference as georef
-import scripts.validate_spatial_registry as gates
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MANIFESTATIONS = json.loads(

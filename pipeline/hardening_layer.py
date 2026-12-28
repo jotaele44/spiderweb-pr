@@ -23,7 +23,6 @@ from typing import Any, Dict, List, Tuple
 
 from pipeline.errors import BatchInputChangedError, UnknownBatchError
 
-
 # ============================================================================
 # EXTRACTED FIELD (PROBABILISTIC VALUE)
 # ============================================================================

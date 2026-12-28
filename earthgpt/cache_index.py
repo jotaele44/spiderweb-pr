@@ -5,8 +5,6 @@ Tracks which tiles have been fetched and which outputs have been written,
 enabling safe resumable pipeline execution.
 """
 
-import json
-from pathlib import Path
 from typing import Set
 
 from . import config

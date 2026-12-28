@@ -8,7 +8,6 @@ from typing import Iterable
 from .archipelago import GeometryDerivationState as D
 from .archipelago import GeometryManifestation, GeometryOrigin
 
-
 # Child admission, not just acyclicity. A lossy derivative may never regain
 # full/source-native authority by passing through an intermediate label.
 ALLOWED_DERIVATION_CHILDREN = {

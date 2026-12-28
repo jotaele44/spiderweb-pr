@@ -25,7 +25,6 @@ import rasterio  # noqa: E402
 from rasterio.crs import CRS  # noqa: E402
 from rasterio.transform import from_origin  # noqa: E402
 
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PILOT_PATH = REPO_ROOT / "tools" / "pr_dem_one_tile_pilot.py"
 

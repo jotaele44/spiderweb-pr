@@ -49,8 +49,8 @@ def build_prompt(query, context=None):
 
 
 def load_model(model_id):
-    from transformers import AutoTokenizer, AutoModelForCausalLM
     import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
 
     token = os.getenv("HF_TOKEN")
     print(f"Loading model '{model_id}'... (downloads on first run)")
@@ -133,7 +133,7 @@ def estimate_tokens(text: str) -> int:
 def get_context(query, db_path, top_k):
     """Retrieve RAG context from the vector index."""
     try:
-        from llm.rag_pipeline import retrieve, format_context
+        from llm.rag_pipeline import format_context, retrieve
     except ImportError:
         print("Error: rag_pipeline.py not found. Make sure it is in the same directory.")
         sys.exit(1)

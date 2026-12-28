@@ -15,7 +15,6 @@ from spiderweb.denominator_chain import build_usace_service_metadata_plan
 from spiderweb.provider_denominators import (
     freeze_arcgis_layer_denominator,
     freeze_arcgis_service_denominator,
-    freeze_wms_layer_denominator,
 )
 from spiderweb.provider_promotion import adjudicate_layer_denominator
 

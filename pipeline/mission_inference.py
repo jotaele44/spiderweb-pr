@@ -16,16 +16,15 @@ Three components:
    Learns state transition probabilities from historical flights.
 """
 
-import sqlite3
 import json
 import math
-from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Dict, List, Optional, Tuple
-from enum import Enum
-from datetime import datetime, timezone
+import sqlite3
 from collections import defaultdict
-
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from enum import Enum
+from pathlib import Path
+from typing import Dict, List
 
 # ============================================================================
 # MISSION PROFILES
@@ -516,7 +515,7 @@ class BehavioralClusterer:
         lines = ["\n" + "═" * 60, "  BEHAVIORAL CLUSTER ANALYSIS", "═" * 60]
         for k, profile in sorted(self.cluster_profiles.items()):
             lines.append(f"\n  CLUSTER {k}: {profile['inferred_mission']}")
-            lines.append(f"  ─────────────────────────────────────")
+            lines.append("  ─────────────────────────────────────")
             lines.append(f"  Members:    {profile['size']} flights")
             lines.append(f"  Aircraft:   {', '.join(profile['callsigns'][:5])}")
             lines.append(f"  Avg alt:    {profile['avg_altitude_norm']*100:.0f}% of 10,000 ft")
@@ -624,7 +623,7 @@ class MarkovChainPredictor:
         lines = [
             f"\n  NEXT MISSION PREDICTION FOR {callsign}",
             f"  Conditions: {days[day_of_week]} at {hour:02d}:00, last mission: {last_mission}",
-            f"  ─────────────────────────────────────────────",
+            "  ─────────────────────────────────────────────",
         ]
         for mission, prob in list(probs.items())[:5]:
             bar = "█" * int(prob * 20)

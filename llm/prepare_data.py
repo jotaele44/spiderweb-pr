@@ -7,11 +7,10 @@ Usage:
     python prepare_data.py --input my.csv     # Use a custom CSV file
 """
 
+import argparse
 import csv
 import json
-import argparse
 import os
-
 
 MIN_TEXT_LENGTH = 30  # characters; posts shorter than this are skipped
 

@@ -15,12 +15,9 @@ Components:
 import sqlite3
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import List, Tuple, Dict, Optional
 from enum import Enum
-import json
 from pathlib import Path
-import math
-
+from typing import Dict, List, Tuple
 
 # ============================================================================
 # PUERTO RICO INFRASTRUCTURE DEFINITIONS
@@ -422,7 +419,7 @@ class HeatmapGenerator:
 # ============================================================================
 
 def haversine_nm(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    from math import radians, cos, sin, asin, sqrt
+    from math import asin, cos, radians, sin, sqrt
     lon1, lat1, lon2, lat2 = map(radians, [lon1, lat1, lon2, lat2])
     dlon = lon2 - lon1
     dlat = lat2 - lat1

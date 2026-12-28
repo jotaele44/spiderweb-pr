@@ -8,7 +8,15 @@ from pathlib import Path
 from typing import Any
 
 from .cli import FetchFailure, fetch_with_receipt
-from .core import SOURCE_SPECS, geojson_feature_rows, nhd_query_params, nid_query_params, sciencebase_file_url, schema_fingerprint, sha256_bytes
+from .core import (
+    SOURCE_SPECS,
+    geojson_feature_rows,
+    nhd_query_params,
+    nid_query_params,
+    schema_fingerprint,
+    sciencebase_file_url,
+    sha256_bytes,
+)
 from .step5b_transaction import nhd_page_set_manifest, write_individual_receipt
 
 

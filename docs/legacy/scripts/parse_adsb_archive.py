@@ -36,16 +36,17 @@ _ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
+from server.ingestion.registration_alerts import (  # noqa: E402
+    generate_alerts,
+    load_watchlist,
+)
+
 from server.ingestion.ingest_data import (  # noqa: E402
     _connect,
     ingest_fr24_csv,
     ingest_track_points,
 )
 from server.ingestion.migrations import run_all as run_migrations  # noqa: E402
-from server.ingestion.registration_alerts import (  # noqa: E402
-    generate_alerts,
-    load_watchlist,
-)
 
 DB_DEFAULT = _ROOT / "server" / "priis.db"
 EVENTS_CSV_DEFAULT = _ROOT / "outputs" / "adsb_archive_events.csv"

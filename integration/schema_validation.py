@@ -21,8 +21,8 @@ except ImportError:
 # Optional: shapely powers validate_geometry. Falls back to a structural-only
 # check (no GEOS validity) when unavailable so minimal installs still pass.
 try:
-    from shapely.geometry import shape as _shp_shape  # noqa: F401
     from shapely.errors import GEOSException as _GEOSException  # noqa: F401
+    from shapely.geometry import shape as _shp_shape  # noqa: F401
     _SHAPELY_AVAILABLE = True
 except ImportError:
     _SHAPELY_AVAILABLE = False

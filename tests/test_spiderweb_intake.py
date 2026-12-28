@@ -4,15 +4,12 @@ import csv
 import json
 from pathlib import Path
 
-import pytest
-
 from readiness.spiderweb_intake import (
     BRIDGE_FILES,
     DEDUP_THRESH_DEG,
     REQUIRED_FIELDS,
     SpiderwebIntake,
 )
-
 
 # ── Fixture helpers ───────────────────────────────────────────────────────────
 
@@ -485,7 +482,10 @@ def test_calibration_empty_overlay_no_crash(tmp_path):
 
 
 def test_calibration_fixture_mode_no_fail_on_all_t4(tmp_path):
-    from readiness.calibrate_scoring import CalibrationDriver, MIN_OPERATIONAL_CANDIDATES
+    from readiness.calibrate_scoring import (
+        MIN_OPERATIONAL_CANDIDATES,
+        CalibrationDriver,
+    )
     _write_overlay_geojson(tmp_path, n_t4=MIN_OPERATIONAL_CANDIDATES - 1)
     _write_gap_audit_json(tmp_path)
     report = CalibrationDriver(str(tmp_path)).run()
@@ -496,7 +496,10 @@ def test_calibration_fixture_mode_no_fail_on_all_t4(tmp_path):
 
 
 def test_calibration_operational_mode_fails_on_all_t4(tmp_path):
-    from readiness.calibrate_scoring import CalibrationDriver, MIN_OPERATIONAL_CANDIDATES
+    from readiness.calibrate_scoring import (
+        MIN_OPERATIONAL_CANDIDATES,
+        CalibrationDriver,
+    )
     _write_overlay_geojson(tmp_path, n_t4=MIN_OPERATIONAL_CANDIDATES)
     _write_gap_audit_json(tmp_path)
     report = CalibrationDriver(str(tmp_path)).run()
@@ -507,7 +510,10 @@ def test_calibration_operational_mode_fails_on_all_t4(tmp_path):
 
 
 def test_calibration_flags_sorted_by_metric(tmp_path):
-    from readiness.calibrate_scoring import CalibrationDriver, MIN_OPERATIONAL_CANDIDATES
+    from readiness.calibrate_scoring import (
+        MIN_OPERATIONAL_CANDIDATES,
+        CalibrationDriver,
+    )
     _write_overlay_geojson(tmp_path, n_t4=MIN_OPERATIONAL_CANDIDATES)
     _write_gap_audit_json(tmp_path)
     report = CalibrationDriver(str(tmp_path)).run()

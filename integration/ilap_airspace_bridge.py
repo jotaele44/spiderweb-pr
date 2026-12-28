@@ -12,8 +12,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-from integration.mbil import mbil_class, mbil_proximity_weight
 from integration.kml_export import write_kml_for_geojson
+from integration.mbil import mbil_class, mbil_proximity_weight
 from provenance_utils import geojson_feature_meta
 
 PRODUCER_MODULE = "integration.ilap_airspace_bridge"

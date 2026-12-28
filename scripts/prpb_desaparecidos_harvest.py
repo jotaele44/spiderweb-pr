@@ -65,15 +65,14 @@ from scripts._harvest_base import (  # noqa: E402
     validate_incident_class,
 )
 from scripts._text_extract_es import (  # noqa: E402
+    FIELD_CUES,
     extract_age,
     extract_date,
     extract_municipio,
     extract_sex,
     extract_status,
-    FIELD_CUES,
     match_after_cue,
 )
-
 
 _META_CHARSET_RE = re.compile(rb"""charset=["']?\s*([\w-]+)""", re.IGNORECASE)
 

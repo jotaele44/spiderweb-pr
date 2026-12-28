@@ -37,20 +37,19 @@ import os
 import re
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from server.backend.operator_access import require_write_access
 from viz_engine.engine import (
     PublicationBlocked,
     RenderResult,
-    validated_publication_bytes,
     render,
+    validated_publication_bytes,
 )
-from server.backend.operator_access import require_write_access
-from urllib.parse import quote
-
 from viz_engine.receipt import render_id_for
 from viz_engine.snapshot import SnapshotIntegrityError, load_snapshot
 

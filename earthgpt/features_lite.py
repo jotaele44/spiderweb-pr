@@ -6,7 +6,6 @@ No GDAL, rasterio, or heavy GIS dependencies.
 """
 
 from typing import Any, Optional
-import math
 
 try:
     import numpy as np
@@ -74,7 +73,6 @@ def compute_banding(arr: Any) -> float:
     """
     if arr is None or not _NP:
         return 0.0
-    import numpy as np
     gray = arr.mean(axis=-1) if arr.ndim == 3 else arr
     row_means = gray.mean(axis=1)
     return float(row_means.std())
@@ -87,7 +85,6 @@ def compute_axis_coherence(arr: Any) -> float:
     """
     if arr is None or not _NP:
         return 0.0
-    import numpy as np
     gray = arr.mean(axis=-1) if arr.ndim == 3 else arr
     col_var = gray.mean(axis=0).std()
     row_var = gray.mean(axis=1).std()

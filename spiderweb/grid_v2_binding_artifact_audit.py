@@ -7,7 +7,6 @@ It is NOT an independent geodetic authority or promotion certification.
 from __future__ import annotations
 
 import hashlib
-import json
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -15,8 +14,12 @@ from jsonschema import Draft202012Validator
 
 from spiderweb.geographic_grid_v2 import GridV2Error, parse_cell_id
 from spiderweb.grid_v2_bindings_vnext import (
-    BINDING_SCHEMA_SHA256, BINDING_VERSION, GRID_MANIFEST_SHA256,
-    bind_exact_geometries, binding_receipt_vnext, validate_schema_pins,
+    BINDING_SCHEMA_SHA256,
+    BINDING_VERSION,
+    GRID_MANIFEST_SHA256,
+    bind_exact_geometries,
+    binding_receipt_vnext,
+    validate_schema_pins,
 )
 from spiderweb.grid_v2_source_snapshot import strict_json, verify_source_snapshot
 

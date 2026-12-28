@@ -41,7 +41,6 @@ from run_modes import (
     MODE_STRICT,
     ModeResolution,
     assert_production_input,
-    label_banner,
     label_manifest,
 )
 
@@ -197,8 +196,8 @@ class ReleaseCheck:
             return {"status": SKIPPED, "reason": "db_missing",
                     "manifest": str(out / "spiderweb_ingest_manifest.json")}
         try:
-            from integration.ilap_airspace_bridge import ILAPAirspaceBridge
             from integration.aasb_airspace_bridge import AASBAirspaceBridge
+            from integration.ilap_airspace_bridge import ILAPAirspaceBridge
             out.mkdir(parents=True, exist_ok=True)
             ILAPAirspaceBridge(self.db_path, str(out)).export_all()
             AASBAirspaceBridge(self.db_path, str(out)).export_all()

@@ -1,20 +1,20 @@
 """Synthetic negative/positive gates; no PR layer measurements or identity claims."""
+import json
 from copy import deepcopy
 from dataclasses import asdict
 from pathlib import Path
-import json
 
 import pytest
 
-from spiderweb.spatial.archipelago import (
-    GeometryDerivationState as D, GeometryManifestation as G,
-    GeometryOrigin as O, GeometryRepresentation as R,
-)
+from spiderweb.spatial.archipelago import GeometryDerivationState as D
+from spiderweb.spatial.archipelago import GeometryManifestation as G
+from spiderweb.spatial.archipelago import GeometryOrigin as O
+from spiderweb.spatial.archipelago import GeometryRepresentation as R
 from spiderweb.spatial.lineage_validation import validate_manifestation_dag
 from tools.gis_evidence.core import canonical_json, digest
+from tools.gis_evidence.delivery_benchmark import preflight
 from tools.gis_evidence.lineage_admission import admit_source_lineage
 from tools.gis_evidence.viewport_parity import compare_rendered_trials
-from tools.gis_evidence.delivery_benchmark import preflight
 
 
 def node(key, parent=None, state=D.SOURCE_NATIVE):
@@ -222,8 +222,8 @@ def test_explicit_empty_views_must_still_match():
 
 
 def test_synthetic_real_engine_fixture_has_bound_lineage(tmp_path):
-    from tools.gis_evidence.synthetic_smoke import prepare_fixture
     from tools.gis_evidence.core import load_geojson
+    from tools.gis_evidence.synthetic_smoke import prepare_fixture
     spec=prepare_fixture(tmp_path/"smoke",{}, {})
     _, index=load_geojson(Path(spec["source_path"]),
                          spec["source_sha256"],"GEOID")
@@ -236,9 +236,10 @@ def test_synthetic_real_engine_fixture_has_bound_lineage(tmp_path):
 @pytest.mark.parametrize("omit_pan_id", [False, True])
 def test_runner_consumes_viewport_gate_not_just_standalone_function(tmp_path, monkeypatch, omit_pan_id):
     """Orchestration test with stubbed engines; not real-engine performance."""
+    import sys
     from contextlib import contextmanager
     from types import SimpleNamespace
-    import sys
+
     from tools.gis_evidence import delivery_benchmark as module
     from tools.gis_evidence.synthetic_smoke import prepare_fixture
     spec=prepare_fixture(tmp_path/"inputs",{}, {"version":"UNIT_TEST_STUB"})

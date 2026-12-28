@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import pytest
-
 from federation.hub.package_loader import load_package
 from federation.hub.query import (
     correlate_entities,
@@ -10,6 +9,7 @@ from federation.hub.query import (
     filter_by_confidence,
     query_federation,
 )
+
 from tests._federation_fixtures import write_both
 
 

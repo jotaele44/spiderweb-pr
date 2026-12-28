@@ -28,7 +28,7 @@ import json
 import re
 from collections import defaultdict
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 STOPWORDS = {
     "THE", "AND", "OF", "DE", "DEL", "LA", "LAS", "LOS", "INC", "LLC", "LLP", "PSC", "CORP", "CORPORATION",

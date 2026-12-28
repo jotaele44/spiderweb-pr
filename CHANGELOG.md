@@ -25,6 +25,10 @@ GitHub Release using the matching section below (T6-53).
 - **The coverage gate now measures the whole `spiderweb` package**, not just
   `spiderweb.subsurface` and `spiderweb.access_points`. Total coverage is 78.69%,
   and the CI floor is raised from 64 to 76.
+- **Ruff's long-line check (E501) now fires past 120 characters instead of 88.**
+  Black and ruff's import wrapping stay at 88. Safe ruff fixes (import sorting,
+  unused imports, f-strings without placeholders, trailing newlines) are applied
+  across 252 files. Repo-wide findings drop from 6,716 to 1,200.
 
 ### Fixed
 - `pipeline/normalize_locations.py` used `List` without importing it. Redundant

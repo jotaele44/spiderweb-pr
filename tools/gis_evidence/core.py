@@ -1,5 +1,6 @@
 """Strict byte/identity helpers shared by parsers, metrics and benchmarks."""
 from __future__ import annotations
+
 import hashlib
 import json
 import math

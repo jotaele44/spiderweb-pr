@@ -4,10 +4,11 @@ import json
 from pathlib import Path
 
 from federation.hub.adapters.moneysweep import export_moneysweep_features
+from readiness.moneysweep_package_gate import assess_moneysweep_package
+
 from readiness.contract_finance_calibration import calibrate_contract_finance_layer
 from readiness.contract_finance_fusion import fuse_contract_finance_scores
 from readiness.contract_finance_layer import build_contract_finance_layer
-from readiness.moneysweep_package_gate import assess_moneysweep_package
 
 FIXTURE = Path(__file__).parent / "fixtures" / "moneysweep_v1_2"
 AIRSPACE_FIXTURE = Path(__file__).parent / "fixtures" / "airspace_overlay_for_contract_fusion.geojson"

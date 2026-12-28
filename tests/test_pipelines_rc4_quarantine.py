@@ -4,7 +4,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+
 from scripts.pipelines_rc4_quarantine import verify
+
 
 class QuarantineTests(unittest.TestCase):
     def make_fixture(self, publishable=False, corrupt=False):

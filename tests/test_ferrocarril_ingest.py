@@ -7,7 +7,6 @@ import pytest
 
 from scripts.ferrocarril_ingest import load_features
 
-
 COLUMNS = [
     "Row_No",
     "ID",

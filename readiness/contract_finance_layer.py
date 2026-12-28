@@ -6,11 +6,11 @@ scored SpiderWeb overlay. This module does not import moneysweep-pr.
 
 from __future__ import annotations
 
-from collections import Counter, defaultdict
-from datetime import datetime, timezone
 import csv
 import json
 import math
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 

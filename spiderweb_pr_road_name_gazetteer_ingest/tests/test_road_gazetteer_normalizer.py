@@ -1,4 +1,9 @@
-from pipeline.road_gazetteer_ingest import normalize_name, route_number_from_text, alias_variants
+from pipeline.road_gazetteer_ingest import (
+    alias_variants,
+    normalize_name,
+    route_number_from_text,
+)
+
 
 def test_normalize_pr_route():
     assert normalize_name('Puerto Rico Highway 191') == 'PR-191'

@@ -15,8 +15,6 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-import pytest
-
 from integration.aasb_airspace_bridge import AASBAirspaceBridge
 from integration.ilap_airspace_bridge import ILAPAirspaceBridge
 
