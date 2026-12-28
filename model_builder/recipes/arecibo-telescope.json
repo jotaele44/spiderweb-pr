@@ -281,11 +281,11 @@
    "certainty": "sourced",
    "sources": ["nap-2022", "lidar-2016"],
    "material": "wire",
-   "note": "Four main cables and five backstays for each tower. The lidar caught some of them; the rest follow by symmetry. Drawn 20 cm thick so they can be seen; the real ones were about 8 cm.",
+   "note": "Four main cables and five backstays for each tower; the one that broke in November 2020 is a piece of its own. The lidar caught some of them; the rest follow by symmetry. Drawn 20 cm thick so they can be seen; the real ones were about 8 cm.",
    "pieces": [
     {"piece": "use", "component": "main-cables", "turn": -2.79},
     {"piece": "use", "component": "main-cables", "turn": -242.8},
-    {"piece": "use", "component": "main-cables", "turn": -122.8},
+    {"piece": "cable", "from": [0.5, 212.9, 189.0], "to": [11.17, 19.35, 162.5], "radius": 0.1, "sag": 2.5, "turn": -122.8}, {"piece": "cable", "from": [-0.5, 212.9, 189.0], "to": [-11.17, 19.35, 162.5], "radius": 0.1, "sag": 2.5, "turn": -122.8}, {"piece": "cable", "from": [1.6, 212.9, 189.0], "to": [22.34, 0, 162.5], "radius": 0.1, "sag": 2.5, "turn": -122.8},
     {"piece": "cable", "from": [-1.8, 213.3, 189.0], "to": [-3.6, 333.3, 112.7], "radius": 0.1, "repeat": {"count": 5, "step": [0.9, 0, 0]}, "turn": -2.79},
     {"piece": "cable", "from": [-1.8, 213.29, 189.0], "to": [-3.6, 337, 126.7], "radius": 0.1, "repeat": {"count": 5, "step": [0.9, 0, 0]}, "turn": -242.8},
     {"piece": "cable", "from": [-1.8, 213.28, 189.0], "to": [-3.6, 357.8, 85.7], "radius": 0.1, "repeat": {"count": 5, "step": [0.9, 0, 0]}, "turn": -122.8}
@@ -297,13 +297,17 @@
    "certainty": "sourced",
    "sources": ["nap-2022", "lidar-2016"],
    "material": "wire",
-   "note": "Two for each tower, added in the 1990s. Drawn 20 cm thick.",
+   "note": "Two for each tower, added in the 1990s; the one that failed in August 2020 is a piece of its own. Drawn 20 cm thick.",
    "pieces": [
     {"piece": "use", "component": "auxiliary-cables", "turn": -2.79},
     {"piece": "use", "component": "auxiliary-cables", "turn": -242.8},
-    {"piece": "use", "component": "auxiliary-cables", "turn": -122.8}
+    {"piece": "cable", "from": [2.2, 212.9, 188.0], "to": [22.34, 0, 154.5], "radius": 0.1, "sag": 2.5, "turn": -122.8}
    ]
   },
+  {"id": "main-cable-tower-4", "name": "Main cable that broke in November 2020", "certainty": "sourced", "sources": ["nap-2022", "lidar-2016"], "material": "wire", "note": "One of the four at Tower 4. Which of them it was is a guess.",
+    "pieces": [{"piece": "cable", "from": [-1.6, 212.9, 189.0], "to": [-22.34, 0, 162.5], "radius": 0.1, "sag": 2.5, "turn": -122.8}]},
+  {"id": "auxiliary-cable-tower-4", "name": "Auxiliary cable that failed in August 2020", "certainty": "sourced", "sources": ["nap-2022", "lidar-2016"], "material": "wire", "note": "The northern one of the two at Tower 4.",
+    "pieces": [{"piece": "cable", "from": [-2.2, 212.9, 188.0], "to": [-22.34, 0, 154.5], "radius": 0.1, "sag": 2.5, "turn": -122.8}]},
   {
    "id": "walkway",
    "name": "Walkway to the platform",

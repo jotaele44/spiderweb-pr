@@ -1,5 +1,6 @@
 import { DAY_MS, formatDay, toISODay } from "./dates";
 import { LandSection } from "./LandSection";
+import { ModelSection } from "./ModelSection";
 import { SourceList } from "./SourceList";
 import type { Certainty } from "./site";
 import type { ReconstructionController } from "./useReconstruction";
@@ -116,6 +117,8 @@ export function ReconstructionPanel({ controller }: { controller: Reconstruction
           )}
 
           {site.land && <LandSection controller={controller} site={site} />}
+
+          <ModelSection controller={controller} />
 
           <h2>Standing on this date</h2>
           <ul className="recon-structures">

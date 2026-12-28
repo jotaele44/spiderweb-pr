@@ -137,8 +137,13 @@ rests on its sources alone.
 
 1. Run `python -m model_builder build` and the tests:
    `pytest tests/test_model_builder.py tests/test_model_builder_measuring.py`.
-2. Commit the recipe and its `.glb` (1 MB at most). Nothing else.
-3. Send the person pictures beside the real photos, with the errors `compare` reported,
+2. To show it in Spiderweb's Reconstruction panel, add a site file. Copy
+   `server/frontend/src/spatial/reconstruction/sites/porta-coeli.json`: change the
+   names, `bounds`, sources and steps, and name the model in `parts`. Give only dates
+   that a source supports. The format is in [RECONSTRUCTION_MODE.md](RECONSTRUCTION_MODE.md).
+3. Commit the recipe, the site file, and the two files `build` writes: the `.glb` (1 MB
+   at most) and the `.json` summary beside it. Nothing else.
+4. Send the person pictures beside the real photos, with the errors `compare` reported,
    including any that miss the target, and what was guessed.
 
 ## Limits
@@ -156,4 +161,4 @@ rests on its sources alone.
 | `model_builder/recipe.py` | The recipe format and its checks |
 | `schemas/model_recipe_v1.schema.json` | The same format as a schema, written by `python -m model_builder schema` |
 | `model_builder/measure.py`, `model_builder/compare.py` | Reading the lidar |
-| `server/frontend/src/spatial/reconstruction/models/` | The built `.glb` files |
+| `server/frontend/src/spatial/reconstruction/models/` | The built `.glb` files, each with a `.json` summary |

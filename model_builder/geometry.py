@@ -102,6 +102,12 @@ def _cap(ring) -> np.ndarray:
     u = np.cross(normal, [1.0, 0, 0] if abs(normal[0]) < 0.9 else [0, 1.0, 0])
     u /= np.linalg.norm(u)
     flat = np.stack([ring @ u, ring @ np.cross(normal, u)], 1)
+    ahead = np.roll(flat, -1, axis=0) - flat
+    behind = np.roll(ahead, 1, axis=0)
+    if (behind[:, 0] * ahead[:, 1] - behind[:, 1] * ahead[:, 0] > 1e-7).all():
+        # A regular shape can be split in many equally good ways, and the choice between
+        # them would come down to rounding. Splitting from the first corner leaves none.
+        return np.stack([np.stack([ring[0], ring[i], ring[i + 1]]) for i in range(1, len(ring) - 1)])
     index = {tuple(np.round(p, 6)): i for i, p in enumerate(flat)}
     tris = triangulate(Polygon(flat))
     return ring[[[index[tuple(np.round(p, 6))] for p in t] for t in tris]]
@@ -130,7 +136,8 @@ def corner_normals(tris: np.ndarray, crease_deg: float = CREASE_DEG) -> np.ndarr
     edges = np.stack([tris[:, (j + 1) % 3] - tris[:, j] for j in range(3)], 1)
     edges /= np.maximum(np.linalg.norm(edges, axis=2, keepdims=True), 1e-15)
     angle = np.stack([np.arccos(np.clip(-(edges[:, j] * edges[:, j - 1]).sum(1), -1, 1)) for j in range(3)], 1)
-    limit = math.cos(math.radians(crease_deg))
+    # A hair wider, so that two faces at just this angle are treated alike on every computer.
+    limit = math.cos(math.radians(crease_deg)) - 1e-6
     for corners in at.values():
         faces = [i for i, _ in corners]
         n = flat[faces]

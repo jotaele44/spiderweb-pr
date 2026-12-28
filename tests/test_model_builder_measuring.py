@@ -96,7 +96,8 @@ def read(data: bytes) -> tuple[dict, bytes]:
 def test_the_file_keeps_sizes_names_and_how_each_part_is_known():
     model = build(house())
     data = glb.write(model)
-    assert data == glb.write(build(house()))
+    again = glb.write(build(house()))
+    assert data == again
     gltf, blob = read(data)
     assert [n["name"] for n in gltf["nodes"]] == ["walls", "roof"]
     assert gltf["nodes"][1]["extras"]["certainty"] == "measured"
@@ -122,10 +123,21 @@ def test_a_committed_model_matches_its_recipe(path):
     data = glb.write(model)
     assert len(data) <= LARGEST
     assert (MODELS / f"{model.id}.glb").read_bytes() == data, "run: python -m model_builder build"
+    assert (MODELS / f"{model.id}.json").read_bytes() == glb.summary(model), "run: python -m model_builder build"
+
+
+def test_the_summary_says_where_a_turned_model_reaches():
+    ex, ny = metres_per_degree(LAT)
+    found = json.loads(glb.summary(build(house(heading=90))))
+    west, south, east, north = found["bounds"]
+    assert ((east - west) * ex, (north - south) * ny) == pytest.approx((8, 20), abs=0.3)
+    assert found["lowestM"] == 0
+    assert [(p["id"], p["certainty"]) for p in found["parts"]] == [("walls", "sourced"), ("roof", "measured")]
 
 
 def test_every_committed_model_has_a_recipe():
-    assert {p.stem for p in MODELS.glob("*.glb")} == {p.stem for p in ALL}
+    for kind in ("glb", "json"):
+        assert {p.stem for p in MODELS.glob(f"*.{kind}")} == {p.stem for p in ALL}
 
 
 def test_the_schema_file_is_up_to_date():

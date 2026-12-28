@@ -97,18 +97,21 @@ def do_build(args) -> int:
     for path in paths:
         model = load(path)
         data = glb.write(model)
-        target = (MODELS if path.parent == RECIPES else work(model.id)) / f"{model.id}.glb"
+        folder = MODELS if path.parent == RECIPES else work(model.id)
+        files = {folder / f"{model.id}.glb": data, folder / f"{model.id}.json": glb.summary(model)}
         if len(data) > LARGEST:
             print(f"{model.id}: {len(data)} bytes; the most is {LARGEST}", file=sys.stderr)
             bad = 1
         elif args.check:
-            if not target.exists() or target.read_bytes() != data:
-                print(f"{target.relative_to(ROOT)} does not match its recipe; run: python -m model_builder build {model.id}", file=sys.stderr)
-                bad = 1
+            for target, content in files.items():
+                if not target.exists() or target.read_bytes() != content:
+                    print(f"{target.name} does not match its recipe; run: python -m model_builder build {model.id}", file=sys.stderr)
+                    bad = 1
         else:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(data)
-            print(f"{target}: {len(data) // 1000} kB, {len(model.triangles())} triangles, {len(model.parts)} parts")
+            folder.mkdir(parents=True, exist_ok=True)
+            for target, content in files.items():
+                target.write_bytes(content)
+            print(f"{folder / model.id}.glb: {len(data) // 1000} kB, {len(model.triangles())} triangles, {len(model.parts)} parts")
     return bad
 
 

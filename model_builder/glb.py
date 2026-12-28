@@ -8,17 +8,28 @@ _CERTAINTY number (index into recipe.CERTAINTIES) so a viewer can tint by it.
 from __future__ import annotations
 
 import json
+import math
 import struct
 
 import numpy as np
 
 from .geometry import corner_normals, pattern_uv
+from .measure import metres_per_degree
 from .patterns import pattern, png
 from .recipe import CERTAINTIES, Model
 
 
 def _y_up(points: np.ndarray) -> np.ndarray:
     return np.stack([points[..., 0], points[..., 2], -points[..., 1]], -1).reshape(-1, 3) + 0.0
+
+
+def _whole(values: np.ndarray, places: int = 0) -> np.ndarray:
+    """Rounded alike on every computer.
+
+    Processors differ in the last digit of a sine or a sum. Where a value lies halfway
+    between two steps, which symmetrical shapes often do, that digit would decide the step.
+    """
+    return np.round(np.round(values, places + 5) + 1e-7 * 10.0**-places, places)
 
 
 def _merge(*columns: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -68,21 +79,22 @@ def write(model: Model) -> bytes:
         primitives = []
         # Corners are whole steps of a grid laid over the part, which halves the file.
         # The node carries the grid's size and corner. A 60 m building is kept to 1 mm.
-        every = np.concatenate([_y_up(t) for t in part.surfaces.values()])
-        corner = np.round(every.min(0), 4)
+        surfaces = {name: np.round(tris, 6) + 0.0 for name, tris in part.surfaces.items()}
+        every = np.concatenate([_y_up(t) for t in surfaces.values()])
+        corner = _whole(every.min(0), 4)
         step = float(f"{max((every.max(0) - corner).max() / 65535, 1e-5) * 1.0001:.6g}")
         for name in used:
-            tris = part.surfaces.get(name)
+            tris = surfaces.get(name)
             if tris is None or not len(tris):
                 continue
             m = model.materials[name]
             position = np.zeros((len(tris) * 3, 4), "<u2")
-            position[:, :3] = np.round((_y_up(tris) - corner) / step).clip(0, 65535)
+            position[:, :3] = _whole((_y_up(tris) - corner) / step).clip(0, 65535)
             normal = np.zeros((len(position), 4), np.int8)
-            normal[:, :3] = np.round(_y_up(corner_normals(tris)) * 127)
+            normal[:, :3] = _whole(_y_up(corner_normals(tris)) * 127)
             columns = [position, normal]
             if m.pattern != "plain":
-                uv = np.round(pattern_uv(tris).reshape(-1, 2) / m.scale, 4)
+                uv = _whole(pattern_uv(tris).reshape(-1, 2) / m.scale, 4)
                 columns.append(np.stack([uv[:, 0], -uv[:, 1]], 1).astype("<f4") + 0.0)
             keep, index = _merge(*columns)
             position = position[keep]
@@ -130,3 +142,20 @@ def write(model: Model) -> bytes:
     text += b" " * (-len(text) % 4)
     return (struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(text) + 8 + len(blob))
             + struct.pack("<I4s", len(text), b"JSON") + text + struct.pack("<I4s", len(blob), b"BIN\0") + bytes(blob))
+
+
+def summary(model: Model) -> bytes:
+    """What a viewer needs before it loads the model: where it stands and what it is made of."""
+    points = np.concatenate([t.reshape(-1, 3) for p in model.parts for t in p.surfaces.values()])
+    place = model.raw["place"]
+    turn = math.radians(place["heading"])
+    east = points[:, 0] * math.cos(turn) + points[:, 1] * math.sin(turn)
+    north = points[:, 1] * math.cos(turn) - points[:, 0] * math.sin(turn)
+    ex, ny = metres_per_degree(place["lat"])
+    box = [place["lon"] + east.min() / ex, place["lat"] + north.min() / ny, place["lon"] + east.max() / ex, place["lat"] + north.max() / ny]
+    parts = [{"id": p.id, "name": p.name, "certainty": p.certainty, "sources": p.sources, **({"note": p.note} if p.note else {})}
+             for p in model.parts]
+    text = {"id": model.id, "name": model.raw["name"], "shows": model.raw["shows"], "place": place,
+            "bounds": _whole(np.array(box), 6).tolist(), "lowestM": float(_whole(points[:, 2].min(), 2)),
+            "sources": [{k: s[k] for k in ("id", "title", "url") if k in s} for s in model.raw["sources"]], "parts": parts}
+    return (json.dumps(text, indent=1, ensure_ascii=False) + "\n").encode()
