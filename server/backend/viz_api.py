@@ -72,6 +72,19 @@ class RenderRequest(BaseModel):
     config: dict[str, Any] = Field(default_factory=dict)
 
 
+def _contained(root: Path, name: str) -> Path:
+    """``root/name`` as a real path, refused unless it stays inside ``root``.
+
+    The id regexes already exclude separators and ``..``; this also resolves symlinks,
+    so a link inside ``root`` that points elsewhere is refused too.
+    """
+    base = os.path.realpath(root)
+    full = os.path.realpath(os.path.join(base, name))
+    if not full.startswith(base + os.sep):
+        raise HTTPException(status_code=422, detail="path escapes its directory")
+    return Path(full)
+
+
 def default_snapshots_dir() -> Path:
     return Path(
         os.environ.get("SPIDERWEB_VIZ_SNAPSHOTS") or ROOT / "registry" / "viz_snapshots"
@@ -104,7 +117,7 @@ def create_router(
     def snapshot_dir(snapshot_id: str) -> Path:
         if not SNAPSHOT_ID.fullmatch(snapshot_id):
             raise HTTPException(status_code=422, detail="invalid snapshot id")
-        path = snapshots / snapshot_id
+        path = _contained(snapshots, snapshot_id)
         if not (path / "snapshot.json").is_file():
             raise HTTPException(status_code=404, detail="unknown snapshot")
         return path
@@ -112,7 +125,7 @@ def create_router(
     def render_dir(render_id: str) -> Path:
         if not RENDER_ID.fullmatch(render_id):
             raise HTTPException(status_code=422, detail="invalid render id")
-        path = outputs / render_id
+        path = _contained(outputs, render_id)
         if not (path / "receipt.json").is_file():
             raise HTTPException(status_code=404, detail="unknown render")
         return path
@@ -120,9 +133,14 @@ def create_router(
     def stored(render_id: str) -> RenderResult:
         path = render_dir(render_id)
         receipt = json.loads((path / "receipt.json").read_text(encoding="utf-8"))
+        name = str(receipt["output"]["file"])
+        if Path(name).name != name:
+            raise HTTPException(
+                status_code=409, detail="stored receipt names a file outside its render"
+            )
         return RenderResult(
-            artifact=path / receipt["output"]["file"],
-            receipt_path=path / f"{receipt['output']['file']}.receipt.json",
+            artifact=path / name,
+            receipt_path=path / f"{name}.receipt.json",
             receipt=receipt,
         )
 
@@ -166,7 +184,7 @@ def create_router(
         try:
             snap = load_snapshot(src)  # verifies every layer hash
             render_id = render_id_for(snap, body.view, body.config)
-            out = outputs / render_id
+            out = _contained(outputs, render_id)
             result = render(src, body.view, body.config, out)
         except SnapshotIntegrityError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc

@@ -1,6 +1,6 @@
 import * as Cesium from "cesium";
 
-import type { ReconstructionCamera, ReconstructionScene, SceneGround, SceneSide, SceneVolume } from "./reconstructionScene";
+import type { GroundStatus, ReconstructionCamera, ReconstructionScene, SceneGround, SceneSide, SceneVolume } from "./reconstructionScene";
 import type { ViewInsets } from "./SpatialRuntime";
 
 /**
@@ -15,6 +15,7 @@ import type { ViewInsets } from "./SpatialRuntime";
  */
 const BASE_COLOR = "#1c2f38";
 const MIN_ZOOM_DISTANCE_M = 15;
+const TILE_RETRIES = 2;
 
 function shader(side: SceneSide, body: string): string {
   const discard = side === "both" ? "" : `if (gl_FragCoord.x ${side === "left" ? ">" : "<"} czm_splitPosition) discard;`;
@@ -112,6 +113,61 @@ const SPLIT: Record<SceneSide, Cesium.SplitDirection> = {
   right: Cesium.SplitDirection.RIGHT,
 };
 
+/**
+ * Retries a photo's failed tiles and reports how the photo as a whole is doing.
+ * Cesium reports failures only, so successes are seen by wrapping requestImage.
+ */
+function watchTiles(provider: Cesium.UrlTemplateImageryProvider, report: (status: GroundStatus) => void): void {
+  // Per tile: the retry count in Cesium's own error is shared by the whole layer.
+  const retries = new Map<string, number>();
+  let pending = 0;
+  let loaded = false;
+  let gaveUp = false;
+  let status: GroundStatus = "loading";
+  const settle = () => {
+    let next = status;
+    if (gaveUp && loaded) next = "partial";
+    else if (gaveUp && pending === 0) next = "failed";
+    if (next === status) return;
+    status = next;
+    report(status);
+  };
+
+  const requestImage = provider.requestImage.bind(provider);
+  provider.requestImage = (x, y, level, request) => {
+    const image = requestImage(x, y, level, request);
+    // Undefined: Cesium postponed the tile and will ask again.
+    if (!image) return image;
+    pending += 1;
+    image.then(
+      (result) => {
+        // An empty answer counts as a failure, and arrives through errorEvent.
+        if (!result) return;
+        pending -= 1;
+        loaded = true;
+        settle();
+      },
+      () => {
+        // A cancelled tile is asked for again later, without an errorEvent.
+        if (request?.state === Cesium.RequestState.CANCELLED) pending -= 1;
+      },
+    );
+    return image;
+  };
+  provider.errorEvent.addEventListener((error: Cesium.TileProviderError) => {
+    pending -= 1;
+    const tile = `${error.level}/${error.x}/${error.y}`;
+    const tried = retries.get(tile) ?? 0;
+    if (tried < TILE_RETRIES) {
+      retries.set(tile, tried + 1);
+      error.retry = true;
+      return;
+    }
+    gaveUp = true;
+    settle();
+  });
+}
+
 export class ReconstructionLayer {
   private readonly primitives: Cesium.PrimitiveCollection;
   private readonly drawn = new Map<string, Cesium.Primitive[]>();
@@ -122,7 +178,7 @@ export class ReconstructionLayer {
   constructor(
     private readonly viewer: Cesium.Viewer,
     private readonly insets: () => ViewInsets,
-    private readonly onGroundError: () => void,
+    private readonly onGroundStatus: (datasetId: string, status: GroundStatus) => void,
   ) {
     this.primitives = new Cesium.PrimitiveCollection();
     viewer.scene.primitives.add(this.primitives);
@@ -173,7 +229,7 @@ export class ReconstructionLayer {
       this.drawn.set(key, primitives);
     }
 
-    const ground = new Map(next.ground.map((photo) => [`${photo.datasetId}|${photo.side}`, photo]));
+    const ground = new Map(next.ground.map((photo) => [JSON.stringify([photo, next.bounds]), photo]));
     for (const [key, layer] of this.photos) {
       if (ground.has(key)) continue;
       this.viewer.imageryLayers.remove(layer);
@@ -193,9 +249,13 @@ export class ReconstructionLayer {
       rectangle: Cesium.Rectangle.fromDegrees(...bounds),
       credit: photo.attribution,
     });
-    provider.errorEvent.addEventListener(this.onGroundError);
     const layer = this.viewer.imageryLayers.addImageryProvider(provider);
     layer.splitDirection = SPLIT[photo.side];
+    this.onGroundStatus(photo.datasetId, "loading");
+    watchTiles(provider, (status) => {
+      // Tiles still in flight when a photo is removed have nothing left to say.
+      if ([...this.photos.values()].includes(layer)) this.onGroundStatus(photo.datasetId, status);
+    });
     return layer;
   }
 

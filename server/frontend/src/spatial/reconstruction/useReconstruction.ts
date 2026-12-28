@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useState, type RefObject } from "react";
 
 import { eriTileUrlTemplate, fetchEriCatalog, formatAcquired, type EriCatalog } from "../imagery/eriApi";
-import type { SceneGround, SceneSide } from "../runtime/reconstructionScene";
+import type { GroundStatus, SceneGround, SceneSide } from "../runtime/reconstructionScene";
 import type { SpatialRuntime } from "../runtime/SpatialRuntime";
 import { DAY_MS, formatDay } from "./dates";
 import { SITE_CATALOG, type ReconstructionSite, type ReconstructionStep, type SiteCatalog } from "./site";
@@ -51,6 +51,8 @@ export interface ReconstructionController {
   setSplit: (split: number) => void;
   /** What the ground shows: aerial photo and its own date, or the plain base. */
   groundNote: string;
+  /** Aerial photos on screen, on either side, that are missing in part or whole. */
+  groundIssues: string[];
 }
 
 /**
@@ -71,6 +73,8 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
   const [follow, setFollow] = useState(true);
   const [split, setSplit] = useState(50);
   const [photos, setPhotos] = useState<PhotoState>({ status: "idle" });
+  // By flight, since the last time the tool opened.
+  const [groundStatus, setGroundStatus] = useState<Partial<Record<string, GroundStatus>>>({});
   const playing = wantsPlay && active;
 
   const stepIndex = site ? activeStepIndex(site, day) : 0;
@@ -110,7 +114,7 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
     const lay = (side: SceneSide, on: number) => {
       const datasetId = groundAt(site, on);
       const dataset = photoDataset(photos, datasetId);
-      if (!dataset || photos.status !== "ready") {
+      if (!dataset || photos.status !== "ready" || groundStatus[dataset.id] === "failed") {
         volumes.push(groundPad(site, side));
         return;
       }
@@ -129,7 +133,7 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
       lay("right", day);
     }
     return { bounds: site.bounds, volumes, ground };
-  }, [site, day, compareDay, photos]);
+  }, [site, day, compareDay, photos, groundStatus]);
 
   useEffect(() => {
     if (!active || !scene) return;
@@ -147,11 +151,13 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
   useEffect(() => {
     if (!active) return;
     const runtime = runtimeRef.current;
-    const unsubscribe = runtime?.onReconstructionGroundError?.(() => setPhotos({ status: "error" }));
+    const unsubscribe = runtime?.onReconstructionGroundStatus?.((datasetId, status) =>
+      setGroundStatus((current) => ({ ...current, [datasetId]: status })));
     return () => {
       unsubscribe?.();
       setPlayingState(false); // closing, leaving the tab, or switching to 2D cancels playback
       runtime?.setReconstruction?.(null);
+      setGroundStatus({});
     };
   }, [active, runtimeRef]);
 
@@ -176,11 +182,24 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
     const datasetId = site ? groundAt(site, on) : null;
     const drawn = scene?.ground.some((photo) => photo.datasetId === datasetId && (photo.side === "both" || photo.side === side));
     const dataset = drawn ? photoDataset(photos, datasetId) : undefined;
-    if (dataset) return `Aerial photo: ${dataset.label}, taken ${formatAcquired(dataset.acquired)}`;
+    if (dataset) {
+      const note = `Aerial photo: ${dataset.label}, taken ${formatAcquired(dataset.acquired)}`;
+      return groundStatus[dataset.id] === "partial" ? `${note}, part of it could not be loaded` : note;
+    }
     if (datasetId && photos.status === "idle") return "Loading aerial photo…";
     if (datasetId) return "Aerial photo unavailable, showing a plain base";
     return "Plain base, no aerial photo for this date";
   }
+
+  const datasetId = site ? groundAt(site, day) : null;
+  const comparedId = site && compareDay !== null ? groundAt(site, compareDay) : null;
+  const groundIssues = [...new Set([comparedId, datasetId])].flatMap((id) => {
+    const shown = photoDataset(photos, id);
+    const status = shown && groundStatus[shown.id];
+    if (status === "partial") return [`Part of the aerial photo could not be loaded (${shown?.label})`];
+    if (status === "failed") return [`Aerial photo unavailable, showing a plain base (${shown?.label})`];
+    return [];
+  });
 
   return {
     catalog,
@@ -231,5 +250,6 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
     split,
     setSplit: (next) => { if (Number.isFinite(next)) setSplit(Math.min(98, Math.max(2, next))); },
     groundNote: groundNoteAt(day, "right"),
+    groundIssues,
   };
 }

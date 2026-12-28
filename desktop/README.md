@@ -126,7 +126,7 @@ output. This does not authorize publication or provide general read access
 certification for protected sources.
 
 `requirements-desktop.txt` pins a `prii-desktop` that includes the Launch Pad
-(0.3.0). If you set the app up before that pin moved, run
+(0.4.0). If you set the app up before that pin moved, run
 `python desktop/setup.py --reinstall` once to install the newer runtime (the
 launcher now does this by itself when the pin changes).
 

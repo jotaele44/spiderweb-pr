@@ -10,14 +10,30 @@
     "contract_finance_bundle@1"
   ],
   "drift_reconciliation": {
-    "cause": "repository owner's in-session authorisation of 2026-11-20 to export access-point records to the hub",
-    "cause_change": "hub_callable_commands.export_canonical gains --access-point-registries registry/access_points, an opt-in lane of scripts/federation_export.py",
-    "reviewed_at": "2026-11-20",
-    "reviewed_head": "5d5459ea56c1f6705961a3cce80380108e3194f8",
+    "cause": "repository owner's decision of 2026-12-27 to revert the program colour",
+    "cause_change": "branding.accent_color goes from #8d0210 to #ca0c02 (maroon back to red); no other key of federation.json changes",
+    "reviewed_at": "2026-12-27",
+    "reviewed_head": "34f1f8f2aab04f82eec4f057d9606d7fb15b9330",
     "finding": "COMPATIBLE",
-    "rationale": "the lane adds rows to the existing sources, entities and relationships streams under federation_export_manifest@1 with new entity_type values (inland_access_point, offshore_access_point, access_point_registry), which the hub schemas leave free; every record keeps a CANDIDATE, PRODUCER_LOCAL identity; the production package with the lane has 0 synthetic rows and hub validate-package (thehub-pr origin/main 95c6c99) returns VALID; the extended command passes the hub fetch allow-list; without the flag the package is unchanged; this repository's own producer entity schema gains the three entity types and an optional attributes object (additive; the golden package still validates), and the hub's schemas, which leave entity_type free, are unchanged"
+    "rationale": "federation.json is identical to the version on main before the colour change; accent_color is display metadata, and hub_callable_commands, canonical_outputs, exports and every listed contract are unchanged"
   },
   "earlier_drift_reconciliations": [
+    {
+      "cause": "repository owner's decision of 2026-12-27 on the program colour",
+      "cause_change": "branding.accent_color goes from #ca0c02 to #8d0210 (red to maroon); no other key of federation.json changes",
+      "reviewed_at": "2026-12-27",
+      "reviewed_head": "42c409515b5482124f62f4032ebd248f8daf182b",
+      "finding": "COMPATIBLE",
+      "rationale": "accent_color is display metadata; the new value matches the hub schema pattern and the full manifest validates against thehub-pr schemas/repo_federation_manifest.schema.json; hub_callable_commands, canonical_outputs, exports and every listed contract are unchanged"
+    },
+    {
+      "cause": "repository owner's in-session authorisation of 2026-11-20 to export access-point records to the hub",
+      "cause_change": "hub_callable_commands.export_canonical gains --access-point-registries registry/access_points, an opt-in lane of scripts/federation_export.py",
+      "reviewed_at": "2026-11-20",
+      "reviewed_head": "5d5459ea56c1f6705961a3cce80380108e3194f8",
+      "finding": "COMPATIBLE",
+      "rationale": "the lane adds rows to the existing sources, entities and relationships streams under federation_export_manifest@1 with new entity_type values (inland_access_point, offshore_access_point, access_point_registry), which the hub schemas leave free; every record keeps a CANDIDATE, PRODUCER_LOCAL identity; the production package with the lane has 0 synthetic rows and hub validate-package (thehub-pr origin/main 95c6c99) returns VALID; the extended command passes the hub fetch allow-list; without the flag the package is unchanged; this repository's own producer entity schema gains the three entity types and an optional attributes object (additive; the golden package still validates), and the hub's schemas, which leave entity_type free, are unchanged"
+    },
     {
       "cause": "thehub-pr docs/FEDERATION_MAX_AUDIT_2026-09-24.md finding F4",
       "cause_change": "hub_callable_commands.export_canonical switched from the synthetic sample package in test mode to the committed real streams (exports/real) in production mode",

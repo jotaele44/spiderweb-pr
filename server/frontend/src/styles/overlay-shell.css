@@ -291,6 +291,7 @@
 .recon-title { display: block; font-weight: 600; }
 .recon-disclaimer { font-size: 11px; color: var(--ink-2); }
 .recon-planned { padding-left: 8px; border-left: 10px solid #6fb1ff; font-size: 11px; }
+.recon-ground-issue { padding-left: 8px; border-left: 3px solid var(--warn); font-size: 11px; }
 .recon-side {
   position: absolute; bottom: calc(var(--map-inset-bottom, 0px) + 40px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   padding: 3px 8px; background: #fff; color: #1a1a1a; border: 1px solid rgb(0 0 0 / .55); font: 600 12px var(--font-sans);
