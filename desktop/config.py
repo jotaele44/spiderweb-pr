@@ -19,8 +19,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 # Window title of the desktop app.
 APP_TITLE = "Spiderweb"
 APP_ID = "Spiderweb"
-BRAND_ACCENT = "#8d0210"
-BRAND_ACCENT_STRONG = "#6f020d"
+BRAND_ACCENT = "#ca0c02"
+BRAND_ACCENT_STRONG = "#9f0a02"
 ICON_PATH = REPO_ROOT / "assets" / "branding" / "icon-256.png"
 SETUP_VERSION = 1
 # Read by the shared desktop/setup.py (rendered from the federation hub).
