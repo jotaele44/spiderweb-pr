@@ -310,7 +310,7 @@ export function useSpatialTools(opts: {
 
   const exportAreaQuery = (format: "geojson" | "csv") => {
     if (!gis || !queriedGeometry || queryState.status !== "ready") return;
-    const layers = queryState.data.layers.map((layer) => layer.layer_id).filter((layerId) => gis.exportable(layerId));
+    const layers = queryState.data.layers.filter((layer) => !layer.error && gis.exportable(layer.layer_id)).map((layer) => layer.layer_id);
     if (layers.length === 0) {
       setExportError("None of the queried layers is exportable (only PUBLIC layers are).");
       return;
@@ -575,16 +575,21 @@ function QueryReadout({ state, exportable, onExport, exportError }: {
   if (state.status === "idle") return null;
   if (state.status === "loading") return <p>Querying…</p>;
   if (state.status === "error") return <p role="alert">Query failed: {state.message}</p>;
-  const anyExportable = state.data.layers.some((layer) => exportable(layer.layer_id));
+  const anyExportable = state.data.layers.some((layer) => !layer.error && exportable(layer.layer_id));
+  const unavailable = state.data.layers.filter((layer) => Boolean(layer.error)).length;
   return (
     <div className="tools-readout">
-      <p><strong>{state.data.total_matched}</strong> feature{state.data.total_matched === 1 ? "" : "s"} in the area</p>
+      {unavailable === state.data.layers.length && unavailable > 0 ? (
+        <p>No queried layer available; no count established.</p>
+      ) : (
+        <p><strong>{state.data.total_matched}</strong> feature{state.data.total_matched === 1 ? "" : "s"} in {unavailable ? "available layers" : "the area"}{unavailable > 0 && ` · ${unavailable} unavailable layer(s)`}</p>
+      )}
       {state.data.layers.map((layer) => (
         <p key={layer.layer_id}>
-          {layer.layer_id}: {layer.matched_count}{layer.truncated ? ` (first ${layer.returned_count} returned)` : ""}
+          {layer.layer_id}: {layer.error ? "unavailable" : layer.matched_count}{layer.truncated ? ` (first ${layer.returned_count} returned)` : ""}
           {layer.excluded_count > 0 ? ` · ${layer.excluded_count} without usable geometry` : ""}
           {layer.error ? ` · ${layer.error}` : ""}
-          {exportable(layer.layer_id) ? "" : " · not exportable"}
+          {layer.error ? " · export unavailable" : exportable(layer.layer_id) ? "" : " · not exportable"}
         </p>
       ))}
       <p>Evidence {state.data.evidence_state} · identity effect NONE</p>

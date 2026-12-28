@@ -31,10 +31,16 @@ from typing import Any, AsyncGenerator, Literal, Optional
 import aiosqlite
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sse_starlette.sse import EventSourceResponse
 
+from server.backend.admin_reference import (
+    ADMIN_REFERENCE_IDS,
+    AdminReferenceUnavailable,
+    admin_reference_status,
+    load_admin_reference,
+)
 from server.backend.operator_access import execution_environment, require_write_access
 from server.backend.pipeline_job import PipelineJob
 
@@ -426,6 +432,9 @@ _LAYER_PATH_OVERRIDES: dict[str, Path] = {
 
 
 def _find_geojson(layer: str) -> Optional[Path]:
+    if layer in ADMIN_REFERENCE_IDS:
+        canonical = ROOT / "data" / f"{layer}.geojson"
+        return canonical if canonical.is_file() else None
     override = _LAYER_PATH_OVERRIDES.get(layer)
     if override is not None:
         return override if override.exists() else None
@@ -525,10 +534,47 @@ async def _anomalies_from_db() -> dict:
     return {"type": "FeatureCollection", "features": features}
 
 
+async def _load_admin_features(layer: str) -> tuple[list[dict], dict]:
+    try:
+        reference = await asyncio.to_thread(load_admin_reference, ROOT, layer)
+    except AdminReferenceUnavailable as exc:
+        if not exc.missing:
+            raise HTTPException(503, str(exc)) from exc
+        return [], {
+            "path": f"data/{layer}.geojson",
+            "exists": False,
+            "sha256": None,
+            "row_count": 0,
+            "reason": str(exc),
+        }
+    return reference.features, reference.receipt()
+
+
 @app.get("/geo/{layer}.geojson")
 async def geo_layer(layer: str):
     if layer not in _ALLOWED_LAYERS:
         raise HTTPException(400, f"unknown layer '{layer}'")
+    if layer in ADMIN_REFERENCE_IDS:
+        try:
+            reference = await asyncio.to_thread(load_admin_reference, ROOT, layer)
+        except AdminReferenceUnavailable as exc:
+            headers = {"X-Spiderweb-Reference-State": "UNAVAILABLE", "Cache-Control": "no-store"}
+            if exc.missing:
+                # Retain the documented empty-collection transport for absent
+                # files; the catalog and header explicitly say unavailable.
+                return JSONResponse(_EMPTY_FC, media_type="application/geo+json", headers=headers)
+            raise HTTPException(503, str(exc), headers=headers) from exc
+        return Response(
+            reference.payload,
+            media_type="application/geo+json",
+            headers={
+                "X-Spiderweb-Reference-State": "VERIFIED",
+                "X-Spiderweb-Reference-SHA256": reference.sha256,
+                "X-Spiderweb-Reference-Count": str(len(reference.features)),
+                "X-Spiderweb-Reference-Vintage": "TIGER2025",
+                "Cache-Control": "no-store",
+            },
+        )
     path = _find_geojson(layer)
     if path is not None:
         return FileResponse(str(path), media_type="application/geo+json")
@@ -537,7 +583,6 @@ async def geo_layer(layer: str):
     if layer == "anomalies":
         return JSONResponse(await _anomalies_from_db(), media_type="application/geo+json")
     return JSONResponse(_EMPTY_FC, media_type="application/geo+json")
-
 
 @app.get("/geo/municipios/density")
 async def geo_municipios_density(layer: str = "gazetteer_pr_domestic_names"):
@@ -561,11 +606,7 @@ async def geo_municipios_density(layer: str = "gazetteer_pr_domestic_names"):
         _LAYER_PATH_OVERRIDES[layer],
     )
 
-    muni_path = _find_geojson("municipios")
-    municipio_features, municipio_manifest = await _load_geojson_source(
-        muni_path,
-        ROOT / "data" / "municipios.geojson",
-    )
+    municipio_features, municipio_manifest = await _load_admin_features("municipios")
     try:
         name_to_geoid = _build_municipio_geoid_index(municipio_features)
     except ValueError as exc:
@@ -756,6 +797,8 @@ _GIS_DB_LAYERS = {"sites": _sites_from_db, "anomalies": _anomalies_from_db}
 
 
 def _gis_data_available(layer_id: str) -> bool:
+    if layer_id in ADMIN_REFERENCE_IDS:
+        return admin_reference_status(ROOT, layer_id)[0]
     if layer_id in _GIS_DB_LAYERS:
         return DB_PATH.exists()
     return _find_geojson(layer_id) is not None
@@ -764,15 +807,28 @@ def _gis_data_available(layer_id: str) -> bool:
 def _gis_catalog() -> dict:
     if not _LAYER_CATALOG:
         raise HTTPException(503, "layer catalog unavailable")
-    return build_gis_catalog(
+    public_status = {layer: admin_reference_status(ROOT, layer) for layer in ADMIN_REFERENCE_IDS}
+
+    def availability(layer_id: str) -> bool:
+        if layer_id in public_status:
+            return public_status[layer_id][0]
+        return _gis_data_available(layer_id)
+
+    catalog = build_gis_catalog(
         _LAYER_CATALOG,
         _LAYER_BINDING_REGISTRY,
         _GIS_INTERACTION,
-        data_available=_gis_data_available,
+        data_available=availability,
     )
+    for layer in catalog["layers"]:
+        if layer["layer_id"] in public_status and not layer.get("data_available"):
+            layer["blocked_reason"] = public_status[layer["layer_id"]][1]
+    return catalog
 
 
 async def _gis_load_features(layer_id: str) -> tuple[list[dict], dict]:
+    if layer_id in ADMIN_REFERENCE_IDS:
+        return await _load_admin_features(layer_id)
     db_loader = _GIS_DB_LAYERS.get(layer_id)
     if db_loader is not None:
         try:
@@ -789,7 +845,16 @@ async def _gis_load_features(layer_id: str) -> tuple[list[dict], dict]:
 async def _gis_location_context(lon: float, lat: float, loader) -> dict:
     context: dict = {"grid_v2": grid_v2_cursor_lookup(lon, lat)}
     for layer_id in ("municipios", "barrios"):
-        features, manifest = await loader(layer_id)
+        try:
+            features, manifest = await loader(layer_id)
+        except HTTPException as exc:
+            if exc.status_code != 503:
+                raise
+            context[layer_id[:-1]] = None
+            context[f"{layer_id[:-1]}_status"] = "UNAVAILABLE"
+            continue
+        if not manifest.get("exists"):
+            context[f"{layer_id[:-1]}_status"] = "UNAVAILABLE"
         context[layer_id[:-1]] = (
             containing_feature(features, lon, lat) if manifest.get("exists") else None
         )
