@@ -1,0 +1,212 @@
+"""python -m model_builder <command>. See docs/MODEL_BUILDER.md."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+from . import compare as comparing
+from . import gather, glb, measure, schema
+from .recipe import Model, RecipeError, load
+
+ROOT = Path(__file__).resolve().parents[1]
+RECIPES = Path(__file__).parent / "recipes"
+MODELS = ROOT / "server" / "frontend" / "src" / "spatial" / "reconstruction" / "models"
+WORK = ROOT / "outputs" / "model_builder"
+LARGEST = 1_000_000
+
+
+def work(name: str) -> Path:
+    path = WORK / name
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def show(value) -> None:
+    print(json.dumps(value, indent=1, ensure_ascii=False))
+
+
+def points_for(name: str, lon: float, lat: float, half: float) -> measure.Points:
+    """Points already fetched for this model, or fresh ones when it has moved out of them."""
+    path = work(name) / "points.npz"
+    if path.exists():
+        have = measure.Points.open(path)
+        ex, ny = measure.metres_per_degree(lat)
+        off = max(abs(have.lon - lon) * ex, abs(have.lat - lat) * ny)
+        if off + half <= abs(have.xyz[:, :2]).max() + 1:
+            return have.around(lon, lat)
+    points = measure.fetch(lon, lat, half, WORK / "lidar_files.json")
+    points.save(path)
+    return points
+
+
+def do_gather(args) -> int:
+    folder = work(args.id)
+    found: dict = {"place": args.name, "sources": [], "problems": []}
+    if args.at:
+        lon, lat = args.at
+    else:
+        found["candidates"] = gather.locate(args.name)
+        if not found["candidates"]:
+            print("No position found for that name. Give one with --at LON LAT.", file=sys.stderr)
+            return 1
+        lon, lat = found["candidates"][0]["lon"], found["candidates"][0]["lat"]
+    found["at"] = [lon, lat]
+    steps = {
+        "aerial photo": lambda: [gather.aerial(lon, lat, args.half, folder / "aerial.jpg")],
+        "Library of Congress": lambda: gather.library(args.search or args.name, folder),
+        "Wikimedia Commons": lambda: gather.commons(args.search or args.name),
+    }
+    for label, step in steps.items():
+        try:
+            found["sources"] += step()
+        except (OSError, ValueError, KeyError) as error:
+            found["problems"].append(f"{label}: {error}")
+    try:
+        measure.relief(points_for(args.id, lon, lat, args.half), folder / "relief.png")
+        found["sources"].append(measure.SOURCE)
+    except (OSError, LookupError) as error:
+        found["problems"].append(f"lidar: {error}")
+    (folder / "sources.json").write_text(json.dumps(found, indent=1, ensure_ascii=False))
+    show(found)
+    print(f"\nPictures and the relief map are in {folder}", file=sys.stderr)
+    return 0
+
+
+def do_measure(args) -> int:
+    points = points_for(args.id, *args.at, args.half)
+    result = measure.measure(points)
+    measure.relief(points, work(args.id) / "relief.png", args.half)
+    (work(args.id) / "measured.json").write_text(json.dumps(result, indent=1))
+    show(result)
+    return 0
+
+
+def recipe_path(name: str) -> Path:
+    return Path(name) if name.endswith(".json") else RECIPES / f"{name}.json"
+
+
+def do_build(args) -> int:
+    paths = [recipe_path(n) for n in args.recipes] or sorted(RECIPES.glob("*.json"))
+    bad = 0
+    for path in paths:
+        model = load(path)
+        data = glb.write(model)
+        target = (MODELS if path.parent == RECIPES else work(model.id)) / f"{model.id}.glb"
+        if len(data) > LARGEST:
+            print(f"{model.id}: {len(data)} bytes; the most is {LARGEST}", file=sys.stderr)
+            bad = 1
+        elif args.check:
+            if not target.exists() or target.read_bytes() != data:
+                print(f"{target.relative_to(ROOT)} does not match its recipe; run: python -m model_builder build {model.id}", file=sys.stderr)
+                bad = 1
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            print(f"{target}: {len(data) // 1000} kB, {len(model.triangles())} triangles, {len(model.parts)} parts")
+    return bad
+
+
+def do_compare(args) -> int:
+    model: Model = load(recipe_path(args.recipe))
+    place = model.raw["place"]
+    half = max(40.0, float(abs(model.triangles()[..., :2]).max()) * 1.5 + 12)
+    points = points_for(model.id, place["lon"], place["lat"], half)
+    picture = work(model.id) / "difference.png"
+    result = comparing.compare(model, points, fit=not args.no_fit, picture=picture)
+    if args.apply and not args.no_fit:
+        path = recipe_path(args.recipe)
+        best = {k: result["best_position"][k] for k in ("lon", "lat", "heading", "ground")}
+        text = re.sub(r'"place"\s*:\s*\{[^}]*\}', lambda _: f'"place": {json.dumps(best)}', path.read_text(encoding="utf-8"), count=1)
+        path.write_text(text, encoding="utf-8")
+        result = {"moved_to": best, **comparing.compare(load(path), points, fit=False, picture=picture)}
+    (work(model.id) / "compare.json").write_text(json.dumps(result, indent=1))
+    show(result)
+    return 0
+
+
+def do_render(args) -> int:
+    from . import render
+
+    model = load(recipe_path(args.recipe))
+    options = {"azimuth": args.azimuth, "elevation": args.elevation, "distance": args.distance, "eye": args.eye, "target": args.target,
+               "fov": args.fov, "size": tuple(args.size), "certainty": args.certainty, "sun": tuple(args.sun), "floor": args.floor}
+    path = Path(args.out) if args.out else work(model.id) / "view.png"
+    render.save(render.picture(model, **options), path)
+    print(path)
+    return 0
+
+
+def do_schema(args) -> int:
+    path = ROOT / "schemas" / "model_recipe_v1.schema.json"
+    text = json.dumps(schema.schema(), indent=2, ensure_ascii=False) + "\n"
+    if args.check:
+        same = path.exists() and path.read_text(encoding="utf-8") == text
+        if not same:
+            print(f"{path.name} is out of date; run: python -m model_builder schema", file=sys.stderr)
+        return 0 if same else 1
+    path.write_text(text, encoding="utf-8")
+    print(path)
+    return 0
+
+
+def parser() -> argparse.ArgumentParser:
+    top = argparse.ArgumentParser(prog="python -m model_builder", description="Build true-scale 3D models from recipes.")
+    commands = top.add_subparsers(dest="command", required=True)
+
+    def command(name, run, text):
+        sub = commands.add_parser(name, help=text, description=text)
+        sub.set_defaults(run=run)
+        return sub
+
+    c = command("gather", do_gather, "find a place's position, aerial photo, drawings and photographs")
+    c.add_argument("id")
+    c.add_argument("name", help="name of the place, with its town")
+    c.add_argument("--at", nargs=2, type=float, metavar=("LON", "LAT"))
+    c.add_argument("--search", help="different words to search the archives with")
+    c.add_argument("--half", type=float, default=150.0, help="metres to each side")
+    c = command("measure", do_measure, "measure the building nearest a spot in the 2016 lidar")
+    c.add_argument("id")
+    c.add_argument("--at", nargs=2, type=float, required=True, metavar=("LON", "LAT"))
+    c.add_argument("--half", type=float, default=60.0, help="metres to each side")
+    c = command("build", do_build, "make the .glb files of the named recipes, or of all")
+    c.add_argument("recipes", nargs="*")
+    c.add_argument("--check", action="store_true", help="only say whether the committed files match")
+    c = command("compare", do_compare, "hold a model against the lidar")
+    c.add_argument("recipe")
+    c.add_argument("--no-fit", action="store_true", help="do not look for a better position")
+    c.add_argument("--apply", action="store_true", help="write the best position into the recipe, then compare again")
+    c = command("render", do_render, "draw a picture of a model")
+    c.add_argument("recipe")
+    c.add_argument("--azimuth", type=float, default=215.0, help="where the camera stands, degrees clockwise from the model's +y")
+    c.add_argument("--elevation", type=float, default=25.0)
+    c.add_argument("--distance", type=float)
+    c.add_argument("--eye", nargs=3, type=float, metavar=("X", "Y", "Z"), help="camera position, in place of azimuth and elevation")
+    c.add_argument("--target", nargs=3, type=float, metavar=("X", "Y", "Z"))
+    c.add_argument("--fov", type=float, default=35.0)
+    c.add_argument("--size", nargs=2, type=int, default=[1200, 800])
+    c.add_argument("--sun", nargs=2, type=float, default=[235.0, 42.0], metavar=("AZIMUTH", "ELEVATION"))
+    c.add_argument("--floor", type=float, help="height of the ground in the picture")
+    c.add_argument("--certainty", action="store_true", help="colour by how each part is known")
+    c.add_argument("--out")
+    c = command("schema", do_schema, "write the JSON schema of the recipe format")
+    c.add_argument("--check", action="store_true")
+    return top
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    try:
+        return args.run(args)
+    except RecipeError as error:
+        print("The recipe was refused:", *error.problems, sep="\n  - ", file=sys.stderr)
+    except (LookupError, OSError) as error:
+        print(f"{type(error).__name__}: {error}", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

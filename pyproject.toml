@@ -205,6 +205,8 @@ select = ["E", "F", "W", "I"]
 "viz_engine/*" = ["E501"]
 "tests/test_viz_engine*.py" = ["E501"]
 "tests/fixtures/viz/*" = ["E501"]
+"model_builder/*" = ["E501"]
+"tests/test_model_builder*.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
