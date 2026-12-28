@@ -1,5 +1,5 @@
 import * as Cesium from "cesium";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { framingInUncoveredArea, ReconstructionLayer } from "./cesiumReconstruction";
 import type { ReconstructionScene, SceneVolume } from "./reconstructionScene";
@@ -51,11 +51,11 @@ const scene = (volumes: SceneVolume[], ground: ReconstructionScene["ground"] = [
 describe("ReconstructionLayer", () => {
   let fake: ReturnType<typeof fakeViewer>;
   let layer: ReconstructionLayer;
-  const onGroundError = vi.fn();
+  const onGroundStatus = vi.fn();
   const insets = { top: 0, right: 400, bottom: 0, left: 200 };
   beforeEach(() => {
     fake = fakeViewer();
-    layer = new ReconstructionLayer(fake.viewer as unknown as Cesium.Viewer, () => insets, onGroundError);
+    layer = new ReconstructionLayer(fake.viewer as unknown as Cesium.Viewer, () => insets, onGroundStatus);
   });
   const primitive = (index: number) => fake.collections[0].get(index) as Cesium.Primitive;
   const fragment = (index: number) => primitive(index).appearance.fragmentShaderSource;
@@ -112,6 +112,93 @@ describe("ReconstructionLayer", () => {
       expect.objectContaining({ destination: new Cesium.Cartesian3(1, 2, 3) }),
     );
     expect(fake.collections).toHaveLength(0);
+  });
+});
+
+describe("ReconstructionLayer photo tiles", () => {
+  const PHOTO = { datasetId: "f", urlTemplate: "http://x/{z}/{x}/{y}.png", minZoom: 14, maxZoom: 20, attribution: "NOAA", side: "both" as const };
+  const image = {} as HTMLImageElement;
+  const onGroundStatus = vi.fn();
+  /** Replies per tile x, used in turn; the last one repeats. */
+  let replies: Record<number, (() => Promise<HTMLImageElement> | undefined)[]>;
+  let requests: number[];
+  let fake: ReturnType<typeof fakeViewer>;
+  let layer: ReconstructionLayer;
+  const ok = () => Promise.resolve(image);
+  const bad = () => Promise.reject(new Error("502"));
+
+  beforeEach(() => {
+    replies = {};
+    requests = [];
+    onGroundStatus.mockClear();
+    vi.spyOn(Cesium.UrlTemplateImageryProvider.prototype, "requestImage").mockImplementation((x) => {
+      requests.push(x);
+      const queue = replies[x];
+      return (queue.length > 1 ? queue.shift() : queue[0])?.();
+    });
+    fake = fakeViewer();
+    layer = new ReconstructionLayer(fake.viewer as unknown as Cesium.Viewer, () => ({ top: 0, right: 0, bottom: 0, left: 0 }), onGroundStatus);
+    layer.update(scene([], [PHOTO]));
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  /** Ask for a tile the way the globe does, through Cesium's own retry loop. */
+  function load(x: number, imagery = fake.imagery[0]) {
+    (imagery as unknown as { _requestImagery: (tile: object) => void })._requestImagery({ x, y: 0, level: 14 });
+  }
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const statuses = () => onGroundStatus.mock.calls.map(([id, status]) => `${String(id)}:${String(status)}`);
+
+  it("says nothing about a tile that loads on a retry", async () => {
+    replies = { 1: [bad, bad, ok] };
+    load(1);
+    await settle();
+    expect(requests).toEqual([1, 1, 1]);
+    expect(statuses()).toEqual(["f:loading"]);
+  });
+
+  it("retries each tile twice, however many others fail", async () => {
+    replies = { 1: [bad], 2: [bad], 3: [ok] };
+    [1, 2, 3].forEach((x) => load(x));
+    await settle();
+    expect(requests.filter((x) => x === 1)).toHaveLength(3);
+    expect(requests.filter((x) => x === 2)).toHaveLength(3);
+    expect(statuses()).toEqual(["f:loading", "f:partial"]);
+  });
+
+  it("is partial, not failed, when the good tile arrives after the bad one", async () => {
+    let arrive: (value: HTMLImageElement) => void = () => undefined;
+    replies = { 1: [bad], 2: [() => new Promise((resolve) => { arrive = resolve; })] };
+    load(2);
+    load(1);
+    await settle();
+    expect(statuses()).toEqual(["f:loading"]);
+    arrive(image);
+    await settle();
+    expect(statuses()).toEqual(["f:loading", "f:partial"]);
+  });
+
+  it("is failed once no tile loaded and none is left to wait for", async () => {
+    replies = { 1: [bad], 2: [bad], 3: [() => undefined] };
+    load(3); // postponed by Cesium: not a tile in flight
+    load(1);
+    load(2);
+    await settle();
+    expect(statuses()).toEqual(["f:loading", "f:failed"]);
+  });
+
+  it("is silent about a photo that is no longer shown", async () => {
+    replies = { 1: [bad] };
+    load(1);
+    layer.update(scene([]));
+    await settle();
+    expect(statuses()).toEqual(["f:loading"]);
+  });
+
+  it("lays the same flight afresh under another site", () => {
+    layer.update({ ...scene([], [PHOTO]), bounds: [1, 1, 1.01, 1.01] });
+    expect(fake.imagery).toHaveLength(1);
+    expect(Cesium.Math.toDegrees(fake.imagery[0].imageryProvider.rectangle.west)).toBeCloseTo(1);
   });
 });
 

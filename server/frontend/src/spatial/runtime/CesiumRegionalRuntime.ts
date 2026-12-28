@@ -10,7 +10,7 @@ import { CESIUM_ION_TOKEN } from "../../config";
 import { clampRegionalCameraHeight, REGIONAL_CAMERA_CONSTRAINTS } from "../config/regionalScene";
 import { framedCameraDestination, viewCenterOnGround } from "./cameraFraming";
 import { ReconstructionLayer } from "./cesiumReconstruction";
-import type { ReconstructionCamera, ReconstructionScene } from "./reconstructionScene";
+import type { GroundStatus, ReconstructionCamera, ReconstructionScene } from "./reconstructionScene";
 import { EMPTY_OVERLAYS, type SceneOverlays, type SceneSiteTone } from "./sceneOverlays";
 import type { CameraView, SpatialRuntime, SpatialSceneConfig, Unsubscribe, ViewInsets } from "./SpatialRuntime";
 
@@ -134,7 +134,7 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
   private gridLayer: Cesium.ImageryLayer | null = null;
   private reconstruction: ReconstructionLayer | null = null;
   private insets: ViewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
-  private readonly groundErrorListeners = new Set<() => void>();
+  private readonly groundStatusListeners = new Set<(datasetId: string, status: GroundStatus) => void>();
 
   initialize(container: HTMLElement, config: SpatialSceneConfig): Promise<void> {
     const realWorldEnabled = CESIUM_ION_TOKEN.length > 0;
@@ -244,7 +244,7 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     this.firstFrame = null;
     // The viewer takes everything the reconstruction added with it.
     this.reconstruction = null;
-    this.groundErrorListeners.clear();
+    this.groundStatusListeners.clear();
     this.gridLayer = null;
     this.googleBase = false;
     this.viewer?.destroy();
@@ -386,7 +386,7 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
       this.reconstruction ??= new ReconstructionLayer(
         viewer,
         () => this.insets,
-        () => this.groundErrorListeners.forEach((listener) => listener()),
+        (datasetId, status) => this.groundStatusListeners.forEach((listener) => listener(datasetId, status)),
       );
       this.reconstruction.update(scene);
     } else {
@@ -406,9 +406,9 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     this.reconstruction?.flyTo(view, options?.animate !== false);
   }
 
-  onReconstructionGroundError(listener: () => void): Unsubscribe {
-    this.groundErrorListeners.add(listener);
-    return () => this.groundErrorListeners.delete(listener);
+  onReconstructionGroundStatus(listener: (datasetId: string, status: GroundStatus) => void): Unsubscribe {
+    this.groundStatusListeners.add(listener);
+    return () => this.groundStatusListeners.delete(listener);
   }
 
   /**

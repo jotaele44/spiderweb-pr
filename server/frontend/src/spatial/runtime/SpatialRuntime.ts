@@ -1,6 +1,6 @@
 import type * as maplibregl from "maplibre-gl";
 
-import type { ReconstructionCamera, ReconstructionScene } from "./reconstructionScene";
+import type { GroundStatus, ReconstructionCamera, ReconstructionScene } from "./reconstructionScene";
 import type { SceneOverlays } from "./sceneOverlays";
 
 export interface CameraView {
@@ -76,6 +76,6 @@ export interface SpatialRuntime {
   setReconstructionSplit?(position: number): void;
   /** Aim the camera so the view fits, centred, in the uncovered area. */
   flyToReconstruction?(view: ReconstructionCamera, options?: { animate?: boolean }): void;
-  /** Called when an aerial photo under a reconstruction fails to load. */
-  onReconstructionGroundError?(listener: () => void): Unsubscribe;
+  /** Called when an aerial photo is added, or some or all of it cannot be loaded. */
+  onReconstructionGroundStatus?(listener: (datasetId: string, status: GroundStatus) => void): Unsubscribe;
 }

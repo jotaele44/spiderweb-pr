@@ -147,8 +147,12 @@ vi.mock("./cameraFraming", () => ({
 // cesiumReconstruction.ts is covered against real Cesium in its own test; here
 // only what the runtime does around it matters.
 const layer = vi.hoisted(() => ({ update: vi.fn(), flyTo: vi.fn(), setSplit: vi.fn(), destroy: vi.fn() }));
+const groundStatus = vi.hoisted(() => ({ report: (_id: string, _status: string): void => undefined }));
 vi.mock("./cesiumReconstruction", () => ({
   ReconstructionLayer: class {
+    constructor(_viewer: unknown, _insets: unknown, onGroundStatus: typeof groundStatus.report) {
+      groundStatus.report = onGroundStatus;
+    }
     update = layer.update;
     flyTo = layer.flyTo;
     setSplit = layer.setSplit;
@@ -677,6 +681,18 @@ describe("CesiumRegionalRuntime reconstruction", () => {
     runtime.setReconstruction(null);
     expect(grid.show).toBe(true);
     expect(viewer.scene.globe.show).toBe(true);
+  });
+
+  it("passes a photo's status on until the listener unsubscribes", async () => {
+    h.state.token = "";
+    const { runtime } = await start();
+    const listener = vi.fn();
+    const unsubscribe = runtime.onReconstructionGroundStatus(listener);
+    runtime.setReconstruction(SCENE);
+    groundStatus.report("f", "partial");
+    unsubscribe();
+    groundStatus.report("f", "failed");
+    expect(listener.mock.calls).toEqual([["f", "partial"]]);
   });
 
   it("reuses one layer for later dates", async () => {
