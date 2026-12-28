@@ -9,7 +9,7 @@ import turfCircle from "@turf/circle";
 import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 import turfNearestPoint from "@turf/nearest-point";
 import { bboxGeometry, type GisClient, type IdentifyResponse, type QueryGeometry, type QueryResponse } from "../spatial/gis/gisApi";
-import { drawPolygonCollection, formatArea, polygonFromVertices, ringAreaM2 } from "../spatial/gis/measure";
+import { drawPolygonCollection, formatArea, polygonFromVertices, polygonProblem, ringAreaM2 } from "../spatial/gis/measure";
 import { googleMapsPointUrl, googleStreetViewUrl } from "../spatial/gis/externalLinks";
 import { downloadBlob } from "../spatial/gis/printMap";
 
@@ -165,6 +165,12 @@ function setSourceData(map: maplibregl.Map | null, id: string, data: FeatureColl
   if (!map) return;
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
   const source = map.getSource(id) as maplibregl.GeoJSONSource | undefined;
+  // GeoJSON source updates are asynchronous. Hide the previous polygon fill
+  // immediately when the current drawn ring is invalid or cleared.
+  if (id === DRAW_SOURCE && map.getLayer(`${id}-fill`)) {
+    const visibility = data.features.some(f => f.geometry.type === "Polygon") ? "visible" : "none";
+    map.setLayoutProperty(`${id}-fill`, "visibility", visibility);
+  }
   void source?.setData(data);
 }
 
@@ -324,7 +330,7 @@ export function useSpatialTools(opts: {
   const currentQueryGeometry = (): { geometry: QueryGeometry } | { problem: string } => {
     if (queryArea === "polygon") {
       const polygon = polygonFromVertices(drawVertices);
-      return polygon ? { geometry: { type: "polygon", geojson: polygon.geometry } } : { problem: "Add at least three points." };
+      return polygon ? { geometry: { type: "polygon", geojson: polygon.geometry } } : { problem: polygonProblem(drawVertices) ?? "Invalid polygon." };
     }
     if (queryArea === "radius") {
       if (!queryCenter) return { problem: "Click the map to set the centre." };
@@ -523,7 +529,7 @@ export function useSpatialTools(opts: {
     ? turfLength({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: measurePoints } }, { units: "kilometers" })
     : 0;
 
-  const drawAreaM2 = drawVertices.length >= 3 ? ringAreaM2(drawVertices) : 0;
+  const drawAreaM2 = polygonProblem(drawVertices) === null ? ringAreaM2(drawVertices) : 0;
 
   return {
     mode,
@@ -634,7 +640,7 @@ function QueryReadout({ state, exportable, onExport, exportError }: {
       {unavailable === state.data.layers.length && unavailable > 0 ? (
         <p>No queried layer available; no count established.</p>
       ) : (
-        <p><strong>{state.data.total_matched}</strong> feature{state.data.total_matched === 1 ? "" : "s"} in {unavailable ? "available layers" : "the area"}{unavailable > 0 && ` · ${unavailable} unavailable layer(s)`}</p>
+        <p><strong>{state.data.total_matched}</strong> layer match{state.data.total_matched === 1 ? "" : "es"} in {unavailable ? "available layers" : "the area"} (not unique identities){unavailable > 0 && ` · ${unavailable} unavailable layer(s)`}</p>
       )}
       {state.data.layers.map((layer) => (
         <p key={layer.layer_id}>
@@ -674,6 +680,7 @@ const MODE_LABEL: Record<ToolMode, string> = {
 
 export function SpatialToolsPanel(state: ReturnType<typeof useSpatialTools>) {
   const { mode, setMode, targetKey, setTargetKey, targetKeys, measureLengthKm, measurePoints, bufferRadiusKm, setBufferRadiusKm, bufferResult, nearestResult, clearAll, gisEnabled, exportable, drawVertices, drawAreaM2, identifyState, queryState, exportError, queryArea, setQueryArea, queryCenter, queryRadiusKm, setQueryRadiusKm, runAreaQuery, exportAreaQuery } = state;
+  const drawProblem = polygonProblem(drawVertices);
   const modes = gisEnabled ? [...CLIENT_MODES, ...SERVER_MODES] : CLIENT_MODES;
 
   return (
@@ -713,7 +720,7 @@ export function SpatialToolsPanel(state: ReturnType<typeof useSpatialTools>) {
       {mode === "area" && (
         <div className="tools-readout">
           <p>Click to add polygon vertices; area updates after the third point.</p>
-          {drawVertices.length >= 3 && <p><strong>{formatArea(drawAreaM2)}</strong></p>}
+          {drawVertices.length >= 3 && (drawProblem ? <p role="alert">{drawProblem}</p> : <p><strong>{formatArea(drawAreaM2)}</strong></p>)}
         </div>
       )}
       {mode === "identify" && <IdentifyReadout state={identifyState} />}
@@ -729,7 +736,7 @@ export function SpatialToolsPanel(state: ReturnType<typeof useSpatialTools>) {
           {queryArea === "polygon" && (
             <>
               <p>Click to add polygon vertices, then run the query against the active catalog layers.</p>
-              {drawVertices.length >= 3 && <p>{formatArea(drawAreaM2)}</p>}
+              {drawVertices.length >= 3 && (drawProblem ? <p role="alert">{drawProblem}</p> : <p>{formatArea(drawAreaM2)}</p>)}
             </>
           )}
           {queryArea === "view" && <p>Queries everything inside the map as it is framed when you run it.</p>}
@@ -748,7 +755,7 @@ export function SpatialToolsPanel(state: ReturnType<typeof useSpatialTools>) {
           )}
           <button
             className="navbtn"
-            disabled={queryState.status === "loading" || (queryArea === "polygon" && drawVertices.length < 3) || (queryArea === "radius" && !queryCenter)}
+            disabled={queryState.status === "loading" || (queryArea === "polygon" && drawProblem !== null) || (queryArea === "radius" && !queryCenter)}
             onClick={runAreaQuery}
           >
             Run query

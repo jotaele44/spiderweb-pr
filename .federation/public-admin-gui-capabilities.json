@@ -24,10 +24,10 @@
         "discoverability": ["server/frontend/src/modules/SpatialIntelligence.tsx"]
       },
       "tests": {
-        "backend": ["tests/test_admin_reference.py", "tests/test_gis_query.py"],
+        "backend": ["tests/test_admin_reference.py", "tests/test_gis_query.py", "tests/test_gis_aoi_admission.py"],
         "contract": ["tests/fixtures/public_admin_replay.py"],
         "unit": ["server/frontend/src/spatial/layers/LayerTree.test.tsx", "server/frontend/src/spatial/layers/layerAdapter.test.ts", "server/frontend/src/modules/SpatialToolsPanel.gis.test.tsx", "server/frontend/src/modules/GisViewerControls.storage.test.tsx", "server/frontend/src/spatial/gis/gis.test.ts"],
-        "e2e": ["server/frontend/tests/public-admin-runtime.mjs", "server/frontend/tests/public-viewer-runtime.mjs"]
+        "e2e": ["server/frontend/tests/public-admin-runtime.mjs", "server/frontend/tests/public-viewer-runtime.mjs", "server/frontend/tests/public-aoi-runtime.mjs", "server/frontend/tests/public-ring-runtime.mjs"]
       }
     }
   ],

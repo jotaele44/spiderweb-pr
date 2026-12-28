@@ -62,7 +62,7 @@ for(const width of [1440,390]){
  const mun=payload.layers.find(l=>l.layer_id==='municipios');
  record.checks.queryCanonicalIds=mun.features.every(f=>f.id===f.properties.GEOID);
  record.matchedCount=mun.matched_count;record.checks.queryNonempty=mun.matched_count>0;
- await tools.getByText(/features? in the area/).waitFor();
+ await tools.getByText(/layer match(?:es)? in the area/).waitFor();
  await shot('query');
  const csvDownload=page.waitForEvent('download');
  await tools.getByRole('button',{name:'Export CSV'}).click();

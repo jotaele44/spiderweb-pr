@@ -7,7 +7,7 @@ import {
 } from "./mapState";
 import { ExtentHistory } from "./extentHistory";
 import { googleMapsPointUrl, googleStreetViewUrl } from "./externalLinks";
-import { drawPolygonCollection, formatArea, polygonFromVertices, ringAreaM2 } from "./measure";
+import { drawPolygonCollection, formatArea, polygonFromVertices, polygonProblem, ringAreaM2 } from "./measure";
 import { bboxGeometry, createGisClient, polygonQueryBody, queryBody } from "./gisApi";
 import { buildPrintSidecar, metresPerPixel, plainTextAttribution, scaleBar, wrapPrintText } from "./printMap";
 import { scaledOpacity, setSourceOpacity } from "./opacity";
@@ -308,5 +308,29 @@ describe("layer opacity", () => {
     expect(setSourceOpacity(map, "geo-municipios", 0.5)).toBe(2);
     expect(paint.get("geo-municipios-fill")).toBeCloseTo(0.04);
     expect(paint.get("geo-municipios-line")).toBeCloseTo(0.45);
+  });
+});
+
+describe("drawn AOI admission", () => {
+  const invalid: [number, number][][] = [
+    [[0, 0], [1, 0], [1, 1], [1, 0]],
+    [[0, 0], [1, 0], [2, 0]],
+    [[0, 0], [2, 2], [0, 2], [2, 0]],
+    [[0, 0], [3, 0], [1, 0], [1, 2]],
+    [[0, 0], [3, 0], [3, 3], [1, 0], [0, 3]],
+    [[-179, 0], [179, 0], [179, 1]],
+  ];
+  invalid.forEach((points, i) => it(`rejects invalid ring ${i}`, () => {
+    expect(polygonProblem(points)).not.toBeNull();
+    expect(polygonFromVertices(points)).toBeNull();
+    expect(drawPolygonCollection(points).features.every(f => f.geometry.type !== "Polygon")).toBe(true);
+  }));
+  it("rejects the oversized ring and preserves valid concave rings", () => {
+    const big: [number, number][] = Array.from({length: 1025}, (_, i) => [Math.cos(i), Math.sin(i)]);
+    expect(polygonProblem(big)).toContain("1024");
+    const concave: [number, number][] = [[0, 0], [2, 0], [2, 2], [1, 1], [0, 2]];
+    expect(polygonProblem(concave)).toBeNull();
+    const tiny: [number, number][] = [[-66,18],[-65.99999,18],[-65.99999,18.00001]];
+    expect(polygonProblem(tiny)).toBeNull();
   });
 });

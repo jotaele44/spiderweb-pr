@@ -77,7 +77,20 @@ Integrity rules carried by every response:
   `spiderweb/grid_v2_source_coordinates.py`. The lookup needs `pyproj`; when
   `pyproj` is missing it reports `status: UNAVAILABLE`.
 - **Matches are not identities.** Identify, search and query report spatial
-  relations, not identities.
+  relations, not identities. `total_matched` sums the per-layer matched counts,
+  not unique features across layers; duplicate layer requests are rejected
+  before loading records.
+- **Polygon AOI rings are validated before querying or exporting.** Requests
+  may close a ring explicitly or implicitly; each ring must have three or more
+  distinct numeric vertices, non-negligible planar area (twice-area greater than
+  1e-12 square degrees), no retraced or crossing/touching nonadjacent edges, and
+  no unsupported longitude span over 180 degrees. A request has a combined
+  maximum of 1,024 non-closing vertices across all rings. An invalid request
+  returns HTTP 422 before any feature loader runs. This is ring-level validation,
+  not a complete topology validation of holes or MultiPolygon relationships;
+  source-feature parsing is unchanged. The drawn single-ring viewer shows an
+  explicit warning and no fill or numeric area, and disables Run query for invalid
+  geometry. Clear and redraw to recover.
 
 ## Map viewer tools (Spatial Intelligence, MapLibre runtime)
 

@@ -34,7 +34,7 @@ for(const width of [1440,390]){
   assert.equal(res.status(),200);assert.equal(body.geometry.type,kind);
   assert.deepEqual(body.layers,['municipios']);const layer=value.layers[0];
   assert(layer.features.every(f=>f.id===f.properties.GEOID));
-  await tools.getByText(/features? in the area/).waitFor();
+  await tools.getByText(/layer match(?:es)? in the area/).waitFor();
   const ids=roundIds(layer.features);
   record.queries.push({kind,geometry:body.geometry,ids,count:layer.matched_count});
   return {body,ids,count:layer.matched_count};
@@ -85,7 +85,7 @@ for(const width of [1440,390]){
   await btn('25 km').click();
   const latest=await query('radius');assert.equal(latest.body.geometry.radius_m,25000);
   await older.release();
-  record.checks.latestQueryWins=(await tools.getByText(/features? in the area/).textContent()).trim().startsWith(String(latest.count)+" ");
+  record.checks.latestQueryWins=(await tools.getByText(/layer match(?:es)? in the area/).textContent()).trim().startsWith(String(latest.count)+" ");
   record.checks.latestExportExact=await exportPair(latest);
   const unexpectedDownloads=[];const countDownload=d=>unexpectedDownloads.push(d);
   page.on('download',countDownload);
