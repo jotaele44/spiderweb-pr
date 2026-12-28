@@ -209,3 +209,37 @@ def test_the_router_is_not_mounted_unless_enabled():
     assert _mounted(None) is False
     assert _mounted("0") is False
     assert _mounted("1") is True
+
+
+def test_a_symlink_out_of_the_snapshots_directory_is_refused(env, tmp_path):
+    client, snaps, _ = env
+    outside = tmp_path / "elsewhere"
+    shutil.copytree(FIX / "pilot_snapshot", outside)
+    (snaps / "linked").symlink_to(outside, target_is_directory=True)
+    r = post(client, snapshot="linked")
+    assert r.status_code == 422 and "escapes" in r.json()["detail"]
+    # the list route never follows it into a render, and the real snapshot still works
+    assert post(client).status_code == 200
+
+
+def test_a_render_directory_that_links_out_is_refused(env, tmp_path):
+    client, _, out = env
+    body = post(client).json()
+    rid = "f" * 64
+    elsewhere = tmp_path / "elsewhere_render"
+    shutil.copytree(out / body["render_id"], elsewhere)
+    (out / rid).symlink_to(elsewhere, target_is_directory=True)
+    for route in ("artifact", "receipt", "export"):
+        r = client.get(f"/v1/viz/renders/{rid}/{route}")
+        assert r.status_code == 422 and "escapes" in r.json()["detail"], route
+
+
+def test_a_stored_receipt_cannot_point_at_a_file_outside_its_render(env):
+    client, _, out = env
+    body = post(client).json()
+    rp = out / body["render_id"] / "receipt.json"
+    doc = json.loads(rp.read_text())
+    doc["output"]["file"] = "../../../etc/passwd"
+    rp.write_text(json.dumps(doc))
+    r = client.get(body["artifact_url"])
+    assert r.status_code == 409 and "outside its render" in r.json()["detail"]

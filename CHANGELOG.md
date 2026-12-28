@@ -9,6 +9,13 @@ GitHub Release using the matching section below (T6-53).
 
 ## [Unreleased]
 
+### Fixed
+- **Visualization API path handling.** `/v1/viz/*` now resolves snapshot and render ids with
+  `realpath` and refuses any that leave their directory (symlinks included), and refuses a
+  stored receipt that names a file outside its render. Ids were already restricted to
+  `^[a-z0-9_-]+$`; this closes the symlink case and addresses the CodeQL path-expression
+  findings. The routes remain off by default.
+
 ### Added
 - **Reconstruction mode in the 3D view.** A new panel on the Spatial tab plays
   a site's history: dated steps, structures that appear, change and disappear, a
