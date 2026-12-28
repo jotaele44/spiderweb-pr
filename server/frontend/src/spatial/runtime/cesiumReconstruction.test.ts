@@ -2,15 +2,23 @@ import * as Cesium from "cesium";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { framingInUncoveredArea, ReconstructionLayer } from "./cesiumReconstruction";
-import type { ReconstructionScene, SceneVolume } from "./reconstructionScene";
+import type { ReconstructionScene, SceneMesh, SceneVolume } from "./reconstructionScene";
 
 // Real Cesium geometry and appearance classes; only the viewer (WebGL) is faked.
 function fakeViewer() {
   const collections: Cesium.PrimitiveCollection[] = [];
-  const imagery: Cesium.ImageryLayer[] = [];
+  // Real, so Cesium itself decides which layer is the base layer. The normal
+  // scene's grid is already there, hidden as the runtime hides it.
+  const imageryLayers = new Cesium.ImageryLayerCollection();
+  const grid = new Cesium.ImageryLayer(new Cesium.UrlTemplateImageryProvider({ url: "grid" }), { show: false });
+  imageryLayers.add(grid);
   const position = new Cesium.Cartesian3(1, 2, 3);
+  const canvas = Object.defineProperties(document.createElement("canvas"), {
+    clientWidth: { value: 1000 },
+    clientHeight: { value: 500 },
+  });
   const viewer = {
-    canvas: { clientWidth: 1000, clientHeight: 500 },
+    canvas,
     entities: { show: true },
     camera: {
       position,
@@ -21,6 +29,7 @@ function fakeViewer() {
       flyToBoundingSphere: vi.fn(),
     },
     scene: {
+      pick: vi.fn<() => unknown>(),
       preRender: new Cesium.Event(),
       splitPosition: 0,
       globe: { baseColor: "before" },
@@ -30,16 +39,12 @@ function fakeViewer() {
         remove: (item: Cesium.PrimitiveCollection) => collections.splice(collections.indexOf(item), 1).length > 0,
       },
     },
-    imageryLayers: {
-      addImageryProvider: (provider: Cesium.ImageryProvider) => {
-        const layer = new Cesium.ImageryLayer(provider);
-        imagery.push(layer);
-        return layer;
-      },
-      remove: (layer: Cesium.ImageryLayer) => imagery.splice(imagery.indexOf(layer), 1).length > 0,
-    },
+    imageryLayers,
   };
-  return { viewer, collections, imagery };
+  const layers = () => Array.from({ length: imageryLayers.length }, (_, index) => imageryLayers.get(index));
+  /** The aerial photos on the globe, lowest first. */
+  const photos = () => layers().filter((layer) => layer !== grid && layer.imageryProvider instanceof Cesium.UrlTemplateImageryProvider);
+  return { viewer, collections, grid, layers, photos };
 }
 
 const volume = (id: string, more: Partial<SceneVolume> = {}): SceneVolume => ({
@@ -70,6 +75,40 @@ describe("ReconstructionLayer", () => {
     expect(primitive(0)).toBe(kept);
   });
 
+  const mesh = (key: string): SceneMesh => ({
+    id: "m", key, pickId: "lares", positions: [0, 0, 5, 0.001, 0, 5, 0.001, 0.001, 9], indices: [0, 1, 2],
+    fill: "#ffffff", opacity: 1, side: "both",
+  });
+
+  it("draws meshes and lines, and rebuilds a mesh only when its key changes", () => {
+    const line = { id: "l", points: [[0, 0, 1], [0.001, 0, 2]] as [number, number, number][], color: "#ffffff", widthPx: 2, side: "both" as const };
+    layer.update({ ...scene([]), meshes: [mesh("one")], lines: [line] });
+    expect(fake.collections[0].length).toBe(2);
+    const kept = primitive(0);
+    layer.update({ ...scene([]), meshes: [mesh("one")], lines: [] });
+    expect(fake.collections[0].length).toBe(1);
+    expect(primitive(0)).toBe(kept);
+    layer.update({ ...scene([]), meshes: [mesh("two")], lines: [] });
+    expect(primitive(0)).not.toBe(kept);
+  });
+
+  it("reports a click on a rock layer, and not one beside it", () => {
+    const onPick = vi.fn();
+    layer.destroy();
+    layer = new ReconstructionLayer(fake.viewer as unknown as Cesium.Viewer, () => insets, onGroundStatus, onPick);
+    // jsdom only captures a pointer for an element in the document.
+    fake.viewer.canvas.setPointerCapture = vi.fn();
+    const press = () => ["pointerdown", "pointerup"].forEach((type) => fake.viewer.canvas.dispatchEvent(
+      Object.assign(new MouseEvent(type, { clientX: 5, clientY: 5, button: 0, bubbles: true }), { pointerType: "mouse", pointerId: 1 }),
+    ));
+    fake.viewer.scene.pick.mockReturnValue(undefined);
+    press();
+    expect(onPick).not.toHaveBeenCalled();
+    fake.viewer.scene.pick.mockReturnValue({ id: "lares" });
+    press();
+    expect(onPick).toHaveBeenCalledWith("lares");
+  });
+
   it("cuts each side at the divider in the shader, and nothing else", () => {
     layer.update(scene([volume("a"), volume("l", { side: "left" }), volume("r", { side: "right" })]));
     expect(fragment(0)).not.toContain("czm_splitPosition");
@@ -92,10 +131,24 @@ describe("ReconstructionLayer", () => {
   it("drapes an aerial photo on its side and removes it again", () => {
     const photo = { datasetId: "f", urlTemplate: "http://x/{z}/{x}/{y}.png", minZoom: 14, maxZoom: 20, attribution: "NOAA", side: "left" as const };
     layer.update(scene([], [photo]));
-    expect(fake.imagery).toHaveLength(1);
-    expect(fake.imagery[0].splitDirection).toBe(Cesium.SplitDirection.LEFT);
+    expect(fake.photos()).toHaveLength(1);
+    expect(fake.photos()[0].splitDirection).toBe(Cesium.SplitDirection.LEFT);
     layer.update(scene([]));
-    expect(fake.imagery).toHaveLength(0);
+    expect(fake.photos()).toHaveLength(0);
+  });
+
+  it("never lets a photo be the base layer, whose edges Cesium stretches over the globe", () => {
+    const photo = { datasetId: "f", urlTemplate: "http://x/{z}/{x}/{y}.png", minZoom: 14, maxZoom: 20, attribution: "NOAA", side: "both" as const };
+    const stretched = () => fake.photos().map((shown) => shown.isBaseLayer());
+    layer.update(scene([], [photo]));
+    expect(stretched()).toEqual([false]);
+    layer.update(scene([], [{ ...photo, side: "left" }, { ...photo, datasetId: "g", side: "right" }]));
+    expect(stretched()).toEqual([false, false]);
+    layer.update(scene([], [{ ...photo, datasetId: "g" }]));
+    expect(stretched()).toEqual([false]);
+
+    layer.destroy();
+    expect(fake.layers()).toEqual([fake.grid]);
   });
 
   it("puts the scene and camera back when destroyed", () => {
@@ -143,7 +196,7 @@ describe("ReconstructionLayer photo tiles", () => {
   afterEach(() => vi.restoreAllMocks());
 
   /** Ask for a tile the way the globe does, through Cesium's own retry loop. */
-  function load(x: number, imagery = fake.imagery[0]) {
+  function load(x: number, imagery = fake.photos()[0]) {
     (imagery as unknown as { _requestImagery: (tile: object) => void })._requestImagery({ x, y: 0, level: 14 });
   }
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -197,8 +250,8 @@ describe("ReconstructionLayer photo tiles", () => {
 
   it("lays the same flight afresh under another site", () => {
     layer.update({ ...scene([], [PHOTO]), bounds: [1, 1, 1.01, 1.01] });
-    expect(fake.imagery).toHaveLength(1);
-    expect(Cesium.Math.toDegrees(fake.imagery[0].imageryProvider.rectangle.west)).toBeCloseTo(1);
+    expect(fake.photos()).toHaveLength(1);
+    expect(Cesium.Math.toDegrees(fake.photos()[0].imageryProvider.rectangle.west)).toBeCloseTo(1);
   });
 });
 

@@ -16,7 +16,11 @@ vi.mock("maplibre-gl", () => ({
   ScaleControl: class {},
 }));
 
-const cesium = vi.hoisted(() => ({ setReconstruction: vi.fn(), flyToReconstruction: vi.fn() }));
+const cesium = vi.hoisted(() => ({
+  setReconstruction: vi.fn(),
+  flyToReconstruction: vi.fn(),
+  setInsets: vi.fn<(insets: { right: number }) => void>(),
+}));
 vi.mock("../spatial/runtime/RuntimeFactory", () => {
   const base = () => ({
     initialize: () => Promise.resolve(),
@@ -38,6 +42,8 @@ vi.mock("../spatial/runtime/RuntimeFactory", () => {
 const { SpatialIntelligence } = await import("./SpatialIntelligence");
 
 beforeEach(() => {
+  localStorage.clear();
+  Object.values(cesium).forEach((mock) => mock.mockClear());
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({} as unknown as RenderingContext);
   vi.stubGlobal("fetch", vi.fn(() => Promise.resolve({ ok: false, status: 503, json: () => Promise.resolve({}) })));
 });
@@ -54,9 +60,23 @@ it("offers the switch to 3D, shows the site there, and restores the scene when t
   fireEvent.click(screen.getByRole("button", { name: "Switch to 3D" }));
   await screen.findByTestId("reconstruction-overlay");
   expect(cesium.setReconstruction).toHaveBeenLastCalledWith(expect.objectContaining({ ground: [] }));
-  expect(cesium.flyToReconstruction).toHaveBeenCalled();
+  await waitFor(() => expect(cesium.flyToReconstruction).toHaveBeenCalled());
 
   fireEvent.click(screen.getByRole("button", { name: "Reconstruction" }));
   await waitFor(() => expect(cesium.setReconstruction).toHaveBeenLastCalledWith(null));
   expect(screen.queryByTestId("reconstruction-overlay")).toBeNull();
+});
+
+it("aims the first view with the opening panel's width already known", async () => {
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(320);
+  let rightWhenAimed: number | undefined;
+  cesium.flyToReconstruction.mockImplementationOnce(() => { rightWhenAimed = cesium.setInsets.mock.lastCall?.[0].right; });
+  render(<SpatialIntelligence data={priisData} selection={null} setSelection={vi.fn()} />);
+  fireEvent.click(await screen.findByRole("button", { name: "2D" }));
+  await screen.findByRole("button", { name: /3D/ });
+  await waitFor(() => expect(cesium.setInsets).toHaveBeenCalled());
+
+  fireEvent.click(screen.getByRole("button", { name: "Reconstruction" }));
+  await waitFor(() => expect(cesium.flyToReconstruction).toHaveBeenCalled());
+  expect(rightWhenAimed).toBeGreaterThanOrEqual(320);
 });
