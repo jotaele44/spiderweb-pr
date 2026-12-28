@@ -1,0 +1,23 @@
+{
+  "filename": "0004_20220416_063118_NancyFoster.all.mb58.gz",
+  "headers": {
+    "content-length": "199669222",
+    "content-type": "application/x-gzip",
+    "date": "Mon, 28 Dec 2026 13:56:02 GMT",
+    "last-modified": "Sat, 16 Apr 2022 07:00:39 GMT"
+  },
+  "products_version": "access-point-products/1.0",
+  "request": {
+    "metadata_uri": null,
+    "native_identifier": "NCEI:multibeam:NF2202:0004_20220416_063118_NancyFoster.all.mb58.gz",
+    "provider": "NCEI_MULTIBEAM",
+    "published": null,
+    "size_bytes": 199669222,
+    "title": "0004_20220416_063118_NancyFoster.all.mb58.gz",
+    "url": "https://data.ngdc.noaa.gov/platforms/ocean/ships/nancy_foster/NF2202/multibeam/data/version1/MB/em2040/0004_20220416_063118_NancyFoster.all.mb58.gz"
+  },
+  "response_sha256": "dee7eefd93ed5f515f5a6c94a66a2a7c0b4e39ecc4b499b3c4ec51158140943b",
+  "response_size": 199669222,
+  "retrieved_utc": "2026-12-28T13:59:14+00:00",
+  "schema": "access_point_product_manifest/1.0"
+}

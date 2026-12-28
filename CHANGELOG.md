@@ -397,6 +397,20 @@ GitHub Release using the matching section below (T6-53).
   `tools/pr_dem_batch_runner.py` forwards the flag.
 
 ### Notes
+- Replication stage 2 (2026-12-28). The reading was committed before any
+  download, under the unchanged stage-1 definitions.
+  - Five NF2202 EM2040 files were downloaded one at a time, 963,231,174 B in
+    total: 0004, 0006, 0009, 0010 and 0001. Every file matched its catalog
+    size and is held outside the repository; manifests are committed.
+  - After 0001 the stop rule was met, so 0002 and 0025 were not needed.
+  - 4.78 m: **REPLICATED** in all six runs. 98% of the footprint is covered;
+    the floor of 77.84 m equals W00247's, and the relief is 4.84 m against
+    4.89 m. Confidence rises from about 70% to about 95%.
+  - 6.50 m: PARTLY COVERED (11%), and out of reach of the remaining files.
+    Confidence is unchanged.
+  - 2.78 m: NOT DECIDED (position); its NE rim is as deep as its floor.
+    Confidence is unchanged.
+  - No registry record changed.
 - Replication stage 1 (2026-12-21): two raw files downloaded under a reading
   committed beforehand: NF2202 0005 (86,525,737 B) and NF-14-01T 001_0657
   (69,585,066 B). Both match the catalog sizes and are held outside the

@@ -1096,6 +1096,84 @@ What this changes:
   | `0009_20220416_083918_NancyFoster.all.mb58.gz` | 206,487,159 B |
   | `0010_20220416_092143_NancyFoster.all.mb58.gz` | 221,714,954 B |
   | `0025_20220417_073252_NancyFoster.all.mb58.gz` | 95,670,471 B |
+- **Replication stage 2 (2026-12-28): the remaining NF2202 files.**
+  - **Reading.** The reading (`3b499d39`) was committed and pushed before any
+    download. It fixed:
+    - the download order;
+    - the 1,267,382,675 B cap;
+    - the stop rule;
+    - how "out of reach" is decided for the 6.50 m depression. Only the two of
+      the seven files that NCEI's geometry query returned for its box (0009,
+      0010) can reach it; once both are tested and it is still not covered, it
+      is out of reach.
+
+    The stage-1 definitions were unchanged. The script reproduces stage 1
+    exactly on 0005 alone.
+  - **Downloads.** Files were downloaded one at a time, each with its catalog
+    size as the byte ceiling, and every size matched:
+
+    | Order | File | Size |
+    |---|---|---|
+    | 1 | 0004 | 199,669,222 B |
+    | 2 | 0006 | 219,512,220 B |
+    | 3 | 0009 | 206,487,159 B |
+    | 4 | 0010 | 221,714,954 B |
+    | 5 | 0001 | 115,847,619 B |
+
+    That is 963,231,174 B in all. Stage-1 file 0005 was still held and matched
+    its stage-1 manifest, so it was not fetched again. The files are held
+    outside the repository; their manifests are committed in
+    `evidence/access_points/real_survey/2026-12-28-replication-stage2/`
+    (`replication_stage2_result.json`, `step_log.json`).
+  - **How the stop rule was met.** After each file, the six runs were repeated
+    on the pooled soundings: 23,253,342 valid soundings from six files by the
+    end.
+    - 0004 changed nothing.
+    - 0006 filled the 4.78 m SW sector.
+    - 0009 reached none of the 6.50 m footprint.
+    - 0010 reached 23 of its cells, which made the 6.50 m depression out of
+      reach.
+    - 0001 filled the 4.78 m N sector.
+
+    The stop rule was then met, and 0002 (208,481,030 B) and 0025
+    (95,670,471 B) were not needed.
+
+  | Depression | Coverage (given positions) | Floor: NF2202 / W00247, same cells | Rim (sector medians) | Verdict | Confidence |
+  |---|---|---|---|---|---|
+  | 6.50 m | 23 of 208 cells (11%), deepest point not covered; SE, S, SW and W empty | 74.52 / 75.15 m (edge cells only) | N, NE, E and NW all CLOSED, 70.5–70.8 m | **PARTLY COVERED** (all six runs); out of reach of the remaining files | about 88%, unchanged |
+  | 4.78 m | 182 of 186 cells (98%), deepest point covered, no empty sector | 77.84 / 77.84 m | all eight CLOSED, 68.6–73.0 m; relief 4.84 m against W00247's 4.89 m | **REPLICATED** (all six runs) | **about 95%**, from about 70% |
+  | 2.78 m | 16 of 16 cells (100%) | 78.28 / 78.19 m | NE OPEN (78.0–79.0 m), E UNCLEAR, six CLOSED; relief 0.25 m against 2.69 m | **NOT DECIDED (position)** | about 60%, unchanged |
+
+  - **4.78 m.** An independent survey (NF2202, 2022) shows the same closed
+    depression as W00247 (2013): the same floor, relief within 0.05 m, and a
+    median difference of +0.06 m inside the footprint with no tide applied.
+    This holds under every 16 m shift and under the narrower beam limit. Under
+    the reading, confidence that it is a real closed basin rises to at least
+    95%.
+  - **2.78 m.** With the extra files, the NE rim reads 78.0–79.0 m, as deep as
+    the floor, where W00247 reads 75.5 m. The verdict varies across the runs:
+    - REPLICATED at the E and N shifts;
+    - NOT REPLICATED at the given positions and at the W and S shifts;
+    - PARTLY COVERED under the narrow beam limit.
+
+    [INFERENCE] The 2022 data may show an outlet to the NE that W00247's 64 m
+    cells do not resolve. That is not a verdict; confidence stays where the
+    reading puts it.
+  - **6.50 m, files not downloaded.** NCEI's query also returns seven NF2202
+    EM2040 files for the 6.50 m box that are outside the seven named for
+    stage 2. They total 937,827,698 B and were not downloaded:
+
+    | File | Size |
+    |---|---|
+    | 0012 | 186,876,594 B |
+    | 0014 | 140,887,801 B |
+    | 0016 | 172,355,970 B |
+    | 0017 | 126,197,988 B |
+    | 0018 | 126,025,658 B |
+    | 0019 | 95,610,270 B |
+    | 0028 | 89,873,417 B |
+
+    NF-14-01T 001_0657 stays NOT DECIDED (decode).
 - The USGS grid includes RB0604 (2006-008-FA) among its eight surveys. Its
   source-polygon layer, now fetched, shows no source at the three points: the
   nearest is RB0604's interpolated 150 m surface, 294 to 1,561 m away. So the
@@ -1128,13 +1206,13 @@ What this changes:
     robustness radius is a default. A larger true error would only widen the
     position sensitivity of the 4.78 m and 2.78 m closures;
   - the H09595 ISO XML record (redirected to another host, not followed);
-  - the closure of the 4.78 m and 2.78 m depressions, which the 1976
-    soundings cannot settle;
-  - whether NF2202, NF-14-01T, EX1502L3 or RB0604 physically crossed the
-    basins' deepest points. Stage 1 settled this for one NF2202 file only: it
-    covers all of the 2.78 m and 67% of the 4.78 m footprints and none of the
-    6.50 m one. The NF-14-01T file could not be decoded (no stated
-    projection). The other files were not fetched;
+  - the closure of the 2.78 m depression, which neither the 1976 soundings
+    nor the 2022 NF2202 files settle (the 4.78 m closure is replicated by
+    NF2202 in stage 2);
+  - whether the 6.50 m depression's deepest point is crossed by any
+    independent swath. Six NF2202 files cover 11% of its footprint. The seven
+    other NF2202 files in its box, NF-14-01T (not decodable without a stated
+    projection), EX1502L3 and RB0604 were not fetched;
   - lever arms and tide in the NF2202 soundings. Neither was applied; the 16 m
     shifts bound the first.
 
