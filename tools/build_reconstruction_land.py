@@ -25,7 +25,8 @@ What is measured, mapped and assumed:
 * Below the lowest exposures there is no published evidence: the 1961 well has no
   published rock log. The depths are estimates that follow cross-section
   A-A' of map I-480, about 3 km to the east: old volcanic hills buried under the
-  limestone, with flanks of about ``FLANK_SLOPE``, and Lares Limestone at most ``LARES_MAX_M`` thick.
+  limestone, with flanks of about ``FLANK_SLOPE``, and Lares Limestone at most
+  ``LARES_MAX_M`` thick.
 """
 
 from __future__ import annotations
