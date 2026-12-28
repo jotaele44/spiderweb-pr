@@ -547,13 +547,10 @@ export function SpatialIntelligence({
   // A saved view can name layers before the catalog has loaded, so ids are
   // kept as given; an id the catalog never lists is simply never drawn.
   const applyGisLayerVisibility = useCallback((visible: Record<string, boolean>) => {
-    setLayers((current) => {
-      const next = { ...current };
-      for (const [layerId, on] of Object.entries(visible)) {
-        if (/^[A-Za-z0-9_]+$/.test(layerId)) next[layerId] = on;
-      }
-      return next;
-    });
+    // Missing entries are off. Restore the whole catalog selection, not an
+    // additive patch; marker/imagery overlays have independent state.
+    setLayers(Object.fromEntries(Object.entries(visible).filter(([id, on]) =>
+      /^[a-z0-9_]+$/.test(id) && on === true)));
   }, []);
   const gisViewer = useGisViewer({
     mapRef,

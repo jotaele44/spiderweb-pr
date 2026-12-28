@@ -86,32 +86,75 @@ export function downloadBlob(blob: Blob, filename: string) {
   download(blob, filename);
 }
 
+/** Wrap every token, including long source URLs, without silently truncating. */
+export function wrapPrintText(text: string, maxWidth: number, measure: (text: string) => number): string[] {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.trim().split(/\s+/)) {
+    if (!word) continue;
+    const candidate = line ? `${line} ${word}` : word;
+    if (measure(candidate) <= maxWidth) { line = candidate; continue; }
+    if (line) { lines.push(line); line = ""; }
+    for (const char of word) {
+      if (line && measure(line + char) > maxWidth) { lines.push(line); line = ""; }
+      line += char;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
 /** Capture the map on its next render (the drawing buffer is valid inside the render event). */
 export function printMap(map: maplibregl.Map, sidecar: PrintSidecar): Promise<void> {
   return new Promise((resolve, reject) => {
     map.once("render", () => {
       try {
         const source = map.getCanvas();
-        const ratio = source.width / source.clientWidth || 1;
-        const footer = Math.round(56 * ratio);
+        if (!source.width || !source.height || !source.clientWidth) throw new Error("Map canvas unavailable");
+        const ratio = source.width / source.clientWidth;
         const out = document.createElement("canvas");
         out.width = source.width;
-        out.height = source.height + footer;
         const ctx = out.getContext("2d");
         if (!ctx) throw new Error("2D canvas unavailable");
+        const font = `${Math.max(1, Math.round(12 * ratio))}px sans-serif`;
+        const pad = Math.round(12 * ratio);
+        const lineHeight = Math.round(18 * ratio);
+        ctx.font = font;
+        const maxWidth = out.width - 2 * pad;
+        if (source.clientWidth < 240) throw new Error("Map canvas too narrow to print");
+        const [w, s, e, n] = sidecar.bbox.map((v) => v.toFixed(4));
+        const lines = [
+          `Extent W ${w} S ${s} E ${e} N ${n}`,
+          `Zoom ${sidecar.zoom} · bearing ${sidecar.bearing}° · pitch ${sidecar.pitch}°`,
+          `Generated ${sidecar.generated_at}`,
+          ...(sidecar.pitch ? ["Scale is approximate at the map center."] : []),
+          sidecar.attribution || "Attribution unavailable",
+          "Canvas capture; sidecar records catalog layers, not separate overlays.",
+        ].flatMap((line) => wrapPrintText(line, maxWidth, (value) => ctx.measureText(value).width));
+        const footer = pad * 2 + lineHeight * (lines.length + 1);
+        out.height = source.height + footer;
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, out.width, out.height);
         ctx.drawImage(source, 0, 0);
         ctx.fillStyle = "#000000";
-        ctx.font = `${Math.round(12 * ratio)}px sans-serif`;
+        ctx.strokeStyle = "#000000";
+        ctx.font = font;
+        ctx.textBaseline = "middle";
         const bar = scaleBar(sidecar.center[1], sidecar.zoom);
-        const y = source.height + Math.round(20 * ratio);
-        ctx.fillRect(Math.round(12 * ratio), y, Math.round(bar.px * ratio), Math.max(2, Math.round(3 * ratio)));
-        ctx.fillText(bar.label, Math.round((18 + bar.px) * ratio), y + Math.round(4 * ratio));
-        ctx.fillText(`N ↑ (bearing ${sidecar.bearing}°)`, Math.round(200 * ratio), y + Math.round(4 * ratio));
-        const [w, s, e, n] = sidecar.bbox.map((v) => v.toFixed(4));
-        ctx.fillText(`Extent W ${w} S ${s} E ${e} N ${n} · z${sidecar.zoom} · ${sidecar.generated_at}`, Math.round(12 * ratio), y + Math.round(22 * ratio));
-        ctx.fillText(sidecar.attribution.slice(0, 160), Math.round(12 * ratio), y + Math.round(36 * ratio));
+        const y = source.height + pad + lineHeight / 2;
+        ctx.fillRect(pad, y, Math.round(bar.px * ratio), Math.max(2, Math.round(3 * ratio)));
+        ctx.fillText(bar.label, pad + Math.round((6 + bar.px) * ratio), y);
+        // Vector points north relative to the rotated map, never always up.
+        ctx.save();
+        ctx.translate(out.width - pad - 11 * ratio, y);
+        ctx.rotate(-sidecar.bearing * Math.PI / 180);
+        ctx.lineWidth = Math.max(1, 1.5 * ratio);
+        ctx.beginPath();
+        ctx.moveTo(0, 6 * ratio); ctx.lineTo(0, -6 * ratio);
+        ctx.lineTo(-3 * ratio, -2 * ratio); ctx.moveTo(0, -6 * ratio); ctx.lineTo(3 * ratio, -2 * ratio);
+        ctx.stroke(); ctx.restore();
+        ctx.fillText("N", out.width - pad - 29 * ratio, y);
+        lines.forEach((line, i) => ctx.fillText(line, pad, y + lineHeight * (i + 1)));
         const stamp = sidecar.generated_at.replace(/[:.]/g, "-");
         out.toBlob((blob) => {
           if (!blob) {

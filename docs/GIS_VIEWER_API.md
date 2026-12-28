@@ -93,6 +93,24 @@ Integrity rules carried by every response:
 | Area query (drawn polygon, current map view, or radius around a clicked point) with GeoJSON/CSV export | `SpatialToolsPanel.tsx`, `src/spatial/gis/gisApi.ts` |
 | Area measurement (spherical-excess ring area) | `SpatialToolsPanel.tsx`, `src/spatial/gis/measure.ts` |
 
+Saved views restore the entire **catalog layer selection**, including an explicitly
+empty selection, and replace saved opacity factors. A legacy camera-only link
+does not alter layer visibility. Invalid or duplicate layer entries do not
+clear the current selection; the original link is read before the imagery
+controller can rewrite the camera. Marker, imagery and other overlay state is
+separate from named GIS bookmarks. Bookmarks retain the existing storage
+admission and readback semantics.
+
+Print captures the actual MapLibre canvas (not DOM marker overlays) and emits the
+existing `spiderweb-map-print/1.0` JSON alongside PNG. Selected catalog sources
+must be loaded and represented in the style; unavailable layers or an in-flight
+camera refuse printing rather than recording a misleading sidecar. The footer
+wraps extent, generated time and configured source attribution on narrow
+screens, with a rotated north indicator and an approximate center scale for
+tilted views. Direct public administrative layers identify Census TIGER/Line
+2025. The sidecar is not a complete evidence manifest for imagery, tiles,
+separate overlays or protected records.
+
 The layer tree lists a catalog layer when its `source` is GeoJSON under
 `/geo/` and it is not blocked; a layer whose `data_available` is false is
 listed as "no data". The adapter adds no tile sources: vector tiles remain the

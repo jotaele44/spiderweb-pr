@@ -133,3 +133,60 @@ describe("canonical viewer bookmark capability", () => {
     expect(storage.setItem).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("whole catalog view restore", () => {
+  function readyOptions(hash: string) {
+    window.history.replaceState(null, "", hash || "/");
+    const options = makeOptions();
+    const map = options.mapRef.current!;
+    Object.assign(map, {
+      addControl: vi.fn(), removeControl: vi.fn(), on: vi.fn(), off: vi.fn(),
+      jumpTo: vi.fn(), getSource: vi.fn(() => null), getStyle: vi.fn(() => ({ sources: {}, layers: [] })),
+      isMoving: () => false,
+    });
+    return { ...options, mapReady: true, activeLayers: ["municipios"], bookmarkStorage: null };
+  }
+
+  it("restores an explicitly empty layer list, not the default currently active layer", async () => {
+    const options = readyOptions("#map=9/18.2/-66.5/0/0&layers=");
+    const { unmount } = renderHook(() => useGisViewer(options));
+    await act(() => Promise.resolve());
+    expect(options.applyLayerVisibility).toHaveBeenCalledWith({});
+    expect(options.mapRef.current!.jumpTo).toHaveBeenCalledWith({center: [-66.5, 18.2], zoom: 9, bearing: 0, pitch: 0});
+    unmount(); window.history.replaceState(null, "", "/");
+  });
+
+  it.each(["#map=9/18.2/-66.5/0/0", "#map=9/18.2/-66.5/0/0&layers=barrios:bad", "#map=9/18.2/-66.5/0/0&layers=barrios:0.3,barrios:0.8"])(
+    "does not clear current catalog visibility for legacy or malformed links: %s", async (hash) => {
+      const options = readyOptions(hash);
+      const { unmount } = renderHook(() => useGisViewer(options));
+      await act(() => Promise.resolve());
+      expect(options.applyLayerVisibility).not.toHaveBeenCalled();
+      unmount(); window.history.replaceState(null, "", "/");
+    },
+  );
+
+  it("freezes the original link across a different controller's later hash write", async () => {
+    const options = readyOptions("#map=11/18.2/-66.5/25/30&layers=barrios:0.35");
+    const { rerender, unmount } = renderHook(({ready}) => useGisViewer({...options,mapReady:ready}), {initialProps:{ready:false}});
+    window.history.replaceState(null, "", "#map=8/18/-66/0/0&layers=municipios:1");
+    rerender({ready:true});
+    await act(() => Promise.resolve());
+    expect(options.applyLayerVisibility).toHaveBeenCalledWith({barrios:true});
+    expect(options.mapRef.current!.jumpTo).toHaveBeenCalledWith({center:[-66.5,18.2],zoom:11,bearing:25,pitch:30});
+    unmount(); window.history.replaceState(null, "", "/");
+  });
+
+  it("replaces old opacity and refuses a print without an actual rendered catalog source", async () => {
+    const options = readyOptions("");
+    const {result, unmount} = renderHook(() => useGisViewer(options));
+    await act(() => Promise.resolve());
+    act(() => result.current.setLayerOpacity("municipios", .2));
+    act(() => result.current.restoreBookmark({name:"empty",savedAt:"2026-12-28T00:00:00Z",state:view}));
+    expect(options.applyLayerVisibility).toHaveBeenCalledWith({});
+    expect(result.current.layerOpacity.municipios).toBe(1);
+    act(() => result.current.print());
+    expect(result.current.printError).toContain("municipios");
+    unmount(); window.history.replaceState(null, "", "/");
+  });
+});
