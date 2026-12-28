@@ -9,7 +9,24 @@ GitHub Release using the matching section below (T6-53).
 
 ## [Unreleased]
 
+### Changed
+- **One status authority and wider bug-class gate.**
+  `docs/unfinished_implementation_ledger.v1.json` is now the single status
+  authority. It has been re-scored (71.2), every open item carries a
+  `blocker_class`, and the new audit findings are tracked as SPW-009..017. The
+  older audits (`AUDIT.md`, `MATURITY_AUDIT.md`, `ROAD_TO_100.md`,
+  `BLOCKERS_AND_UNBLOCK_PLAN_2026-09-28.md`) are marked as superseded snapshots,
+  and `docs/OPTIMIZATION_STRATEGY_2026-12-28.md` records the audit and the
+  ordered strategy.
+- CI gates bug-class ruff rules (`F821,F811,F822,F823,F632,F7,E9`) across every
+  Python file, also available as `make lint-bugs`. The coverage floor is raised
+  from 62 to 64 to match the README badge. The Makefile `LINT_PATHS` now matches
+  CI, and `make validate-schemas` calls `scripts/validate_schemas.py`.
+
 ### Fixed
+- `pipeline/normalize_locations.py` used `List` without importing it. Redundant
+  re-imports are removed from `tests/test_query_llm.py` and
+  `tests/test_rag_pipeline.py`.
 - **Visualization API path handling.** `/v1/viz/*` now resolves snapshot and render ids with
   `realpath` and refuses any that leave their directory (symlinks included), and refuses a
   stored receipt that names a file outside its render. Ids were already restricted to

@@ -1,5 +1,5 @@
 .PHONY: help bootstrap test lint lint-strict format mypy check data-policy-lint \
-	validate-schemas preflight release-check clean
+	validate-schemas preflight release-check clean lint-bugs
 
 .DEFAULT_GOAL := help
 
@@ -7,8 +7,8 @@
 # Grows as more modules are cleaned in later themes.
 LINT_PATHS := provenance_utils.py run_modes.py integration/mbil.py \
 	pipeline/db_utils.py pipeline/terrain_hook.py federation/envelope.py \
-	federation/readiness.py pipeline/logging_config.py pipeline/config_loader.py \
-	pipeline/seeding.py pipeline/verbosity.py pipeline/path_safety.py
+	federation/readiness.py federation/namespace.py pipeline/logging_config.py \
+	pipeline/config_loader.py pipeline/seeding.py pipeline/verbosity.py pipeline/path_safety.py
 
 help:  ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
@@ -55,10 +55,17 @@ format:  ## Auto-fix imports + format the curated allowlist in place
 	python -m ruff check --fix $(LINT_PATHS)
 	python -m black $(LINT_PATHS)
 
+# Bug-class pyflakes rules (undefined names, redefinitions, syntax-level errors)
+# gate every file, independent of the allowlist — must match BUG_RULES in ci.yml.
+BUG_RULES := F821,F811,F822,F823,F632,F7,E9
+
+lint-bugs:  ## Gating repo-wide ruff for bug-class rules only
+	python -m ruff check . --select $(BUG_RULES)
+
 mypy:  ## Type-check the curated allowlist
 	python -m mypy $(LINT_PATHS)
 
-check: lint-strict mypy test  ## Local CI parity: lint + type + test
+check: lint-bugs lint-strict mypy test  ## Local CI parity: lint + type + test
 
 data-policy-lint:  ## Reject tracked runtime and sensitive export artifacts
 	python scripts/check_data_policy.py
@@ -66,12 +73,7 @@ data-policy-lint:  ## Reject tracked runtime and sensitive export artifacts
 # ── Schema validation ─────────────────────────────────────────────────────────
 
 validate-schemas:  ## Load all schemas and assert the expected count
-	python -c "\
-	from integration.schema_validation import SchemaValidator; \
-	v = SchemaValidator(); \
-	schemas = v.available_schemas(); \
-	print(f'Loaded {len(schemas)} schemas: {schemas}'); \
-	assert len(schemas) >= 11, f'Expected >=11, got {len(schemas)}'"
+	python scripts/validate_schemas.py --json
 
 docs-check:
 	@echo "Checking schema/contract doc alignment..."

@@ -85,6 +85,13 @@ Optional-dependency tests use `pytest.importorskip`; they skip cleanly without `
 run on every push and PR against `main`; lint, data-policy, release, install,
 frontend, lock, and advisory security jobs provide the remaining gates.
 
+### Job: `lint` — ruff, black, mypy
+
+| Step | Command |
+|------|---------|
+| Curated allowlist | `ruff check`, `black --check` and `mypy` over `LINT_PATHS` (`make lint-strict mypy`) |
+| Bug-class rules, repo-wide | `ruff check . --select F821,F811,F822,F823,F632,F7,E9` (`make lint-bugs`) |
+
 ### Job: `test` — Spiderweb + LLM Pipeline + EarthGPT
 
 Python versions: **3.11**, **3.12**
@@ -94,7 +101,7 @@ Dependencies: constrained editable install of
 | Step | Command |
 |------|---------|
 | Syntax check | Compile all active Python modules, excluding Git metadata, `.claude`, and `docs/legacy` |
-| Test suite | `python -m pytest tests/ -q --tb=short --ignore=tests/test_io.py --ignore=tests/test_terrain.py --cov --cov-fail-under=62` |
+| Test suite | `python -m pytest tests/ -q --tb=short --ignore=tests/test_io.py --ignore=tests/test_terrain.py --cov --cov-fail-under=64` |
 | EarthGPT selftest | `run_selftest()` — asserts 7/7 gates pass |
 | Prepare CLI DB | Load `tests/fixtures/downstream_phase_ready.sql` into `/tmp/ci_smoke.db` |
 | CLI smoke — status | `python run_all.py --db /tmp/ci_smoke.db --status` |

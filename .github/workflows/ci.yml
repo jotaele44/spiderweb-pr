@@ -79,6 +79,12 @@ jobs:
           python -m black --check $LINT_PATHS
           python -m mypy $LINT_PATHS
 
+      # Bug-class rules gate every file, not just the allowlist: undefined
+      # names, redefinitions and syntax-level errors are defects, not style.
+      # Must match BUG_RULES in the Makefile.
+      - name: Lint bug-class rules (repo-wide)
+        run: python -m ruff check . --select F821,F811,F822,F823,F632,F7,E9
+
   data-policy-lint:
     runs-on: ubuntu-latest
     steps:
@@ -123,7 +129,7 @@ jobs:
       # were disproportionately well-covered, so the repo-wide ratio dropped
       # (62.9% observed) without any surviving line losing coverage.
       - name: Run test suite (spiderweb + LLM pipeline + earthgpt)
-        run: python -m pytest tests/ -q --tb=short --ignore=tests/test_io.py --ignore=tests/test_terrain.py --cov --cov-report=term-missing:skip-covered --cov-fail-under=62
+        run: python -m pytest tests/ -q --tb=short --ignore=tests/test_io.py --ignore=tests/test_terrain.py --cov --cov-report=term-missing:skip-covered --cov-fail-under=64
 
       - name: EarthGPT self-test (7 gates)
         run: |

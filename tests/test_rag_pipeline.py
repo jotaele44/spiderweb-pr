@@ -104,7 +104,6 @@ def test_get_collection_idempotent(tmp_path):
 # ------------------------------------------------------------------ build_index (mocked)
 
 def test_build_index_missing_chunks_file(tmp_path, capsys):
-    import sys
     from unittest.mock import MagicMock
     fake_st = MagicMock()
     with patch.dict(sys.modules, {"sentence_transformers": fake_st}):

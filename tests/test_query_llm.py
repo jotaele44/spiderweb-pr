@@ -105,7 +105,6 @@ def test_get_context_empty_hits_returns_none(tmp_path):
 
 def test_generate_decodes_new_tokens_only():
     torch = pytest.importorskip("torch")
-    import torch
 
     tokenizer = MagicMock()
     model = MagicMock()
@@ -129,7 +128,6 @@ def test_generate_decodes_new_tokens_only():
 
 def test_generate_strips_whitespace():
     torch = pytest.importorskip("torch")
-    import torch
 
     tokenizer = MagicMock()
     model = MagicMock()
@@ -146,7 +144,6 @@ def test_generate_strips_whitespace():
 
 def test_generate_passes_max_new_tokens():
     torch = pytest.importorskip("torch")
-    import torch
 
     tokenizer = MagicMock()
     model = MagicMock()

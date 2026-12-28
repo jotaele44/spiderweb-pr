@@ -1,5 +1,7 @@
 # Blockers and unblock plan — spiderweb-pr (2026-09-28)
 
+> **Superseded snapshot.** Current status lives in [`unfinished_implementation_ledger.v1.json`](unfinished_implementation_ledger.v1.json); the latest audit and strategy are in [`OPTIMIZATION_STRATEGY_2026-12-28.md`](OPTIMIZATION_STRATEGY_2026-12-28.md). This document is kept as history.
+
 **Audit date:** 2026-09-28 · **`main` at audit:** `7bba026` (branch-protected) · **Production status:** `PRODUCTION`. Since #392, `export_canonical` exports the committed real streams: 874 rows, 0 synthetic.
 
 This document lists every blocker that the repository, its CI, and its GitHub issues and pull requests recorded as of the audit date, then gives an ordered plan to clear them. It changes no code, gate, ledger, or status file.

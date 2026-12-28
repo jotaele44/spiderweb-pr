@@ -1,15 +1,50 @@
 {
-  "schema_version":"1.0.0","repository":"jotaele44/spiderweb-pr","audit_date":"2026-08-04","normalized_score":70.90,
-  "weights":{"code_completeness":20,"main_branch_availability":15,"ci_enforcement":15,"data_materialization":15,"operator_verification":15,"gui_completeness":10,"federation_readiness":10},
-  "dimensions":{"code_completeness":82,"main_branch_availability":85,"ci_enforcement":68,"data_materialization":55,"operator_verification":60,"gui_completeness":68,"federation_readiness":75},
-  "items":[
-    {"id":"SPW-001","title":"Land isolated-clone runtime","state":"merged_certification_pending","owner":"spiderweb-pr","blocker":"standalone_packaging_certification","dependency":[],"evidence":["pull/243"],"exit_criteria":"Standalone install, test, frontend and desktop packaging pass from main."},
-    {"id":"SPW-002","title":"Reconcile GUI parity against current main","state":"stale_unmergeable_pr","owner":"spiderweb-pr","blocker":"main_drift_and_legacy_baseline","dependency":["PR-237"],"evidence":["pull/237","pull/241"],"exit_criteria":"Current main has a valid parity ratchet and every legacy gap is classified or reduced."},
-    {"id":"SPW-003","title":"Add typed error taxonomy","state":"main_gap","owner":"spiderweb-pr","blocker":"implementation","dependency":[],"evidence":["NEXT_100_TASKS_V2.md#81"],"exit_criteria":"Broad and bare exception paths use typed errors with tests and stable reporting."},
-    {"id":"SPW-004","title":"Add checkpoint and resume","state":"closed_merged","owner":"spiderweb-pr","blocker":null,"dependency":[],"evidence":["commit/63b8c4b","tests/test_resumable_job_queue.py"],"exit_criteria":"Long runs resume from content-bound checkpoints and reject tampered or incompatible state."},
-    {"id":"SPW-005","title":"Add data-policy export lint","state":"closed_merged","owner":"spiderweb-pr","blocker":null,"dependency":[],"evidence":["commit/63b8c4b","scripts/check_data_policy.py","tests/test_data_policy_lint.py"],"exit_criteria":"CI rejects exported content violating DATA_POLICY redaction rules."},
-    {"id":"SPW-006","title":"Add GeoPackage and map previews","state":"closed_merged","owner":"spiderweb-pr","blocker":null,"dependency":[],"evidence":["commit/97e6ef9","commit/fa6310b","tests/test_remote_monitoring_exports.py"],"exit_criteria":"Local GeoJSON produces deterministic GPKG and preview artifacts with tests."},
-    {"id":"SPW-007","title":"Implement geo-anchors v2","state":"main_gap","owner":"spiderweb-pr","blocker":"implementation","dependency":[],"evidence":["NEXT_100_TASKS_V2.md#69"],"exit_criteria":"OCR-matched anchors produce bounded homographies with rejection and uncertainty evidence."},
-    {"id":"SPW-008","title":"Replace fixed hydro and infrastructure proxies","state":"external_data","owner":"spiderweb-pr","blocker":"authoritative_vector_layers","dependency":[],"evidence":["integration/ilap_airspace_bridge.py"],"exit_criteria":"Scores derive from licensed, provenance-bound infrastructure and hydrology layers rather than constants or geometry-only proxies."}
+  "schema_version": "1.1.0",
+  "repository": "jotaele44/spiderweb-pr",
+  "authority_note": "This file is the single machine-readable status authority for open work in this repository. Dated audits (AUDIT.md, docs/MATURITY_AUDIT.md, docs/ROAD_TO_100.md, docs/BLOCKERS_AND_UNBLOCK_PLAN_2026-09-28.md) are snapshots; where they disagree with this file, this file wins. The narrative and strategy behind the current revision is docs/OPTIMIZATION_STRATEGY_2026-12-28.md.",
+  "audit_date": "2026-12-28",
+  "previous_audit_date": "2026-08-04",
+  "normalized_score": 71.20,
+  "scoring_basis": {
+    "method": "Weighted mean of the dimension scores below (weights sum to 100). Dimension scores are an assessor judgement against the evidence listed here, not an automated metric.",
+    "carried_forward": ["code_completeness", "main_branch_availability", "data_materialization", "operator_verification", "gui_completeness", "federation_readiness"],
+    "rescored": {
+      "ci_enforcement": {
+        "from": 68,
+        "to": 70,
+        "evidence": [
+          "server/frontend lint, typecheck and vitest are gated in the ci.yml frontend job",
+          "bug-class ruff rules (F821,F811,F822,F823,F632,F7,E9) gate every Python file (added 2026-12-28)",
+          "coverage floor raised 62 -> 64 against a measured total above 64 on the configured source set",
+          "offset: ruff/black/mypy style gate still covers 13 of 810 tracked Python files; repo-wide ruff reports 6,716 findings"
+        ]
+      }
+    }
+  },
+  "weights": {"code_completeness": 20, "main_branch_availability": 15, "ci_enforcement": 15, "data_materialization": 15, "operator_verification": 15, "gui_completeness": 10, "federation_readiness": 10},
+  "dimensions": {"code_completeness": 82, "main_branch_availability": 85, "ci_enforcement": 70, "data_materialization": 55, "operator_verification": 60, "gui_completeness": 68, "federation_readiness": 75},
+  "blocker_classes": {
+    "agent": "Engineering work an agent or contributor can do in-repo without new inputs.",
+    "operator": "Needs data, credentials or network-enabled runs the operator must supply.",
+    "maintainer_decision": "Needs a policy or cross-repo decision before work can start."
+  },
+  "items": [
+    {"id": "SPW-001", "title": "Certify standalone packaging", "state": "merged_certification_pending", "blocker_class": "agent", "owner": "spiderweb-pr", "blocker": "standalone_packaging_certification", "dependency": [], "evidence": ["pull/243"], "exit_criteria": "Standalone install, test, frontend and desktop packaging pass from main with a receipt."},
+    {"id": "SPW-002", "title": "Adopt the federation GUI-capability-parity gate", "state": "main_gap", "blocker_class": "agent", "owner": "spiderweb-pr", "blocker": "no_parity_workflow", "dependency": [], "evidence": ["docs/BLOCKERS_AND_UNBLOCK_PLAN_2026-09-28.md#SW-01", "no .github/workflows/gui-capability-parity.yml on main 2026-12-28"], "exit_criteria": "A parity workflow with a classified baseline (no new debt) is required on main."},
+    {"id": "SPW-003", "title": "Add a typed error taxonomy", "state": "main_gap", "blocker_class": "agent", "owner": "spiderweb-pr", "blocker": "implementation", "dependency": [], "evidence": ["pipeline/errors.py has a PipelineError base; the ~15 error classes in spiderweb/ share no common base", "99 broad except clauses in spiderweb/, pipeline/ and scripts/ (2026-12-28)"], "exit_criteria": "A shared base error class; broad handlers replaced by typed ones with tests and stable reporting."},
+    {"id": "SPW-004", "title": "Add checkpoint and resume", "state": "closed_merged", "blocker_class": null, "owner": "spiderweb-pr", "blocker": null, "dependency": [], "evidence": ["commit/63b8c4b", "tests/test_resumable_job_queue.py"], "exit_criteria": "Long runs resume from content-bound checkpoints and reject tampered or incompatible state."},
+    {"id": "SPW-005", "title": "Add data-policy export lint", "state": "closed_merged", "blocker_class": null, "owner": "spiderweb-pr", "blocker": null, "dependency": [], "evidence": ["commit/63b8c4b", "scripts/check_data_policy.py", "tests/test_data_policy_lint.py"], "exit_criteria": "CI rejects exported content violating DATA_POLICY redaction rules."},
+    {"id": "SPW-006", "title": "Add GeoPackage and map previews", "state": "closed_merged", "blocker_class": null, "owner": "spiderweb-pr", "blocker": null, "dependency": [], "evidence": ["commit/97e6ef9", "commit/fa6310b", "tests/test_remote_monitoring_exports.py"], "exit_criteria": "Local GeoJSON produces deterministic GPKG and preview artifacts with tests."},
+    {"id": "SPW-007", "title": "Geo-anchors v2 (OCR-matched anchors)", "state": "superseded_boundary", "blocker_class": null, "owner": "skywatcher-pr", "blocker": null, "dependency": [], "evidence": ["docs/FR24_EXECUTABLE_RETIREMENT.md", "docs/NEXT_100_TASKS_V2.md boundary supersession note"], "exit_criteria": "Not Spiderweb work: screenshot/OCR anchor production moved to skywatcher-pr. The generic pipeline/geo_anchors.py homography utility stays here and is tested by tests/test_geo_anchors.py."},
+    {"id": "SPW-008", "title": "Replace fixed hydrology and infrastructure proxies", "state": "external_data", "blocker_class": "operator", "owner": "spiderweb-pr", "blocker": "authoritative_vector_layers", "dependency": [], "evidence": ["integration/ilap_airspace_bridge.py"], "exit_criteria": "Scores derive from licensed, provenance-bound infrastructure and hydrology layers rather than constants or geometry-only proxies."},
+    {"id": "SPW-009", "title": "Close the LOCATION_QUERY provider denominator", "state": "external_data", "blocker_class": "operator", "owner": "spiderweb-pr", "blocker": "network_runs_and_credentials", "dependency": [], "evidence": ["docs/LOCATION_QUERY.md provider states (PROVIDER_BINDING_OPEN, READY_WITH_CREDENTIALS)", "docs/BLOCKERS_AND_UNBLOCK_PLAN_2026-09-28.md#SW-07"], "exit_criteria": "Every provider is READY or explicitly excluded, with frozen receipts."},
+    {"id": "SPW-010", "title": "Choose a licensing and SPDX header policy", "state": "main_gap", "blocker_class": "maintainer_decision", "owner": "spiderweb-pr", "blocker": "policy", "dependency": [], "evidence": ["0 tracked Python files carry SPDX-License-Identifier (2026-12-28)"], "exit_criteria": "A recorded header policy and an SPDX coverage check that passes."},
+    {"id": "SPW-011", "title": "Rename producer schemas that collide with hub canonical names", "state": "main_gap", "blocker_class": "maintainer_decision", "owner": "spiderweb-pr", "blocker": "cross_repo_coordination_with_thehub-pr", "dependency": [], "evidence": ["schemas/federation_entity.schema.json", "schemas/federation_relationship.schema.json", "schemas/federation_source.schema.json"], "exit_criteria": "No producer schema shares a hub filename with different semantics."},
+    {"id": "SPW-012", "title": "Wire, remove or label inert frontend controls", "state": "main_gap", "blocker_class": "agent", "owner": "spiderweb-pr", "blocker": "implementation", "dependency": ["SPW-002"], "evidence": ["docs/BLOCKERS_AND_UNBLOCK_PLAN_2026-09-28.md#SW-10"], "exit_criteria": "No inert controls in the parity inventory."},
+    {"id": "SPW-013", "title": "Ferrocarril ILAP canonicalization", "state": "external_data", "blocker_class": "operator", "owner": "spiderweb-pr", "blocker": "row_level_evidence", "dependency": [], "evidence": ["issues/269"], "exit_criteria": "Every source row classified; crosswalk arithmetic closes (see the issue)."},
+    {"id": "SPW-014", "title": "Widen the coverage gate to spiderweb/", "state": "main_gap", "blocker_class": "agent", "owner": "spiderweb-pr", "blocker": "implementation", "dependency": [], "evidence": ["pyproject.toml [tool.coverage.run] source includes only spiderweb.subsurface of the spiderweb package (33.8k LOC)"], "exit_criteria": "spiderweb/ is in the coverage source with a floor at its measured value minus a small margin."},
+    {"id": "SPW-015", "title": "Shrink repo-wide lint debt and replace the allowlist with a denylist", "state": "main_gap", "blocker_class": "agent", "owner": "spiderweb-pr", "blocker": "implementation", "dependency": [], "evidence": ["ruff check . -> 6,716 findings (6,111 are E501) on 2026-12-28; 257 of 810 Python files already ruff-clean; style gate covers 13 files"], "exit_criteria": "A line-length decision, safe auto-fixes applied, and a gate that covers every clean file and shrinks a recorded denylist."},
+    {"id": "SPW-016", "title": "Move reusable script logic into the package", "state": "main_gap", "blocker_class": "agent", "owner": "spiderweb-pr", "blocker": "implementation", "dependency": [], "evidence": ["scripts/ 188 files / 36.1k LOC; 94 of 188 scripts referenced by no test (2026-12-28)"], "exit_criteria": "Reusable logic lives in spiderweb/ with tests; scripts/ holds thin CLI entry points."},
+    {"id": "SPW-017", "title": "Consolidate one-off certification workflows", "state": "main_gap", "blocker_class": "agent", "owner": "spiderweb-pr", "blocker": "implementation", "dependency": [], "evidence": ["49 workflows; 20 have no push, pull_request or schedule trigger (2026-12-28)"], "exit_criteria": "Manual certification runs share one parameterised workflow; each remaining workflow has a stated trigger and owner."}
   ]
 }
