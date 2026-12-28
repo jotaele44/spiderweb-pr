@@ -132,6 +132,8 @@ export class ReconstructionLayer {
     // with the camera where it was, when the tool closes.
     const before = {
       baseColor: scene.globe.baseColor,
+      entitiesVisible: entities.show,
+      splitPosition: scene.splitPosition,
       minimumZoomDistance: controller.minimumZoomDistance,
       destination: camera.position.clone(),
       orientation: { direction: camera.direction.clone(), up: camera.up.clone() },
@@ -147,7 +149,8 @@ export class ReconstructionLayer {
     });
     this.restore = () => {
       stopSplit();
-      entities.show = true;
+      entities.show = before.entitiesVisible;
+      scene.splitPosition = before.splitPosition;
       scene.globe.baseColor = before.baseColor;
       controller.minimumZoomDistance = before.minimumZoomDistance;
       camera.cancelFlight();

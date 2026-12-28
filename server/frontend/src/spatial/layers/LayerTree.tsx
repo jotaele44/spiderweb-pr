@@ -16,7 +16,7 @@ export function layerStatusText(enabled: boolean, status?: LayerStatus): string 
 function rowStatus(def: LayerDef, on: boolean, status?: LayerStatus): string {
   // A catalog layer with no data file here still toggles (the backend answers
   // with an empty collection); say so instead of a bare "off"/"rendered".
-  if (!def.builtin && def.dataAvailable === false) return on && status === "error" ? "error" : "no data";
+  if (def.dataAvailable === false) return on && status === "error" ? "error" : "no data";
   return layerStatusText(on, status);
 }
 

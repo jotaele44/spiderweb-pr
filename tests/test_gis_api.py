@@ -151,3 +151,23 @@ def test_export_csv_for_public_layer(client):
 def test_export_refuses_non_public_layers(client):
     body = {"geometry": PR_BBOX, "layers": ["anomalies"], "format": "geojson"}
     assert client.post("/gis/export", json=body).status_code == 403
+
+
+def test_query_and_export_are_read_only_on_committed_public_layer(client):
+    """POST encodes an AOI request; neither operation is a producer mutation."""
+    import hashlib
+
+    before = hashlib.sha256(GAZ_PATH.read_bytes()).digest()
+    request = {"geometry": PR_BBOX, "layers": [GAZ], "limit_per_layer": 2}
+    result = client.post("/gis/query", json=request)
+    assert result.status_code == 200
+    assert result.json()["layers"][0]["returned_count"] <= 2
+
+    exported = client.post("/gis/export", json={**request, "format": "geojson"})
+    assert exported.status_code == 200
+    assert exported.json()["type"] == "FeatureCollection"
+    assert len(exported.json()["features"]) <= 2
+    assert client.post(
+        "/gis/export", json={**request, "layers": ["anomalies"], "format": "geojson"}
+    ).status_code == 403
+    assert hashlib.sha256(GAZ_PATH.read_bytes()).digest() == before

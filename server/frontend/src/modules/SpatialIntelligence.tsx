@@ -489,9 +489,11 @@ export function SpatialIntelligence({
     fetch(`${API_BASE}${MUNICIPIOS.path}`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then((geojson: unknown) => {
-        setSceneBoundaries(boundaryLines(geojson));
-        // Replaces whatever the 2D delivery last reported for this layer.
-        setStatus("municipios", "loaded");
+        if (controller.signal.aborted) return;
+        const lines = boundaryLines(geojson);
+        setSceneBoundaries(lines);
+        // Empty/unavailable is not rendered geometry. The catalog labels availability.
+        setStatus("municipios", lines.length ? "loaded" : "idle");
       })
       .catch((error: unknown) => {
         if (error instanceof DOMException && error.name === "AbortError") return;

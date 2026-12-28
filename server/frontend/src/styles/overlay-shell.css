@@ -292,11 +292,16 @@
 .recon-disclaimer { font-size: 11px; color: var(--ink-2); }
 .recon-planned { padding-left: 8px; border-left: 10px solid #6fb1ff; font-size: 11px; }
 .recon-side {
-  position: absolute; bottom: calc(var(--map-inset-bottom, 0px) + 40px); white-space: nowrap;
+  position: absolute; bottom: calc(var(--map-inset-bottom, 0px) + 40px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   padding: 3px 8px; background: #fff; color: #1a1a1a; border: 1px solid rgb(0 0 0 / .55); font: 600 12px var(--font-sans);
 }
 .recon-sources { margin: 0; padding: 0; list-style: none; font-size: 11px; color: var(--ink-2); }
 .recon-sources a { color: inherit; }
+.recon-left-evidence { border-top: 1px solid var(--line); padding-top: 4px; }
+.recon-evidence { border-top: 1px solid var(--line); padding-top: 8px; overflow-wrap: anywhere; }
+.recon-evidence p { margin: 4px 0; }
+.recon-swipe .map-compare-divider { width: 44px; margin-left: -22px; }
+.recon-swipe .map-compare-divider::before { left: 21px; }
 
 .recon-panel { display: grid; gap: 10px; }
 .recon-panel .subtle { margin: 0; font-size: 12px; }
@@ -313,8 +318,9 @@
 .recon-structures > li[data-certainty="planned"] { border-left: 4px double #6fb1ff; }
 .recon-certainty { display: block; font-size: 11px; color: var(--ink-2); }
 
-/* Phones: the sheet below repeats the description and sources. */
+/* Phones: keep both source lists visible on the image; detailed prose is in the sheet. */
 @media (max-width: 767px) {
-  .recon-caption p, .recon-caption .recon-sources { display: none; }
+  .recon-caption p { display: none; }
+  .recon-caption .recon-sources { font-size: 10px; overflow-wrap: anywhere; }
   .recon-date { font-size: 15px; }
 }

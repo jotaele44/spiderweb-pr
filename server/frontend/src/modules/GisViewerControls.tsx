@@ -250,6 +250,8 @@ export function useGisViewer(options: GisViewerOptions) {
   };
 }
 
+const PUBLIC_ADMIN_IDS = new Set(["municipios", "tracts", "places", "barrios", "puma"]);
+
 export function GisViewerControls(state: ReturnType<typeof useGisViewer>) {
   const { client, catalog, catalogError, cursor, canBack, canForward, goHome, goBack, goForward, flyToHit, layerOpacity, setLayerOpacity, saveViewToUrl, bookmarks, bookmarksAvailable, saveBookmark: save, deleteBookmark: remove, restoreBookmark, print, printError } = state;
   const [query, setQuery] = useState("");
@@ -304,6 +306,7 @@ export function GisViewerControls(state: ReturnType<typeof useGisViewer>) {
             <li key={`${hit.layer_id ?? "coord"}-${hit.feature_id ?? index}`}>
               <button className="linklike" onClick={() => flyToHit(hit)}>
                 {hit.label} · {hit.kind === "coordinate" ? "coordinate" : titles[hit.layer_id ?? ""] ?? hit.layer_id}
+                {hit.kind === "feature" && PUBLIC_ADMIN_IDS.has(hit.layer_id ?? "") && hit.feature_id && /^72[0-9]{3,9}$/.test(hit.feature_id) && <> · GEOID {hit.feature_id}</>}
               </button>
             </li>
           ))}
