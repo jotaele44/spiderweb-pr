@@ -7,11 +7,14 @@ from pathlib import Path
 
 import numpy as np
 from scipy import ndimage
+from scipy.spatial import cKDTree
 
 from .measure import RAISED_M, Grid, Points, ground_surface, metres_per_degree
 from .recipe import Model, length
 from .render import raster
 
+#: More points than this add time and nothing else.
+MOST_POINTS = 150_000
 STEP = 0.2
 EDGE_M = 0.6   # the lidar spot and position error: nearer than this to a step in height, a point says little
 
@@ -40,6 +43,29 @@ def _look_up(grid: np.ndarray, low: np.ndarray, xy: np.ndarray, missing):
     return out, inside
 
 
+def _nearest(model: Model, points: Points, ground: float) -> dict:
+    """For each part, how far its surface is from the nearest lidar point: the only check for walls and lattices.
+
+    Points are about 0.4 m apart, so that is as near as it gets. A part the lidar half missed scores worse than it is.
+    """
+    xy = to_model(points.xyz[:, :2], model.raw["place"]["heading"])
+    tree = cKDTree(np.column_stack([xy, points.xyz[:, 2] - ground]))
+    limit = np.abs(points.xyz[:, :2]).max()
+    out = {}
+    for part in model.parts:
+        tris = np.concatenate(list(part.surfaces.values()))
+        area = np.linalg.norm(np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]), axis=1)
+        dice = np.random.Generator(np.random.PCG64(1))
+        pick = tris[dice.choice(len(tris), 1500, p=area / area.sum())]
+        a, b = dice.random((2, 1500, 1))
+        a, b = np.where(a + b > 1, 1 - a, a), np.where(a + b > 1, 1 - b, b)
+        spots = pick[:, 0] + a * (pick[:, 1] - pick[:, 0]) + b * (pick[:, 2] - pick[:, 0])
+        spots = spots[(np.abs(spots[:, :2]) < limit).all(1)]
+        if len(spots) > 100:
+            out[part.id] = round(float(np.median(tree.query(spots)[0])), 2)
+    return out
+
+
 def _raised(points: Points) -> np.ndarray:
     grid = Grid(float(np.abs(points.xyz[:, :2]).max().round()), 0.5)
     row, column, inside = grid.cell(points.xyz[:, :2])
@@ -65,6 +91,8 @@ def compare(model: Model, points: Points, fit: bool = True, picture: Path | None
     if seen.sum() < 30:
         raise LookupError("too few lidar points around the model")
     xyz, raised = points.xyz[seen], _raised(points)[seen]
+    thin = max(1, len(xyz) // MOST_POINTS)
+    xyz, raised = xyz[::thin], raised[::thin]
     filled = np.where(stands, top, -1e9)
     size = 2 * round(EDGE_M / STEP) + 1
     steady = ndimage.maximum_filter(filled, size) - ndimage.minimum_filter(filled, size) < 1.2
@@ -116,6 +144,7 @@ def compare(model: Model, points: Points, fit: bool = True, picture: Path | None
     on = (z > -1e8) & calm
     out["surface"] = summary(on) if on.sum() >= 10 else None
     out["parts"] = {p.id: summary(on & (who == i)) for i, p in enumerate(model.parts) if (on & (who == i)).sum() >= 10}
+    out["nearest_lidar_m"] = _nearest(model, points, ground)
     out["unchecked_parts"] = [p.id for p in model.parts if p.id not in out["parts"]]
 
     # The outline, from what stands well above the ground beside it, in both.
@@ -144,7 +173,9 @@ def compare(model: Model, points: Points, fit: bool = True, picture: Path | None
         far = ndimage.distance_transform_edt(~other)[rim] * 0.5
         out["outline"] = {"overlap": round(float((drawn & lidar).sum() / (drawn | lidar).sum()), 3),
                           "typical_error_m": round(float(np.median(far)), 2), "p90_error_m": round(float(np.percentile(far, 90)), 2)}
-    peak = xyz[on, 2].max() if on.any() else math.nan
+    full = points.xyz[seen]
+    over, _ = _look_up(filled, low, to_model(full[:, :2], place["heading"]), -1e9)
+    peak = full[over > -1e8, 2].max() if on.any() else math.nan
     out["highest"] = {"lidar_m": round(float(peak), 2), "model_m": round(float(np.nanmax(top) + ground), 2)}
     return out
 

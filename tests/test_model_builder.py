@@ -20,6 +20,9 @@ SOLIDS = {
     "extrude": ({"from": [1, 1, 0], "outline": [[0, 0], [2, 0], [1, 2]], "thickness": 0.5, "direction": 90}, 1, (0.5, 2, 2)),
     "turned": ({"at": [5, 5, 0], "profile": [[1, 0], [1, 2]], "segments": 64}, 2 * 32 * math.sin(math.pi / 32), (2, 2, 2)),
     "turned part": ({"at": [0, 0, 0], "profile": [[1, 0], [1, 2]], "segments": 64, "sweep": [0, 90]}, 16 * math.sin(math.pi / 32), (1, 1, 2)),
+    # Two frustums, one taken from the other; 64 sides.
+    "turned ring": ({"at": [0, 0, 0], "profile": [[3, 0], [4, 0], [4, 2], [3, 2]], "hollow": True, "segments": 64},
+                    (16 - 9) * 2 * 32 * math.sin(math.pi / 32), (8, 8, 2)),
     "dome": ({"at": [0, 0, 0], "radius": 3, "rise": 3, "segments": 64}, None, (6, 6, 3)),
     "dome shell": ({"at": [0, 0, 0], "radius": 10, "rise": 4, "thickness": 0.2}, None, (20, 20, 4)),
     "dome tall": ({"at": [0, 0, 0], "radius": 2, "rise": 3, "thickness": 0.2}, None, (4, 4, 3)),
@@ -44,6 +47,12 @@ SOLIDS = {
     "cable": ({"from": [0, 0, 5], "to": [10, 0, 5], "radius": 0.05, "sag": 1}, None, None),
     "truss": ({"from": [0, 0, 0], "to": [0, 0, 20], "width": 3, "end_width": 1, "bays": 5, "chord": 0.2, "brace": 0.1}, None, None),
     "truss three": ({"from": [0, 0, 0], "to": [20, 0, 0], "width": 3, "bays": 5, "chord": 0.2, "brace": 0.1, "sides": 3, "pattern": "zigzag"}, None, None),
+    "girder": ({"top": [[0, 0, 3], [12, 0, 3]], "bottom": [[0, 0, 1], [12, 0, 1]], "width": 2, "bays": 6, "chord": 0.2, "brace": 0.1},
+               None, (12.1, 2.2, 2.2)),
+    "girder arch": ({"top": [[0, 0, 3], [6, 0, 6], [12, 0, 3]], "bottom": [[0, 0, 1], [6, 0, 5], [12, 0, 1]], "bays": 6, "chord": 0.2, "brace": 0.1},
+                    None, None),
+    "girder ring": ({"top": [[5, 0, 3], [0, 5, 3], [-5, 0, 3], [0, -5, 3], [5, 0, 3]], "bottom": [[5, 0, 1], [0, 5, 1], [-5, 0, 1], [0, -5, 1], [5, 0, 1]],
+                     "width": 1, "bays": 8, "chord": 0.2, "brace": 0.1, "bracing": "x"}, None, None),
 }
 
 

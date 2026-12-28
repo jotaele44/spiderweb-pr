@@ -17,6 +17,8 @@ RECIPES = Path(__file__).parent / "recipes"
 MODELS = ROOT / "server" / "frontend" / "src" / "spatial" / "reconstruction" / "models"
 WORK = ROOT / "outputs" / "model_builder"
 LARGEST = 1_000_000
+#: Metres either side of a model that are compared. Farther out there are only cables and roads.
+FARTHEST = 250.0
 
 
 def work(name: str) -> Path:
@@ -113,7 +115,7 @@ def do_build(args) -> int:
 def do_compare(args) -> int:
     model: Model = load(recipe_path(args.recipe))
     place = model.raw["place"]
-    half = max(40.0, float(abs(model.triangles()[..., :2]).max()) * 1.5 + 12)
+    half = min(FARTHEST, max(40.0, float(abs(model.triangles()[..., :2]).max()) * 1.5 + 12))
     points = points_for(model.id, place["lon"], place["lat"], half)
     picture = work(model.id) / "difference.png"
     result = comparing.compare(model, points, fit=not args.no_fit, picture=picture)

@@ -138,14 +138,17 @@ def extruded(from_, outline, thickness, holes=(), direction=0.0) -> list[Surface
 
 @piece("turned", "An outline spun round an upright axis: columns, balusters, finials, urns, round towers.",
        at=need("point3", "foot of the axis"), profile=need("points2", "[radius, height] from bottom to top"),
-       segments=may("count", "sides of the circle"), sweep=may("range", "[from, to] degrees, for part of a turn"))
-def turned(at, profile, segments=None, sweep=None) -> list[Surface]:
+       segments=may("count", "sides of the circle"), sweep=may("range", "[from, to] degrees, for part of a turn"),
+       hollow=may("flag", "true: the profile is a closed outline away from the axis, turned into a ring"))
+def turned(at, profile, segments=None, sweep=None, hollow=False) -> list[Surface]:
     profile = [(float(r), float(z)) for r, z in profile]
     if len(profile) < 2 or min(r for r, _ in profile) < 0:
         raise PieceError("profile needs two or more points with radius 0 or more")
-    if profile[0][0] > 0:
+    if hollow and (len(profile) < 3 or min(r for r, _ in profile) <= 0):
+        raise PieceError("a hollow profile needs three or more points, all away from the axis")
+    if profile[0][0] > 0 and not hollow:
         profile.insert(0, (0.0, profile[0][1]))
-    if profile[-1][0] > 0:
+    if profile[-1][0] > 0 and not hollow:
         profile.append((0.0, profile[-1][1]))
     if sum(r0 * z1 - r1 * z0 for (r0, z0), (r1, z1) in zip(profile, profile[1:] + profile[:1])) <= 0:
         raise PieceError("profile must run from bottom to top")
@@ -488,6 +491,11 @@ def _bar(a, b, width: float, height: float | None = None) -> np.ndarray:
     return _tube([a, b], np.array([[-w, -h], [w, -h], [w, h], [-w, h]]))
 
 
+def _brace(a, b, width: float) -> np.ndarray:
+    """A thin bar of a lattice. Three sides: there are hundreds, and nobody sees the fourth."""
+    return _tube([a, b], np.array([[-0.5, -0.4], [0.5, -0.4], [0.0, 0.6]]) * width)
+
+
 @piece("beam", "A straight or bent bar through points in space.",
        points=need("points3", "two or more points [x, y, z] along its middle"),
        width=may("size", "for a square or rectangular bar"), height=may("size", "same as the width if left out"),
@@ -540,11 +548,56 @@ def truss(from_, to, width, bays, chord, brace, end_width=None, height=None, sid
     for i, frame in enumerate(frames):
         for k in range(sides):
             j = (k + 1) % sides
-            bars.append(_bar(frame[k], frame[j], brace))
+            bars.append(_brace(frame[k], frame[j], brace))
             if i < bays:
                 after = frames[i + 1]
                 if pattern == "x" or (i + k) % 2 == 0:
-                    bars.append(_bar(frame[k], after[j], brace))
+                    bars.append(_brace(frame[k], after[j], brace))
                 if pattern == "x" or (i + k) % 2:
-                    bars.append(_bar(frame[j], after[k], brace))
+                    bars.append(_brace(frame[j], after[k], brace))
+    return [Surface(np.concatenate(bars))]
+
+
+@piece("girder", "A lattice between an upper and a lower line, straight or curved: arched trusses, crane arms, ring girders.",
+       top=need("points3", "points along the middle of the upper edge; end where you start for a ring"),
+       bottom=need("points3", "points along the middle of the lower edge, one for each upper point"),
+       width=may("size", "between its two faces; a single flat lattice if left out"),
+       bays=need("count", "panels along its length"), chord=need("size", "thickness of the main bars"),
+       brace=need("size", "thickness of the bracing"), bracing=may("choice", "bracing", "x", "zigzag"))
+def girder(top, bottom, bays, chord, brace, width=None, bracing="zigzag") -> list[Surface]:
+    top, bottom = np.asarray(top, float), np.asarray(bottom, float)
+    if len(top) != len(bottom):
+        raise PieceError("top and bottom need the same number of points")
+    run = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(top, axis=0), axis=1))])
+    if np.diff(run).min() < 1e-6:
+        raise PieceError("two upper points in a row are the same")
+    at = np.linspace(0, run[-1], bays + 1)
+    upper, lower = (np.stack([np.interp(at, run, line[:, k]) for k in range(3)], 1) for line in (top, bottom))
+    if np.linalg.norm(upper - lower, axis=1).min() < brace:
+        raise PieceError("its upper and lower lines meet; keep them at least one brace apart")
+    ring = np.allclose(top[0], top[-1])
+    side = np.zeros((bays + 1, 3))
+    for i in range(bays + 1):
+        before, after = max(i - 1, 0), min(i + 1, bays)
+        if ring and i in (0, bays):
+            before, after = bays - 1, 1
+        across = np.cross(upper[after] - upper[before], UP)
+        if np.linalg.norm(across) < 1e-6:
+            raise PieceError("must not run straight up; use a truss")
+        side[i] = _unit(across)
+    square = np.array([[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) * chord
+    faces = [(upper + side * s, lower + side * s) for s in ((-width / 2, width / 2) if width else (0.0,))]
+    bars = [_tube(line, square) for face in faces for line in face]
+    pairs = list(faces)
+    if width:
+        pairs += [(faces[0][0], faces[1][0]), (faces[0][1], faces[1][1])]
+    for a, b in pairs:
+        for i in range(bays + 1):
+            if not (ring and i == bays):
+                bars.append(_brace(a[i], b[i], brace))
+            if i < bays:
+                if bracing == "x" or i % 2 == 0:
+                    bars.append(_brace(a[i], b[i + 1], brace))
+                if bracing == "x" or i % 2:
+                    bars.append(_brace(b[i], a[i + 1], brace))
     return [Surface(np.concatenate(bars))]

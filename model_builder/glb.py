@@ -17,6 +17,10 @@ from .patterns import pattern, png
 from .recipe import CERTAINTIES, Model
 
 
+def _y_up(points: np.ndarray) -> np.ndarray:
+    return np.stack([points[..., 0], points[..., 2], -points[..., 1]], -1).reshape(-1, 3) + 0.0
+
+
 def _merge(*columns: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Identical corners stored once: which corners to keep, and the index of each corner."""
     raw = np.concatenate([np.ascontiguousarray(c).view(np.uint8).reshape(len(c), -1) for c in columns], 1)
@@ -59,17 +63,23 @@ def write(model: Model) -> bytes:
         materials.append({"name": name, "pbrMetallicRoughness": look})
 
     nodes, meshes = [], []
+    certain: dict[int, list[dict]] = {}
     for part in model.parts:
         primitives = []
+        # Corners are whole steps of a grid laid over the part, which halves the file.
+        # The node carries the grid's size and corner. A 60 m building is kept to 1 mm.
+        every = np.concatenate([_y_up(t) for t in part.surfaces.values()])
+        corner = np.round(every.min(0), 4)
+        step = float(f"{max((every.max(0) - corner).max() / 65535, 1e-5) * 1.0001:.6g}")
         for name in used:
             tris = part.surfaces.get(name)
             if tris is None or not len(tris):
                 continue
             m = model.materials[name]
-            swap = lambda a: np.stack([a[..., 0], a[..., 2], -a[..., 1]], -1).reshape(-1, 3)  # noqa: E731
-            position = swap(tris).astype("<f4") + 0.0
+            position = np.zeros((len(tris) * 3, 4), "<u2")
+            position[:, :3] = np.round((_y_up(tris) - corner) / step).clip(0, 65535)
             normal = np.zeros((len(position), 4), np.int8)
-            normal[:, :3] = np.round(swap(corner_normals(tris)) * 127)
+            normal[:, :3] = np.round(_y_up(corner_normals(tris)) * 127)
             columns = [position, normal]
             if m.pattern != "plain":
                 uv = np.round(pattern_uv(tris).reshape(-1, 2) / m.scale, 4)
@@ -77,21 +87,30 @@ def write(model: Model) -> bytes:
             keep, index = _merge(*columns)
             position = position[keep]
             attributes = {
-                "POSITION": accessor(position, 5126, "VEC3", 34962,
-                                     min=position.min(0).tolist(), max=position.max(0).tolist()),
+                "POSITION": accessor(position, 5123, "VEC3", 34962, 8,
+                                     min=position[:, :3].min(0).tolist(), max=position[:, :3].max(0).tolist()),
                 "NORMAL": accessor(normal[keep], 5120, "VEC3", 34962, 4, normalized=True),
             }
             if m.pattern != "plain":
                 attributes["TEXCOORD_0"] = accessor(columns[2][keep], 5126, "VEC2", 34962)
-            known = np.zeros((len(keep), 4), np.uint8)
-            known[:, 0] = CERTAINTIES.index(part.certainty)
-            attributes["_CERTAINTY"] = accessor(known, 5121, "SCALAR", 34962, 4)
+            known = {"componentType": 5121, "count": len(keep), "type": "SCALAR"}
+            accessors.append(known)
+            attributes["_CERTAINTY"] = len(accessors) - 1
+            certain.setdefault(CERTAINTIES.index(part.certainty), []).append(known)
             small = len(keep) < 65535
             primitives.append({"attributes": attributes, "material": used.index(name),
                                "indices": accessor(index.astype("<u2" if small else "<u4"), 5123 if small else 5125, "SCALAR", 34963)})
         meshes.append({"name": part.id, "primitives": primitives})
         extras = {"name": part.name, "certainty": part.certainty, "sources": part.sources}
-        nodes.append({"name": part.id, "mesh": len(meshes) - 1, "extras": {**extras, "note": part.note} if part.note else extras})
+        nodes.append({"name": part.id, "mesh": len(meshes) - 1, "scale": [step] * 3, "translation": corner.tolist(), "extras": {**extras, "note": part.note} if part.note else extras})
+
+    # The same number at every corner, so all parts of one certainty read one shared run of it.
+    for number, users in sorted(certain.items()):
+        run = np.zeros((max(a["count"] for a in users), 4), np.uint8)
+        run[:, 0] = number
+        shared = view(run.tobytes(), target=34962, byteStride=4)
+        for a in users:
+            a["bufferView"] = shared
 
     sources = [{k: s[k] for k in ("id", "title", "url", "licence") if k in s} for s in model.raw["sources"]]
     gltf = {
