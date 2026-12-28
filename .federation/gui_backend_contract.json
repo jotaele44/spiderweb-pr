@@ -1,7 +1,7 @@
 {
   "schema_version": "federation.gui-backend-contract/1.0",
   "repository": "jotaele44/spiderweb-pr",
-  "source_commit": "1aaaed3c9525264ca7da2bf046d5091c65cc9f78",
+  "source_commit": "5f5f7c9d86562fc7ffa99cc432bd465d33cf67e8",
   "policy": {
     "require_zero_material_residue": true,
     "dimensions": [
