@@ -1,7 +1,7 @@
 {
   "schema_version": "federation.gui-backend-contract/1.0",
   "repository": "jotaele44/spiderweb-pr",
-  "source_commit": "ff1febf96e8d5871e2244606d11e59462fe851ee",
+  "source_commit": "264b2688722e4c38ddb668c66a6b6025bcd5c4c9",
   "policy": {
     "require_zero_material_residue": true,
     "dimensions": [
@@ -32,7 +32,8 @@
       "server/frontend/src/App.tsx"
     ],
     "existing_gui_capability_manifests": [
-      ".federation/pipeline-gui-capabilities.json"
+      ".federation/pipeline-gui-capabilities.json",
+      ".federation/public-admin-gui-capabilities.json"
     ]
   },
   "authority": {
@@ -58,7 +59,7 @@
         "rationale": "Read-only AOI calculation. Handler calls validated catalog and feature loader, then computes bounded in-memory results, no write or job launch. This declares HTTP method semantics, not authority to access non-public records; source sensitivity and admission remain independently open.",
         "evidence": [
           "server/backend/gis_api.py:100-148",
-          "server/backend/main.py:775-786",
+          "server/backend/main.py:829-844",
           "tests/test_gis_api.py"
         ]
       },
@@ -119,7 +120,7 @@
   ],
   "gui_only_allowlist": [
     {
-      "pattern": "^server/frontend/src/modules/GisViewerControls\\.tsx:313:Home$",
+      "pattern": "^server/frontend/src/modules/GisViewerControls\\.tsx:316:Home$",
       "classification": "CLIENT_STATE",
       "rationale": "The scanner does not resolve the local hook callback. Home moves the actual MapLibre camera to configured home view; the actual browser verifies camera round-trip and no non-GET request. This is client camera state, not backend geometry, source identity or authorization proof.",
       "evidence": [
@@ -129,7 +130,7 @@
       ]
     },
     {
-      "pattern": "^server/frontend/src/modules/GisViewerControls\\.tsx:314:Back$",
+      "pattern": "^server/frontend/src/modules/GisViewerControls\\.tsx:317:Back$",
       "classification": "CLIENT_STATE",
       "rationale": "The scanner does not resolve the local hook callback. Back moves the actual camera to the prior settled extent through the local ExtentHistory stack; the actual browser verifies camera round-trip and no non-GET request. This is client camera state, not backend geometry, source identity or authorization proof.",
       "evidence": [
@@ -139,7 +140,7 @@
       ]
     },
     {
-      "pattern": "^server/frontend/src/modules/GisViewerControls\\.tsx:315:Forward$",
+      "pattern": "^server/frontend/src/modules/GisViewerControls\\.tsx:318:Forward$",
       "classification": "CLIENT_STATE",
       "rationale": "The scanner does not resolve the local hook callback. Forward restores the next settled extent through the same local history; the actual browser verifies camera round-trip and no non-GET request. This is client camera state, not backend geometry, source identity or authorization proof.",
       "evidence": [
@@ -256,6 +257,17 @@
         "server/frontend/src/spatial/reconstruction/useReconstruction.ts",
         "server/frontend/src/spatial/reconstruction/reconstruction.test.tsx",
         "server/frontend/tests/reconstruction-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/modules/GisViewerControls\\.tsx:307:\u00b7\\ \\$/\\.test\\(hit\\.feature_id\\)\\ \\&\\&\\ <>\\ \u00b7\\ GEOID\\ \\}$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Actual public search result button presents the returned GEOID and flies/fits to that hit using the existing local MapLibre camera callback. The static extractor cannot resolve dynamic JSX; actual 390/1440 Chromium clicked San Juan and then executed the area query. Backend search is separately mapped. This is not a source record promotion.",
+      "evidence": [
+        "server/frontend/src/modules/GisViewerControls.tsx:165-175",
+        "server/frontend/src/modules/GisViewerControls.tsx:300-309",
+        "server/frontend/tests/public-admin-runtime.mjs",
+        "tests/test_admin_reference.py"
       ]
     }
   ],
@@ -382,6 +394,43 @@
         "server/frontend/src/spatial/reconstruction/reconstruction.test.tsx",
         "server/frontend/tests/reconstruction-runtime.mjs"
       ]
+    },
+    {
+      "claim_id": "spiderweb-public-admin-no-count",
+      "frontend_pattern": "^No\\ queried\\ layer\\ available;\\ no\\ count\\ established\\.$",
+      "backend_predicate": "When the GIS query result says every queried layer is unavailable, the actual UI displays no admitted count and offers no CSV/GeoJSON export for those results. Verified by synthetic unit test and actual isolated public boundary absence; the existing missing-collection transport is not evidence of zero.",
+      "evidence": [
+        "server/frontend/src/modules/SpatialToolsPanel.tsx",
+        "server/frontend/src/modules/SpatialToolsPanel.gis.test.tsx",
+        "server/backend/admin_reference.py",
+        "server/backend/main.py",
+        "tests/test_admin_reference.py",
+        "tests/fixtures/public_admin_replay.py"
+      ]
+    },
+    {
+      "claim_id": "spiderweb-public-current-view",
+      "frontend_pattern": "^Current\\ view$",
+      "backend_predicate": "The query derives a bbox from MapLibre getBounds at run time, validates it through bboxGeometry, and submits the same visible-area request form to the read-only GIS query route. Actual 390/1440 public-only runs returned nonempty verified GEOID sets; no record or source authority promotion.",
+      "evidence": [
+        "server/frontend/src/modules/SpatialToolsPanel.tsx:275-309",
+        "server/frontend/src/spatial/gis/gisApi.ts",
+        "server/frontend/src/spatial/gis/gis.test.ts",
+        "server/frontend/src/modules/SpatialToolsPanel.gis.test.tsx",
+        "server/frontend/tests/public-admin-runtime.mjs"
+      ]
+    },
+    {
+      "claim_id": "spiderweb-public-invalid-view",
+      "frontend_pattern": "^The\\ current\\ view\\ cannot\\ be\\ queried\\ as\\ one\\ box\\.$",
+      "backend_predicate": "The local bboxGeometry guard rejects nonfinite, reversed, or out-of-range/antimeridian bounds. The query returns a visible error rather than substituting geometry; unit tests cover these rejection predicates. The actual public browser replay covers the valid case only.",
+      "evidence": [
+        "server/frontend/src/modules/SpatialToolsPanel.tsx:275-309",
+        "server/frontend/src/spatial/gis/gisApi.ts",
+        "server/frontend/src/spatial/gis/gis.test.ts",
+        "server/frontend/src/modules/SpatialToolsPanel.gis.test.tsx",
+        "server/frontend/tests/public-admin-runtime.mjs"
+      ]
     }
   ],
   "runtime_evidence": {
@@ -408,7 +457,8 @@
       "Source-scoped baseline; repair actual storage-disabled shell and Command Center overlap. Home/Back/Forward verified on real MapLibre with blocked external routes, not geometry rendering certification. Read-only POST method classifications verified for public gazetteer and non-public export rejection.",
       "All four canonical runtime dimensions remain OPEN; no canonical runtime receipt. The five execution routes require producer-local operator bearer admission; Guest and missing or invalid credentials fail closed before effects. Actual HTTP negative tests and bounded operator handoff are recorded in tests/test_operator_execution.py and tests/test_desktop_launchpad.py; worker dispatch is fixture-only. Visualization HTTP export now returns verified bytes without a server write. RAG query/index now fail closed as BLOCKED: historical CLI targets PRUAP social data and is not an admitted Spiderweb corpus. Actual CLI entrypoint verified with fixture-only storage/model adapters; no live index, model, or source execution. Query Layer local literal lookup no longer invents evidence, confidence, or source tiers. Corpus admission and durable index lifecycle remain OPEN. Remaining coverage, provenance, controls, claims, source authenticity, native and production gates remain OPEN.",
       "Reconciled merged #574 reconstruction source with the query draft without overriding upstream behavior. Scoped operator pipeline manifest records four actual GUI-bound routes. Known job IDs no longer authorize status or logs; both routes require the dedicated operator credential. Bounded process-local collection, authenticated fetch SSE/polling, unknown state retention and confirmed termination were exercised with fixture-only worker and real local Chromium. A second active local writer is refused. Native/runtime dimensions, real producer execution, source privacy, cross-process job ownership and reconstruction imagery/provenance remain OPEN. No release qualification.",
-      "Ten exact ReconstructionPanel client-state controls now have local synthetic-runtime bindings. Chromium 390/1440 replay checks selector, previous/next, play/pause and cancelled reopening, date, follow, refocus, comparison switch/date, keyboard and pointer divider, independent source lists, exit focus, one Cesium canvas and no non-GET requests. Actual sources remain explicitly made up; no live external imagery, producer data, native or true offline package qualification. Multiple-site switching and precise camera/entity/split restoration are unit-bound, not numeric browser geometry proof. All four canonical runtime dimensions remain OPEN."
+      "Ten exact ReconstructionPanel client-state controls now have local synthetic-runtime bindings. Chromium 390/1440 replay checks selector, previous/next, play/pause and cancelled reopening, date, follow, refocus, comparison switch/date, keyboard and pointer divider, independent source lists, exit focus, one Cesium canvas and no non-GET requests. Actual sources remain explicitly made up; no live external imagery, producer data, native or true offline package qualification. Multiple-site switching and precise camera/entity/split restoration are unit-bound, not numeric browser geometry proof. All four canonical runtime dimensions remain OPEN.",
+      "Scoped public administrative capability maps six actual GUI-bound routes. Exact TIGER2025 original archive and derived GeoJSON SHA/length match for municipios 78, tracts 981, places 292, barrios 939, PUMAs 24, separately; independent AOI and full extent identity sets, five representative point relations, 78-row public CSV and GeoJSON, stale shadow/alteration/absence negative results. Actual 390/1440 MapLibre and Cesium public municipality outlines, exact HTTP bytes and search/identify/query/export verified; demo shell, marker layers off, external basemaps blocked. Raw source IDs/geometry unchanged; computed identifiers are admitted GEOIDs. No restricted sources read in this replay; production non-public access, Martin, native/true offline, broader data/identity/geometry/device runtime dimensions remain OPEN."
     ]
   }
 }
