@@ -26,8 +26,8 @@
       "tests": {
         "backend": ["tests/test_admin_reference.py", "tests/test_gis_query.py"],
         "contract": ["tests/fixtures/public_admin_replay.py"],
-        "unit": ["server/frontend/src/spatial/layers/LayerTree.test.tsx", "server/frontend/src/spatial/layers/layerAdapter.test.ts", "server/frontend/src/modules/SpatialToolsPanel.gis.test.tsx"],
-        "e2e": ["server/frontend/tests/public-admin-runtime.mjs"]
+        "unit": ["server/frontend/src/spatial/layers/LayerTree.test.tsx", "server/frontend/src/spatial/layers/layerAdapter.test.ts", "server/frontend/src/modules/SpatialToolsPanel.gis.test.tsx", "server/frontend/src/modules/GisViewerControls.storage.test.tsx", "server/frontend/src/spatial/gis/gis.test.ts"],
+        "e2e": ["server/frontend/tests/public-admin-runtime.mjs", "server/frontend/tests/public-viewer-runtime.mjs"]
       }
     }
   ],
