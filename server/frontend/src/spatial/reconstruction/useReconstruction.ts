@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useMemo, useState, type RefObject } from "re
 import { eriTileUrlTemplate, fetchEriCatalog, formatAcquired, type EriCatalog } from "../imagery/eriApi";
 import type { GroundStatus, SceneGround, SceneSide } from "../runtime/reconstructionScene";
 import type { SpatialRuntime } from "../runtime/SpatialRuntime";
-import { formatDay } from "./dates";
+import { DAY_MS, formatDay } from "./dates";
 import { SITE_CATALOG, type ReconstructionSite, type ReconstructionStep, type SiteCatalog } from "./site";
 import { activeStepIndex, groundAt, groundPad, sceneVolumes, siteRange, statesAt, type VisibleState } from "./timeline";
 
@@ -33,6 +33,9 @@ export interface ReconstructionController {
   /** The date as its source gives it on a step, the plain day between steps. */
   dateLabel: string;
   visible: VisibleState[];
+  compareVisible: VisibleState[];
+  compareStep: ReconstructionStep | null;
+  compareGroundNote: string | null;
   /** Something planned is on screen, on either side of a comparison. */
   plannedShown: boolean;
   playing: boolean;
@@ -76,6 +79,7 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
 
   const stepIndex = site ? activeStepIndex(site, day) : 0;
   const step = site?.steps[stepIndex] ?? null;
+  const compareStep = site && compareDay !== null ? site.steps[activeStepIndex(site, compareDay)] : null;
 
   function flyToStep(index: number) {
     const target = site?.steps[index];
@@ -83,8 +87,8 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
   }
 
   function moveTo(next: number) {
-    if (!site) return;
-    const clamped = Math.min(range.end, Math.max(range.start, next));
+    if (!site || !Number.isFinite(next)) return;
+    const clamped = Math.min(range.end, Math.max(range.start, Math.floor(next / DAY_MS) * DAY_MS));
     const nextIndex = activeStepIndex(site, clamped);
     setDayState(clamped);
     if (follow && nextIndex !== stepIndex) flyToStep(nextIndex);
@@ -96,7 +100,7 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
     if (!wantsPhotos) return;
     const controller = new AbortController();
     fetchEriCatalog(controller.signal)
-      .then((loaded) => setPhotos({ status: "ready", catalog: loaded }))
+      .then((loaded) => { if (!controller.signal.aborted) setPhotos({ status: "ready", catalog: loaded }); })
       .catch((error: unknown) => {
         if (!(error instanceof DOMException && error.name === "AbortError")) setPhotos({ status: "error" });
       });
@@ -151,6 +155,7 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
       setGroundStatus((current) => ({ ...current, [datasetId]: status })));
     return () => {
       unsubscribe?.();
+      setPlayingState(false); // closing, leaving the tab, or switching to 2D cancels playback
       runtime?.setReconstruction?.(null);
       setGroundStatus({});
     };
@@ -170,19 +175,23 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
 
   const visible = useMemo(() => (site ? statesAt(site, day) : []), [site, day]);
 
-  const compared = compareDay !== null && site ? statesAt(site, compareDay) : [];
+  const compared = useMemo(() => (compareDay !== null && site ? statesAt(site, compareDay) : []), [site, compareDay]);
   const plannedShown = [...visible, ...compared].some(({ state }) => state.certainty === "planned");
 
-  const datasetId = site ? groundAt(site, day) : null;
-  const dataset = photoDataset(photos, datasetId);
-  const datasetStatus = dataset && groundStatus[dataset.id];
-  let groundNote = "Plain base, no aerial photo for this date";
-  if (dataset && datasetStatus !== "failed") {
-    groundNote = `Aerial photo: ${dataset.label}, taken ${formatAcquired(dataset.acquired)}`;
-    if (datasetStatus === "partial") groundNote += ", part of it could not be loaded";
+  function groundNoteAt(on: number, side: SceneSide): string {
+    const datasetId = site ? groundAt(site, on) : null;
+    const drawn = scene?.ground.some((photo) => photo.datasetId === datasetId && (photo.side === "both" || photo.side === side));
+    const dataset = drawn ? photoDataset(photos, datasetId) : undefined;
+    if (dataset) {
+      const note = `Aerial photo: ${dataset.label}, taken ${formatAcquired(dataset.acquired)}`;
+      return groundStatus[dataset.id] === "partial" ? `${note}, part of it could not be loaded` : note;
+    }
+    if (datasetId && photos.status === "idle") return "Loading aerial photo…";
+    if (datasetId) return "Aerial photo unavailable, showing a plain base";
+    return "Plain base, no aerial photo for this date";
   }
-  else if (datasetId && photos.status === "idle") groundNote = "Loading aerial photo…";
-  else if (datasetId) groundNote = "Aerial photo unavailable, showing a plain base";
+
+  const datasetId = site ? groundAt(site, day) : null;
   const comparedId = site && compareDay !== null ? groundAt(site, compareDay) : null;
   const groundIssues = [...new Set([comparedId, datasetId])].flatMap((id) => {
     const shown = photoDataset(photos, id);
@@ -219,9 +228,13 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
     },
     dateLabel: step?.date.earliest === day ? step.date.label : formatDay(day),
     visible,
+    compareVisible: compared,
+    compareStep,
+    compareGroundNote: compareDay === null ? null : groundNoteAt(compareDay, "left"),
     plannedShown,
     playing,
     setPlaying: (next) => {
+      if (!active) return;
       // Play from the last step starts over.
       if (next && site && stepIndex === site.steps.length - 1) moveTo(range.start);
       setPlayingState(next);
@@ -230,10 +243,13 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
     setFollow,
     refocus: () => flyToStep(stepIndex),
     compareDay,
-    setCompareDay: (next) => setCompareDay(next === null ? null : Math.min(range.end, Math.max(range.start, next))),
+    setCompareDay: (next) => {
+      if (next === null) setCompareDay(null);
+      else if (Number.isFinite(next)) setCompareDay(Math.min(range.end, Math.max(range.start, Math.floor(next / DAY_MS) * DAY_MS)));
+    },
     split,
-    setSplit,
-    groundNote,
+    setSplit: (next) => { if (Number.isFinite(next)) setSplit(Math.min(98, Math.max(2, next))); },
+    groundNote: groundNoteAt(day, "right"),
     groundIssues,
   };
 }

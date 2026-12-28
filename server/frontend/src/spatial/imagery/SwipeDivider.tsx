@@ -18,6 +18,7 @@ export function SwipeDivider({ split, onSplit, label }: {
 
   function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
     event.preventDefault();
+    event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     splitFromPointer(event);
   }
@@ -47,6 +48,7 @@ export function SwipeDivider({ split, onSplit, label }: {
       aria-valuemin={2}
       aria-valuemax={98}
       aria-valuenow={Math.round(split)}
+      aria-valuetext={`${Math.round(split)} percent left`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onKeyDown={onKeyDown}

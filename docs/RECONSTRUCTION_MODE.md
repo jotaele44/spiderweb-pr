@@ -70,3 +70,29 @@ panel tries again.
   interiors. Terrain is flat.
 - There are no crowds, demolition effects, video export or automatic modelling
   from photographs.
+
+### Review and parity qualification
+
+The current and compared date now retain separate step and structure evidence,
+including explicit left/right ground availability. Source lists remain visible
+on the image at phone widths and the detail panel repeats the step description
+and citations. A source's imprecise replacement date is identified by its
+actual range rather than relabelled as the next state's start. Playback stops
+when the tool closes, the tab changes, or the renderer changes; reopening
+preserves the selected date but never resumes a timer implicitly. The divider
+supports keyboard and pointer control with a 44 px reconstruction hit area;
+closing restores the prior camera, entity visibility and split position.
+
+The local browser qualification uses the one bundled synthetic site with
+external requests blocked. It is not a qualification of real aerial imagery,
+source provenance, native rendering, or true offline packages.
+
+Replay using the project's locked frontend dependencies and local Cesium assets:
+from `server/frontend` start the isolated Vite server with
+`VITE_MUNICIPIOS_DELIVERY=geojson npm run dev -- --host 127.0.0.1`. In a second
+terminal run `GUI_BASE_URL=http://127.0.0.1:5173 EVIDENCE=ARTIFACT_DIR node
+tests/reconstruction-runtime.mjs` with the approved Playwright Chromium
+executable (or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`). The script uses actual
+Cesium, software WebGL when needed, no external API or imagery responses, and
+fresh demo browser contexts. It writes screenshots and a machine-readable
+receipt, failing on unsuccessful controls or non-GET requests.

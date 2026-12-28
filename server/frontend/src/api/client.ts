@@ -135,46 +135,54 @@ export async function startPipeline(phase?: number): Promise<PipelineJob> {
   // `job_id: undefined` and an SSE subscription to `/pipeline/events/undefined`.
   if (!res.ok) throw new Error(`/pipeline/run → ${res.status}`);
   const job = (await res.json()) as Partial<PipelineJob>;
-  if (!job.job_id) throw new Error("/pipeline/run returned no job_id");
+  if (typeof job.job_id !== "string" || !job.job_id) throw new Error("/pipeline/run returned no job_id");
+  if (job.status !== "running") throw new Error("Invalid pipeline start status");
   return job as PipelineJob;
 }
 
 export async function stopPipeline(jobId: string): Promise<void> {
   const url = `${BASE}/pipeline/${encodeURIComponent(jobId)}`;
-  const res = await fetchWithTimeout(url, operatorRequest(url, { method: "DELETE" }));
+  const res = await fetchWithTimeout(url, operatorRequest(url, { method: "DELETE", cache: "no-store" }));
   if (!res.ok) throw new Error(`Pipeline stop → ${res.status}`);
+  const reply = (await res.json()) as { job_id?: unknown; status?: unknown; returncode?: unknown };
+  if (reply.job_id !== jobId || !["terminated", "done", "error"].includes(String(reply.status)) ||
+      typeof reply.returncode !== "number" || !Number.isInteger(reply.returncode)) {
+    throw new Error("Pipeline termination not confirmed");
+  }
 }
 
-/** Poll a job's terminal state. Used to resolve a run whose SSE stream dropped. */
+class PipelineStatusError extends Error {
+  constructor(readonly status: number) { super(`Pipeline status → ${status}`); }
+}
+
+/** Poll a job's terminal state without treating a job ID as an admission secret. */
 export async function getPipelineStatus(jobId: string): Promise<PipelineJob> {
-  const res = await fetchWithTimeout(`${BASE}/pipeline/status/${jobId}`);
-  if (!res.ok) throw new Error(`/pipeline/status/${jobId} → ${res.status}`);
-  return (await res.json()) as PipelineJob;
+  const url = `${BASE}/pipeline/status/${encodeURIComponent(jobId)}`;
+  const res = await fetchWithTimeout(url, operatorRequest(url, { method: "GET", cache: "no-store" }));
+  if (!res.ok) throw new PipelineStatusError(res.status);
+  const job = (await res.json()) as Partial<PipelineJob>;
+  if (job.job_id !== jobId || !["running", "done", "error"].includes(String(job.status)) ||
+      (job.status === "running" && job.returncode !== undefined) ||
+      (job.status !== "running" && (!Number.isInteger(job.returncode) ||
+        (job.status === "done" ? job.returncode !== 0 : job.returncode === 0)))) {
+    throw new Error("Invalid pipeline status");
+  }
+  return job as PipelineJob;
 }
 
-/** Handle for an open pipeline subscription. `close()` stops stream and polling. */
+/** Handle for an open pipeline subscription. close() aborts the stream and stops polling. */
 export interface PipelineStream {
   close: () => void;
 }
 
-/** How long to keep polling a job whose stream dropped but which is still alive. */
 const STATUS_POLL_INTERVAL_MS = 2000;
 const STATUS_POLL_MAX_FAILURES = 5;
+const STREAM_IDLE_MS = 30_000;
 
 /**
- * Subscribe to a running pipeline job.
- * Calls onLine for each stdout line, onDone when the job exits, and onError only
- * once the job can no longer be tracked at all.
- *
- * EventSource reconnects silently on transport failure, so without an `onerror`
- * handler a backend that dies mid-run leaves the caller waiting on a `done` event
- * that will never arrive — the UI stays "running" with no way back.
- *
- * A dropped stream is not the same as a dead job, though: the subprocess in
- * `pipeline_run` keeps going. So on a stream error we fall back to polling
- * `GET /pipeline/status/{job_id}` and keep reporting "running" until the job
- * actually reaches a terminal state. Giving up here would strand a live
- * subprocess the operator can no longer stop or monitor.
+ * Fetch SSE with the same scoped bearer header as the start/stop requests.
+ * EventSource cannot attach this header. Never put a credential in a URL or
+ * degrade to anonymous polling. A lost connection is not a terminal job.
  */
 export function streamPipeline(
   jobId: string,
@@ -185,22 +193,21 @@ export function streamPipeline(
 ): PipelineStream {
   let closed = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let streamTimer: ReturnType<typeof setTimeout> | undefined;
   let consecutiveFailures = 0;
-
-  const es = new EventSource(`${BASE}/pipeline/events/${jobId}`);
+  const controller = new AbortController();
 
   function close() {
     closed = true;
     if (timer !== undefined) clearTimeout(timer);
-    es.close();
+    if (streamTimer !== undefined) clearTimeout(streamTimer);
+    controller.abort();
   }
-
   function finish(returncode: number) {
     if (closed) return;
     close();
     onDone(returncode);
   }
-
   function fail(message: string) {
     if (closed) return;
     close();
@@ -215,35 +222,92 @@ export function streamPipeline(
         consecutiveFailures = 0;
         if (job.status === "running") {
           timer = setTimeout(pollStatus, STATUS_POLL_INTERVAL_MS);
+        } else {
+          finish(job.returncode!); // validated by getPipelineStatus
+        }
+      })
+      .catch((err: unknown) => {
+        if (closed) return;
+        if (err instanceof PipelineStatusError && [401, 403, 404].includes(err.status)) {
+          fail(`Pipeline tracking unavailable (${err.status}); job completion not confirmed.`);
           return;
         }
-        finish(job.returncode ?? (job.status === "done" ? 0 : 1));
-      })
-      .catch(() => {
-        if (closed) return;
         consecutiveFailures += 1;
         if (consecutiveFailures >= STATUS_POLL_MAX_FAILURES) {
-          fail("Pipeline stream lost and the backend is unreachable");
-          return;
+          fail("Pipeline tracking lost; backend unreachable or status invalid. Job completion not confirmed.");
+        } else {
+          timer = setTimeout(pollStatus, STATUS_POLL_INTERVAL_MS);
         }
-        timer = setTimeout(pollStatus, STATUS_POLL_INTERVAL_MS);
       });
   }
 
-  es.onmessage = (ev) => { if (!closed) onLine(ev.data as string); };
-  es.addEventListener("done", (ev) => {
-    const msgEv = ev as MessageEvent<string>;
-    const payload = JSON.parse(msgEv.data) as { returncode: number };
-    finish(payload.returncode);
-  });
-  es.onerror = () => {
-    if (closed) return;
-    // Stop the browser's own silent reconnect loop and take over with polling,
-    // keeping the job tracked rather than abandoning it.
-    es.close();
-    onDegraded?.("Pipeline log stream dropped — still tracking the job by status.");
-    pollStatus();
-  };
+  function armTimeout(ms: number) {
+    if (streamTimer !== undefined) clearTimeout(streamTimer);
+    streamTimer = setTimeout(() => controller.abort(), ms);
+  }
+
+  void (async () => {
+    try {
+      const url = `${BASE}/pipeline/events/${encodeURIComponent(jobId)}`;
+      armTimeout(REQUEST_TIMEOUT_MS);
+      const res = await fetch(url, operatorRequest(url, {
+        method: "GET", headers: { Accept: "text/event-stream" }, signal: controller.signal, cache: "no-store",
+      }));
+      if (!res.ok) {
+        if ([401, 403, 404].includes(res.status)) {
+          fail(`Pipeline log unavailable (${res.status}); job completion not confirmed.`);
+          return;
+        }
+        throw new Error("Pipeline event stream unavailable");
+      }
+      if (!res.body || !res.headers.get("content-type")?.startsWith("text/event-stream")) {
+        throw new Error("Invalid pipeline event stream");
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let event = "";
+      let data: string[] = [];
+      while (!closed) {
+        armTimeout(STREAM_IDLE_MS);
+        const { value, done } = await reader.read();
+        if (closed) return;
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        if (buffer.length > 1_000_000) throw new Error("Pipeline event too large");
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const raw of lines) {
+          const line = raw.replace(/\r$/, "");
+          if (line.startsWith("event:")) event = line.slice(6).trim();
+          else if (line.startsWith("data:")) data.push(line.slice(5).replace(/^ /, ""));
+          else if (line === "") {
+            if (closed) return;
+            if (event === "done") {
+              const payload: unknown = JSON.parse(data.join("\n"));
+              if (!payload || typeof payload !== "object" || !("returncode" in payload) ||
+                  typeof payload.returncode !== "number" || !Number.isInteger(payload.returncode)) {
+                throw new Error("Invalid pipeline terminal event");
+              }
+              finish(payload.returncode);
+              return;
+            }
+            if (data.length && (!event || event === "message")) onLine(data.join("\n"));
+            event = "";
+            data = [];
+          }
+        }
+      }
+    } catch { /* fall back to authenticated status, never anonymous access */ }
+    finally {
+      if (streamTimer !== undefined) clearTimeout(streamTimer);
+      controller.abort();
+    }
+    if (!closed) {
+      onDegraded?.("Pipeline log stream dropped — checking authenticated job status.");
+      pollStatus();
+    }
+  })();
 
   return { close };
 }

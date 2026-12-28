@@ -93,6 +93,25 @@ Integrity rules carried by every response:
 | Area query (drawn polygon, current map view, or radius around a clicked point) with GeoJSON/CSV export | `SpatialToolsPanel.tsx`, `src/spatial/gis/gisApi.ts` |
 | Area measurement (spherical-excess ring area) | `SpatialToolsPanel.tsx`, `src/spatial/gis/measure.ts` |
 
+The MapLibre runtime owns a single metric scale control; the viewer records
+its initial extent before Home is enabled. Saved views restore the entire **catalog layer selection**, including an explicitly
+empty selection, and replace saved opacity factors. A legacy camera-only link
+does not alter layer visibility. Invalid or duplicate layer entries do not
+clear the current selection; the original link is read before the imagery
+controller can rewrite the camera. Marker, imagery and other overlay state is
+separate from named GIS bookmarks. Bookmarks retain the existing storage
+admission and readback semantics.
+
+Print captures the actual MapLibre canvas (not DOM marker overlays) and emits the
+existing `spiderweb-map-print/1.0` JSON alongside PNG. Selected catalog sources
+must be loaded and represented in the style; unavailable layers or an in-flight
+camera refuse printing rather than recording a misleading sidecar. The footer
+wraps extent, generated time and configured source attribution on narrow
+screens, with a rotated north indicator and an approximate center scale for
+tilted views. Direct public administrative layers identify Census TIGER/Line
+2025. The sidecar is not a complete evidence manifest for imagery, tiles,
+separate overlays or protected records.
+
 The layer tree lists a catalog layer when its `source` is GeoJSON under
 `/geo/` and it is not blocked; a layer whose `data_available` is false is
 listed as "no data". The adapter adds no tile sources: vector tiles remain the
@@ -103,7 +122,15 @@ Identify and area query run against exactly the catalog layers switched on
 in the layer control. The three query areas are the `polygon`, `bbox` and
 `radius` geometries of `gis-query/1.0`; "current view" sends the map bounds at
 the moment the query is run, and an export always covers the area of the query
-whose counts are on screen, even if the map has moved since. These tools are not available in the Cesium 3D mode,
+whose counts are on screen, even if the map has moved since. Editing the
+drawn vertices, radius or centre, changing the active catalog selection or
+export eligibility, starting a new query, or clearing/changing the tool revokes
+the prior result and its pending export. Only the newest admitted read-only
+request can update the display; an old network completion cannot revive a
+cleared result or trigger a download. Closing the tools panel, leaving the 2D
+runtime or unmounting releases map interaction and retires tool state.
+Measurement and area are local spherical computations; query results are
+spatial relations, not identity promotion. These tools are not available in the Cesium 3D mode,
 the same as the existing measure, buffer and nearest tools.
 
 ## Tests
@@ -120,3 +147,50 @@ the same as the existing measure, buffer and nearest tools.
 
 Change impact is recorded in
 `reports/federation_spatial_impact_gis_viewer_v1.json`.
+
+### Frozen public administrative reference (Spiderweb producer)
+
+For the five pinned TIGER2025 administrative layers, Spiderweb serves only
+the canonical `data/<layer>.geojson` path and verifies the actual bytes
+against the existing `data/tiger/2025/manifest.json` on each read. An
+alternative `outputs/` artifact cannot shadow it. Successful HTTP geometry
+delivery preserves the original bytes and carries the reference state,
+SHA-256, feature count, and vintage headers. Missing canonical files retain
+the empty-collection transport with an explicit unavailable header and
+catalog availability false; an unreadable or mismatched artifact returns
+503 rather than serving substituted or unverified geometry.
+
+Computed GIS search, identify, query and export responses use the admitted
+source GEOID as the feature identifier, not the ingestor's serialization row
+index. This does not alter the frozen GeoJSON or create a record identity
+binding. The layer control distinguishes unavailable geometry, and the query
+UI excludes unavailable layer results from export. Browser verification is
+limited to the isolated public administrative catalog; other layer access
+policy, live Martin, native/true offline package, and direct export semantics
+on a source disappearing between requests are separately unqualified. No
+shared router/schema or consumer mirrors are changed.
+
+To replay the bounded public-only qualification, rebuild the five source
+archives with the existing TIGER ingestion functions using an isolated
+directory and the manifest's exact input/output lengths and SHA-256 values
+(no site join). Copy only verified administrative GeoJSONs and the frozen
+manifest into a disposable fixture root, under `data/` and
+`data/tiger/2025/manifest.json`; create `outputs/` and the explicit
+`.public-admin-fixture` marker. Do not point the fixture at the live producer
+root. With the locked geo/server dependencies and the repository plus
+`tests/fixtures` on PYTHONPATH, set `PUBLIC_FIXTURE_ROOT` and `EVIDENCE` to
+the separate fixture and receipt directories and execute
+`python tests/fixtures/public_admin_replay.py`. This temporarily tests a
+stale shadow, a same-length altered disposable copy, and an absent artifact;
+it restores the original fixture bytes.
+
+For browser replay, start `uvicorn public_admin_fixture:app --host 127.0.0.1
+--port 8000` under the same fixture environment and Vite from
+`server/frontend` with `VITE_API_BASE=http://127.0.0.1:8000
+VITE_MUNICIPIOS_DELIVERY=geojson npm run dev -- --host 127.0.0.1`. From the repository root, run
+`node server/frontend/tests/public-admin-runtime.mjs` with the approved Chromium executable
+(`CHROME_BIN` or Playwright's installed browser). The fixture allows only
+the six scoped public surface paths and refuses other sources. The app
+shell uses explicit demo fallback, marker layers are disabled, and the
+browser verifies the actual public response bytes and computed relations.
+The scoped manifest is `.federation/public-admin-gui-capabilities.json`.

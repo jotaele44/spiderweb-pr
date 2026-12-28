@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
-import * as maplibregl from "maplibre-gl";
+import type * as maplibregl from "maplibre-gl";
 import type { GisCatalog, GisClient, SearchHit } from "../spatial/gis/gisApi";
 import { ExtentHistory } from "../spatial/gis/extentHistory";
 import {
@@ -35,7 +35,7 @@ export interface GisViewerOptions {
   activeLayers: string[];
   /** Style source id that renders a catalog layer, or null when not mapped. */
   sourceIdFor: (layerId: string) => string | null;
-  /** Switch catalog layers on/off when a saved view is restored. */
+  /** Replace the catalog visibility selection when a saved view is restored. */
   applyLayerVisibility: (visible: Record<string, boolean>) => void;
   /** Omit for browser persistence; explicit null disables bookmark I/O (e.g. Guest). */
   bookmarkStorage?: BookmarkStorage | null;
@@ -60,13 +60,29 @@ export function useGisViewer(options: GisViewerOptions) {
   const { mapRef, mapReady, client, producerRepo, homeView, activeLayers, sourceIdFor, applyLayerVisibility } = options;
   const historyRef = useRef(new ExtentHistory());
   const restoredRef = useRef(false);
-  const [nav, setNav] = useState({ canBack: false, canForward: false });
+  const [nav, setNav] = useState({ ready: false, canBack: false, canForward: false });
   const [cursor, setCursor] = useState<[number, number] | null>(null);
   // Opacity from a shared URL (#map=...&layers=id:opacity) seeds the initial state.
+  // Freeze the initial link before another map controller writes the camera.
+  const [initialLink] = useState(() => {
+    const hash = window.location.hash;
+    const state = decodeMapState(hash);
+    const params = new URLSearchParams(hash.slice(1));
+    const raw = params.get("layers");
+    // An absent layers key is a camera-only legacy link. An explicitly empty
+    // key is a saved view with ALL catalog layers off. Reject ambiguous or
+    // malformed layer lists as a whole, rather than clearing a valid view.
+    const entries = raw === null || raw === "" ? [] : raw.split(",");
+    const validLayers = state !== null && raw !== null && params.getAll("layers").length === 1 &&
+      entries.every((entry) => /^[a-z0-9_]+:(?:0(?:\.\d+)?|1(?:\.0+)?)$/.test(entry) ||
+        /^[a-z0-9_]+$/.test(entry)) &&
+      Object.keys(state.layers).length === entries.length;
+    return { state, validLayers };
+  });
   const [opacity, setOpacity] = useState<Record<string, number>>(
-    () => decodeMapState(window.location.hash)?.layers ?? {},
+    () => initialLink.validLayers ? initialLink.state?.layers ?? {} : {},
   );
-  const syncNav = () => setNav({ canBack: historyRef.current.canBack, canForward: historyRef.current.canForward });
+  const syncNav = () => setNav({ ready: true, canBack: historyRef.current.canBack, canForward: historyRef.current.canForward });
   const [catalog, setCatalog] = useState<GisCatalog | null>(null);
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const bookmarkStorage = options.bookmarkStorage === undefined ? resolveBookmarkStorage() : options.bookmarkStorage;
@@ -88,13 +104,11 @@ export function useGisViewer(options: GisViewerOptions) {
     return () => controller.abort();
   }, [client]);
 
-  // Scale bar, cursor readout and extent history are bound per map instance
+  // MapLibreRuntime owns the single scale bar. Cursor and extent history are bound per map instance
   // (a 2D/3D switch rebuilds the map behind the same ref).
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
-    const scale = new maplibregl.ScaleControl({ unit: "metric" });
-    map.addControl(scale, "bottom-left");
     const onMove = (event: maplibregl.MapMouseEvent) => setCursor([event.lngLat.lng, event.lngLat.lat]);
     const onOut = () => setCursor(null);
     const record = () => {
@@ -103,19 +117,18 @@ export function useGisViewer(options: GisViewerOptions) {
     };
     const onMoveEnd = () => {
       record();
-      setNav({ canBack: historyRef.current.canBack, canForward: historyRef.current.canForward });
+      setNav({ ready: true, canBack: historyRef.current.canBack, canForward: historyRef.current.canForward });
     };
     map.on("mousemove", onMove);
     map.on("mouseout", onOut);
     map.on("moveend", onMoveEnd);
     record();
+    setNav({ ready: true, canBack: historyRef.current.canBack, canForward: historyRef.current.canForward });
     return () => {
       map.off("mousemove", onMove);
       map.off("mouseout", onOut);
       map.off("moveend", onMoveEnd);
-      try {
-        map.removeControl(scale);
-      } catch { /* map already torn down */ }
+      setNav({ ready: false, canBack: false, canForward: false });
     };
   }, [mapRef, mapReady]);
 
@@ -124,13 +137,13 @@ export function useGisViewer(options: GisViewerOptions) {
     const map = mapRef.current;
     if (!map || !mapReady || restoredRef.current) return;
     restoredRef.current = true;
-    const state = decodeMapState(window.location.hash);
+    const state = initialLink.state;
     if (!state) return;
     map.jumpTo({ center: state.center, zoom: state.zoom, bearing: state.bearing, pitch: state.pitch });
-    if (Object.keys(state.layers).length) {
+    if (initialLink.validLayers) {
       applyLayerVisibility(Object.fromEntries(Object.keys(state.layers).map((id) => [id, true])));
     }
-  }, [mapRef, mapReady, applyLayerVisibility]);
+  }, [mapRef, mapReady, applyLayerVisibility, initialLink]);
 
   // Re-apply opacity whenever it changes or a layer's source (re)loads.
   useEffect(() => {
@@ -187,13 +200,30 @@ export function useGisViewer(options: GisViewerOptions) {
     const { state } = bookmark;
     map.jumpTo({ center: state.center, zoom: state.zoom, bearing: state.bearing, pitch: state.pitch });
     applyLayerVisibility(Object.fromEntries(Object.keys(state.layers).map((id) => [id, true])));
-    setOpacity((current) => ({ ...current, ...state.layers }));
+    setOpacity({ ...state.layers });
   };
 
   const print = () => {
     const map = mapRef.current;
     if (!map) return;
     setPrintError(null);
+    if (!mapReady || map.isMoving()) {
+      setPrintError("Wait for the map to finish moving before printing.");
+      return;
+    }
+    const styleLayers = map.getStyle()?.layers ?? [];
+    const unavailable = activeLayers.filter((id) => {
+      const sourceId = sourceIdFor(id);
+      const layer = catalog?.layers.find((entry) => entry.layer_id === id);
+      return !layer || layer.data_available === false || !sourceId || !map.getSource(sourceId) ||
+        !map.isSourceLoaded(sourceId) || !styleLayers.some((entry) => "source" in entry && entry.source === sourceId);
+    });
+    if (unavailable.length) {
+      setPrintError(`Selected catalog layers are unavailable or still loading: ${unavailable.join(", ")}. Turn them off or wait before printing.`);
+      return;
+    }
+    const directPublicReference = activeLayers.some((id) => PUBLIC_ADMIN_IDS.has(id) && sourceIdFor(id) === `geo-${id}`);
+    const attribution = [attributionText(map), ...(directPublicReference ? ["U.S. Census Bureau — TIGER/Line 2025 (public administrative reference)"] : [])].filter(Boolean).join(" · ");
     const bounds = map.getBounds();
     const view = currentView(map, layerOpacity);
     const sidecar = buildPrintSidecar({
@@ -204,7 +234,7 @@ export function useGisViewer(options: GisViewerOptions) {
       bearing: view.bearing,
       pitch: view.pitch,
       layers: layerOpacity,
-      attribution: attributionText(map),
+      attribution,
     });
     printMap(map, sidecar).catch((error: unknown) => setPrintError(error instanceof Error ? error.message : String(error)));
   };
@@ -214,6 +244,7 @@ export function useGisViewer(options: GisViewerOptions) {
     catalog,
     catalogError,
     cursor,
+    cameraReady: mapReady && nav.ready,
     canBack: nav.canBack,
     canForward: nav.canForward,
     goHome: () => goTo(homeView),
@@ -250,8 +281,10 @@ export function useGisViewer(options: GisViewerOptions) {
   };
 }
 
+const PUBLIC_ADMIN_IDS = new Set(["municipios", "tracts", "places", "barrios", "puma"]);
+
 export function GisViewerControls(state: ReturnType<typeof useGisViewer>) {
-  const { client, catalog, catalogError, cursor, canBack, canForward, goHome, goBack, goForward, flyToHit, layerOpacity, setLayerOpacity, saveViewToUrl, bookmarks, bookmarksAvailable, saveBookmark: save, deleteBookmark: remove, restoreBookmark, print, printError } = state;
+  const { client, catalog, catalogError, cursor, cameraReady, canBack, canForward, goHome, goBack, goForward, flyToHit, layerOpacity, setLayerOpacity, saveViewToUrl, bookmarks, bookmarksAvailable, saveBookmark: save, deleteBookmark: remove, restoreBookmark, print, printError } = state;
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<{ query: string; hits: SearchHit[]; error: string | null }>({ query: "", hits: [], error: null });
   const trimmedQuery = query.trim();
@@ -304,13 +337,14 @@ export function GisViewerControls(state: ReturnType<typeof useGisViewer>) {
             <li key={`${hit.layer_id ?? "coord"}-${hit.feature_id ?? index}`}>
               <button className="linklike" onClick={() => flyToHit(hit)}>
                 {hit.label} · {hit.kind === "coordinate" ? "coordinate" : titles[hit.layer_id ?? ""] ?? hit.layer_id}
+                {hit.kind === "feature" && PUBLIC_ADMIN_IDS.has(hit.layer_id ?? "") && hit.feature_id && /^72[0-9]{3,9}$/.test(hit.feature_id) && <> · GEOID {hit.feature_id}</>}
               </button>
             </li>
           ))}
         </ul>
       )}
       <div className="row">
-        <button className="navbtn" onClick={goHome} title="Full extent">Home</button>
+        <button className="navbtn" onClick={goHome} disabled={!cameraReady} title="Full extent">Home</button>
         <button className="navbtn" onClick={goBack} disabled={!canBack} title="Previous extent">Back</button>
         <button className="navbtn" onClick={goForward} disabled={!canForward} title="Next extent">Forward</button>
         <button className="navbtn" onClick={print} title="Download PNG with scale, north, attribution + JSON sidecar">Print</button>
@@ -326,6 +360,7 @@ export function GisViewerControls(state: ReturnType<typeof useGisViewer>) {
               <span>{titles[layerId] ?? layerId} opacity {Math.round(value * 100)}%</span>
               <input
                 type="range"
+                aria-label={`${titles[layerId] ?? layerId} opacity`}
                 min={0}
                 max={1}
                 step={0.05}
@@ -339,6 +374,7 @@ export function GisViewerControls(state: ReturnType<typeof useGisViewer>) {
       <div className="row">
         <button className="navbtn" onClick={() => setSavedUrl(saveViewToUrl())}>Save view to URL</button>
       </div>
+      <p className="subtle">Saved views replace catalog layers and opacity; other map overlays are separate. Print captures the map canvas and catalog-layer sidecar.</p>
       {savedUrl && <p className="subtle">Saved: {savedUrl}</p>}
       <div className="row">
         <input

@@ -9,7 +9,7 @@ import { ExtentHistory } from "./extentHistory";
 import { googleMapsPointUrl, googleStreetViewUrl } from "./externalLinks";
 import { drawPolygonCollection, formatArea, polygonFromVertices, ringAreaM2 } from "./measure";
 import { bboxGeometry, createGisClient, polygonQueryBody, queryBody } from "./gisApi";
-import { buildPrintSidecar, metresPerPixel, plainTextAttribution, scaleBar } from "./printMap";
+import { buildPrintSidecar, metresPerPixel, plainTextAttribution, scaleBar, wrapPrintText } from "./printMap";
 import { scaledOpacity, setSourceOpacity } from "./opacity";
 
 function memoryStorage() {
@@ -266,6 +266,15 @@ describe("print sidecar and scale bar", () => {
     expect(plainTextAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> contributors')).toBe("© OpenStreetMap contributors");
     expect(plainTextAttribution("<scr<script>ipt>alert(1)</script>Terrain")).not.toMatch(/<|>/);
     expect(plainTextAttribution("<img src=x onerror=alert(1)>Tiles")).toBe("Tiles");
+  });
+
+  it("wraps extent, timestamp and long attribution tokens without text loss or overflow", () => {
+    const measure = (s: string) => s.length;
+    const text = "Extent W -67.0000 S 18.0000 E -65.0000 N 19.0000 https://example.test/very-long-attribution";
+    const lines = wrapPrintText(text, 18, measure);
+    expect(lines.every((line) => line.length <= 18)).toBe(true);
+    expect(lines.join("").replace(/\s/g, "")).toBe(text.replace(/\s/g, ""));
+    expect(wrapPrintText("", 18, measure)).toEqual([]);
   });
 
   it("records extent, layers and timestamp", () => {

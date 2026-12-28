@@ -118,6 +118,16 @@ describe("timeline", () => {
     expect(uncertain("2024-04-01")).toBe(false);
   });
 
+  it("attributes uncertain replacement to the prior state's actual end range", () => {
+    const exactSuccessor = parseSite(raw((f) => {
+      f.structures[0].states[0].until = { from: "2024-03-01", to: "2024-03-31", label: "March transition interval" };
+      f.structures[0].states[1].from = "2024-03-01";
+    }));
+    const entry = statesAt(exactSuccessor, day("2024-03-10")).find((e) => e.state.label === "New");
+    expect(entry?.timingLabels).toEqual(["March transition interval"]);
+    expect(statesAt(exactSuccessor, day("2024-04-01")).find((e) => e.state.label === "New")?.timingLabels).toEqual([]);
+  });
+
   it("finds the step in force", () => {
     expect(activeStepIndex(site, day("2023-01-01"))).toBe(0);
     expect(activeStepIndex(site, day("2024-06-09"))).toBe(1);

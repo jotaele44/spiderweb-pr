@@ -16,9 +16,11 @@ const save=p.getByRole('button',{name:'Save view to URL',exact:true});
 await save.waitFor({timeout:15000});
 await p.locator('canvas.maplibregl-canvas').waitFor({timeout:15000});
 const get=async()=>{await save.click();const map=new URL(p.url()).hash;return new URLSearchParams(map.slice(1)).get('map')?.split('/').map(Number)};
-// The scale control is installed in the same ready effect that records the
-// initial extent and subscribes to moveend. A canvas alone can precede that.
-await p.locator('.maplibregl-ctrl-bottom-left .maplibregl-ctrl-scale').waitFor({timeout:15000});
+// The renderer owns one scale control. Home is enabled only after the
+// viewer records its initial extent and subscribes to moveend.
+await p.locator('.maplibregl-ctrl-bottom-right .maplibregl-ctrl-scale').waitFor({timeout:15000});
+assert.equal(await p.locator('.maplibregl-ctrl-scale').count(),1);
+await p.waitForFunction(()=>!!document.querySelector('button[title="Full extent"]:not([disabled])'));
 const zoomIn=p.getByRole('button',{name:'Zoom in',exact:true});
 const back=p.getByRole('button',{name:'Back',exact:true}),forward=p.getByRole('button',{name:'Forward',exact:true}),home=p.getByRole('button',{name:'Home',exact:true});
 const near=(v,target)=>v&&target&&Math.abs(v[0]-target[0])<=.02&&Math.abs(v[1]-target[1])<=.0001&&Math.abs(v[2]-target[2])<=.0001&&Math.abs(v[3]-target[3])<=1&&Math.abs(v[4]-target[4])<=1;

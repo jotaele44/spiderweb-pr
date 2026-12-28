@@ -50,7 +50,7 @@ describe("layer definitions from the catalog", () => {
   it("appends catalog layers after the built-in ones and keeps built-in titles", () => {
     const defs = layerDefs(
       catalog([
-        catalogLayer({ layer_id: "tracts", title: "Tracts (catalog title)", data_available: false, source: { kind: "geojson", url: "/geo/tracts.geojson", source_layer: null } }),
+        catalogLayer({ layer_id: "tracts", title: "Tracts (catalog title)", data_available: false, blocked_reason: "Frozen artifact missing", source: { kind: "geojson", url: "/geo/tracts.geojson", source_layer: null } }),
         catalogLayer({}),
       ]),
     );
@@ -58,6 +58,7 @@ describe("layer definitions from the catalog", () => {
     const tracts = defs.find((def) => def.id === "tracts");
     expect(tracts?.title).toBe("Census tracts");
     expect(tracts?.dataAvailable).toBe(false);
+    expect(tracts?.blockedReason).toBe("Frozen artifact missing");
     expect(defs[defs.length - 1]).toMatchObject({ id: "power_line", title: "Power lines", shape: "mixed", path: "/geo/power_line.geojson", defaultOn: false, builtin: false });
   });
 
