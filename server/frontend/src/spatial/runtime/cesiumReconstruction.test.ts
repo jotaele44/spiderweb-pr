@@ -2,7 +2,7 @@ import * as Cesium from "cesium";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { framingInUncoveredArea, ReconstructionLayer } from "./cesiumReconstruction";
-import type { ReconstructionScene, SceneVolume } from "./reconstructionScene";
+import type { ReconstructionScene, SceneMesh, SceneVolume } from "./reconstructionScene";
 
 // Real Cesium geometry and appearance classes; only the viewer (WebGL) is faked.
 function fakeViewer() {
@@ -13,8 +13,12 @@ function fakeViewer() {
   const grid = new Cesium.ImageryLayer(new Cesium.UrlTemplateImageryProvider({ url: "grid" }), { show: false });
   imageryLayers.add(grid);
   const position = new Cesium.Cartesian3(1, 2, 3);
+  const canvas = Object.defineProperties(document.createElement("canvas"), {
+    clientWidth: { value: 1000 },
+    clientHeight: { value: 500 },
+  });
   const viewer = {
-    canvas: { clientWidth: 1000, clientHeight: 500 },
+    canvas,
     entities: { show: true },
     camera: {
       position,
@@ -25,6 +29,7 @@ function fakeViewer() {
       flyToBoundingSphere: vi.fn(),
     },
     scene: {
+      pick: vi.fn<() => unknown>(),
       preRender: new Cesium.Event(),
       splitPosition: 0,
       globe: { baseColor: "before" },
@@ -68,6 +73,40 @@ describe("ReconstructionLayer", () => {
     layer.update(scene([volume("a"), volume("b", { topM: 9 })]));
     expect(fake.collections[0].length).toBe(4);
     expect(primitive(0)).toBe(kept);
+  });
+
+  const mesh = (key: string): SceneMesh => ({
+    id: "m", key, pickId: "lares", positions: [0, 0, 5, 0.001, 0, 5, 0.001, 0.001, 9], indices: [0, 1, 2],
+    fill: "#ffffff", opacity: 1, side: "both",
+  });
+
+  it("draws meshes and lines, and rebuilds a mesh only when its key changes", () => {
+    const line = { id: "l", points: [[0, 0, 1], [0.001, 0, 2]] as [number, number, number][], color: "#ffffff", widthPx: 2, side: "both" as const };
+    layer.update({ ...scene([]), meshes: [mesh("one")], lines: [line] });
+    expect(fake.collections[0].length).toBe(2);
+    const kept = primitive(0);
+    layer.update({ ...scene([]), meshes: [mesh("one")], lines: [] });
+    expect(fake.collections[0].length).toBe(1);
+    expect(primitive(0)).toBe(kept);
+    layer.update({ ...scene([]), meshes: [mesh("two")], lines: [] });
+    expect(primitive(0)).not.toBe(kept);
+  });
+
+  it("reports a click on a rock layer, and not one beside it", () => {
+    const onPick = vi.fn();
+    layer.destroy();
+    layer = new ReconstructionLayer(fake.viewer as unknown as Cesium.Viewer, () => insets, onGroundStatus, onPick);
+    // jsdom only captures a pointer for an element in the document.
+    fake.viewer.canvas.setPointerCapture = vi.fn();
+    const press = () => ["pointerdown", "pointerup"].forEach((type) => fake.viewer.canvas.dispatchEvent(
+      Object.assign(new MouseEvent(type, { clientX: 5, clientY: 5, button: 0, bubbles: true }), { pointerType: "mouse", pointerId: 1 }),
+    ));
+    fake.viewer.scene.pick.mockReturnValue(undefined);
+    press();
+    expect(onPick).not.toHaveBeenCalled();
+    fake.viewer.scene.pick.mockReturnValue({ id: "lares" });
+    press();
+    expect(onPick).toHaveBeenCalledWith("lares");
   });
 
   it("cuts each side at the divider in the shader, and nothing else", () => {

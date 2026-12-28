@@ -1,7 +1,9 @@
-import type { SceneSide, SceneVolume } from "../runtime/reconstructionScene";
+import type { SceneLine, SceneMesh, SceneSide, SceneVolume } from "../runtime/reconstructionScene";
+import { clipLine, clipPolygon, dishMesh } from "./shapes";
 import type {
   Certainty,
   ReconstructionSite,
+  ReconstructionStep,
   ReconstructionStructure,
   StructurePart,
   StructureState,
@@ -66,21 +68,32 @@ export const CERTAINTY_STYLE: Record<Exclude<Certainty, "documented">, { fill: s
 
 export const PAD_ID = "ground-pad";
 
-function volumes(visible: VisibleState[], side: SceneSide): SceneVolume[] {
-  return visible.flatMap(({ structure, state }) =>
-    state.parts.map((part, index) => {
+const CABLE_WIDTH_PX = 1.5;
+
+export interface SceneShapes { volumes: SceneVolume[]; meshes: SceneMesh[]; lines: SceneLine[] }
+
+/** Adds the states to the scene, without what lies outside `kept`. */
+function draw(visible: VisibleState[], side: SceneSide, kept: ReconstructionSite["bounds"], into: SceneShapes): void {
+  for (const { structure, state } of visible) {
+    state.parts.forEach((part, index) => {
+      const id = `${structure.id}/${structure.states.indexOf(state)}/${index}`;
       const style = state.certainty === "documented"
         ? { fill: TONES[part.tone], edge: EDGE, opacity: 1 }
         : CERTAINTY_STYLE[state.certainty];
-      return {
-        id: `${structure.id}/${structure.states.indexOf(state)}/${index}`,
-        ring: part.footprint,
-        baseM: part.baseM,
-        topM: part.topM,
-        side,
-        ...style,
-      };
-    }));
+      if (part.shape === "prism") {
+        const ring = clipPolygon(part.footprint, kept);
+        if (ring.length >= 3) into.volumes.push({ id, ring, baseM: part.baseM, topM: part.topM, side, ...style });
+      } else if (part.shape === "dish") {
+        const mesh = dishMesh(part, kept);
+        const { fill, opacity } = style;
+        if (mesh.indices.length > 0) into.meshes.push({ id, key: `${id}/${kept.join()}`, ...mesh, fill, opacity, side });
+      } else {
+        part.paths.flatMap((path) => clipLine(path, kept)).forEach((points, line) => {
+          into.lines.push({ id: `${id}/${line}`, points, color: style.fill, widthPx: CABLE_WIDTH_PX, side });
+        });
+      }
+    });
+  }
 }
 
 /** The flat base under a site, for the sides that have no aerial photo. */
@@ -102,15 +115,42 @@ export function groundPad(site: ReconstructionSite, side: SceneSide): SceneVolum
  * The structures to draw. With `compareDay` (left of the divider) and `day`
  * (right), a state standing on both is drawn once across the whole view.
  */
-export function sceneVolumes(site: ReconstructionSite, day: number, compareDay: number | null): SceneVolume[] {
+export function sceneShapes(
+  site: ReconstructionSite,
+  day: number,
+  compareDay: number | null,
+  kept: ReconstructionSite["bounds"] = site.bounds,
+): SceneShapes {
+  const shapes: SceneShapes = { volumes: [], meshes: [], lines: [] };
   const right = statesAt(site, day);
-  if (compareDay === null) return volumes(right, "both");
+  if (compareDay === null) {
+    draw(right, "both", kept, shapes);
+    return shapes;
+  }
   const left = statesAt(site, compareDay);
   const has = (list: VisibleState[], entry: VisibleState) => list.some((other) => other.state === entry.state);
+  draw(right.filter((entry) => has(left, entry)), "both", kept, shapes);
+  draw(left.filter((entry) => !has(right, entry)), "left", kept, shapes);
+  draw(right.filter((entry) => !has(left, entry)), "right", kept, shapes);
+  return shapes;
+}
+
+const MEASURE_COLOR = "#7fd3dc";
+const MEASURE_TICK_DEGREES = 0.0001;
+
+/** The measuring line of a step: upright, with a tick at each end and each quarter. */
+export function measureLines(step: ReconstructionStep): SceneLine[] {
+  if (!step.measure) return [];
+  const { at: [lng, lat], fromM, toM } = step.measure;
+  const line = (part: string, points: SceneLine["points"]): SceneLine =>
+    ({ id: `measure/${step.id}/${part}`, points, color: MEASURE_COLOR, widthPx: 3, side: "both" });
   return [
-    ...volumes(right.filter((entry) => has(left, entry)), "both"),
-    ...volumes(left.filter((entry) => !has(right, entry)), "left"),
-    ...volumes(right.filter((entry) => !has(left, entry)), "right"),
+    line("line", [[lng, lat, fromM], [lng, lat, toM]]),
+    ...[0, 0.25, 0.5, 0.75, 1].map((share) => {
+      const height = fromM + share * (toM - fromM);
+      const reach = MEASURE_TICK_DEGREES * (share === 0 || share === 1 ? 1 : 0.4);
+      return line(`tick-${share}`, [[lng - reach, lat, height], [lng + reach, lat, height]]);
+    }),
   ];
 }
 

@@ -1,11 +1,11 @@
 import * as Cesium from "cesium";
 
-import type { GroundStatus, ReconstructionCamera, ReconstructionScene, SceneGround, SceneSide, SceneVolume } from "./reconstructionScene";
+import type { GroundStatus, ReconstructionCamera, ReconstructionScene, SceneGround, SceneLine, SceneMesh, SceneSide, SceneVolume } from "./reconstructionScene";
 import type { ViewInsets } from "./SpatialRuntime";
 
 /**
  * Draws a ReconstructionScene in a Cesium viewer: footprints raised into
- * volumes, their edges, and dated aerial photos on the ground.
+ * volumes, their edges, meshes, lines, and dated aerial photos on the ground.
  *
  * Volumes are primitives, not entities, because the swipe comparison needs a
  * per-side discard in the fragment shader (Cesium offers `splitDirection` for
@@ -43,9 +43,6 @@ function volumePrimitives(volume: SceneVolume): Cesium.Primitive[] {
     extrudedHeight: volume.baseM,
   };
   const translucent = volume.opacity < 1;
-  const color = (css: string, alpha: number) => ({
-    color: Cesium.ColorGeometryInstanceAttribute.fromColor(Cesium.Color.fromCssColorString(css).withAlpha(alpha)),
-  });
   // Built synchronously: the shapes are small, and an asynchronous build would
   // blank a structure for a few frames each time the date changes it.
   return [
@@ -74,6 +71,62 @@ function volumePrimitives(volume: SceneVolume): Cesium.Primitive[] {
       asynchronous: false,
     }),
   ];
+}
+
+function color(css: string, alpha: number) {
+  return { color: Cesium.ColorGeometryInstanceAttribute.fromColor(Cesium.Color.fromCssColorString(css).withAlpha(alpha)) };
+}
+
+function meshPrimitive(mesh: SceneMesh): Cesium.Primitive {
+  const corners = Cesium.Cartesian3.fromDegreesArrayHeights(mesh.positions);
+  const values = new Float64Array(corners.flatMap(({ x, y, z }) => [x, y, z]));
+  const geometry = Cesium.GeometryPipeline.computeNormal(new Cesium.Geometry({
+    attributes: {
+      position: new Cesium.GeometryAttribute({
+        componentDatatype: Cesium.ComponentDatatype.DOUBLE,
+        componentsPerAttribute: 3,
+        values,
+      }),
+    } as Cesium.GeometryAttributes,
+    indices: new Uint32Array(mesh.indices),
+    primitiveType: Cesium.PrimitiveType.TRIANGLES,
+    boundingSphere: Cesium.BoundingSphere.fromPoints(corners),
+  }));
+  return new Cesium.Primitive({
+    geometryInstances: new Cesium.GeometryInstance({
+      id: mesh.pickId,
+      geometry,
+      attributes: color(mesh.fill, mesh.opacity),
+    }),
+    appearance: new Cesium.PerInstanceColorAppearance({
+      translucent: mesh.opacity < 1,
+      // A dish is seen from both sides.
+      closed: false,
+      fragmentShaderSource: shader(mesh.side, LIT),
+    }),
+    allowPicking: mesh.pickId !== undefined,
+    asynchronous: false,
+  });
+}
+
+function linePrimitive(line: SceneLine): Cesium.Primitive {
+  return new Cesium.Primitive({
+    geometryInstances: new Cesium.GeometryInstance({
+      geometry: new Cesium.PolylineGeometry({
+        positions: Cesium.Cartesian3.fromDegreesArrayHeights(line.points.flat()),
+        width: line.widthPx,
+        arcType: Cesium.ArcType.NONE,
+        vertexFormat: Cesium.PolylineColorAppearance.VERTEX_FORMAT,
+      }),
+      attributes: color(line.color, 1),
+    }),
+    appearance: new Cesium.PolylineColorAppearance({
+      translucent: false,
+      fragmentShaderSource: shader(line.side, FLAT),
+    }),
+    allowPicking: false,
+    asynchronous: false,
+  });
 }
 
 /**
@@ -176,13 +229,20 @@ export class ReconstructionLayer {
   private readonly photos = new Map<string, Cesium.ImageryLayer>();
   private readonly underlay: Cesium.ImageryLayer;
   private readonly restore: () => void;
+  private readonly clicks: Cesium.ScreenSpaceEventHandler;
   private split = 0.5;
 
   constructor(
     private readonly viewer: Cesium.Viewer,
     private readonly insets: () => ViewInsets,
     private readonly onGroundStatus: (datasetId: string, status: GroundStatus) => void,
+    onPick: (id: string) => void = () => undefined,
   ) {
+    this.clicks = new Cesium.ScreenSpaceEventHandler(viewer.canvas);
+    this.clicks.setInputAction(({ position }: Cesium.ScreenSpaceEventHandler.PositionedEvent) => {
+      const picked = viewer.scene.pick(position) as { id?: unknown } | undefined;
+      if (typeof picked?.id === "string") onPick(picked.id);
+    }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
     this.primitives = new Cesium.PrimitiveCollection();
     viewer.scene.primitives.add(this.primitives);
     // Cesium stretches the edges of the lowest visible imagery layer over the
@@ -222,15 +282,18 @@ export class ReconstructionLayer {
 
   update(next: ReconstructionScene): void {
     // Keyed by content, so only what changed between two dates is rebuilt.
-    const volumes = new Map(next.volumes.map((volume) => [JSON.stringify(volume), volume]));
+    const items = new Map<string, () => Cesium.Primitive[]>();
+    for (const volume of next.volumes) items.set(JSON.stringify(volume), () => volumePrimitives(volume));
+    for (const mesh of next.meshes ?? []) items.set(`${mesh.side}/${mesh.key}`, () => [meshPrimitive(mesh)]);
+    for (const line of next.lines ?? []) items.set(JSON.stringify(line), () => [linePrimitive(line)]);
     for (const [key, primitives] of this.drawn) {
-      if (volumes.has(key)) continue;
+      if (items.has(key)) continue;
       primitives.forEach((primitive) => this.primitives.remove(primitive));
       this.drawn.delete(key);
     }
-    for (const [key, volume] of volumes) {
+    for (const [key, build] of items) {
       if (this.drawn.has(key)) continue;
-      const primitives = volumePrimitives(volume);
+      const primitives = build();
       primitives.forEach((primitive) => this.primitives.add(primitive));
       this.drawn.set(key, primitives);
     }
@@ -291,6 +354,7 @@ export class ReconstructionLayer {
   }
 
   destroy(): void {
+    this.clicks.destroy();
     this.viewer.scene.primitives.remove(this.primitives);
     this.photos.forEach((layer) => this.viewer.imageryLayers.remove(layer));
     this.viewer.imageryLayers.remove(this.underlay);

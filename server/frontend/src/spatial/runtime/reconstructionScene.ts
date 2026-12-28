@@ -22,6 +22,31 @@ export interface SceneVolume {
   side: SceneSide;
 }
 
+/** A surface of triangles. */
+export interface SceneMesh {
+  id: string;
+  /** Changes whenever anything drawn changes; a mesh with the same key is left alone. */
+  key: string;
+  /** What a click on it reports to onReconstructionPick. */
+  pickId?: string;
+  /** Lon, lat, height in metres, three numbers per corner. */
+  positions: number[];
+  /** Three corners per triangle, anticlockwise from the lit side. */
+  indices: number[];
+  fill: string;
+  opacity: number;
+  side: SceneSide;
+}
+
+export interface SceneLine {
+  id: string;
+  /** [lon, lat, height in metres]. */
+  points: [number, number, number][];
+  color: string;
+  widthPx: number;
+  side: SceneSide;
+}
+
 /** A dated aerial photo draped on the ground of the site. */
 export interface SceneGround {
   datasetId: string;
@@ -42,6 +67,8 @@ export interface ReconstructionScene {
   /** [west, south, east, north] of the site. */
   bounds: [number, number, number, number];
   volumes: SceneVolume[];
+  meshes?: SceneMesh[];
+  lines?: SceneLine[];
   ground: SceneGround[];
 }
 
