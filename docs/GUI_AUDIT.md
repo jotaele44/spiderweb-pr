@@ -312,3 +312,15 @@ displays RAG as unavailable. The legacy PRUAP CLI is not an admitted GIS
 corpus; authenticated API index/query requests return 503 without dispatch.
 See `llm/README.md` and `tests/test_rag_command_boundary.py`. Actual live
 model execution, corpus provenance and index replacement remain open.
+
+### Pipeline tracking successor qualification
+
+Pipeline status and log retrieval now require the same local operator admission
+as start and stop. The frontend uses authenticated fetch/SSE and status polling,
+never a URL credential or anonymous fallback. The server drains stdout once
+into a bounded, transient per-job tail, so disconnected readers do not block
+a worker or consume one another's output. A lost stream/denied status does not
+confirm completion; the GUI retains the job identity and offers CHECK STATUS.
+Stop requires observed process exit, and a second active writer is rejected
+in the same server process. No persistent job recovery, distributed worker
+coordination, actual producer pipeline, or source qualification is implied.

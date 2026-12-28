@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { initializeOperatorAccess, operatorRequest } from "./operatorAccess";
 import { API_BASE } from "../config";
-import { startPipeline, stopPipeline } from "./client";
+import { getPipelineStatus, startPipeline, stopPipeline, streamPipeline } from "./client";
 
 const token = "t".repeat(40);
 const target = new URL(`${API_BASE}/pipeline/run`, window.location.origin).href;
@@ -60,6 +60,22 @@ describe("operator launcher credential", () => {
     await expect(stopPipeline("one")).rejects.toThrow("401");
     for (const [, init] of fetchMock.mock.calls) {
       expect(new Headers(init.headers).get("Authorization")).toBe(`Bearer ${token}`);
+      expect(init.redirect).toBe("error");
+    }
+  });
+  it("authenticates status and log reads with no URL credential and no cache", async () => {
+    launch(`?write_token=${token}`);
+    const fetchMock = vi.fn<(input: string, init: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(new Response(JSON.stringify({job_id:"one",status:"running"})))
+      .mockResolvedValueOnce(new Response('data: fixture\r\n\r\nevent: done\r\ndata: {"returncode":0}\r\n\r\n',{headers:{"Content-Type":"text/event-stream"}}));
+    vi.stubGlobal("fetch", fetchMock);
+    await getPipelineStatus("one");
+    const done = await new Promise<number>((resolve,reject) => streamPipeline("one",vi.fn(),resolve,reject));
+    expect(done).toBe(0);
+    for (const [url, init] of fetchMock.mock.calls) {
+      expect(new URL(url,window.location.origin).search).toBe("");
+      expect(new Headers(init.headers).get("Authorization")).toBe(`Bearer ${token}`);
+      expect(init.cache).toBe("no-store");
       expect(init.redirect).toBe("error");
     }
   });
