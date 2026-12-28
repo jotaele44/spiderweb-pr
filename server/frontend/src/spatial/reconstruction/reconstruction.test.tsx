@@ -105,6 +105,9 @@ describe("reconstruction tool", () => {
 
     fireEvent.keyDown(screen.getByRole("slider", { name: /comparison divider/ }), { key: "ArrowLeft", shiftKey: true });
     expect(calls.setReconstructionSplit).toHaveBeenLastCalledWith(0.4);
+    expect(overlay().getByRole("list", { name: "Left step sources" }).textContent).toContain("newspaper photos");
+    expect(overlay().getByRole("list", { name: "Right step sources" }).textContent).toContain("site visit photos");
+    expect(screen.getByRole("region", { name: "Left date evidence" }).textContent).toContain("Standing on the left date");
   });
 
   it("holds the camera still when asked", () => {
@@ -124,6 +127,36 @@ describe("reconstruction tool", () => {
     const { rerender } = render(<Tool />);
     rerender(<Tool active={false} />);
     expect(calls.setReconstruction).toHaveBeenLastCalledWith(null);
+  });
+
+  it("cancels active playback on exit and does not resume on reopening", () => {
+    const { rerender } = render(<Tool />);
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    rerender(<Tool active={false} />);
+    rerender(<Tool active />);
+    expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+    act(() => { vi.advanceTimersByTime(STEP_PLAY_MS * 2); });
+    expect(overlay().getByText("January 15, 2023")).toBeTruthy();
+  });
+
+  it("switches between admitted synthetic site files without carrying a stale comparison or timer", () => {
+    const second = parseSite({ ...demo, id: "second-synthetic", name: "Second made-up site" });
+    render(<Tool catalog={{ sites: [...DEMO.sites, second], refused: [] }} />);
+    step(/New hall finished/);
+    fireEvent.click(screen.getByLabelText(/Compare with/));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Reconstruction site" }), { target: { value: second.id } });
+    expect(overlay().getByText("January 15, 2023")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+    expect(screen.queryByRole("slider", { name: /comparison divider/ })).toBeNull();
+  });
+
+  it("repeats current evidence in the panel as well as the image", () => {
+    render(<Tool />);
+    const evidence = within(screen.getByRole("region", { name: "Current date evidence" }));
+    expect(evidence.getByText(/The site before any change/)).toBeTruthy();
+    expect(evidence.getByRole("list", { name: "Current step sources" }).textContent).toContain("site survey");
+    expect(screen.getByRole("slider", { name: "Reconstruction date" })).toBeTruthy();
   });
 
   it("shows why a site file was refused", () => {
@@ -166,6 +199,24 @@ describe("reconstruction tool", () => {
 
       report("f1", "loading");
       expect(overlay().queryByText(/could not be loaded/)).toBeNull();
+    });
+
+    it("keeps side-specific source evidence when one photo is partial and the other fails", async () => {
+      render(<Tool catalog={catalog} />);
+      step(/Frame complete/);
+      fireEvent.click(screen.getByLabelText(/Compare with/));
+      await settle();
+      report("f1", "partial");
+      report("f2", "failed");
+      expect(lastScene()?.ground).toMatchObject([{ datasetId: "f1", side: "left" }]);
+      expect(pads()).toEqual(["right"]);
+      expect(overlay().getByRole("list", { name: "Left step sources" })).toBeTruthy();
+      expect(overlay().getByRole("list", { name: "Right step sources" })).toBeTruthy();
+      expect(overlay().getByText("Part of the aerial photo could not be loaded (2022 Fiona)")).toBeTruthy();
+      expect(overlay().getByText("Aerial photo unavailable, showing a plain base (2024 Pre-Event)")).toBeTruthy();
+      expect(within(screen.getByRole("region", { name: "Left date evidence" })).getByText(/2022 Fiona, taken 24 Sep 2022, part of it could not be loaded/)).toBeTruthy();
+      expect(within(screen.getByRole("region", { name: "Current date evidence" })).queryByText(/2022 Fiona/)).toBeNull();
+      expect(screen.getByText("Aerial photo unavailable, showing a plain base.")).toBeTruthy();
     });
 
     it("puts the plain base under the failed date only, until it is reopened", async () => {

@@ -98,7 +98,7 @@ export function layerDefs(catalog: GisCatalog | null): LayerDef[] {
   const byId = new Map((catalog?.layers ?? []).map((layer) => [layer.layer_id, layer]));
   const defs: LayerDef[] = BUILTIN_LAYER_DEFS.map((def) => {
     const entry = byId.get(def.id);
-    return entry ? { ...def, dataAvailable: entry.data_available ?? null } : def;
+    return entry ? { ...def, dataAvailable: entry.data_available ?? null, blockedReason: entry.blocked_reason ?? null } : def;
   });
   for (const layer of catalog?.layers ?? []) {
     if (BUILTIN_IDS.has(layer.layer_id)) continue;

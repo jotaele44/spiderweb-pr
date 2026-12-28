@@ -29,13 +29,20 @@ from pathlib import Path
 from typing import Any, AsyncGenerator, Literal, Optional
 
 import aiosqlite
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sse_starlette.sse import EventSourceResponse
 
+from server.backend.admin_reference import (
+    ADMIN_REFERENCE_IDS,
+    AdminReferenceUnavailable,
+    admin_reference_status,
+    load_admin_reference,
+)
 from server.backend.operator_access import execution_environment, require_write_access
+from server.backend.pipeline_job import PipelineJob
 
 log = logging.getLogger("priis.backend")
 SERVICE_ID = "spiderweb-priis-api"
@@ -137,8 +144,9 @@ if os.environ.get("SPIDERWEB_VIZ_ENABLED") == "1":
     except Exception as exc:  # noqa: BLE001 — log and keep serving
         log.warning("visualization engine routes unavailable: %s", exc)
 
-# In-memory job registry: job_id → subprocess.Popen
-_jobs: dict = {}
+# Transient operator jobs; one active pipeline owns the local work root.
+_jobs: dict[str, PipelineJob] = {}
+_MAX_RETAINED_JOBS = 16
 
 # ─── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -285,59 +293,91 @@ class PipelineRunRequest(BaseModel):
 
 @app.post("/pipeline/run", dependencies=[Depends(require_write_access)])
 async def pipeline_run(req: PipelineRunRequest = PipelineRunRequest()):
+    # No overlapping local pipeline writers, including after a lost UI stream.
+    if any(job.proc.poll() is None for job in _jobs.values()):
+        raise HTTPException(409, "A pipeline job is already running")
+    while len(_jobs) >= _MAX_RETAINED_JOBS:
+        _jobs.pop(next(iter(_jobs)))
     job_id = str(uuid.uuid4())
-    cmd = ["python", str(ROOT / "run_all.py")]
+    cmd = [sys.executable, str(ROOT / "run_all.py")]
     if req.phase is not None:
         cmd += ["--phase", str(req.phase)]
-    proc = subprocess.Popen(
-        cmd,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        cwd=str(ROOT),
-        env=execution_environment(),
-    )
-    _jobs[job_id] = proc
+    try:
+        proc = subprocess.Popen(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            errors="replace",
+            cwd=str(ROOT),
+            env=execution_environment(),
+        )
+    except OSError:
+        raise HTTPException(503, "Pipeline worker could not start") from None
+    _jobs[job_id] = PipelineJob(proc)
     return {"job_id": job_id, "status": "running"}
 
 
-@app.get("/pipeline/status/{job_id}")
+@app.get("/pipeline/status/{job_id}", dependencies=[Depends(require_write_access)])
 async def pipeline_status(job_id: str):
-    proc = _jobs.get(job_id)
-    if proc is None:
+    job = _jobs.get(job_id)
+    if job is None:
         raise HTTPException(404, "job not found")
-    rc = proc.poll()
-    if rc is None:
-        return {"job_id": job_id, "status": "running"}
-    return {"job_id": job_id, "status": "done" if rc == 0 else "error", "returncode": rc}
+    rc = job.proc.poll()
+    payload = {"job_id": job_id, "status": "running"} if rc is None else {
+        "job_id": job_id, "status": "done" if rc == 0 else "error", "returncode": rc,
+    }
+    return JSONResponse(payload, headers={"Cache-Control": "no-store"})
 
 
-async def _stream_stdout(proc: subprocess.Popen) -> AsyncGenerator[dict, None]:
-    loop = asyncio.get_event_loop()
+async def _stream_stdout(job: PipelineJob, request: Request) -> AsyncGenerator[dict, None]:
+    cursor = 0
     while True:
-        line = await loop.run_in_executor(None, proc.stdout.readline)
-        if not line:
-            break
-        yield {"data": line.rstrip()}
-    yield {"event": "done", "data": json.dumps({"returncode": proc.poll()})}
+        cursor, lines, finished, rc = job.snapshot(cursor)
+        for line in lines:
+            try:
+                require_write_access(request)
+            except HTTPException:
+                return  # Credential revoked: do not deliver further output.
+            yield {"data": line}
+        try:
+            require_write_access(request)
+        except HTTPException:
+            return
+        if finished:
+            if rc is not None:
+                yield {"event": "done", "data": json.dumps({"returncode": rc})}
+            return  # Missing terminal code is not successful completion.
+        await asyncio.sleep(0.1)
 
 
-@app.get("/pipeline/events/{job_id}")
-async def pipeline_events(job_id: str):
-    proc = _jobs.get(job_id)
-    if proc is None:
+@app.get("/pipeline/events/{job_id}", dependencies=[Depends(require_write_access)])
+async def pipeline_events(job_id: str, request: Request):
+    job = _jobs.get(job_id)
+    if job is None:
         raise HTTPException(404, "job not found")
-    return EventSourceResponse(_stream_stdout(proc))
+    return EventSourceResponse(_stream_stdout(job, request), headers={"Cache-Control": "no-store"})
 
 
 @app.delete("/pipeline/{job_id}", dependencies=[Depends(require_write_access)])
 async def pipeline_stop(job_id: str):
-    proc = _jobs.get(job_id)
-    if proc is None:
+    job = _jobs.get(job_id)
+    if job is None:
         raise HTTPException(404, "job not found")
-    proc.terminate()
-    _jobs.pop(job_id, None)
-    return {"job_id": job_id, "status": "terminated"}
+    proc = job.proc
+    rc = proc.poll()
+    if rc is not None:
+        return {"job_id": job_id, "status": "done" if rc == 0 else "error", "returncode": rc}
+    try:
+        proc.terminate()
+        rc = await asyncio.to_thread(proc.wait, timeout=3)
+    except (OSError, subprocess.TimeoutExpired):
+        rc = proc.poll()
+        if rc is None:
+            raise HTTPException(409, "Pipeline termination not confirmed") from None
+    # Retain the terminal job for status/log replay. Do not claim exit before wait.
+    return {"job_id": job_id, "status": "terminated", "returncode": rc}
+
 
 # ─── GeoJSON layers ────────────────────────────────────────────────────────────
 
@@ -392,6 +432,9 @@ _LAYER_PATH_OVERRIDES: dict[str, Path] = {
 
 
 def _find_geojson(layer: str) -> Optional[Path]:
+    if layer in ADMIN_REFERENCE_IDS:
+        canonical = ROOT / "data" / f"{layer}.geojson"
+        return canonical if canonical.is_file() else None
     override = _LAYER_PATH_OVERRIDES.get(layer)
     if override is not None:
         return override if override.exists() else None
@@ -491,10 +534,47 @@ async def _anomalies_from_db() -> dict:
     return {"type": "FeatureCollection", "features": features}
 
 
+async def _load_admin_features(layer: str) -> tuple[list[dict], dict]:
+    try:
+        reference = await asyncio.to_thread(load_admin_reference, ROOT, layer)
+    except AdminReferenceUnavailable as exc:
+        if not exc.missing:
+            raise HTTPException(503, str(exc)) from exc
+        return [], {
+            "path": f"data/{layer}.geojson",
+            "exists": False,
+            "sha256": None,
+            "row_count": 0,
+            "reason": str(exc),
+        }
+    return reference.features, reference.receipt()
+
+
 @app.get("/geo/{layer}.geojson")
 async def geo_layer(layer: str):
     if layer not in _ALLOWED_LAYERS:
         raise HTTPException(400, f"unknown layer '{layer}'")
+    if layer in ADMIN_REFERENCE_IDS:
+        try:
+            reference = await asyncio.to_thread(load_admin_reference, ROOT, layer)
+        except AdminReferenceUnavailable as exc:
+            headers = {"X-Spiderweb-Reference-State": "UNAVAILABLE", "Cache-Control": "no-store"}
+            if exc.missing:
+                # Retain the documented empty-collection transport for absent
+                # files; the catalog and header explicitly say unavailable.
+                return JSONResponse(_EMPTY_FC, media_type="application/geo+json", headers=headers)
+            raise HTTPException(503, str(exc), headers=headers) from exc
+        return Response(
+            reference.payload,
+            media_type="application/geo+json",
+            headers={
+                "X-Spiderweb-Reference-State": "VERIFIED",
+                "X-Spiderweb-Reference-SHA256": reference.sha256,
+                "X-Spiderweb-Reference-Count": str(len(reference.features)),
+                "X-Spiderweb-Reference-Vintage": "TIGER2025",
+                "Cache-Control": "no-store",
+            },
+        )
     path = _find_geojson(layer)
     if path is not None:
         return FileResponse(str(path), media_type="application/geo+json")
@@ -503,7 +583,6 @@ async def geo_layer(layer: str):
     if layer == "anomalies":
         return JSONResponse(await _anomalies_from_db(), media_type="application/geo+json")
     return JSONResponse(_EMPTY_FC, media_type="application/geo+json")
-
 
 @app.get("/geo/municipios/density")
 async def geo_municipios_density(layer: str = "gazetteer_pr_domestic_names"):
@@ -527,11 +606,7 @@ async def geo_municipios_density(layer: str = "gazetteer_pr_domestic_names"):
         _LAYER_PATH_OVERRIDES[layer],
     )
 
-    muni_path = _find_geojson("municipios")
-    municipio_features, municipio_manifest = await _load_geojson_source(
-        muni_path,
-        ROOT / "data" / "municipios.geojson",
-    )
+    municipio_features, municipio_manifest = await _load_admin_features("municipios")
     try:
         name_to_geoid = _build_municipio_geoid_index(municipio_features)
     except ValueError as exc:
@@ -722,6 +797,8 @@ _GIS_DB_LAYERS = {"sites": _sites_from_db, "anomalies": _anomalies_from_db}
 
 
 def _gis_data_available(layer_id: str) -> bool:
+    if layer_id in ADMIN_REFERENCE_IDS:
+        return admin_reference_status(ROOT, layer_id)[0]
     if layer_id in _GIS_DB_LAYERS:
         return DB_PATH.exists()
     return _find_geojson(layer_id) is not None
@@ -730,15 +807,28 @@ def _gis_data_available(layer_id: str) -> bool:
 def _gis_catalog() -> dict:
     if not _LAYER_CATALOG:
         raise HTTPException(503, "layer catalog unavailable")
-    return build_gis_catalog(
+    public_status = {layer: admin_reference_status(ROOT, layer) for layer in ADMIN_REFERENCE_IDS}
+
+    def availability(layer_id: str) -> bool:
+        if layer_id in public_status:
+            return public_status[layer_id][0]
+        return _gis_data_available(layer_id)
+
+    catalog = build_gis_catalog(
         _LAYER_CATALOG,
         _LAYER_BINDING_REGISTRY,
         _GIS_INTERACTION,
-        data_available=_gis_data_available,
+        data_available=availability,
     )
+    for layer in catalog["layers"]:
+        if layer["layer_id"] in public_status and not layer.get("data_available"):
+            layer["blocked_reason"] = public_status[layer["layer_id"]][1]
+    return catalog
 
 
 async def _gis_load_features(layer_id: str) -> tuple[list[dict], dict]:
+    if layer_id in ADMIN_REFERENCE_IDS:
+        return await _load_admin_features(layer_id)
     db_loader = _GIS_DB_LAYERS.get(layer_id)
     if db_loader is not None:
         try:
@@ -755,7 +845,16 @@ async def _gis_load_features(layer_id: str) -> tuple[list[dict], dict]:
 async def _gis_location_context(lon: float, lat: float, loader) -> dict:
     context: dict = {"grid_v2": grid_v2_cursor_lookup(lon, lat)}
     for layer_id in ("municipios", "barrios"):
-        features, manifest = await loader(layer_id)
+        try:
+            features, manifest = await loader(layer_id)
+        except HTTPException as exc:
+            if exc.status_code != 503:
+                raise
+            context[layer_id[:-1]] = None
+            context[f"{layer_id[:-1]}_status"] = "UNAVAILABLE"
+            continue
+        if not manifest.get("exists"):
+            context[f"{layer_id[:-1]}_status"] = "UNAVAILABLE"
         context[layer_id[:-1]] = (
             containing_feature(features, lon, lat) if manifest.get("exists") else None
         )
