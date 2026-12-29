@@ -8,6 +8,9 @@ everything else in that file is written by hand.
     python3 tools/build_reconstruction_land.py            # rebuild the file
     python3 tools/build_reconstruction_land.py --check     # report differences only
 
+Places without such a history need no tool of their own: see "Landforms" in
+docs/MODEL_BUILDER.md, whose code this shares.
+
 Needs numpy, scipy, rasterio, Pillow and poppler's ``pdftoppm``.
 
 What is measured, mapped and assumed:
@@ -33,33 +36,36 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import sys
-import tempfile
-import urllib.request
 from pathlib import Path
 
 import numpy as np
-from scipy.ndimage import binary_erosion, gaussian_filter, label, uniform_filter
+from scipy.ndimage import binary_erosion, gaussian_filter, uniform_filter
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from model_builder.land import (  # noqa: E402
+    classify,
+    drop_small_patches,
+    dump,
+    fetch_ground,
+    on_sheet,
+    read_map,
+)
 
 SITE = (
-    Path(__file__).resolve().parents[1]
+    ROOT
     / "server/frontend/src/spatial/reconstruction/sites/arecibo-observatory.json"
 )
 BOUNDS = (-66.7605, 18.3345, -66.7453, 18.3525)  # west, south, east, north (NAD83)
 COLUMNS, ROWS = 129, 161  # about 12.5 m apart
 FINE = 5  # map cells per grid cell, each way
 
-ELEVATION_URL = (
-    "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage"
-    "?bbox={},{},{},{}&bboxSR=4326&imageSR=4326&size={},{}&format=tiff&pixelType=F32"
-    "&interpolation=RSP_BilinearInterpolation&f=image"
-)
-
 # USGS-182056066451300 is at 18 20 56 N, 66 45 13 W (NAD27) and
 # 18.3468946, -66.7532308 (NAD83).
 NAD27_TO_NAD83 = (66.7536111 - 66.7532308, 18.3468946 - 18.3488889)
-MAP_FIT_M = (-10.0, -18.0)
+MAP_FIT_M = (-18.0, 2.0)
 M_PER_DEG = (105_650.0, 110_690.0)
 DISH_CLEARANCE_M = 0.5
 DISH_MARGIN_M = 13
@@ -81,90 +87,10 @@ MAPS = (
     ),
 )
 MAP_NORTH, MAP_SPAN = 18.375, 0.125
-COLOUR_TOLERANCE = 42.0
-MIN_PATCH_M2 = 1_500.0  # smaller patches are lettering and contour lines
 
 FLANK_SLOPE = 0.6
 LARES_MAX_M = 180.0
 FLOOR_M = 0.0
-
-
-def download(url: str) -> bytes:
-    # pubs.usgs.gov refuses urllib's default client name.
-    request = urllib.request.Request(url, headers={"User-Agent": "geodata-build/1.0"})  # noqa: S310 - fixed https URLs
-    with urllib.request.urlopen(request, timeout=90) as response:  # noqa: S310
-        return response.read()
-
-
-def fetch_ground() -> np.ndarray:
-    """Elevation in metres at the grid points, south row first."""
-    import rasterio
-
-    west, south, east, north = BOUNDS
-    half_x = (east - west) / (COLUMNS - 1) / 2
-    half_y = (north - south) / (ROWS - 1) / 2
-    raw = download(
-        ELEVATION_URL.format(
-            west - half_x, south - half_y, east + half_x, north + half_y, COLUMNS, ROWS
-        )
-    )
-    with rasterio.MemoryFile(raw) as memory, memory.open() as dataset:
-        ground = dataset.read(1).astype(float)
-    if (
-        ground.shape != (ROWS, COLUMNS)
-        or not np.isfinite(ground).all()
-        or ground.min() < 0
-    ):
-        raise SystemExit("3DEP answered with an unusable elevation grid")
-    return ground[::-1]
-
-
-def read_map(url: str) -> np.ndarray:
-    from PIL import Image
-
-    Image.MAX_IMAGE_PIXELS = None
-    with tempfile.TemporaryDirectory() as folder:
-        pdf = Path(folder) / "map.pdf"
-        pdf.write_bytes(download(url))
-        subprocess.run(
-            [
-                "pdftoppm",
-                "-r",
-                "200",
-                "-singlefile",
-                "-png",
-                str(pdf),
-                str(pdf.with_suffix("")),
-            ],
-            check=True,
-        )
-        return np.asarray(Image.open(pdf.with_suffix(".png")).convert("RGB"))
-
-
-def classify(pixels: np.ndarray, colours) -> np.ndarray:
-    distance = (
-        (pixels[:, None, :].astype(float) - np.asarray(colours, float)) ** 2
-    ).sum(-1)
-    unit = distance.argmin(-1)
-    unit[np.sqrt(distance.min(-1)) > COLOUR_TOLERANCE] = -1  # ink, shadow, paper
-    return unit
-
-
-def drop_small_patches(units: np.ndarray, cell_m2: float) -> np.ndarray:
-    """Give patches too small to be mapped rock to the unit around them."""
-    out = units.copy()
-    for unit in (LARES, CIBAO, VOLCANIC):
-        patches, count = label(out == unit)
-        sizes = np.bincount(patches.ravel(), minlength=count + 1)
-        for patch in np.flatnonzero(sizes * cell_m2 < MIN_PATCH_M2):
-            inside = patches == patch
-            if patch == 0 or not inside.any():
-                continue
-            grown = uniform_filter(inside.astype(float), 3) > 1e-9
-            around = out[grown & ~inside]
-            if around.size:
-                out[inside] = np.bincount(around).argmax()
-    return out
 
 
 def fetch_units() -> np.ndarray:
@@ -177,14 +103,11 @@ def fetch_units() -> np.ndarray:
     lon = lon - NAD27_TO_NAD83[0] - MAP_FIT_M[0] / M_PER_DEG[0]
     lat = lat - NAD27_TO_NAD83[1] - MAP_FIT_M[1] / M_PER_DEG[1]
     units = np.full(lon.shape, -1)
-    for url, map_west, (nw, ne, sw, se), colours in MAPS:
+    for url, map_west, corners, colours in MAPS:
         u, v = (lon - map_west) / MAP_SPAN, (MAP_NORTH - lat) / MAP_SPAN
         on_map = (u >= 0) & (u <= 1)
         u, v = u[on_map], v[on_map]
-        x, y = (
-            (1 - v) * ((1 - u) * nw[i] + u * ne[i]) + v * ((1 - u) * sw[i] + u * se[i])
-            for i in (0, 1)
-        )
+        x, y = on_sheet(corners, u, v)
         pixels = read_map(url)[y.round().astype(int), x.round().astype(int)]
         units[on_map] = classify(pixels, colours)
     votes = np.stack(
@@ -201,7 +124,7 @@ def fetch_units() -> np.ndarray:
         * M_PER_DEG[1]
         / (rows - 1)
     )
-    return drop_small_patches(votes.argmax(0), cell)[::FINE, ::FINE]
+    return drop_small_patches(votes.argmax(0), cell, 3)[::FINE, ::FINE]
 
 
 def positions_m() -> tuple[np.ndarray, np.ndarray]:
@@ -252,36 +175,6 @@ def layer_bases(ground: np.ndarray, units: np.ndarray) -> dict[str, np.ndarray]:
     return {"cibao": cibao, "lares": lares, "unknown": top_of_volcanic}
 
 
-def dump(site: dict) -> str:
-    """JSON with every grid row on one line, so a change can be read in a diff."""
-    grids: dict[str, str] = {}
-
-    def swap(node):
-        if isinstance(node, dict):
-            return {key: swap(value) for key, value in node.items()}
-        if isinstance(node, list):
-            if len(node) == COLUMNS * ROWS:
-                rows = [node[i : i + COLUMNS] for i in range(0, len(node), COLUMNS)]
-                key = f"@grid{len(grids)}@"
-                grids[key] = (
-                    "[\n"
-                    + ",\n".join(",".join(f"{v:g}" for v in row) for row in rows)
-                    + "\n]"
-                )
-                return key
-            if all(isinstance(value, (int, float)) for value in node):
-                key = f"@grid{len(grids)}@"
-                grids[key] = json.dumps(node)
-                return key
-            return [swap(value) for value in node]
-        return node
-
-    text = json.dumps(swap(site), indent=1, ensure_ascii=False)
-    for key, grid in grids.items():
-        text = text.replace(f'"{key}"', grid)
-    return text + "\n"
-
-
 def clear_dish(ground: np.ndarray, site: dict) -> np.ndarray:
     """The ground, lowered where it would stick up through the dish."""
     parts = (
@@ -299,7 +192,7 @@ def clear_dish(ground: np.ndarray, site: dict) -> np.ndarray:
         (lat - dish["center"][1]) * M_PER_DEG[1]
     ) ** 2
     curve = dish["curvatureRadiusM"]
-    # One grid step past the rim too: the slope down to the last cleared point starts there.
+    # One grid step past the rim too: the slope to the last cleared point starts there.
     inside = square <= (dish["radiusM"] + DISH_MARGIN_M) ** 2
     surface = dish["lowestM"] + curve - np.sqrt(np.maximum(curve**2 - square, 0))
     cleared = np.where(
@@ -317,7 +210,7 @@ def main() -> int:
     args = parser.parse_args()
 
     site = json.loads(SITE.read_text(encoding="utf-8"))
-    measured = fetch_ground().round(1)
+    measured = fetch_ground(BOUNDS, COLUMNS, ROWS).round(1)
     bases = layer_bases(measured, fetch_units())
     ground = clear_dish(measured, site)
     fresh = {
@@ -348,7 +241,7 @@ def main() -> int:
         return 1 if worst > 0.5 else 0
     site["bounds"] = list(BOUNDS)
     land["columns"], land["rows"], land["floorM"] = COLUMNS, ROWS, FLOOR_M
-    SITE.write_text(dump(site), encoding="utf-8")
+    SITE.write_text(dump(site, COLUMNS, ROWS), encoding="utf-8")
     return 0
 
 

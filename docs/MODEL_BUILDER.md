@@ -146,6 +146,50 @@ rests on its sources alone.
 4. Send the person pictures beside the real photos, with the errors `compare` reported,
    including any that miss the target, and what was guessed.
 
+## Landforms
+
+For a canyon, a hill or a sinkhole, use `land` in place of steps 1 to 5. It makes a block of
+real terrain with the rock below it, which Reconstruction can slice. Copy
+`model_builder/land_recipes/canon-san-cristobal.json` and its site file
+`server/frontend/src/spatial/reconstruction/sites/canon-san-cristobal.json`.
+
+It also needs `pip install rasterio Pillow` and poppler's `pdftoppm`.
+
+1. **Choose the area.** Look at a shaded relief of it first. `spacingM` is the distance
+   between points: 13 m suits an area of about 4 by 3 km. `land` refuses more than 90,000 points.
+2. **Find the geologic map.** The USGS published one for nearly every quadrangle of the
+   island (`https://pubs.usgs.gov`). Read its legend, its text sheet and the cross-section
+   nearest the place. In the recipe:
+
+   | Field | What to put |
+   |---|---|
+   | `map.corners` | Pixels of the map's NW, NE, SW and SE corners in the PDF drawn at 200 dpi |
+   | `map.shiftM` | Metres east and north from the map's position to the true one. Maps from before about 1983 use the old NAD27 datum: start from `[40, -221]` |
+   | `map.colours` | A colour as printed, taken as the median of a clean patch, and its layer. Give two for a rock that also lies under dense contour lines. `null` marks thin cover, such as river gravel, which then takes the rock around it |
+   | `layers` | Rocks from top to bottom. `dip` is how far the bottom of a layer goes down per metre away from its mapped edge, read from the cross-section |
+
+   **Check the alignment:** draw the lowest ground from the elevation on the map. It must
+   fall on the printed rivers. If it doesn't, change `shiftM`.
+3. **Write the site file** without `land`, with a structure for each river. Put any path in
+   the rivers; `land` replaces it. Use only dates that a source gives.
+4. Build, then hold it against the full lidar at three spots: a level one, a slope and a
+   cliff.
+
+   ```
+   python -m model_builder land <id>
+   python -m model_builder land-compare <id> --at LON LAT
+   python -m model_builder land <id> --cut north-south 0.43
+   ```
+
+   Aim for a typical error under 2 m on slopes. More than that usually means the ground is
+   shifted sideways, not that the grid is coarse. Cliffs are worse (3 to 4 m in the
+   canyon), because the grid rounds them. `--cut` gives a valley's depth and width there.
+5. Compare the depths and waterfalls with published figures, and say where they differ.
+
+If the rock is folded or broken so that stacked layers would be wrong, use one layer with
+`certainty` set to `unknown` for what lies below, and say so. Don't invent it. Overhangs and
+caves can't be shown, because the ground has one height at each point.
+
 ## Limits
 
 - No photo textures, interiors or sculpted figures. A statue comes out as a rough shape.
@@ -161,4 +205,5 @@ rests on its sources alone.
 | `model_builder/recipe.py` | The recipe format and its checks |
 | `schemas/model_recipe_v1.schema.json` | The same format as a schema, written by `python -m model_builder schema` |
 | `model_builder/measure.py`, `model_builder/compare.py` | Reading the lidar |
+| `model_builder/land.py` | Landforms: the recipe format, terrain, rock layers, rivers, cuts |
 | `server/frontend/src/spatial/reconstruction/models/` | The built `.glb` files, each with a `.json` summary |
