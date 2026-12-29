@@ -119,6 +119,12 @@ dem = [
 lidar = [
     "laspy[lazrs]>=2.5,<3",
 ]
+# model_builder's `gather`, `measure` and `compare` read lidar around a building.
+# Building and drawing a model from its recipe needs neither.
+models = [
+    "laspy[lazrs]>=2.5,<3",
+    "pyproj>=3.6,<4",
+]
 # Embedded spatial SQL (spiderweb/spatial/duckdb_engine.py). DuckDB's `spatial`
 # extension is loaded at runtime (INSTALL/LOAD), not a separate pip package.
 # Deliberately not Spark/Sedona/Wherobots: every dataset here is PR-scoped and
@@ -169,6 +175,7 @@ include = [
     "earthgpt*",
     "llm*",
     "imagery*",
+    "model_builder*",
     "spiderweb*",
     "viz_engine*",
 ]
@@ -205,6 +212,8 @@ select = ["E", "F", "W", "I"]
 "viz_engine/*" = ["E501"]
 "tests/test_viz_engine*.py" = ["E501"]
 "tests/fixtures/viz/*" = ["E501"]
+"model_builder/*" = ["E501"]
+"tests/test_model_builder*.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

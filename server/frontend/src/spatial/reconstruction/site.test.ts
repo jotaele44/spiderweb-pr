@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { formatDay, parseDateSpec, toISODay } from "./dates";
 import { loadSites, parseSite, SITE_CATALOG } from "./site";
 import demo from "./sites/demo-plaza.json";
-import { activeStepIndex, groundAt, sceneVolumes, siteRange, statesAt } from "./timeline";
+import { activeStepIndex, groundAt, sceneShapes, siteRange, statesAt } from "./timeline";
 
 const day = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
 
@@ -136,7 +136,7 @@ describe("timeline", () => {
 
   it("draws the three certainties differently, with the plan in see-through blue", () => {
     const [built, guess, plan] = ["hall/1/0", "shed/0/0", "hall/2/0"]
-      .map((id) => sceneVolumes(site, day("2024-06-10"), null).find((volume) => volume.id === id));
+      .map((id) => sceneShapes(site, day("2024-06-10"), null).volumes.find((volume) => volume.id === id));
     expect(built?.opacity).toBe(1);
     expect(plan).toMatchObject({ fill: "#6fb1ff", opacity: 0.4 });
     expect(new Set([built?.fill, guess?.fill, plan?.fill]).size).toBe(3);
@@ -144,7 +144,7 @@ describe("timeline", () => {
 
   it("puts only what differs on one side of the swipe", () => {
     const sides = Object.fromEntries(
-      sceneVolumes(site, day("2024-04-01"), day("2024-02-01")).map((volume) => [volume.id, volume.side]),
+      sceneShapes(site, day("2024-04-01"), day("2024-02-01")).volumes.map((volume) => [volume.id, volume.side]),
     );
     expect(sides).toEqual({ "shed/0/0": "both", "hall/0/0": "left", "hall/1/0": "right" });
   });

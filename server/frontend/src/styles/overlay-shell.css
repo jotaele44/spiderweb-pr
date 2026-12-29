@@ -289,8 +289,14 @@
 .recon-synthetic { justify-self: start; padding: 2px 6px; background: var(--ink); color: var(--surface); font-size: 11px; }
 .recon-date { display: block; font: 600 18px/1.25 var(--font-serif); }
 .recon-title { display: block; font-weight: 600; }
+.recon-measure { display: block; font-size: 12px; color: var(--ink-2); }
+.recon-measure strong { font: 700 34px/1.1 var(--font-sans); color: var(--ink); }
 .recon-disclaimer { font-size: 11px; color: var(--ink-2); }
 .recon-planned { padding-left: 8px; border-left: 10px solid #6fb1ff; font-size: 11px; }
+.recon-known { display: flex; gap: 6px; align-items: center; font-size: 11px; }
+.recon-known .recon-swatch { width: 11px; height: 11px; }
+.recon-part { padding-left: 8px; border-left: 3px solid var(--ink); font-size: 12px; }
+.recon-model { display: grid; gap: 6px; }
 .recon-ground-issue { padding-left: 8px; border-left: 3px solid var(--warn); font-size: 11px; }
 .recon-side {
   position: absolute; bottom: calc(var(--map-inset-bottom, 0px) + 40px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -319,9 +325,25 @@
 .recon-structures > li[data-certainty="planned"] { border-left: 4px double #6fb1ff; }
 .recon-certainty { display: block; font-size: 11px; color: var(--ink-2); }
 
-/* Phones: keep both source lists visible on the image; detailed prose is in the sheet. */
+.recon-slice { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.recon-slice legend { padding: 0 0 4px; font-size: 12px; }
+.recon-layers { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.recon-layers .navbtn { justify-content: flex-start; gap: 8px; text-align: left; }
+.recon-layers .navbtn > span:last-child { margin-left: auto; text-align: right; }
+.recon-swatch { flex: none; width: 16px; height: 16px; border: 1px solid rgb(0 0 0 / .5); }
+.recon-layer { display: grid; gap: 4px; padding: 6px 0 8px 8px; border-left: 4px solid var(--line); font-size: 12px; }
+.recon-layer p { margin: 0; }
+
+.recon-step-text { display: grid; gap: 4px; padding: 6px 10px 8px; font-size: 12px; }
+.recon-step-text p { margin: 0; }
+
+/* Compact land captions keep the cut visible; panel retains both dates' sources. */
+@media (max-width: 2199px) {
+  .recon-caption p, .recon-caption[data-land="true"] .recon-sources { display: none; }
+}
 @media (max-width: 767px) {
-  .recon-caption p { display: none; }
   .recon-caption .recon-sources { font-size: 10px; overflow-wrap: anywhere; }
+  .recon-legend, .recon-measure-label { display: none; }
   .recon-date { font-size: 15px; }
+  .recon-measure strong { font-size: 24px; }
 }

@@ -1,4 +1,7 @@
 import { DAY_MS, formatDay, toISODay } from "./dates";
+import { LandSection } from "./LandSection";
+import { ModelSection } from "./ModelSection";
+import { SourceList } from "./SourceList";
 import type { VisibleState } from "./timeline";
 import type { Certainty, ReconstructionSite } from "./site";
 import type { ReconstructionController } from "./useReconstruction";
@@ -8,23 +11,6 @@ const CERTAINTY_TEXT: Record<Certainty, string> = {
   inferred: "inferred",
   planned: "planned, not built",
 };
-
-/** Source titles by id, linked where the site file gives an address. */
-export function SourceList({ site, ids, label }: { site: ReconstructionSite; ids: string[]; label?: string }) {
-  return (
-    <ul className="recon-sources" aria-label={label}>
-      {ids.map((id) => {
-        const source = site.sources.find((entry) => entry.id === id);
-        if (!source) return null;
-        return (
-          <li key={id}>
-            {source.url ? <a href={source.url} target="_blank" rel="noreferrer">{source.title}</a> : source.title}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
 
 function StructureList({ site, visible }: { site: ReconstructionSite; visible: VisibleState[] }) {
   return (
@@ -116,13 +102,20 @@ export function ReconstructionPanel({ controller }: { controller: Reconstruction
                   <span>{step.title}</span>
                   <span>{step.date.label}</span>
                 </button>
+                {index === controller.stepIndex && (
+                  <section className="recon-step-text recon-evidence" aria-label="Current date evidence">
+                    <h2>{compareDay === null ? "Current date evidence" : "Right date evidence"} · {step.date.label}</h2>
+                    <p>{step.description}</p>
+                    <SourceList site={site} ids={step.sources} label="Current step sources" />
+                  </section>
+                )}
               </li>
             ))}
           </ol>
 
           <label className="recon-check">
-            <input type="checkbox" aria-label="Move the camera with each step" checked={controller.follow} onChange={(event) => controller.setFollow(event.target.checked)} />
-            Move the camera with each step
+            <input type="checkbox" checked={controller.follow} onChange={(event) => controller.setFollow(event.target.checked)} />
+            {site.land ? "Move the camera and the slice with each step" : "Move the camera with each step"}
           </label>
           <label className="recon-check">
             <input
@@ -147,14 +140,10 @@ export function ReconstructionPanel({ controller }: { controller: Reconstruction
             </label>
           )}
 
-          {controller.step && (
-            <section className="recon-evidence" aria-label="Current date evidence">
-              <h2>{compareDay === null ? "Current date evidence" : "Right date evidence"} · {controller.step.date.label}</h2>
-              <strong>{controller.step.title}</strong>
-              <p>{controller.step.description}</p>
-              <SourceList site={site} ids={controller.step.sources} label="Current step sources" />
-            </section>
-          )}
+          {site.land && <LandSection controller={controller} site={site} />}
+
+          <ModelSection controller={controller} />
+
           <h2>{compareDay === null ? "Standing on this date" : "Standing on the right date"}</h2>
           <StructureList site={site} visible={controller.visible} />
           <p className="subtle">{controller.groundNote}.</p>

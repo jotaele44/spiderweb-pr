@@ -1,0 +1,174 @@
+{
+ "id": "arecibo-telescope",
+ "name": "Arecibo Telescope",
+ "shows": "The telescope as the lidar of 2015 to 2017 found it, three years before it fell",
+ "place": {
+  "lon": -66.752694,
+  "lat": 18.3442164,
+  "heading": 0,
+  "ground": 231.3
+ },
+ "bounds": [
+  -66.755515,
+  18.342492,
+  -66.749795,
+  18.347226
+ ],
+ "lowestM": -0.12,
+ "sources": [
+  {
+   "id": "lidar-2016",
+   "title": "2015-2017 USGS lidar of Puerto Rico, NOAA dataset 8630",
+   "url": "https://www.fisheries.noaa.gov/inport/item/54852"
+  },
+  {
+   "id": "nap-2022",
+   "title": "National Academies, Failure Analysis of the Arecibo Observatory 305-Meter Telescope Collapse (2022): numbers and thickness of the cables",
+   "url": "https://nap.nationalacademies.org/catalog/26982"
+  },
+  {
+   "id": "wikipedia",
+   "title": "Wikipedia, Arecibo Telescope: names, dates and main dimensions",
+   "url": "https://en.wikipedia.org/wiki/Arecibo_Telescope"
+  }
+ ],
+ "parts": [
+  {
+   "id": "dish",
+   "name": "Dish",
+   "certainty": "measured",
+   "sources": [
+    "lidar-2016"
+   ]
+  },
+  {
+   "id": "ground-screen",
+   "name": "Ground screen round the rim",
+   "certainty": "measured",
+   "sources": [
+    "lidar-2016"
+   ],
+   "note": "The fence of mesh added in the upgrade of the 1990s."
+  },
+  {
+   "id": "tower-12",
+   "name": "Tower 12",
+   "certainty": "measured",
+   "sources": [
+    "lidar-2016"
+   ],
+   "note": "The foot is hidden by trees in the lidar; its last metres are a guess."
+  },
+  {
+   "id": "tower-4",
+   "name": "Tower 4",
+   "certainty": "measured",
+   "sources": [
+    "lidar-2016"
+   ],
+   "note": "The foot is hidden by trees in the lidar; its last metres are a guess."
+  },
+  {
+   "id": "tower-8",
+   "name": "Tower 8",
+   "certainty": "measured",
+   "sources": [
+    "lidar-2016"
+   ],
+   "note": "The foot is hidden by trees in the lidar; its last metres are a guess."
+  },
+  {
+   "id": "platform",
+   "name": "Platform",
+   "certainty": "measured",
+   "sources": [
+    "lidar-2016"
+   ],
+   "note": "About half of the triangle was caught by the lidar; the rest is its mirror image. The bracing pattern is simplified."
+  },
+  {
+   "id": "track",
+   "name": "Circular track",
+   "certainty": "measured",
+   "sources": [
+    "lidar-2016"
+   ]
+  },
+  {
+   "id": "arm",
+   "name": "Azimuth arm",
+   "certainty": "measured",
+   "sources": [
+    "lidar-2016"
+   ],
+   "note": "It turned to aim. This is the position in one of the lidar passes."
+  },
+  {
+   "id": "gregorian-dome",
+   "name": "Gregorian dome",
+   "certainty": "measured",
+   "sources": [
+    "lidar-2016"
+   ],
+   "note": "The underside, where the waves entered, is closed here."
+  },
+  {
+   "id": "line-feed",
+   "name": "Carriage house and line feed",
+   "certainty": "measured",
+   "sources": [
+    "lidar-2016",
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "main-cables",
+   "name": "Main cables and backstays",
+   "certainty": "sourced",
+   "sources": [
+    "nap-2022",
+    "lidar-2016"
+   ],
+   "note": "Four main cables and five backstays for each tower; the one that broke in November 2020 is a piece of its own. The lidar caught some of them; the rest follow by symmetry. Drawn 20 cm thick so they can be seen; the real ones were about 8 cm."
+  },
+  {
+   "id": "auxiliary-cables",
+   "name": "Auxiliary cables",
+   "certainty": "sourced",
+   "sources": [
+    "nap-2022",
+    "lidar-2016"
+   ],
+   "note": "Two for each tower, added in the 1990s; the one that failed in August 2020 is a piece of its own. Drawn 20 cm thick."
+  },
+  {
+   "id": "main-cable-tower-4",
+   "name": "Main cable that broke in November 2020",
+   "certainty": "sourced",
+   "sources": [
+    "nap-2022",
+    "lidar-2016"
+   ],
+   "note": "One of the four at Tower 4. Which of them it was is a guess."
+  },
+  {
+   "id": "auxiliary-cable-tower-4",
+   "name": "Auxiliary cable that failed in August 2020",
+   "certainty": "sourced",
+   "sources": [
+    "nap-2022",
+    "lidar-2016"
+   ],
+   "note": "The northern one of the two at Tower 4."
+  },
+  {
+   "id": "walkway",
+   "name": "Walkway to the platform",
+   "certainty": "measured",
+   "sources": [
+    "lidar-2016"
+   ],
+   "note": "The part beyond the edge of the dish is a guess at where it landed."
+  }
+ ]
+}

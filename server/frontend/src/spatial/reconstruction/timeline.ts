@@ -1,10 +1,13 @@
-import type { SceneSide, SceneVolume } from "../runtime/reconstructionScene";
+import type { SceneLine, SceneMesh, SceneModel, SceneSide, SceneVolume } from "../runtime/reconstructionScene";
+import { MODELS } from "./models";
+import { clipLine, clipPolygon, dishMesh } from "./shapes";
 import type {
   Certainty,
   ReconstructionSite,
+  ReconstructionStep,
   ReconstructionStructure,
-  StructurePart,
   StructureState,
+  Tone,
 } from "./site";
 
 export interface VisibleState {
@@ -52,7 +55,7 @@ export function statesAt(site: ReconstructionSite, day: number): VisibleState[] 
       }));
 }
 
-const TONES: Record<StructurePart["tone"], string> = {
+const TONES: Record<Tone, string> = {
   stone: "#e4dccb",
   concrete: "#aeb4b8",
   steel: "#6f7f8c",
@@ -71,21 +74,75 @@ export const CERTAINTY_STYLE: Record<Exclude<Certainty, "documented">, { fill: s
 
 export const PAD_ID = "ground-pad";
 
-function volumes(visible: VisibleState[], side: SceneSide): SceneVolume[] {
-  return visible.flatMap(({ structure, state }) =>
-    state.parts.map((part, index) => {
+const CABLE_WIDTH_PX = 1.5;
+
+export interface SceneShapes { volumes: SceneVolume[]; meshes: SceneMesh[]; lines: SceneLine[]; models: SceneModel[] }
+
+/**
+ * Adds a model, or more parts of one already there: structures that share a
+ * model are one object in the scene, so the file is loaded once.
+ */
+function drawModel(
+  part: { model: string; parts?: string[] },
+  state: StructureState,
+  site: ReconstructionSite,
+  side: SceneSide,
+  kept: ReconstructionSite["bounds"],
+  into: SceneShapes,
+): void {
+  const info = MODELS.get(part.model);
+  if (!info) return;
+  const parts = part.parts ?? info.parts.map((entry) => entry.id);
+  const id = [info.id, side, state.certainty].join("/");
+  const there = into.models.find((model) => model.id === id);
+  if (there) {
+    there.parts = [...new Set([...there.parts, ...parts])];
+    return;
+  }
+  const { place } = info;
+  const style = state.certainty === "documented" ? undefined : CERTAINTY_STYLE[state.certainty];
+  into.models.push({
+    id,
+    pickId: info.id,
+    url: info.url,
+    position: [place.lon, place.lat],
+    // A site without land is drawn on flat ground at 0: the model stands on it.
+    heightM: site.land ? place.ground : -info.lowestM,
+    headingDegrees: place.heading,
+    parts,
+    allParts: info.parts.map((entry) => entry.id),
+    ...(style && { fill: style.fill, opacity: style.opacity }),
+    side,
+    clip: kept.join() === site.bounds.join() ? null : kept,
+  });
+}
+
+/** Adds the states to the scene, without what lies outside `kept`. */
+function draw(site: ReconstructionSite, visible: VisibleState[], side: SceneSide, kept: ReconstructionSite["bounds"], into: SceneShapes): void {
+  for (const { structure, state } of visible) {
+    state.parts.forEach((part, index) => {
+      if (part.shape === "model") {
+        drawModel(part, state, site, side, kept, into);
+        return;
+      }
+      const id = `${structure.id}/${structure.states.indexOf(state)}/${index}`;
       const style = state.certainty === "documented"
         ? { fill: TONES[part.tone], edge: EDGE, opacity: 1 }
         : CERTAINTY_STYLE[state.certainty];
-      return {
-        id: `${structure.id}/${structure.states.indexOf(state)}/${index}`,
-        ring: part.footprint,
-        baseM: part.baseM,
-        topM: part.topM,
-        side,
-        ...style,
-      };
-    }));
+      if (part.shape === "prism") {
+        const ring = clipPolygon(part.footprint, kept);
+        if (ring.length >= 3) into.volumes.push({ id, ring, baseM: part.baseM, topM: part.topM, side, ...style });
+      } else if (part.shape === "dish") {
+        const mesh = dishMesh(part, kept);
+        const { fill, opacity } = style;
+        if (mesh.indices.length > 0) into.meshes.push({ id, key: `${id}/${kept.join()}`, ...mesh, fill, opacity, side });
+      } else {
+        part.paths.flatMap((path) => clipLine(path, kept)).forEach((points, line) => {
+          into.lines.push({ id: `${id}/${line}`, points, color: style.fill, widthPx: CABLE_WIDTH_PX, side });
+        });
+      }
+    });
+  }
 }
 
 /** The flat base under a site, for the sides that have no aerial photo. */
@@ -107,16 +164,61 @@ export function groundPad(site: ReconstructionSite, side: SceneSide): SceneVolum
  * The structures to draw. With `compareDay` (left of the divider) and `day`
  * (right), a state standing on both is drawn once across the whole view.
  */
-export function sceneVolumes(site: ReconstructionSite, day: number, compareDay: number | null): SceneVolume[] {
+export function sceneShapes(
+  site: ReconstructionSite,
+  day: number,
+  compareDay: number | null,
+  kept: ReconstructionSite["bounds"] = site.bounds,
+): SceneShapes {
+  const shapes: SceneShapes = { volumes: [], meshes: [], lines: [], models: [] };
   const right = statesAt(site, day);
-  if (compareDay === null) return volumes(right, "both");
+  if (compareDay === null) {
+    draw(site, right, "both", kept, shapes);
+    return shapes;
+  }
   const left = statesAt(site, compareDay);
   const has = (list: VisibleState[], entry: VisibleState) => list.some((other) => other.state === entry.state);
+  draw(site, right.filter((entry) => has(left, entry)), "both", kept, shapes);
+  draw(site, left.filter((entry) => !has(right, entry)), "left", kept, shapes);
+  draw(site, right.filter((entry) => !has(left, entry)), "right", kept, shapes);
+  return shapes;
+}
+
+const MEASURE_COLOR = "#7fd3dc";
+const MEASURE_TICK_DEGREES = 0.0001;
+
+/** The measuring line of a step: upright, with a tick at each end and each quarter. */
+export function measureLines(step: ReconstructionStep, side: SceneSide = "both"): SceneLine[] {
+  if (!step.measure) return [];
+  const { at: [lng, lat], fromM, toM } = step.measure;
+  const line = (part: string, points: SceneLine["points"]): SceneLine =>
+    ({ id: `measure/${step.id}/${part}`, points, color: MEASURE_COLOR, widthPx: 3, side });
   return [
-    ...volumes(right.filter((entry) => has(left, entry)), "both"),
-    ...volumes(left.filter((entry) => !has(right, entry)), "left"),
-    ...volumes(right.filter((entry) => !has(left, entry)), "right"),
+    line("line", [[lng, lat, fromM], [lng, lat, toM]]),
+    ...[0, 0.25, 0.5, 0.75, 1].map((share) => {
+      const height = fromM + share * (toM - fromM);
+      const reach = MEASURE_TICK_DEGREES * (share === 0 || share === 1 ? 1 : 0.4);
+      return line(`tick-${share}`, [[lng - reach, lat, height], [lng + reach, lat, height]]);
+    }),
   ];
+}
+
+/** The models among what stands, each with the parts of it that do. */
+export function modelsShown(visible: VisibleState[]) {
+  const shown = new Map<string, Set<string>>();
+  for (const { state } of visible) {
+    for (const part of state.parts) {
+      const info = part.shape === "model" ? MODELS.get(part.model) : undefined;
+      if (part.shape !== "model" || !info) continue;
+      const ids = shown.get(info.id) ?? new Set<string>();
+      (part.parts ?? info.parts.map(({ id }) => id)).forEach((id) => ids.add(id));
+      shown.set(info.id, ids);
+    }
+  }
+  return [...shown].map(([id, ids]) => {
+    const info = MODELS.get(id)!;
+    return { info, parts: info.parts.filter((part) => ids.has(part.id)) };
+  });
 }
 
 /** Id of the NOAA flight to drape on `day`, or null for the plain base. */

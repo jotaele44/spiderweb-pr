@@ -25,6 +25,7 @@ try {
    const panel=page.locator('#overlay-panel-reconstruction');
    const overlay=page.getByTestId('reconstruction-overlay');
    const canvas=page.locator('.cesium-widget canvas').first();
+   await panel.getByRole('combobox',{name:'Reconstruction site'}).selectOption('demo-plaza-imaginaria');
    await overlay.getByText('Made-up demo, not a real place').waitFor({timeout:60000});
    await canvas.waitFor({timeout:30000});
    await page.waitForTimeout(900);

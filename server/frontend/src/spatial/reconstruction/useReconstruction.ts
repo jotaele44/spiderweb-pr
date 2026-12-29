@@ -4,8 +4,11 @@ import { eriTileUrlTemplate, fetchEriCatalog, formatAcquired, type EriCatalog } 
 import type { GroundStatus, SceneGround, SceneSide } from "../runtime/reconstructionScene";
 import type { SpatialRuntime } from "../runtime/SpatialRuntime";
 import { DAY_MS, formatDay } from "./dates";
+import type { Slice } from "./land";
+import { keptBounds, landBlock, layersOnCut, type LayerOnCut } from "./landBlock";
 import { SITE_CATALOG, type ReconstructionSite, type ReconstructionStep, type SiteCatalog } from "./site";
-import { activeStepIndex, groundAt, groundPad, sceneVolumes, siteRange, statesAt, type VisibleState } from "./timeline";
+import { MODELS, type ModelInfo, type ModelPartInfo } from "./models";
+import { activeStepIndex, groundAt, groundPad, measureLines, modelsShown, sceneShapes, siteRange, statesAt, type VisibleState } from "./timeline";
 
 /** How long playback stays on a step, including the camera flight to it. */
 export const STEP_PLAY_MS = 5_000;
@@ -53,7 +56,29 @@ export interface ReconstructionController {
   groundNote: string;
   /** Aerial photos on screen, on either side, that are missing in part or whole. */
   groundIssues: string[];
+  /** Where the ground is cut open, or null for the whole block. Only for a site with land. */
+  slice: Slice | null;
+  setSlice: (slice: Slice | null) => void;
+  /** Rock layers, top to bottom, with their extent on the cut, or on the south side when nothing is cut. */
+  layers: LayerOnCut[];
+  /** Id of the layer picked in the scene or the list. */
+  selectedLayer: string | null;
+  selectLayer: (id: string | null) => void;
+  /** Detailed models on screen on the main date, with the parts of them that stand. */
+  models: { info: ModelInfo; parts: ModelPartInfo[] }[];
+  /** Colour models by how each part is known. */
+  showCertainty: boolean;
+  setShowCertainty: (show: boolean) => void;
+  /** `<model>/<part>` picked in the scene or the list, while it stands. */
+  selectedPart: string | null;
+  selectPart: (id: string | null) => void;
+  /** Names of models whose file could not be loaded. */
+  modelIssues: string[];
 }
+
+/** Looking straight at a cut face, from far enough to see all of it. */
+const SLICE_VIEW = { "north-south": 270, "east-west": 0 } as const;
+const SLICE_PITCH_DEGREES = -14;
 
 /**
  * State of the Reconstruction tool, and the one place that pushes it into the
@@ -75,6 +100,11 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
   const [photos, setPhotos] = useState<PhotoState>({ status: "idle" });
   // By flight, since the last time the tool opened.
   const [groundStatus, setGroundStatus] = useState<Partial<Record<string, GroundStatus>>>({});
+  const [slice, setSliceState] = useState<Slice | null>(site?.steps[0].slice ?? null);
+  const [selectedLayer, selectLayer] = useState<string | null>(null);
+  const [showCertainty, setShowCertainty] = useState(false);
+  const [pickedPart, selectPart] = useState<string | null>(null);
+  const [failedModels, setFailedModels] = useState<string[]>([]);
   const playing = wantsPlay && active;
 
   const stepIndex = site ? activeStepIndex(site, day) : 0;
@@ -91,7 +121,10 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
     const clamped = Math.min(range.end, Math.max(range.start, Math.floor(next / DAY_MS) * DAY_MS));
     const nextIndex = activeStepIndex(site, clamped);
     setDayState(clamped);
-    if (follow && nextIndex !== stepIndex) flyToStep(nextIndex);
+    if (follow && nextIndex !== stepIndex) {
+      setSliceState(site.steps[nextIndex].slice ?? null);
+      flyToStep(nextIndex);
+    }
   }
 
   // The drawn scene.
@@ -107,9 +140,23 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
     return () => controller.abort();
   }, [wantsPhotos]);
 
+  // Apart from the rest: moving through time leaves the ground as it is.
+  const land = useMemo(
+    () => (site?.land ? landBlock(site.land, site.bounds, slice, selectedLayer) : null),
+    [site, slice, selectedLayer],
+  );
+  const layers = useMemo(() => (site?.land ? layersOnCut(site.land, site.bounds, slice) : []), [site, slice]);
+
   const scene = useMemo(() => {
     if (!site) return null;
-    const volumes = sceneVolumes(site, day, compareDay);
+    const { volumes, meshes, lines, models } = sceneShapes(site, day, compareDay, keptBounds(site.bounds, slice));
+    const rightStep = site.steps[activeStepIndex(site, day)];
+    const leftStep = compareDay === null ? null : site.steps[activeStepIndex(site, compareDay)];
+    if (!leftStep || leftStep === rightStep) lines.push(...measureLines(rightStep));
+    else lines.push(...measureLines(leftStep, "left"), ...measureLines(rightStep, "right"));
+    if (land) {
+      return { bounds: site.bounds, volumes, meshes: [...land.meshes, ...meshes], lines: [...land.lines, ...lines], models, showCertainty, ground: [] };
+    }
     const ground: SceneGround[] = [];
     const lay = (side: SceneSide, on: number) => {
       const datasetId = groundAt(site, on);
@@ -132,8 +179,8 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
       lay("left", compareDay);
       lay("right", day);
     }
-    return { bounds: site.bounds, volumes, ground };
-  }, [site, day, compareDay, photos, groundStatus]);
+    return { bounds: site.bounds, volumes, meshes, lines, models, showCertainty, ground };
+  }, [site, day, compareDay, photos, groundStatus, slice, land, showCertainty]);
 
   useEffect(() => {
     if (!active || !scene) return;
@@ -142,22 +189,35 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
   useEffect(() => {
     if (active) runtimeRef.current?.setReconstructionSplit?.(split / 100);
   }, [active, split, runtimeRef]);
-  // Opening the tool, or another site, always frames the site. After the scene
-  // effect above, which is what puts the runtime into reconstruction.
+  // Opening the tool, or another site, always frames the site. On the next
+  // frame, because the panel that opens with the tool is measured in a layout
+  // effect, and React runs this effect before the re-render that hands the
+  // runtime its size: aimed now, the site would end up partly behind it.
   const frameSite = useEffectEvent(() => flyToStep(stepIndex));
   useEffect(() => {
-    if (active && siteId) frameSite();
+    if (!active || !siteId) return;
+    const frame = requestAnimationFrame(() => frameSite());
+    return () => cancelAnimationFrame(frame);
   }, [active, siteId]);
   useEffect(() => {
     if (!active) return;
     const runtime = runtimeRef.current;
     const unsubscribe = runtime?.onReconstructionGroundStatus?.((datasetId, status) =>
       setGroundStatus((current) => ({ ...current, [datasetId]: status })));
+    const stopPicking = runtime?.onReconstructionPick?.((id) => {
+      if (id.startsWith("model/")) selectPart(id.slice("model/".length));
+      else selectLayer(id);
+    });
+    const stopModelErrors = runtime?.onReconstructionModelError?.((id) =>
+      setFailedModels((current) => (current.includes(id) ? current : [...current, id])));
     return () => {
       unsubscribe?.();
       setPlayingState(false); // closing, leaving the tab, or switching to 2D cancels playback
+      stopPicking?.();
+      stopModelErrors?.();
       runtime?.setReconstruction?.(null);
       setGroundStatus({});
+      setFailedModels([]);
     };
   }, [active, runtimeRef]);
 
@@ -175,10 +235,14 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
 
   const visible = useMemo(() => (site ? statesAt(site, day) : []), [site, day]);
 
+  const models = useMemo(() => modelsShown(visible), [visible]);
+  const selectedPart = models.some(({ info, parts }) => parts.some(({ id }) => `${info.id}/${id}` === pickedPart)) ? pickedPart : null;
+
   const compared = useMemo(() => (compareDay !== null && site ? statesAt(site, compareDay) : []), [site, compareDay]);
   const plannedShown = [...visible, ...compared].some(({ state }) => state.certainty === "planned");
 
   function groundNoteAt(on: number, side: SceneSide): string {
+    if (site?.land) return site.land.groundNote;
     const datasetId = site ? groundAt(site, on) : null;
     const drawn = scene?.ground.some((photo) => photo.datasetId === datasetId && (photo.side === "both" || photo.side === side));
     const dataset = drawn ? photoDataset(photos, datasetId) : undefined;
@@ -211,6 +275,9 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
       setDayState(siteRange(next).start);
       setCompareDay(null);
       setPlayingState(false);
+      setSliceState(next.steps[0].slice ?? null);
+      selectLayer(null);
+      selectPart(null);
     },
     range,
     day,
@@ -251,5 +318,25 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
     setSplit: (next) => { if (Number.isFinite(next)) setSplit(Math.min(98, Math.max(2, next))); },
     groundNote: groundNoteAt(day, "right"),
     groundIssues,
+    slice,
+    setSlice: (next) => {
+      setPlayingState(false);
+      setSliceState(next);
+      // Turn to a newly opened cut, but leave the camera alone while it is moved.
+      if (!next || next.axis === slice?.axis || !step) return;
+      runtimeRef.current?.flyToReconstruction?.(
+        { ...step.camera, headingDegrees: SLICE_VIEW[next.axis], pitchDegrees: SLICE_PITCH_DEGREES },
+        { animate: !prefersReducedMotion() },
+      );
+    },
+    layers,
+    selectedLayer,
+    selectLayer,
+    models,
+    showCertainty,
+    setShowCertainty,
+    selectedPart,
+    selectPart,
+    modelIssues: failedModels.filter((id) => scene?.models.some((model) => model.pickId === id)).map((id) => MODELS.get(id)?.name ?? id),
   };
 }

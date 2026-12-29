@@ -7,6 +7,7 @@ import { ReconstructionOverlay } from "./ReconstructionOverlay";
 import { ReconstructionPanel } from "./ReconstructionPanel";
 import { parseSite, type SiteCatalog } from "./site";
 import demo from "./sites/demo-plaza.json";
+import arecibo from "./sites/arecibo-observatory.json";
 import { STEP_PLAY_MS, useReconstruction } from "./useReconstruction";
 
 const calls = {
@@ -16,6 +17,7 @@ const calls = {
   onReconstructionGroundStatus: vi.fn<(listener: (datasetId: string, status: GroundStatus) => void) => () => void>(
     () => () => undefined,
   ),
+  onReconstructionPick: vi.fn<(listener: (id: string) => void) => () => void>(() => () => undefined),
 };
 const runtimeRef = { current: calls as unknown as SpatialRuntime };
 const DEMO: SiteCatalog = { sites: [parseSite(demo)], refused: [] };
@@ -30,6 +32,8 @@ function Tool({ active = true, catalog = DEMO }: { active?: boolean; catalog?: S
   );
 }
 
+/** Opening the tool aims the camera on the next frame. */
+const nextFrame = () => act(() => { vi.advanceTimersToNextFrame(); });
 const lastScene = () => calls.setReconstruction.mock.lastCall?.[0];
 const drawnIds = () => new Set(lastScene()?.volumes.map((volume) => volume.id.split("/").slice(0, 2).join("/")));
 const overlay = () => within(screen.getByTestId("reconstruction-overlay"));
@@ -47,6 +51,7 @@ afterEach(() => {
 describe("reconstruction tool", () => {
   it("opens on the first step with its date, labels and sources on the picture", () => {
     render(<Tool />);
+    nextFrame();
     expect(overlay().getByText("January 15, 2023")).toBeTruthy();
     expect(overlay().getByText("Digital reconstruction, geometry approximate")).toBeTruthy();
     expect(overlay().getByText("Made-up demo, not a real place")).toBeTruthy();
@@ -57,6 +62,7 @@ describe("reconstruction tool", () => {
 
   it("plays step by step, flying each time, and stops at the end", () => {
     render(<Tool />);
+    nextFrame();
     fireEvent.click(screen.getByRole("button", { name: "Play" }));
     act(() => { vi.advanceTimersByTime(STEP_PLAY_MS); });
     expect(overlay().getByText("September 18, 2024")).toBeTruthy();
@@ -112,6 +118,7 @@ describe("reconstruction tool", () => {
 
   it("holds the camera still when asked", () => {
     render(<Tool />);
+    nextFrame();
     fireEvent.click(screen.getByLabelText(/Move the camera/));
     step(/Frame complete/);
     expect(calls.flyToReconstruction).toHaveBeenCalledTimes(1);
@@ -120,6 +127,7 @@ describe("reconstruction tool", () => {
   it("jumps instead of flying when reduced motion is preferred", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     render(<Tool />);
+    nextFrame();
     expect(calls.flyToReconstruction).toHaveBeenLastCalledWith(expect.anything(), { animate: false });
   });
 
@@ -159,9 +167,84 @@ describe("reconstruction tool", () => {
     expect(screen.getByRole("slider", { name: "Reconstruction date" })).toBeTruthy();
   });
 
+  it("does not move the camera if it closes before the first frame", () => {
+    const { rerender } = render(<Tool />);
+    rerender(<Tool active={false} />);
+    nextFrame();
+    expect(calls.flyToReconstruction).not.toHaveBeenCalled();
+  });
+
   it("shows why a site file was refused", () => {
     render(<Tool catalog={{ sites: [], refused: [{ file: "bad.json", reason: "needs at least one source" }] }} />);
     expect(screen.getByRole("alert").textContent).toContain("bad.json was refused: needs at least one source");
+  });
+
+  describe("with land", () => {
+    const LAND: SiteCatalog = { sites: [parseSite(arecibo)], refused: [] };
+    const rock = (name: RegExp) => screen.getByRole("button", { name });
+    const pressed = (name: string) => screen.getByRole("button", { name }).getAttribute("aria-pressed");
+    const cutKeys = () => lastScene()?.meshes?.find(({ id }) => id === "land/lares/sides")?.key;
+
+    it("cuts the ground on the step that asks for it, and closes it on the next", () => {
+      render(<Tool catalog={LAND} />);
+      expect(pressed("Whole")).toBe("true");
+      step(/What lies beneath/);
+      expect(pressed("North–south")).toBe("true");
+      expect(cutKeys()).toContain("north-south@");
+      step(/The telescope opens/);
+      expect(pressed("Whole")).toBe("true");
+      expect(overlay().getByText("193 m")).toBeTruthy();
+    });
+
+    it("binds measuring lines to their own comparison date", () => {
+      render(<Tool catalog={LAND} />);
+      step(/The telescope opens/);
+      fireEvent.click(screen.getByLabelText(/Compare with/));
+      const lines = () => lastScene()?.lines?.filter(({ id }) => id.startsWith("measure/")) ?? [];
+      expect(lines().length).toBeGreaterThan(0);
+      expect(lines().every(({ side }) => side === "right")).toBe(true);
+      const measured = LAND.sites[0].steps.find(({ measure }) => measure)!;
+      fireEvent.change(screen.getByLabelText(/Left of the divider/), { target: { value: new Date(measured.date.earliest).toISOString().slice(0, 10) } });
+      expect(lines().every(({ side }) => side === "both")).toBe(true);
+      step(/What lies beneath/);
+      // A previous measurement must not be drawn over the other date.
+      expect(lines().length).toBeGreaterThan(0);
+      expect(lines().every(({ side }) => side === "left")).toBe(true);
+    });
+
+    it("turns to a new cut, and leaves the camera alone while it is dragged", () => {
+      render(<Tool catalog={LAND} />);
+      nextFrame();
+      calls.flyToReconstruction.mockClear();
+      fireEvent.click(screen.getByRole("button", { name: "East–west" }));
+      expect(calls.flyToReconstruction.mock.lastCall?.[0]).toMatchObject({ headingDegrees: 0 });
+      const before = cutKeys();
+      fireEvent.change(screen.getByLabelText("Position, south to north"), { target: { value: "30" } });
+      expect(cutKeys()).not.toBe(before);
+      expect(calls.flyToReconstruction).toHaveBeenCalledTimes(1);
+    });
+
+    it("explains a layer picked in the list or in the scene", () => {
+      render(<Tool catalog={LAND} />);
+      fireEvent.click(rock(/Lares Limestone/));
+      expect(screen.getByText(/On this cut: .* at most \d+ m thick/)).toBeTruthy();
+      act(() => calls.onReconstructionPick.mock.lastCall?.[0]("volcanic"));
+      expect(rock(/Jobos Formation/).getAttribute("aria-expanded")).toBe("true");
+      expect(rock(/Lares Limestone/).getAttribute("aria-expanded")).toBe("false");
+    });
+
+    it("says where the cut misses a layer", () => {
+      render(<Tool catalog={LAND} />);
+      fireEvent.click(screen.getByRole("button", { name: "East–west" }));
+      fireEvent.change(screen.getByLabelText("Position, south to north"), { target: { value: "95" } });
+      fireEvent.click(rock(/Jobos Formation/));
+      expect(screen.getByText("Not on this cut.")).toBeTruthy();
+    });
+  });
+
+  it("offers no slice where there is no land", () => {
+    render(<Tool />);
+    expect(screen.queryByText("Slice the ground")).toBeNull();
   });
 
   describe("with aerial photos", () => {

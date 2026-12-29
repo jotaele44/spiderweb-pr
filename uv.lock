@@ -5469,6 +5469,10 @@ imagery = [
 lidar = [
     { name = "laspy", extra = ["lazrs"] },
 ]
+models = [
+    { name = "laspy", extra = ["lazrs"] },
+    { name = "pyproj" },
+]
 rag = [
     { name = "accelerate" },
     { name = "chromadb" },
@@ -5512,6 +5516,7 @@ requires-dist = [
     { name = "jsonschema", marker = "extra == 'imagery'", specifier = ">=4.17,<5" },
     { name = "jsonschema", marker = "extra == 'remote-monitoring'", specifier = ">=4.17,<5" },
     { name = "laspy", extras = ["lazrs"], marker = "extra == 'lidar'", specifier = ">=2.5,<3" },
+    { name = "laspy", extras = ["lazrs"], marker = "extra == 'models'", specifier = ">=2.5,<3" },
     { name = "matplotlib", specifier = ">=3.10,<4" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.13,<3" },
     { name = "netcdf4", specifier = ">=1.7.4,<2" },
@@ -5528,6 +5533,7 @@ requires-dist = [
     { name = "pyarrow", marker = "extra == 'airspace'", specifier = ">=14.0" },
     { name = "pydantic", marker = "extra == 'server'", specifier = ">=2.7,<3" },
     { name = "pyogrio", marker = "extra == 'geo'", specifier = ">=0.9,<1" },
+    { name = "pyproj", marker = "extra == 'models'", specifier = ">=3.6,<4" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.0.2,<10" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=7.0,<8" },
     { name = "python-dotenv", marker = "extra == 'earthgpt'", specifier = ">=1.0.0,<2" },
@@ -5554,7 +5560,7 @@ requires-dist = [
     { name = "uvicorn", extras = ["standard"], marker = "extra == 'server'", specifier = ">=0.30,<1" },
     { name = "xarray", specifier = ">=2026.1,<2027" },
 ]
-provides-extras = ["airspace", "gebco", "rag", "earthgpt", "imagery", "remote-monitoring", "server", "federation", "geo", "dem", "lidar", "spatial", "all", "dev"]
+provides-extras = ["airspace", "gebco", "rag", "earthgpt", "imagery", "remote-monitoring", "server", "federation", "geo", "dem", "lidar", "models", "spatial", "all", "dev"]
 
 [[package]]
 name = "sse-starlette"

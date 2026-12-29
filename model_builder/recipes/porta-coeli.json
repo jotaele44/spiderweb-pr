@@ -1,0 +1,181 @@
+{
+ "schema": "model_recipe_v1",
+ "id": "porta-coeli",
+ "name": "Porta Coeli, San Germán",
+ "shows": "The church as measured in 1935 and photographed since, on the terrace and steps the lidar shows",
+ "place": {"lon": -67.0410972, "lat": 18.0819837, "heading": 1.95, "ground": 58.37},
+ "notes": "x runs along the nave from the west front, y towards the north, 0 is the finished floor of the nave. Dimensions in feet and inches are copied from the sheets.",
+ "sources": [
+  {"id": "habs-2", "title": "HABS PR-45 sheet 2, plan (1935)", "url": "https://www.loc.gov/item/pr0002/", "date": "1935", "licence": "no known restrictions (Library of Congress)"},
+  {"id": "habs-3", "title": "HABS PR-45 sheet 3, elevations and section (1935)", "url": "https://www.loc.gov/item/pr0002/", "date": "1935", "licence": "no known restrictions (Library of Congress)"},
+  {"id": "habs-4", "title": "HABS PR-45 sheet 4, long section and south side (1935)", "url": "https://www.loc.gov/item/pr0002/", "date": "1935", "licence": "no known restrictions (Library of Congress)"},
+  {"id": "habs-6", "title": "HABS PR-45 sheet 6, main entrance (1935)", "url": "https://www.loc.gov/item/pr0002/", "date": "1935", "licence": "no known restrictions (Library of Congress)"},
+  {"id": "habs-photos", "title": "HABS PR-45 photographs", "url": "https://www.loc.gov/item/pr0002/", "licence": "no known restrictions (Library of Congress)"},
+  {"id": "lidar-2016", "title": "2015-2017 USGS lidar of Puerto Rico, NOAA dataset 8630", "url": "https://www.fisheries.noaa.gov/inport/item/54852", "licence": "public domain"}
+ ],
+ "materials": {
+  "plaster": {"colour": "#e6e0d2", "pattern": "weathered", "scale": 6},
+  "trim": {"colour": "#e6dfce", "pattern": "plaster", "scale": 3},
+  "tiles": {"colour": "#96533c", "pattern": "tile", "scale": 0.9},
+  "ribs": {"colour": "#a2614a"},
+  "wood": {"colour": "#5a3524", "pattern": "planks"},
+  "brick": {"colour": "#a67a60", "pattern": "brick"},
+  "steps": {"colour": "#8b6e5c", "pattern": "brick", "scale": 1.0},
+  "wall": {"colour": "#c9c0b0", "pattern": "weathered", "scale": 5},
+  "paving": {"colour": "#b39a86", "pattern": "brick", "scale": 0.8},
+  "bronze": {"colour": "#5b5a3c", "roughness": 0.5, "metallic": 0.6}
+ },
+ "components": {
+  "side-window-hood": [
+   {"piece": "slab", "material": "trim", "outline": [[-0.62, 0], [-0.62, -0.16], [0.62, -0.16], [0.62, 0]], "base": 0, "top": 0.12},
+   {"piece": "extrude", "material": "trim", "from": [0, -0.08, 0.12], "thickness": 0.08, "outline": [[-0.6, 0], [0.6, 0], [0.32, 0.12], [0.14, 0.34], [0.05, 0.72], [-0.05, 0.72], [-0.14, 0.34], [-0.32, 0.12]]}
+  ],
+  "front-window-hood": [
+   {"piece": "slab", "outline": [[-0.85, 0], [-0.85, -0.26], [0.85, -0.26], [0.85, 0]], "base": 0.07, "top": 0.16},
+   {"piece": "slab", "outline": [[-0.78, 0], [-0.78, -0.18], [0.78, -0.18], [0.78, 0]], "base": 0, "top": 0.07},
+   {"piece": "extrude", "from": [0, -0.09, 0.16], "thickness": 0.09, "outline": [[-0.76, 0], [0.76, 0], [0.5, 0.07], [0.3, 0.19], [0.15, 0.34], [0.06, 0.49], [-0.06, 0.49], [-0.15, 0.34], [-0.3, 0.19], [-0.5, 0.07]]}
+  ],
+  "door-pilaster": [
+   {"piece": "box", "from": [-0.3, -0.28, -0.3], "to": [0.3, 0, "1'-7"]},
+   {"piece": "box", "from": [-0.28, -0.25, "1'-7"], "to": [0.28, 0, "2'-5"]},
+   {"piece": "box", "from": ["0'-0 - 0'-7 1/4", -0.13, "2'-5"], "to": ["0'-7 1/4", 0, "13'-2"]},
+   {"piece": "box", "from": [-0.25, -0.2, "8'-6"], "to": [0.25, 0, "8'-10"]},
+   {"piece": "box", "from": [-0.25, -0.2, "10'-11"], "to": [0.25, 0, "11'-2 1/2"]}
+  ],
+  "corner-pilaster": [
+   {"piece": "box", "from": [-0.32, -0.32, -0.3], "to": [0.32, 0.32, "1'-7"]},
+   {"piece": "box", "from": [-0.36, -0.36, "1'-7"], "to": [0.36, 0.36, "2'-3"]},
+   {"piece": "box", "from": [-0.27, -0.27, "2'-3"], "to": [0.27, 0.27, "16'-4"]},
+   {"piece": "box", "from": [-0.36, -0.36, "14'-2"], "to": [0.36, 0.36, "15'-1"]},
+   {"piece": "slab", "outline": [[-0.33, -0.33], [0.33, -0.33], [0.33, 0.33], [-0.33, 0.33]], "base": "16'-4", "top": "16'-10", "batter": 0.3}
+  ]
+ },
+ "parts": [
+  {"id": "west-front", "name": "West front", "certainty": "sourced", "sources": ["habs-2", "habs-3", "habs-6"], "material": "plaster",
+   "pieces": [
+    {"piece": "wall", "from": [0, "37'-10 1/2 - 18'-11 1/4"], "to": [0, "0'-0 - 18'-11 1/4"], "thickness": "2'-2", "base": -0.4,
+     "top": [[0, 4.673], [4.955, 7.519], [4.955, 7.568], [5.025, 7.59], [5.117, 7.666], [5.162, 7.772], [5.162, 8.58], [5.223, 8.717], [5.345, 8.839], [5.498, 8.921], [5.635, 8.961], [5.772, 8.967], [5.909, 8.961], [6.046, 8.921], [6.199, 8.839], [6.321, 8.717], [6.382, 8.58], [6.382, 7.772], [6.427, 7.666], [6.519, 7.59], [6.589, 7.568], [6.589, 7.519], [11.544, 4.673]],
+     "openings": [
+      {"at": 5.772, "sill": 0.0, "width": "7'-11 1/2", "height": "12'-3", "head": "round", "fill": {"material": "wood", "recess": "0'-10"}},
+      {"at": 5.772, "sill": "14'-7", "width": "4'", "height": "6'-8", "fill": {"material": "wood", "recess": 0.45}},
+      {"at": 5.772, "sill": "25'-6", "width": "2'-2", "height": "3'-5", "head": "round"}
+     ]}
+   ]},
+  {"id": "bell-gable", "name": "Bell and its arch", "certainty": "sourced", "sources": ["habs-6"], "material": "trim",
+   "pieces": [
+    {"piece": "moulding", "path": [[0, "2'-0"], [0, "1'-1"]], "base": "27'-6", "profile": [[-0.02, 0], [0.03, 0], [0.07, 0.06], [0.07, 0.1], [-0.02, 0.1]], "mirror": {"y": 0}},
+    {"piece": "box", "from": [0.25, "0'-0 - 1'-1", "27'-10"], "to": [0.4, "1'-1", "28'-3"], "material": "wood"},
+    {"piece": "turned", "material": "bronze", "at": [0.33, 0, "26'-6"], "profile": [[0.165, 0], [0.13, 0.06], [0.11, 0.2], [0.09, 0.29], [0.03, 0.31], [0.02, 0.42]], "segments": 16},
+    {"piece": "beam", "material": "wood", "points": [[0.33, 0, "29'-4"], [0.33, 0, "31'-0"]], "width": 0.03},
+    {"piece": "beam", "material": "wood", "points": [[0.33, -0.14, "30'-6"], [0.33, 0.14, "30'-6"]], "width": 0.03}
+   ]},
+  {"id": "main-door", "name": "Main doorway", "certainty": "sourced", "sources": ["habs-6"], "material": "trim",
+   "pieces": [
+    {"piece": "use", "component": "door-pilaster", "turn": 270, "move": [0, "5'-0 1/2", 0], "mirror": {"y": 0}},
+    {"piece": "moulding", "path": [[0.05, "6'-0"], [-0.12, "6'-0"], [-0.12, "0'-0 - 6'-0"], [0.05, "0'-0 - 6'-0"]], "base": "13'-2",
+     "profile": [[-0.12, 0], [0.04, 0], [0.06, 0.1], [0.14, 0.16], [0.2, 0.28], [0.28, 0.31], [0.28, 0.37], [-0.12, 0.37]]},
+    {"piece": "slab", "outline": [[-0.13, "5'-11"], [0.05, "5'-11"], [0.05, "0'-0 - 5'-11"], [-0.13, "0'-0 - 5'-11"]], "base": "12'-6", "top": "13'-2"},
+    {"piece": "use", "component": "front-window-hood", "turn": 270, "move": [0, 0, "21'-11"]},
+    {"piece": "turned", "material": "wood", "at": [0.16, -0.48, "14'-7"], "profile": [[0.018, 0], [0.018, 0.3], [0.032, 0.36], [0.018, 0.42], [0.018, 0.95], [0.032, 1.01], [0.018, 1.07], [0.018, 1.6], [0.032, 1.66], [0.018, 1.72], [0.018, 2.03]], "segments": 6, "repeat": {"count": 7, "step": [0, 0.16, 0]}},
+    {"piece": "beam", "material": "wood", "points": [[0.16, -0.61, 4.95], [0.16, 0.61, 4.95]], "width": 0.05, "repeat": {"count": 3, "step": [0, 0, 0.65]}},
+    {"piece": "box", "from": [-0.05, -0.025, "24'-1"], "to": [0, 0.025, "25'-0"]},
+    {"piece": "box", "from": [-0.05, -0.13, "24'-6"], "to": [0, 0.13, "24'-8"]},
+    {"piece": "slab", "material": "steps", "outline": [[-0.75, -1.35], [0, -1.35], [0, 1.35], [-0.75, 1.35]], "base": -0.4, "top": -0.19},
+    {"piece": "slab", "material": "steps", "outline": [[-0.38, -1.3], [0, -1.3], [0, 1.3], [-0.38, 1.3]], "base": -0.19, "top": 0}
+   ]},
+  {"id": "nave-walls", "name": "Nave walls", "certainty": "sourced", "sources": ["habs-2", "habs-4"], "material": "plaster",
+   "pieces": [
+    {"piece": "wall", "from": ["2'-2", "0'-0 - 18'-11 1/4"], "to": ["79'-4", "0'-0 - 18'-11 1/4"], "thickness": "2'-3", "base": -0.9, "top": "14'-6",
+     "openings": [
+      {"at": "10'-3", "sill": "2'-0", "width": "3'", "height": "6'-9", "fill": {"material": "wood", "recess": 0.12}},
+      {"at": "26'-1", "sill": "2'-0", "width": "3'", "height": "6'-9", "fill": {"material": "wood", "recess": 0.12}},
+      {"at": "37'-6 1/2", "sill": 0, "width": "7'-10", "height": "12'-0", "head": "round", "fill": {"material": "wood", "recess": 0.4}},
+      {"at": "49'-1", "sill": "2'-0", "width": "3'", "height": "6'-9", "fill": {"material": "wood", "recess": 0.12}},
+      {"at": "64'-11", "sill": "2'-0", "width": "3'", "height": "6'-9", "fill": {"material": "wood", "recess": 0.12}}
+     ]},
+    {"piece": "wall", "from": ["79'-4", "18'-11 1/4"], "to": ["2'-2", "18'-11 1/4"], "thickness": "2'-3", "base": -0.9, "top": "14'-6",
+     "openings": [
+      {"at": "12'-4", "sill": "0'-0", "width": "3'-10", "height": "10'-0", "fill": {"material": "wood", "recess": 0.12}},
+      {"at": "28'-0", "sill": "2'-0", "width": "3'", "height": "6'-9", "fill": {"material": "wood", "recess": 0.12}},
+      {"at": "39'-7 1/2", "sill": 0, "width": "7'-10", "height": "12'-0", "head": "round", "fill": {"material": "wood", "recess": 0.4}},
+      {"at": "51'-0", "sill": "2'-0", "width": "3'", "height": "6'-9", "fill": {"material": "wood", "recess": 0.12}},
+      {"at": "66'-9", "sill": "2'-0", "width": "3'", "height": "6'-9", "fill": {"material": "wood", "recess": 0.12}}
+     ]},
+    {"piece": "wall", "from": ["79'-4", "0'-0 - 18'-11 1/4 + 2'-3"], "to": ["79'-4", "18'-11 1/4 - 2'-3"], "thickness": "2'-2", "base": -0.9,
+     "top": [[0, "14'-6"], ["16'-8", "25'-0"], ["33'-4", "14'-6"]],
+     "openings": [{"at": "16'-8", "sill": "2'-0", "width": "16'-2", "height": "14'-4 1/2", "head": "round"}]}
+   ]},
+  {"id": "nave-trim", "name": "South doorway, plinth, cornice and window hoods", "certainty": "sourced", "sources": ["habs-3", "habs-4", "habs-photos"], "material": "trim",
+   "pieces": [
+    {"piece": "moulding", "path": [["2'-2", "0'-0 - 18'-11 1/4"], ["79'-4", "0'-0 - 18'-11 1/4"]], "base": "13'-11", "profile": [[0, 0], [0.06, 0], [0.1, 0.08], [0.16, 0.12], [0.16, 0.2], [0, 0.2]]},
+    {"piece": "moulding", "path": [["79'-4", "18'-11 1/4"], ["2'-2", "18'-11 1/4"]], "base": "13'-11", "profile": [[0, 0], [0.06, 0], [0.1, 0.08], [0.16, 0.12], [0.16, 0.2], [0, 0.2]]},
+    {"piece": "moulding", "path": [["2'-2", "0'-0 - 18'-11 1/4"], ["34'-6", "0'-0 - 18'-11 1/4"]], "base": -0.9, "profile": [[0, 0], [0.1, 0], [0.1, 1.45], [0.13, 1.5], [0.1, 1.56], [0, 1.6]]},
+    {"piece": "moulding", "path": [["44'-10", "0'-0 - 18'-11 1/4"], ["79'-4", "0'-0 - 18'-11 1/4"]], "base": -0.9, "profile": [[0, 0], [0.1, 0], [0.1, 1.45], [0.13, 1.5], [0.1, 1.56], [0, 1.6]]},
+    {"piece": "moulding", "path": [[0, "18'-0"], [0, "6'-0"]], "base": -0.4, "profile": [[0, 0], [0.1, 0], [0.1, 0.95], [0.14, 1.0], [0.1, 1.07], [0, 1.1]]},
+    {"piece": "moulding", "path": [[0, "0'-0 - 6'-0"], [0, "0'-0 - 18'-0"]], "base": -0.4, "profile": [[0, 0], [0.1, 0], [0.1, 0.95], [0.14, 1.0], [0.1, 1.07], [0, 1.1]]},
+    {"piece": "use", "component": "door-pilaster", "move": ["39'-8 1/2 - 4'-10", "0'-0 - 18'-11 1/4", 0], "mirror": {"x": "39'-8 1/2"}},
+    {"piece": "use", "component": "door-pilaster", "turn": 180, "move": ["39'-8 1/2 - 4'-10", "18'-11 1/4", 0], "mirror": {"x": "39'-8 1/2"}},
+    {"piece": "use", "component": "side-window-hood", "move": ["67'-1", "0'-0 - 18'-11 1/4", "9'-8"]},
+    {"piece": "use", "component": "corner-pilaster", "move": [0.13, -5.64, 0], "mirror": {"y": 0}}
+   ]},
+  {"id": "nave-roof", "name": "Nave roof", "certainty": "sourced", "sources": ["habs-4", "habs-photos"], "material": "tiles",
+   "pieces": [{"piece": "roof", "from": ["2'-2", "0'-0 - 18'-11 1/4"], "to": ["79'-4", "18'-11 1/4"], "kind": "gable", "along": "x", "eave": "15'-0", "ridge": "26'-2", "overhang": 0.3, "verge": 0, "thickness": 0.14, "tiles": {"spacing": 0.3, "material": "ribs"}}]},
+  {"id": "nave-timber", "name": "Nave columns and trusses", "certainty": "sourced", "sources": ["habs-2", "habs-4"], "material": "wood",
+   "pieces": [
+    {"piece": "column", "shape": "square", "at": ["12'-7", "9'-1", 0], "height": "18'-10", "radius": "0'-4", "plinth": 0.4, "capital": 0.2, "mirror": {"y": 0}, "repeat": {"count": 6, "step": ["10'-9", 0, 0]}},
+    {"piece": "beam", "points": [["2'-2", "9'-1", "19'-0"], ["77'-2", "9'-1", "19'-0"]], "width": 0.14, "mirror": {"y": 0}},
+    {"piece": "beam", "points": [["12'-7", "0'-0 - 9'-1", "19'-0"], ["12'-7", "9'-1", "19'-0"]], "width": 0.12, "repeat": {"count": 6, "step": ["10'-9", 0, 0]}}
+   ]},
+  {"id": "sanctuary", "name": "Sanctuary", "certainty": "sourced", "sources": ["habs-2", "habs-3", "habs-4"], "material": "plaster",
+   "pieces": [
+    {"piece": "wall", "from": ["79'-4", "0'-0 - 10'-8"], "to": ["101'-2", "0'-0 - 10'-8"], "thickness": "2'-1", "base": -2.0, "top": "24'-6",
+     "openings": [{"at": "9'-7", "sill": "3'-3", "width": "3'-2", "height": "6'-6", "fill": {"material": "wood", "recess": 0.15}}]},
+    {"piece": "wall", "from": ["101'-2", "10'-6"], "to": ["79'-4", "10'-6"], "thickness": "2'-0", "base": -2.0, "top": "24'-6",
+     "openings": [{"at": "12'-3", "sill": "3'-3", "width": "3'-2", "height": "6'-6", "fill": {"material": "wood", "recess": 0.15}}]},
+    {"piece": "wall", "from": ["101'-2", "0'-0 - 10'-8 + 2'-1"], "to": ["101'-2", "8'-6"], "thickness": "2'-2", "base": -2.0, "top": [[0, "24'-6"], ["8'-6", "29'-6"], ["17'-1", "24'-6"]]},
+    {"piece": "wall", "from": ["77'-6", "8'-6"], "to": ["77'-6", "0'-0 - 8'-7"], "thickness": "1'-8", "base": "20'-0", "top": [[0, "24'-6"], ["8'-6", "29'-6"], ["17'-1", "24'-6"]]},
+    {"piece": "box", "from": ["77'-6", "0'-0 - 8'-7", -0.5], "to": ["99'-0", "8'-6", "2'-0"]},
+    {"piece": "moulding", "material": "trim", "path": [["79'-4", "0'-0 - 10'-8"], ["101'-2", "0'-0 - 10'-8"], ["101'-2", "10'-6"], ["79'-4", "10'-6"]], "base": "18'-6", "profile": [[0, 0], [0.06, 0], [0.14, 0.1], [0.14, 0.17], [0, 0.17]]}
+   ]},
+  {"id": "sanctuary-roof", "name": "Sanctuary roof", "certainty": "sourced", "sources": ["habs-3", "habs-4", "habs-photos"], "material": "tiles",
+   "pieces": [{"piece": "roof", "from": ["77'-4", "0'-0 - 10'-8"], "to": ["101'-2", "10'-6"], "kind": "gable", "along": "x", "eave": "24'-9", "ridge": "30'-4", "overhang": 0.3, "verge": 0.15, "thickness": 0.14, "tiles": {"spacing": 0.3, "material": "ribs"}}]},
+  {"id": "sacristy", "name": "Sacristy", "certainty": "sourced", "sources": ["habs-2", "habs-4"], "material": "plaster",
+   "pieces": [
+    {"piece": "wall", "from": ["101'-2", "0'-0 - 10'-8"], "to": ["116'-10", "0'-0 - 10'-8"], "thickness": "2'-0", "base": -2.0, "top": "13'-10"},
+    {"piece": "wall", "from": ["116'-10", "0'-0 - 10'-8"], "to": ["116'-10", "10'-6"], "thickness": "2'-0", "base": -2.0, "top": "13'-10",
+     "openings": [{"at": "10'-7", "sill": "4'-6", "width": "4'", "height": "6'-2", "fill": {"material": "wood", "recess": 0.15}}]},
+    {"piece": "wall", "from": ["116'-10", "10'-6"], "to": ["101'-2", "10'-6"], "thickness": "2'-0", "base": -2.0, "top": "13'-10",
+     "openings": [{"at": "8'-2", "sill": 0, "width": "3'-6", "height": "7'-6", "fill": {"material": "wood", "recess": 0.15}}]},
+    {"piece": "moulding", "material": "trim", "path": [["101'-2", "0'-0 - 10'-8"], ["116'-10", "0'-0 - 10'-8"], ["116'-10", "10'-6"], ["101'-2", "10'-6"]], "base": -2.0, "profile": [[0, 0], [0.1, 0], [0.1, 1.9], [0.05, 2.0], [0, 2.0]]}
+   ]},
+  {"id": "sacristy-roof", "name": "Sacristy roof", "certainty": "measured", "sources": ["lidar-2016"], "material": "trim",
+   "note": "The lidar shows a flat roof here; the 1935 drawing has a lean-to of tiles that it calls new.",
+   "pieces": [{"piece": "slab", "outline": [["101'-2", "0'-0 - 10'-8 + 0'-9"], ["116'-1", "0'-0 - 10'-8 + 0'-9"], ["116'-1", "9'-9"], ["101'-2", "9'-9"]], "base": "13'-0", "top": "13'-9"}]},
+  {"id": "ruined-wall", "name": "Wall of the old convent", "certainty": "sourced", "sources": ["habs-2", "habs-3", "habs-photos"], "material": "brick",
+   "note": "Its height is dimensioned; its broken top is drawn from the elevation by eye.",
+   "pieces": [{"piece": "wall", "from": [0.1, 11.6], "to": [0.1, 5.78], "thickness": "2'-2", "base": -0.4,
+     "top": [[0, 3.0], [0.5, 3.6], [1.1, 5.0], [1.6, 6.1], [2.0, 6.4], [2.6, 6.5], [3.1, 6.1], [3.7, 5.7], [4.0, 5.1], [4.8, 5.0], [5.82, 4.9]],
+     "openings": [{"at": 2.5, "sill": -0.2, "width": "4'-4", "height": "8'-1"}]},
+    {"piece": "wall", "material": "plaster", "from": [0.06, 11.3], "to": [0.06, 5.78], "thickness": 0.04, "base": -0.4,
+     "top": [[0, 1.9], [0.7, 2.3], [1.0, 3.6], [1.7, 4.4], [2.2, 5.0], [2.9, 4.9], [3.3, 5.3], [3.9, 4.7], [4.6, 4.8], [5.52, 4.5]],
+     "openings": [{"at": 2.2, "sill": -0.2, "width": "4'-4", "height": "8'-1"}]}]},
+  {"id": "terrace", "name": "Terrace and its walls", "certainty": "measured", "sources": ["lidar-2016", "habs-3", "habs-4"], "material": "wall",
+   "note": "Edges and levels follow the lidar; the hill around it is not modelled.",
+   "pieces": [
+    {"piece": "slab", "outline": [[-3.9, -6], [36.5, -6], [36.5, 3.6], [37.9, 3.6], [37.9, 14.6], [0, 14.6], [-3.9, 11.6]], "base": -5.4, "top": -0.3},
+    {"piece": "slab", "material": "paving", "outline": [[-3.4, -6], [36.4, -6], [36.4, 3.7], [37.6, 3.7], [37.6, 14.3], [0.1, 14.3], [-3.4, 11.4]], "base": -0.3, "top": -0.18},
+    {"piece": "slab", "material": "paving", "outline": [[-3.6, -9.5], [18.5, -9.5], [18.5, -5.8], [-3.6, -5.8]], "base": -3.6, "top": -0.72},
+    {"piece": "slab", "material": "paving", "outline": [[18.5, -9.5], [24.2, -9.5], [24.2, -5.8], [18.5, -5.8]], "base": -3.6, "top": -1.25},
+    {"piece": "slab", "material": "paving", "outline": [[24.2, -9.5], [28, -9.5], [28, -6.8], [37.9, -6.8], [37.9, 3.6], [36.5, 3.6], [36.5, -5.8], [24.2, -5.8]], "base": -3.6, "top": -2.0},
+    {"piece": "slab", "outline": [[-7.4, -9.6], [-3.6, -9.6], [-3.6, -6.0], [-7.4, -6.0]], "base": -5.6, "top": -0.35},
+    {"piece": "slab", "outline": [[-7.4, -13.2], [38.5, -13.2], [38.5, -6.8], [28, -6.8], [28, -9.5], [-7.4, -9.5]], "base": -7.3, "top": -3.5},
+    {"piece": "slab", "outline": [[-7.4, -13.4], [38.5, -13.4], [38.5, -13.0], [-7.4, -13.0]], "base": -7.3, "top": -3.1}
+   ]},
+  {"id": "steps", "name": "Great brick steps", "certainty": "sourced", "sources": ["habs-3", "habs-4", "lidar-2016"], "material": "steps",
+   "note": "Number and shape of the steps from the drawings; length and foot from the lidar.",
+   "pieces": [
+    {"piece": "stairs", "turn": 270, "move": [-12.3, -0.45, -5.25], "at": [0, 0, 0], "width": 11.0, "steps": 24, "rise": 5.02, "run": 9.1, "right": 6.0},
+    {"piece": "wall", "material": "wall", "from": [-12.3, 5.0], "to": [-3.2, 5.0], "thickness": 0.6, "base": -5.4, "top": [[0, -3.9], [2.2, -3.4], [8.5, 0.55], [9.1, 0.55]]}
+   ]}
+ ]
+}
