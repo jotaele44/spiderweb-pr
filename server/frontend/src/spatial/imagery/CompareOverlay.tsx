@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import type { EriDataset } from "./eriApi";
+import { addArchipelagoCoastline } from "../config/archipelago";
 import { addEriImagery, setEriImageryOpacity } from "./eriLayers";
 import { SwipeDivider } from "./SwipeDivider";
 
@@ -58,7 +59,10 @@ export function CompareOverlay({
         pitch: main.getPitch(),
       });
     const resize = () => overlay.resize();
-    const loaded = () => setOverlayReady(true);
+    const loaded = () => {
+      addArchipelagoCoastline(overlay);
+      setOverlayReady(true);
+    };
     overlay.on("load", loaded);
     main.on("move", sync);
     main.on("resize", resize);

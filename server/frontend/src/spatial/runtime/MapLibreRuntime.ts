@@ -1,5 +1,6 @@
 import * as maplibregl from "maplibre-gl";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import { addArchipelagoCoastline } from "../config/archipelago";
 import { REGIONAL_CAMERA_CONSTRAINTS } from "../config/regionalScene";
 import { NO_INSETS, insetOffset } from "./SpatialRuntime";
 import type { CameraView, SpatialRuntime, SpatialSceneConfig, Unsubscribe, ViewInsets } from "./SpatialRuntime";
@@ -55,6 +56,9 @@ export class MapLibreRuntime implements SpatialRuntime {
       // our listener exists, while probing isStyleLoaded() that early can
       // itself warn that no style has been added. Explicit setStyle() makes
       // the event ordering deterministic across engines.
+      // The shoreline goes in first, so it is there when initialize() resolves.
+      // Its own listener, because destroy() also calls finish, before any style.
+      map.once("style.load", () => addArchipelagoCoastline(map));
       map.on("style.load", finish);
       map.setStyle(config.basemapStyle);
     });

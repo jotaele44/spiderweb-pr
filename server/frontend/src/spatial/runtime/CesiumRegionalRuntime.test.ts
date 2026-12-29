@@ -62,6 +62,7 @@ const h = vi.hoisted(() => {
       render: vi.fn(),
     };
     readonly imageryLayers = { addImageryProvider: vi.fn(() => ({ show: true })) };
+    readonly creditDisplay = { addStaticCredit: vi.fn() };
     /** Entities currently in the scene, as the option objects they were added with. */
     readonly entityList: Record<string, unknown>[] = [];
     readonly entities = {
@@ -95,12 +96,15 @@ const h = vi.hoisted(() => {
     viewers: [] as FakeViewer[],
   };
   const createGoogle = vi.fn();
+  // The shoreline file and its checks are covered in archipelago.test.ts; here
+  // the load is replaced so each test decides whether and when it arrives.
+  const loadArchipelago = vi.fn<(signal: AbortSignal) => Promise<[number, number][][]>>();
   // cameraFraming.ts is covered against real Cesium math in its own test; here
   // it is replaced so these tests only check how the runtime uses it.
   const framedCameraDestination = vi.fn((..._args: unknown[]) => ({ fake: "framed-destination" }));
   const viewCenterOnGround = vi.fn((..._args: unknown[]): [number, number] => [-66.1, 18.3]);
 
-  return { FakeEvent, FakeTileset, FakeViewer, state, createGoogle, framedCameraDestination, viewCenterOnGround };
+  return { FakeEvent, FakeTileset, FakeViewer, state, createGoogle, loadArchipelago, framedCameraDestination, viewCenterOnGround };
 });
 
 // Partial mock: other modules (regionalScene) read tile settings from config, so
@@ -114,6 +118,11 @@ vi.mock("../../config", async (importOriginal) => {
   });
 });
 
+vi.mock("../config/archipelago", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../config/archipelago")>()),
+  loadArchipelago: h.loadArchipelago,
+}));
+
 vi.mock("cesium", () => {
   const color = (): { withAlpha: () => unknown } => ({ withAlpha: () => color() });
   return {
@@ -121,6 +130,9 @@ vi.mock("cesium", () => {
     Viewer: h.FakeViewer,
     Color: { WHITE: color(), fromCssColorString: () => color() },
     GridImageryProvider: class {},
+    Credit: class {
+      constructor(readonly html: string, readonly showOnScreen: boolean) {}
+    },
     Rectangle: { fromDegrees: () => ({}) },
     Cartesian2: class {},
     Cartesian3: {
@@ -202,6 +214,9 @@ beforeEach(() => {
   h.state.token = "test-token";
   h.state.viewers.length = 0;
   h.createGoogle.mockReset();
+  // Never arrives unless a test says otherwise, so the other suites see no shoreline.
+  h.loadArchipelago.mockReset();
+  h.loadArchipelago.mockReturnValue(new Promise(() => undefined));
   h.framedCameraDestination.mockClear();
   h.viewCenterOnGround.mockClear();
 });
@@ -636,6 +651,90 @@ describe("CesiumRegionalRuntime overlays", () => {
     expect(second).not.toBe(first);
     expect(overlayEntities(second).map((entity) => entity.id)).toEqual(["site:s1"]);
     expect(second.entities.remove).not.toHaveBeenCalled(); // nothing stale carried over from the destroyed viewer
+  });
+});
+
+describe("CesiumRegionalRuntime shoreline", () => {
+  const coast: [number, number][][] = [
+    [[-67.2, 18.1], [-67.1, 18.2], [-67.0, 18.1]],
+    [[-65.5, 18.3], [-65.4, 18.35]],
+  ];
+  const shoreline = (viewer: InstanceType<typeof h.FakeViewer>) =>
+    viewer.entityList.filter((entity) => entity.name === "U.S. Census Bureau TIGER/Line 2025 COASTLINE");
+
+  it("draws no stand-in extent while the shoreline is loading", async () => {
+    const { viewer } = await start();
+    expect(viewer.entityList.some((entity) => "rectangle" in entity)).toBe(false);
+    expect(viewer.entityList.some((entity) => "polyline" in entity || "label" in entity)).toBe(false);
+  });
+
+  it("drapes every shoreline line on Google's tiles and credits the source", async () => {
+    h.loadArchipelago.mockResolvedValue(coast);
+    const { viewer } = await startWithRoot();
+    expect(viewer.scene.globe.show).toBe(false);
+    expect(shoreline(viewer).map((entity) => entity.polyline)).toMatchObject([
+      { positions: [-67.2, 18.1, -67.1, 18.2, -67.0, 18.1], clampToGround: true },
+      { positions: [-65.5, 18.3, -65.4, 18.35], clampToGround: true },
+    ]);
+    expect(viewer.creditDisplay.addStaticCredit).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ html: "U.S. Census Bureau TIGER/Line 2025 COASTLINE", showOnScreen: true }),
+    );
+    expect(viewer.scene.requestRender).toHaveBeenCalled();
+  });
+
+  it("draws it flat above the grid globe, and redraws it there when Google falls back", async () => {
+    h.loadArchipelago.mockResolvedValue(coast);
+    h.state.token = "";
+    const grid = await start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(shoreline(grid.viewer)[1]).toMatchObject({
+      polyline: { positions: [-65.5, 18.3, 60, -65.4, 18.35, 60], clampToGround: false },
+    });
+
+    h.state.token = "test-token";
+    h.createGoogle.mockRejectedValue(new Error("no tiles"));
+    const google = await start();
+    await vi.advanceTimersByTimeAsync(TIMEOUT_MS);
+    expect(marker(google.container)).toBe("grid-fallback");
+    expect(shoreline(google.viewer)).toHaveLength(2);
+    expect(shoreline(google.viewer).every((entity) => (entity.polyline as { clampToGround: boolean }).clampToGround === false)).toBe(true);
+  });
+
+  it("keeps the shoreline when overlays are replaced", async () => {
+    h.loadArchipelago.mockResolvedValue(coast);
+    const { runtime, viewer } = await start();
+    await vi.advanceTimersByTimeAsync(0);
+    runtime.setOverlays({ sites: [], boundaries: [[[-66, 18], [-65, 18]]] });
+    runtime.setOverlays({ sites: [], boundaries: [] });
+    expect(shoreline(viewer)).toHaveLength(2);
+    expect(viewer.entityList.filter((entity) => "polyline" in entity)).toHaveLength(2);
+  });
+
+  it("says the shoreline is unavailable, and draws no line, when the pinned file is refused", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    h.loadArchipelago.mockRejectedValue(new Error("Unexpected shoreline feature count"));
+    const { viewer } = await start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(viewer.entityList.some((entity) => "polyline" in entity || "rectangle" in entity)).toBe(false);
+    expect(viewer.entityList.filter((entity) => "label" in entity)).toMatchObject([
+      { label: { text: "SHORELINE UNAVAILABLE" } },
+    ]);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(viewer.creditDisplay.addStaticCredit).not.toHaveBeenCalled();
+  });
+
+  it("stops the load on destroy and draws nothing if it arrives afterwards", async () => {
+    let arrive: (lines: [number, number][][]) => void = () => undefined;
+    h.loadArchipelago.mockReturnValue(new Promise((resolve) => (arrive = resolve)));
+    const { runtime, viewer } = await start();
+    const signal = h.loadArchipelago.mock.calls[0][0];
+    expect(signal.aborted).toBe(false);
+    runtime.destroy();
+    expect(signal.aborted).toBe(true);
+    arrive(coast);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(viewer.entities.add).not.toHaveBeenCalled();
+    expect(viewer.creditDisplay.addStaticCredit).not.toHaveBeenCalled();
   });
 });
 
