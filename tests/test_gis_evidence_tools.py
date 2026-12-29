@@ -1,9 +1,11 @@
 """Synthetic parser/benchmark preflight controls, not real layer benchmarks."""
 import struct
+
 import pytest
+
+from tools.gis_evidence.core import checked_bytes, digest, load_geojson, write_new
 from tools.gis_evidence.cousub import parse_dbf
-from tools.gis_evidence.core import digest, checked_bytes, load_geojson, write_new
-from tools.gis_evidence.delivery_benchmark import preflight, tile_xy, measured_summary
+from tools.gis_evidence.delivery_benchmark import measured_summary, preflight, tile_xy
 
 
 def dbf(rows):

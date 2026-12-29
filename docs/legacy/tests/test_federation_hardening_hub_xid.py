@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from federation.hub.package_loader import load_package
 from federation.hub.query import correlate_by_external_id
+
 from tests._federation_fixtures import ACME_UEI, write_both
 
 

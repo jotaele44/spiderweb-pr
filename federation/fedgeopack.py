@@ -5,11 +5,16 @@ members are sorted and written with a fixed ZIP timestamp. Without it, the
 manifest records the current UTC time by design.
 """
 from __future__ import annotations
-import hashlib,json,zipfile
-from datetime import datetime,timezone
-from pathlib import Path,PurePosixPath
+
+import hashlib
+import json
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path, PurePosixPath
 from typing import Iterable
+
 from .spatial_core import canonical_json_sha256
+
 PACKAGE_VERSION="fedgeopack/1.0"; ZIP_EPOCH=(1980,1,1,0,0,0)
 
 def _sha(path:Path)->str:

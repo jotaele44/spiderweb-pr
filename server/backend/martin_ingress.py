@@ -6,7 +6,8 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 import yaml
-from fastapi import APIRouter, HTTPException, Request as FastAPIRequest, Response
+from fastapi import APIRouter, HTTPException, Response
+from fastapi import Request as FastAPIRequest
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = ROOT / "configs" / "martin_delivery.yaml"

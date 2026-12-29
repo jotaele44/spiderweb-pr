@@ -5,17 +5,12 @@ GeoJSON rollback pattern. Requires local, hash-bound MapLibre JS and Martin.
 Browser measurements are cold-browser/warm-server, not Internet performance.
 """
 from __future__ import annotations
+
 import argparse
-from copy import deepcopy
-from collections import Counter
-from contextlib import contextmanager
-from datetime import datetime, timezone
 import gzip
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
 import json
 import math
-from pathlib import Path
 import platform
 import re
 import socket
@@ -25,11 +20,25 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from collections import Counter
+from contextlib import contextmanager
+from copy import deepcopy
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import urlparse
 
-from .core import DEFAULT_VIEWPORT_PIXELS, checked_bytes, canonical_json, digest, load_geojson, set_receipt, write_new
-from .viewport_parity import compare_rendered_trials
+from .core import (
+    DEFAULT_VIEWPORT_PIXELS,
+    canonical_json,
+    checked_bytes,
+    digest,
+    load_geojson,
+    set_receipt,
+    write_new,
+)
 from .lineage_admission import admit_source_lineage
+from .viewport_parity import compare_rendered_trials
 
 HTML = r'''<!doctype html><meta charset="utf-8"><style>
 html,body,#map {margin:0;width:100%;height:100%;overflow:hidden}

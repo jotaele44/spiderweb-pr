@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, replace
 from enum import IntEnum, StrEnum
-import math
 from typing import TYPE_CHECKING, Iterable
 
 if TYPE_CHECKING:  # annotations only; callers pass shapely geometries

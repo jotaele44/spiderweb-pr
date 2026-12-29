@@ -6,15 +6,14 @@ asset components are formed only from hard or high-confidence identity bindings.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
-from difflib import SequenceMatcher
 import json
 import math
-from pathlib import Path
 import re
 import unicodedata
+from dataclasses import asdict, dataclass
+from difflib import SequenceMatcher
+from pathlib import Path
 from typing import Iterable
-
 
 WITHIN_STATES = frozenset({"FULLY_WITHIN", "PARTIAL"})
 WELL_SOURCES = frozenset({"PRPB_WELLS_JCA_20", "PRPB_WELLS_AAA_21", "USGS_MONITORING_LOCATIONS_PR"})

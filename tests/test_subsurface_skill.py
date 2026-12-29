@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import zipfile
+from pathlib import Path
 
 import pytest
 from shapely.geometry import Point, Polygon
@@ -16,7 +16,6 @@ from spiderweb.subsurface.evidence import (
     mark_top_score_ties,
     validate_records,
 )
-
 
 KML = b'''<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><Polygon>

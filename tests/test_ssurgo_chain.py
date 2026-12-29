@@ -14,7 +14,6 @@ from spiderweb.ssurgo_chain import (
     certify_stage3_fetch,
 )
 
-
 GML = b"""<?xml version="1.0"?>
 <wfs:FeatureCollection xmlns:wfs="http://www.opengis.net/wfs" xmlns:ssurgo="urn:ssurgo">
   <gml:featureMember xmlns:gml="http://www.opengis.net/gml"><ssurgo:MapunitPoly><ssurgo:mukey>326637</ssurgo:mukey></ssurgo:MapunitPoly></gml:featureMember>

@@ -20,7 +20,6 @@ from pipeline.marine_analysis import (
     validate_observation_universe,
 )
 
-
 REFERENCE = VerticalReference(
     horizontal_crs="EPSG:4326",
     vertical_crs=None,

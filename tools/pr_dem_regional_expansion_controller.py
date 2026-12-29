@@ -19,7 +19,6 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-
 DEFAULT_PROFILE_CONFIG = Path("configs") / "pr_dem_batch_profiles.json"
 DEFAULT_QUEUE_SUMMARY = Path("outputs") / "pr_dem_review_queues" / "queue_summary.json"
 DEFAULT_PACKET_INDEX = Path("outputs") / "pr_dem_follow_up_packets" / "follow_up_index.json"

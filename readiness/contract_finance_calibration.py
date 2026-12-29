@@ -6,16 +6,14 @@ moneysweep-pr adapter outputs without changing score formulas at runtime.
 
 from __future__ import annotations
 
-from collections import Counter, defaultdict
-from datetime import datetime, timezone
-import csv
 import json
 import math
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from readiness.contract_finance_layer import ContractFinanceLayerError
-
 
 CALIBRATION_REPORT = "contract_finance_calibration_report.json"
 

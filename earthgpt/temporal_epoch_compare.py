@@ -5,7 +5,7 @@ Compares anomaly scores across two pipeline output snapshots
 to detect persistent or emerging anomalies.
 """
 
-from typing import Dict, List, Tuple
+from typing import Dict, List
 
 
 def compare_epochs(

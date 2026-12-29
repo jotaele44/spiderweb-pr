@@ -5,12 +5,10 @@ Wraps feature extraction into interface-stable compute functions
 that always return valid dicts — never crash the pipeline.
 """
 
-import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict
 
-from .features_lite import extract_features
 from . import config
-
+from .features_lite import extract_features
 
 _FALLBACK = {
     "score": 0.0,

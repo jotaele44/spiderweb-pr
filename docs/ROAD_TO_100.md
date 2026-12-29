@@ -1,5 +1,7 @@
 # Road to 100 — normalized federation score
 
+> **Superseded snapshot.** Current status lives in [`unfinished_implementation_ledger.v1.json`](unfinished_implementation_ledger.v1.json); the latest audit and strategy are in [`OPTIMIZATION_STRATEGY_2026-12-28.md`](OPTIMIZATION_STRATEGY_2026-12-28.md). This document is kept as history.
+
 **Audit date:** 2026-08-04  
 **Scoring model:** code completeness 20%; main-branch availability 15%; CI enforcement 15%; data materialization 15%; operator verification 15%; GUI completeness 10%; federation readiness 10%.
 

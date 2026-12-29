@@ -10,9 +10,12 @@ from dataclasses import asdict
 from pathlib import Path
 
 from spiderweb.spatial.archipelago import (
-    GeometryDerivationState, GeometryManifestation, GeometryOrigin,
+    GeometryDerivationState,
+    GeometryManifestation,
+    GeometryOrigin,
     GeometryRepresentation,
 )
+
 from .core import canonical_json, digest, write_new
 from .delivery_benchmark import run
 

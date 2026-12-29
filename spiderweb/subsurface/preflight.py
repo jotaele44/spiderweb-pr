@@ -1,12 +1,15 @@
 """ArcGIS source preflight: schema, OID, limits, and immutable metadata receipts."""
 from __future__ import annotations
-from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+
 import hashlib
 import json
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
+
 from .sources import SourceKind, SourceSpec
+
 
 @dataclass(frozen=True)
 class ArcGISLayerManifest:

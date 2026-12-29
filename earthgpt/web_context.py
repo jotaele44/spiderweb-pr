@@ -5,8 +5,6 @@ Optionally fetches supplementary geographic metadata for candidate tiles.
 Designed to be tolerant of network failure (returns empty metadata).
 """
 
-import json
-from typing import Optional
 
 import requests
 

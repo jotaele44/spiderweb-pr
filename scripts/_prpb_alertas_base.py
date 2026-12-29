@@ -52,24 +52,22 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
 from scripts._harvest_base import (  # noqa: E402
-    CANONICAL_COLUMNS,
     HarvestBase,
     bucket_age,
     bucket_ethnicity,
-    coerce_coord,
     empty_canonical,
     hash_id,
     normalize_sex,
     validate_incident_class,
 )
 from scripts._text_extract_es import (  # noqa: E402
+    FIELD_CUES,
     extract_address,
     extract_age,
     extract_date,
     extract_municipio,
     extract_sex,
     extract_status,
-    FIELD_CUES,
     match_after_cue,
 )
 

@@ -1,5 +1,6 @@
 """RC4 Pipelines quarantine validator. No canonical export or deployment side effects."""
 from __future__ import annotations
+
 import argparse
 import hashlib
 import json

@@ -6,10 +6,10 @@ stability. No proximity or current protected-military evidence is used.
 """
 from __future__ import annotations
 
-from collections import defaultdict
 import csv
 import json
 import math
+from collections import defaultdict
 from pathlib import Path
 from typing import Iterable
 

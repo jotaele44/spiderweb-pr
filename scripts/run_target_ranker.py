@@ -14,8 +14,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from earthgpt.io_utils import read_jsonl, write_jsonl
-from earthgpt.target_ranker import run_target_ranker
 from earthgpt.log_utils import log, warn
+from earthgpt.target_ranker import run_target_ranker
 
 
 def main() -> None:

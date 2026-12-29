@@ -22,10 +22,6 @@ import argparse
 import csv
 import hashlib
 import json
-import os
-import re
-import sys
-import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -33,7 +29,6 @@ import zipfile
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Iterable
 
 USER_AGENT = "spiderweb-pr-archipelago/1.0 (+https://github.com/jotaele44/spiderweb-pr)"
 TNM_BUCKET = "https://prd-tnm.s3.amazonaws.com"

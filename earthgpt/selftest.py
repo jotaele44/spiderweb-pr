@@ -9,10 +9,8 @@ Usage:
 """
 
 import sys
-import json
-import time
 
-from .log_utils import log, warn, error
+from .log_utils import error, log, warn
 
 
 def _pass(name: str) -> None:
@@ -38,7 +36,7 @@ def test_config() -> bool:
 
 def test_tile_utils() -> bool:
     try:
-        from .tile_utils import lat_lon_to_tile, tile_center, node_id_for
+        from .tile_utils import lat_lon_to_tile, node_id_for, tile_center
         x, y = lat_lon_to_tile(18.2208, -66.5901, 15)
         assert isinstance(x, int) and isinstance(y, int)
         lat, lon = tile_center(x, y, 15)
@@ -64,8 +62,8 @@ def test_features_lite() -> bool:
 
         # Try with real image if Pillow available
         try:
-            from PIL import Image
             import numpy as np
+            from PIL import Image
             arr = np.random.randint(0, 255, (256, 256, 3), dtype=np.uint8)
             img = Image.fromarray(arr)
             feats2 = extract_features(img)
@@ -135,8 +133,10 @@ def test_seam_graph() -> bool:
 
 def test_io_utils() -> bool:
     try:
-        import tempfile, os
-        from .io_utils import write_jsonl, read_jsonl, count_jsonl
+        import os
+        import tempfile
+
+        from .io_utils import count_jsonl, read_jsonl, write_jsonl
         with tempfile.NamedTemporaryFile(suffix=".jsonl", delete=False) as f:
             tmp = f.name
         try:

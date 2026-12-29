@@ -4,8 +4,10 @@ Spatial relations are evidence, never silent identity.  Every computed edge
 records its method/version/threshold and defaults to CANDIDATE_NOT_IDENTITY.
 """
 from __future__ import annotations
-from dataclasses import dataclass, asdict
+
+from dataclasses import asdict, dataclass
 from typing import Any, Mapping
+
 from .spatial_core import CONTRACT_VERSION, IDENTITY_DEFAULT, geodesic_distance_m
 
 RELATION_TYPES={"WITHIN","INTERSECTS","OVERLAPS","NEAREST_TO","WITHIN_DISTANCE","CROSSES","UPSTREAM_OF","DOWNSTREAM_OF","CONNECTED_TO","SERVES","ROUTE_NEAR","ROUTE_INTERSECTS","LOCATED_AT","APPROX_LOCATED_IN","FUNDED_PROJECT_AT","CONTRACT_FOR_ASSET"}

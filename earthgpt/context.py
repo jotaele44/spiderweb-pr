@@ -5,7 +5,6 @@ Stores per-tile contextual metadata (land/water, coast, etc.)
 that seam and corridor stages can use for penalization.
 """
 
-from typing import Optional
 
 
 class TileContext:

@@ -9,7 +9,36 @@ GitHub Release using the matching section below (T6-53).
 
 ## [Unreleased]
 
+### Changed
+- **One status authority and wider bug-class gate.**
+  `docs/unfinished_implementation_ledger.v1.json` is now the single status
+  authority. It has been re-scored (71.8), every open item carries a
+  `blocker_class`, and the new audit findings are tracked as SPW-009..017. The
+  older audits (`AUDIT.md`, `MATURITY_AUDIT.md`, `ROAD_TO_100.md`,
+  `BLOCKERS_AND_UNBLOCK_PLAN_2026-09-28.md`) are marked as superseded snapshots,
+  and `docs/OPTIMIZATION_STRATEGY_2026-12-28.md` records the audit and the
+  ordered strategy.
+- CI gates bug-class ruff rules (`F821,F811,F822,F823,F632,F7,E9`) across every
+  Python file, also available as `make lint-bugs`. The coverage floor is raised
+  from 62 to 64 to match the README badge. The Makefile `LINT_PATHS` now matches
+  CI, and `make validate-schemas` calls `scripts/validate_schemas.py`.
+- **The coverage gate now measures the whole `spiderweb` package**, not just
+  `spiderweb.subsurface` and `spiderweb.access_points`. Total coverage is 78.69%,
+  and the CI floor is raised from 64 to 76.
+- **Ruff's long-line check (E501) now fires past 120 characters instead of 88.**
+  Black and ruff's import wrapping stay at 88. Safe ruff fixes (import sorting,
+  unused imports, f-strings without placeholders, trailing newlines) are applied
+  across 252 files. Repo-wide findings drop from 6,716 to 1,200.
+- **Repo-wide ruff ratchet.** The new `tools/check_ruff_ratchet.py` runs in the
+  CI `lint` job and as `make lint-ratchet`. Every tracked Python file must pass
+  `ruff check` unless it is listed in `tools/ruff_denylist.txt` (185 files; 626 of
+  811 are clean). It also fails when a listed file is clean, so the list only
+  shrinks.
+
 ### Fixed
+- `pipeline/normalize_locations.py` used `List` without importing it. Redundant
+  re-imports are removed from `tests/test_query_llm.py` and
+  `tests/test_rag_pipeline.py`.
 - **Opening Reconstruction from the 3D view now centres the site.** The camera
   aimed before the panel's size was known, which left part of the site behind it.
 - **A reconstruction's aerial photo now stops at the site's boundary.** Its edge

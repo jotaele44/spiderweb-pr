@@ -1,15 +1,12 @@
 """Tests for rag_pipeline.py: format_context, get_collection, build_index stub."""
 
 import json
-from pathlib import Path
-from unittest.mock import MagicMock, patch
-
 import sys
+from unittest.mock import MagicMock, patch
 
 import pytest
 
-from llm.rag_pipeline import format_context, COLLECTION_NAME, DEFAULT_TOP_K
-
+from llm.rag_pipeline import COLLECTION_NAME, format_context
 
 # ------------------------------------------------------------------ helpers
 
@@ -104,7 +101,6 @@ def test_get_collection_idempotent(tmp_path):
 # ------------------------------------------------------------------ build_index (mocked)
 
 def test_build_index_missing_chunks_file(tmp_path, capsys):
-    import sys
     from unittest.mock import MagicMock
     fake_st = MagicMock()
     with patch.dict(sys.modules, {"sentence_transformers": fake_st}):
@@ -238,8 +234,9 @@ def test_chunk_text_short_text_single_chunk():
 
 
 def test_chunk_text_invalid_max_chars_raises():
-    from llm.rag_pipeline import chunk_text
     import pytest
+
+    from llm.rag_pipeline import chunk_text
     with pytest.raises(ValueError):
         chunk_text("text", max_chars=0)
 

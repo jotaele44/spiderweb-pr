@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "configs/location_query_providers.json"
 CONTRACT = ROOT / "schemas/location_query.schema.json"

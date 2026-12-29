@@ -1,5 +1,7 @@
 # Fed Repos — Backend & Frontend Completion Audit
 
+> **Superseded snapshot.** Current status lives in [`docs/unfinished_implementation_ledger.v1.json`](docs/unfinished_implementation_ledger.v1.json); the latest audit and strategy are in [`docs/OPTIMIZATION_STRATEGY_2026-12-28.md`](docs/OPTIMIZATION_STRATEGY_2026-12-28.md). This document is kept as history.
+
 **Date:** 2026-09-21  
 **Branch:** `claude/completion-audit-fed-repos-3gkse9`  
 **Scope:** All 7 federated repositories under `jotaele44`
@@ -20,7 +22,7 @@
 
 ## This Repo: spiderweb-pr
 
-**Backend: Partial** — `production.py` is 372 bytes (stub). No backend test files found.
+**Backend: Partial** — `production.py` is 372 bytes. *Correction (2026-12-28): this is an intentional composition entrypoint that mounts the Martin router, not a stub.* No backend test files found.
 
 Files: `main.py` (25.9KB), `martin_ingress.py` (3.8KB), `production.py` (372B — stub)
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 from __future__ import annotations
+
 import argparse
 import csv
-import hashlib
 import sys
 from pathlib import Path
-from urllib.request import urlopen, Request
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 

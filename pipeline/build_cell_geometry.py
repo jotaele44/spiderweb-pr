@@ -168,7 +168,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     SHA_PATH.write_text(f"{manifest['sha256']}  {manifest['path']}\n", encoding="utf-8")
 
     print(f"cells={manifest['cell_count']} (expected {CELL_COUNT})")
-    print(f"duplicates=0 orphans=0 missing=0")
+    print("duplicates=0 orphans=0 missing=0")
     print(f"sha256={manifest['sha256']}")
     print(f"certification_state={manifest['certification_state']}")
     size = manifest["size_bytes"]

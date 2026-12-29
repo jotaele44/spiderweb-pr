@@ -1,8 +1,12 @@
 """Synthetic regression fixtures; no Puerto Rico empirical result is asserted."""
 from dataclasses import replace
+
 import pytest
-from spiderweb.spatial.archipelago import GeometryManifestation as G, GeometryOrigin as O
-from spiderweb.spatial.archipelago import GeometryRepresentation as R, GeometryDerivationState as D
+
+from spiderweb.spatial.archipelago import GeometryDerivationState as D
+from spiderweb.spatial.archipelago import GeometryManifestation as G
+from spiderweb.spatial.archipelago import GeometryOrigin as O
+from spiderweb.spatial.archipelago import GeometryRepresentation as R
 from spiderweb.spatial.lineage_validation import validate_manifestation_dag
 
 

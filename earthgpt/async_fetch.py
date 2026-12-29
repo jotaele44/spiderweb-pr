@@ -7,8 +7,8 @@ Uses a simple sequential approach compatible with iOS / a-Shell
 
 from typing import List, Tuple
 
-from .tiles import prefetch_tile_xy
 from .log_utils import progress as log_progress
+from .tiles import prefetch_tile_xy
 
 
 def prefetch_tiles(tile_list: List[Tuple[int, int, int]], interval: int = 20) -> int:

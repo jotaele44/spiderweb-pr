@@ -39,6 +39,7 @@ if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 from server.ingestion.registration_alerts import _insert_alert, seen_registrations  # noqa: E402
+
 from server.ingestion.registration_common import (  # noqa: E402
     load_known_registrations,
     normalize_registration,

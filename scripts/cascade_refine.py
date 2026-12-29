@@ -18,7 +18,6 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from earthgpt.io_utils import read_jsonl, write_jsonl
 from earthgpt.log_utils import log
 
-
 _CASCADE_THRESHOLDS = [0.25, 0.35, 0.45, 0.55]
 
 

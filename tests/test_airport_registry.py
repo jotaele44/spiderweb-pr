@@ -8,8 +8,8 @@ contract so the runtime dict and the registry cannot silently diverge again.
 from pathlib import Path
 
 from integration.aasb_airspace_bridge import (
-    AIRPORT_COORDS,
     _LEGACY_IATA,
+    AIRPORT_COORDS,
 )
 from pipeline.config_loader import load_yaml_config
 

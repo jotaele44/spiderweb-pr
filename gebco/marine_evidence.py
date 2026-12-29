@@ -12,7 +12,7 @@ All depths are expressed in metres.  No-data is represented by ``None``;
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 from math import sqrt

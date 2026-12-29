@@ -5,10 +5,13 @@ import json
 from pathlib import Path
 
 import pytest
-
 from federation.hub.adapters.moneysweep import export_moneysweep_features
+
 from federation.hub.layer_registry import get_layer_entry
-from readiness.contract_finance_layer import ContractFinanceLayerError, build_contract_finance_layer
+from readiness.contract_finance_layer import (
+    ContractFinanceLayerError,
+    build_contract_finance_layer,
+)
 
 FIXTURE = Path(__file__).parent / "fixtures" / "moneysweep_v1_2"
 MANIFEST_FIXTURE = Path(__file__).parent / "fixtures" / "contract_finance_artifact_manifest.json"

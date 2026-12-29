@@ -6,14 +6,28 @@ This adapter uses layer preflight output to avoid assumptions about either.
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 
-from shapely.geometry import LineString, MultiLineString, MultiPoint, MultiPolygon, Point, Polygon
+from shapely.geometry import (
+    LineString,
+    MultiLineString,
+    MultiPoint,
+    MultiPolygon,
+    Point,
+    Polygon,
+)
 
-from .adapters import Fetch, PageReceipt, SourceRunReceipt, _default_fetch, _logical_sha, _sha
+from .adapters import (
+    Fetch,
+    PageReceipt,
+    SourceRunReceipt,
+    _default_fetch,
+    _logical_sha,
+    _sha,
+)
 from .aoi import FrozenAOI
 from .evidence import EvidenceTier, adjudicate_feature
 from .preflight import ArcGISLayerManifest

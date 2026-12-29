@@ -4,15 +4,16 @@ No network code: obtaining TIGERweb remains a separate action after a verified
 COUSUB receipt. Expected subclass counts are hypotheses until actually counted.
 """
 from __future__ import annotations
+
 import argparse
-from collections import Counter
 import csv
 import io
-import json
-from pathlib import Path, PurePosixPath
 import re
 import struct
 import zipfile
+from collections import Counter
+from pathlib import Path, PurePosixPath
+
 from .core import checked_bytes, digest, id_index, set_receipt, write_new
 
 EXPECTED_SIZE = 3934254

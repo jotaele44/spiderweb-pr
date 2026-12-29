@@ -7,9 +7,9 @@ import pytest
 
 from scripts.source_adapters.pr_hydrography.core import (
     BASELINE_EXPECTATIONS,
+    SOURCE_SPECS,
     CandidateRelationship,
     ImmutableSnapshotStore,
-    SOURCE_SPECS,
     SnapshotRecord,
     certify_baselines,
     decide_refresh,

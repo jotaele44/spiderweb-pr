@@ -125,11 +125,13 @@ def test_status_reports_an_unreadable_database(tmp_path, monkeypatch):
 
 
 def test_pinned_launcher_handoff_and_guest_denial(monkeypatch):
+    from unittest.mock import Mock
+
     from fastapi.testclient import TestClient
+
+    from server.backend import main
     from server.backend.main import app
     from server.backend.operator_access import TOKEN_ENV
-    from unittest.mock import Mock
-    from server.backend import main
 
     spec = _spec()
     session = launchpad.build_session(spec, mode="operator", start_route="/", options={})

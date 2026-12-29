@@ -149,9 +149,8 @@ def test_size_budget_gate_trips_when_payload_exceeds_max(monkeypatch):
     pytest.importorskip("geopandas")
 
     import geopandas as gpd
-    from shapely.geometry import Polygon
-
     import ingest_tiger_pr as ingest
+    from shapely.geometry import Polygon
 
     gdf = gpd.GeoDataFrame(
         {"GEOID": ["72001"], "NAME": ["Test"]},
@@ -177,9 +176,8 @@ def test_size_budget_warn_continue_returns_oversized_flag(monkeypatch):
     pytest.importorskip("geopandas")
 
     import geopandas as gpd
-    from shapely.geometry import Polygon
-
     import ingest_tiger_pr as ingest
+    from shapely.geometry import Polygon
 
     gdf = gpd.GeoDataFrame(
         {"GEOID": ["72001"], "NAME": ["Test"]},

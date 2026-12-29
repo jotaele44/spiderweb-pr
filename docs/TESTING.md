@@ -85,6 +85,17 @@ Optional-dependency tests use `pytest.importorskip`; they skip cleanly without `
 run on every push and PR against `main`; lint, data-policy, release, install,
 frontend, lock, and advisory security jobs provide the remaining gates.
 
+### Job: `lint` — ruff, black, mypy
+
+| Step | Command |
+|------|---------|
+| Curated allowlist | `ruff check`, `black --check` and `mypy` over `LINT_PATHS` (`make lint-strict mypy`) |
+| Bug-class rules, repo-wide | `ruff check . --select F821,F811,F822,F823,F632,F7,E9` (`make lint-bugs`) |
+| Lint ratchet, repo-wide | `python tools/check_ruff_ratchet.py` (`make lint-ratchet`): every tracked Python file must pass `ruff check` unless it is listed in `tools/ruff_denylist.txt`. The check also fails when a listed file is clean, so the list only shrinks. After fixing files, run `--write` to regenerate it. |
+
+Ruff's E501 fires past 120 characters (`[tool.ruff.lint.pycodestyle]`). Black and
+ruff's import wrapping stay at 88.
+
 ### Job: `test` — Spiderweb + LLM Pipeline + EarthGPT
 
 Python versions: **3.11**, **3.12**
@@ -94,7 +105,7 @@ Dependencies: constrained editable install of
 | Step | Command |
 |------|---------|
 | Syntax check | Compile all active Python modules, excluding Git metadata, `.claude`, and `docs/legacy` |
-| Test suite | `python -m pytest tests/ -q --tb=short --ignore=tests/test_io.py --ignore=tests/test_terrain.py --cov --cov-fail-under=62` |
+| Test suite | `python -m pytest tests/ -q --tb=short --ignore=tests/test_io.py --ignore=tests/test_terrain.py --cov --cov-fail-under=76` |
 | EarthGPT selftest | `run_selftest()` — asserts 7/7 gates pass |
 | Prepare CLI DB | Load `tests/fixtures/downstream_phase_ready.sql` into `/tmp/ci_smoke.db` |
 | CLI smoke — status | `python run_all.py --db /tmp/ci_smoke.db --status` |

@@ -13,16 +13,16 @@ import json
 import math
 import re
 from dataclasses import dataclass
-from decimal import Decimal, ROUND_HALF_EVEN
+from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Any, Iterable, Mapping
 
 from spiderweb.geographic_grid_v2 import (
     CRS,
     GRID_ID,
     GRID_VERSION,
-    GridV2Error,
     ORIGIN_X,
     ORIGIN_Y,
+    GridV2Error,
     level_spec,
 )
 from spiderweb.grid_v2_bindings import (

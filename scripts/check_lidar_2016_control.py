@@ -82,7 +82,12 @@ from scripts.check_3dep_vertical_realization import (  # noqa: E402
     summarize,
 )
 from scripts.compare_lidar_2016_2018 import _opr_2016  # noqa: E402
-from scripts.trace_lidar_2016_place_pattern import dominant_day, geoid_at, load_geoids, tile_footprint  # noqa: E402
+from scripts.trace_lidar_2016_place_pattern import (  # noqa: E402
+    dominant_day,
+    geoid_at,
+    load_geoids,
+    tile_footprint,
+)
 
 WORK_DIR = REPO_ROOT / "outputs" / "lidar_2016_control"
 E_RECEIPT = REPO_ROOT / "evidence" / "dem_sources" / "lidar_2016_place_pattern_2026-12-15"

@@ -27,7 +27,7 @@ def test_analyze_node_required_fields():
 
 
 def test_io_utils_write_read_roundtrip():
-    from earthgpt.io_utils import write_jsonl, read_jsonl
+    from earthgpt.io_utils import read_jsonl, write_jsonl
     rows = [{"a": 1, "b": "hello"}, {"a": 2, "b": "world"}]
     with tempfile.NamedTemporaryFile(suffix=".jsonl", delete=False) as f:
         tmp = f.name
@@ -51,7 +51,7 @@ def test_io_utils_tolerates_empty_file():
 
 
 def test_io_utils_tolerates_malformed_lines():
-    from earthgpt.io_utils import read_jsonl, count_jsonl
+    from earthgpt.io_utils import count_jsonl, read_jsonl
     with tempfile.NamedTemporaryFile(suffix=".jsonl", delete=False, mode="w") as f:
         f.write('{"a": 1}\n')
         f.write("not json\n")

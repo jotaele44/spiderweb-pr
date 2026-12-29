@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import csv
 import json
-from pathlib import Path
 import zipfile
+from pathlib import Path
 
 import pytest
 from shapely.geometry import LineString, Point
@@ -21,7 +21,6 @@ from spiderweb.subsurface.artifacts import (
 )
 from spiderweb.subsurface.dispatcher import LAYER_FAMILIES, SubsurfaceDispatcher
 from spiderweb.subsurface.evidence import EvidenceTier, SpatialState, adjudicate_feature
-
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURE_DIR = REPO_ROOT / "tests" / "fixtures" / "subsurface"

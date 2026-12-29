@@ -5,15 +5,19 @@ provider owns a geometry or that its source/derivation claims are correct.
 """
 from __future__ import annotations
 
-from dataclasses import asdict
 import json
-from pathlib import Path
 import re
+from dataclasses import asdict
+from pathlib import Path
 
 from spiderweb.spatial.archipelago import (
-    GeometryManifestation, GeometryDerivationState, GeometryOrigin, GeometryRepresentation,
+    GeometryDerivationState,
+    GeometryManifestation,
+    GeometryOrigin,
+    GeometryRepresentation,
 )
 from spiderweb.spatial.lineage_validation import validate_manifestation_dag
+
 from .core import checked_bytes, digest
 
 

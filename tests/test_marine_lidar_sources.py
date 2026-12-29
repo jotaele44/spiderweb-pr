@@ -5,7 +5,12 @@ from datetime import datetime, timezone
 
 import pytest
 
-from gebco.marine_evidence import CoverageState, ProductStage, SensorType, VerticalReference
+from gebco.marine_evidence import (
+    CoverageState,
+    ProductStage,
+    SensorType,
+    VerticalReference,
+)
 from pipeline.marine_lidar_sources import (
     LidarInventoryLayer,
     build_usiei_query_url,
@@ -19,7 +24,6 @@ from pipeline.marine_observation_binding import (
     inventory_binding_to_observation,
 )
 from pipeline.marine_sources import BoundingBox, FrozenHttpResponse
-
 
 BBOX = BoundingBox(-66.3, 17.85, -65.8, 18.1)
 

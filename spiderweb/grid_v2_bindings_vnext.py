@@ -17,8 +17,17 @@ from shapely.geometry import LineString, box, shape
 from shapely.ops import unary_union
 
 from spiderweb.geographic_grid_v2 import (
-    CRS, EXTENT_X_MAX, EXTENT_X_MIN, EXTENT_Y_MAX, EXTENT_Y_MIN,
-    GRID_ID, GRID_VERSION, Cell, GridV2Error, bind_point, level_spec,
+    CRS,
+    EXTENT_X_MAX,
+    EXTENT_X_MIN,
+    EXTENT_Y_MAX,
+    EXTENT_Y_MIN,
+    GRID_ID,
+    GRID_VERSION,
+    Cell,
+    GridV2Error,
+    bind_point,
+    level_spec,
     validate_crs,
 )
 from spiderweb.grid_v2_bindings import GRID_MANIFEST_SHA256

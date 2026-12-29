@@ -53,7 +53,7 @@ def main() -> None:
             for err in result["errors"]:
                 print(f"        - {err}")
             if args.fail_fast:
-                print(f"\nAborted after first failure (--fail-fast).")
+                print("\nAborted after first failure (--fail-fast).")
                 sys.exit(1)
 
     total = accepted + rejected

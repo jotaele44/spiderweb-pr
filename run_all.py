@@ -13,7 +13,6 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-
 BANNER = """
 ╔═══════════════════════════════════════════════════════════════════════════════╗
 ║                                                                               ║
@@ -112,11 +111,15 @@ def _require_downstream_database(db_path: str) -> None:
 
 
 def run_phase_2(args):
-    from pipeline.gis_intelligence import (
-        PuertoRicoInfrastructure, CorridorAnalyzer,
-        AnomalyDetector, HeatmapGenerator, Phase2Database,
-    )
     import json
+
+    from pipeline.gis_intelligence import (
+        AnomalyDetector,
+        CorridorAnalyzer,
+        HeatmapGenerator,
+        Phase2Database,
+        PuertoRicoInfrastructure,
+    )
 
     print("\n  PHASE 2: GIS INTELLIGENCE")
     print("  " + "─" * 50)
@@ -179,7 +182,7 @@ def run_phase_2(args):
     print(f"  Flights processed: {processed}")
     print(f"  Heatmap cells: {stats.get('total_cells', 0)}")
     print(f"  Heatmap exported: {heatmap_path}")
-    print(f"\n  ✓ Phase 2 complete")
+    print("\n  ✓ Phase 2 complete")
 
 
 def run_phase_3(args):
@@ -199,8 +202,8 @@ def run_phase_4(args):
 
 
 def run_aircraft_profile(args):
-    from pipeline.operational_intelligence import ReportGenerator
     from pipeline.aircraft_intelligence import AircraftIntelligence
+    from pipeline.operational_intelligence import ReportGenerator
     print(f"\n  AIRCRAFT PROFILE: {args.aircraft}\n")
     intel = AircraftIntelligence(args.db)
     reporter = ReportGenerator(args.db)
@@ -264,7 +267,7 @@ def _run_schema_validation(db_path: str):
     print("  " + "─" * 50)
     if not Path(db_path).exists():
         print(f"  Error: database not found: {db_path}")
-        print(f"  Hint: run the pipeline first to populate the database")
+        print("  Hint: run the pipeline first to populate the database")
         sys.exit(1)
     try:
         from integration.schema_validation import SchemaValidator
@@ -281,7 +284,7 @@ def _run_schema_validation(db_path: str):
             print(f"  {table:<25} {total:>6} rows  {invalid:>4} invalid")
         if any(s.get("invalid", 0) for k, s in results.items() if k != "_error"):
             print(f"  Invalid records routed to: {review_path}")
-        print(f"\n  ✓ Validation complete")
+        print("\n  ✓ Validation complete")
     except Exception as e:
         print(f"  Validation error: {e}")
 
@@ -291,7 +294,7 @@ def _run_export_pr_intel(db_path: str, output_dir: str):
     print("  " + "─" * 50)
     if not Path(db_path).exists():
         print(f"  Error: database not found: {db_path}")
-        print(f"  Hint: run the full pipeline first, then re-run --export-pr-intel")
+        print("  Hint: run the full pipeline first, then re-run --export-pr-intel")
         sys.exit(1)
     try:
         from integration.pr_intel_adapter import PRIntelAdapter
@@ -312,8 +315,8 @@ def _run_export_spiderweb(db_path: str, output_dir: str):
     print("\n  SPIDERWEB BRIDGE EXPORT")
     print("  " + "─" * 50)
     try:
-        from integration.ilap_airspace_bridge import ILAPAirspaceBridge
         from integration.aasb_airspace_bridge import AASBAirspaceBridge
+        from integration.ilap_airspace_bridge import ILAPAirspaceBridge
         ILAPAirspaceBridge(db_path, output_dir).export_all()
         AASBAirspaceBridge(db_path, output_dir).export_all()
         print(f"\n  ✓ Spiderweb exported to: {output_dir}")
@@ -408,7 +411,7 @@ def _run_assess_readiness(export_dir: str):
     d = Path(export_dir)
     if not d.exists():
         print(f"  Error: directory not found: {export_dir}")
-        print(f"  Hint: run --export-pr-intel and --calibrate-scoring first")
+        print("  Hint: run --export-pr-intel and --calibrate-scoring first")
         sys.exit(1)
     try:
         from readiness.prii_readiness_engine import PRIIReadinessEngine
@@ -534,6 +537,7 @@ Examples:
 
     # Central logging setup (T10-80/82): --verbose/-quiet pick the level.
     import logging as _logging
+
     from pipeline.logging_config import configure_logging
     from pipeline.verbosity import resolve_log_level
 
@@ -604,7 +608,7 @@ Examples:
 
         elapsed = (datetime.now(timezone.utc).replace(tzinfo=None) - start).total_seconds()
         print("\n" + "═" * 70)
-        print(f"  PIPELINE COMPLETE")
+        print("  PIPELINE COMPLETE")
         print(f"  Elapsed: {elapsed:.0f}s ({elapsed/3600:.2f}h)")
         print(f"  Database: {args.db}")
         print("═" * 70)

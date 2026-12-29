@@ -19,11 +19,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from earthgpt.io_utils import write_jsonl
-from earthgpt.tile_utils import lat_lon_to_tile, tile_center, node_id_for
-from earthgpt.log_utils import log, warn
 from earthgpt import config
-
+from earthgpt.io_utils import write_jsonl
+from earthgpt.log_utils import log, warn
+from earthgpt.tile_utils import lat_lon_to_tile, node_id_for
 
 # ── Fallback test grid (Puerto Rico bounding box) ────────────────────────────
 _PR_BBOX = {

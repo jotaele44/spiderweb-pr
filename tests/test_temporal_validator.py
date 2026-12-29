@@ -1,6 +1,5 @@
 """Tests for TemporalValidator physics violation detection."""
 
-import pytest
 
 
 def test_temporal_validator_import():

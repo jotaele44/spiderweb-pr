@@ -1,5 +1,7 @@
 # spiderweb-pr — Professional Maturity Audit
 
+> **Superseded snapshot.** Current status lives in [`unfinished_implementation_ledger.v1.json`](unfinished_implementation_ledger.v1.json); the latest audit and strategy are in [`OPTIMIZATION_STRATEGY_2026-12-28.md`](OPTIMIZATION_STRATEGY_2026-12-28.md). This document is kept as history.
+
 **Date:** 2026-07-26 · **Method:** static review **plus execution** — every number below came
 from running the code in a clean container (Python 3.11.15, Node v22.22.2). Setup and test
 invocation followed `.github/workflows/ci.yml`

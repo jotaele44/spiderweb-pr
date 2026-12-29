@@ -4,10 +4,13 @@ import hashlib
 import json
 from pathlib import Path
 
-import pytest
-
-from readiness.satellite_ingest import SatelliteIngest, PR_LAT_MAX, PR_LAT_MIN, PR_LON_MAX, PR_LON_MIN
-
+from readiness.satellite_ingest import (
+    PR_LAT_MAX,
+    PR_LAT_MIN,
+    PR_LON_MAX,
+    PR_LON_MIN,
+    SatelliteIngest,
+)
 
 # ── helpers ───────────────────────────────────────────────────────────────────
 

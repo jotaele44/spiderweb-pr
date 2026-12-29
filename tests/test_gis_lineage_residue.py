@@ -1,15 +1,17 @@
 """Synthetic count/geometry controls; not real layer observations."""
 import pytest
+
 from tools.gis_evidence.core import id_index
-from tools.gis_evidence.cousub import compare_rows, EXPECTED_LSADC
+from tools.gis_evidence.cousub import EXPECTED_LSADC, compare_rows
 
 
 @pytest.fixture
 def geo():
     pytest.importorskip("shapely", reason="optional geospatial test dependency")
     pytest.importorskip("pyproj", reason="optional geospatial test dependency")
-    from tools.gis_evidence import simplification
     from shapely.geometry import Polygon
+
+    from tools.gis_evidence import simplification
     return simplification, Polygon
 
 
