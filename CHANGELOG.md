@@ -63,6 +63,10 @@ GitHub Release using the matching section below (T6-53).
   basins no longer fail for being separate networks. The first real section passes; the
   first real maps fail validation because some NHD reaches run uphill, and are reported as
   such. See `docs/GEOSPATIAL_VISUALIZATION_ENGINE.md`.
+- **Draw on the map for the visualization panel.** Two clicks on the 2D map fill the
+  panel's transect or extent, and "Use current view" fills the extent. The spatial tools
+  and drawing switch each other off. The panel still appears only when the
+  visualization API is turned on.
 - **A 3D model builder.** `python -m model_builder` turns a readable recipe into a
   true-scale `.glb` model: walls with doors, windows and arches, roofs, stairs,
   domes, towers, trusses and cables. It gathers lidar, aerial photos and archive
