@@ -489,9 +489,11 @@ export function SpatialIntelligence({
     fetch(`${API_BASE}${MUNICIPIOS.path}`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then((geojson: unknown) => {
-        setSceneBoundaries(boundaryLines(geojson));
-        // Replaces whatever the 2D delivery last reported for this layer.
-        setStatus("municipios", "loaded");
+        if (controller.signal.aborted) return;
+        const lines = boundaryLines(geojson);
+        setSceneBoundaries(lines);
+        // Empty/unavailable is not rendered geometry. The catalog labels availability.
+        setStatus("municipios", lines.length ? "loaded" : "idle");
       })
       .catch((error: unknown) => {
         if (error instanceof DOMException && error.name === "AbortError") return;
@@ -545,13 +547,10 @@ export function SpatialIntelligence({
   // A saved view can name layers before the catalog has loaded, so ids are
   // kept as given; an id the catalog never lists is simply never drawn.
   const applyGisLayerVisibility = useCallback((visible: Record<string, boolean>) => {
-    setLayers((current) => {
-      const next = { ...current };
-      for (const [layerId, on] of Object.entries(visible)) {
-        if (/^[A-Za-z0-9_]+$/.test(layerId)) next[layerId] = on;
-      }
-      return next;
-    });
+    // Missing entries are off. Restore the whole catalog selection, not an
+    // additive patch; marker/imagery overlays have independent state.
+    setLayers(Object.fromEntries(Object.entries(visible).filter(([id, on]) =>
+      /^[a-z0-9_]+$/.test(id) && on === true)));
   }, []);
   const gisViewer = useGisViewer({
     mapRef,
@@ -598,7 +597,7 @@ export function SpatialIntelligence({
 
   // Only attaches when the MapLibre (2D) runtime is active — mapRef stays
   // null in Cesium mode, so these tools simply don't render there yet.
-  const spatialTools = useSpatialTools({ mapRef, mapReady, targets: spatialToolTargets, interactionLockRef: spatialToolActiveRef, gis: spatialToolsGis });
+  const spatialTools = useSpatialTools({ mapRef, mapReady, active: mode === "full" && activeMode === "maplibre" && panels.isOpen("tools"), targets: spatialToolTargets, interactionLockRef: spatialToolActiveRef, gis: spatialToolsGis });
 
   // Gazetteer-density choropleth: off by default, and only meaningful with
   // the municipios boundary layer itself on (there's nothing to shade

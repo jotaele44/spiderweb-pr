@@ -15,6 +15,7 @@ export interface VisibleState {
   state: StructureState;
   /** The day falls inside a vague start or end date, so this state may not have applied yet, or still. */
   timingUncertain: boolean;
+  timingLabels: string[];
 }
 
 /** First and last day of the site's timeline. */
@@ -42,11 +43,15 @@ export function statesAt(site: ReconstructionSite, day: number): VisibleState[] 
       .map((state) => {
         const starting = day < state.from.latest;
         // The state this one replaced may have ended on a vague date too.
-        const replacing = structure.states.some((other) =>
+        const replacing = structure.states.filter((other) =>
           other !== state && other.until !== undefined
           && other.certainty !== "planned" && state.certainty !== "planned"
           && other.until.earliest <= day && day < other.until.latest);
-        return { structure, state, timingUncertain: starting || replacing };
+        const timingLabels = [...new Set([
+          ...(starting ? [state.from.label] : []),
+          ...replacing.map((other) => other.until!.label),
+        ])];
+        return { structure, state, timingUncertain: timingLabels.length > 0, timingLabels };
       }));
 }
 
@@ -183,11 +188,11 @@ const MEASURE_COLOR = "#7fd3dc";
 const MEASURE_TICK_DEGREES = 0.0001;
 
 /** The measuring line of a step: upright, with a tick at each end and each quarter. */
-export function measureLines(step: ReconstructionStep): SceneLine[] {
+export function measureLines(step: ReconstructionStep, side: SceneSide = "both"): SceneLine[] {
   if (!step.measure) return [];
   const { at: [lng, lat], fromM, toM } = step.measure;
   const line = (part: string, points: SceneLine["points"]): SceneLine =>
-    ({ id: `measure/${step.id}/${part}`, points, color: MEASURE_COLOR, widthPx: 3, side: "both" });
+    ({ id: `measure/${step.id}/${part}`, points, color: MEASURE_COLOR, widthPx: 3, side });
   return [
     line("line", [[lng, lat, fromM], [lng, lat, toM]]),
     ...[0, 0.25, 0.5, 0.75, 1].map((share) => {

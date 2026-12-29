@@ -159,6 +159,7 @@ describe("ReconstructionLayer", () => {
 
     layer.destroy();
     expect(viewer.entities.show).toBe(true);
+    expect(viewer.scene.splitPosition).toBe(0);
     expect(viewer.scene.globe.baseColor).toBe("before");
     expect(viewer.scene.screenSpaceCameraController.minimumZoomDistance).toBe(250);
     expect(viewer.camera.setView).toHaveBeenCalledWith(
@@ -166,6 +167,20 @@ describe("ReconstructionLayer", () => {
     );
     expect(fake.collections).toHaveLength(0);
   });
+
+  it("restores initially hidden entities and a non-default preexisting split", () => {
+    const prior = fakeViewer();
+    prior.viewer.entities.show = false;
+    prior.viewer.scene.splitPosition = 0.27;
+    const reconstruction = new ReconstructionLayer(prior.viewer as unknown as Cesium.Viewer, () => insets, onGroundStatus);
+    reconstruction.setSplit(0.9);
+    prior.viewer.scene.preRender.raiseEvent();
+    expect(prior.viewer.scene.splitPosition).not.toBe(0.27);
+    reconstruction.destroy();
+    expect(prior.viewer.entities.show).toBe(false);
+    expect(prior.viewer.scene.splitPosition).toBe(0.27);
+  });
+
 });
 
 describe("ReconstructionLayer photo tiles", () => {

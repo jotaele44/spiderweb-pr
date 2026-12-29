@@ -2,7 +2,8 @@ import { DAY_MS, formatDay, toISODay } from "./dates";
 import { LandSection } from "./LandSection";
 import { ModelSection } from "./ModelSection";
 import { SourceList } from "./SourceList";
-import type { Certainty } from "./site";
+import type { VisibleState } from "./timeline";
+import type { Certainty, ReconstructionSite } from "./site";
 import type { ReconstructionController } from "./useReconstruction";
 
 const CERTAINTY_TEXT: Record<Certainty, string> = {
@@ -10,6 +11,22 @@ const CERTAINTY_TEXT: Record<Certainty, string> = {
   inferred: "inferred",
   planned: "planned, not built",
 };
+
+function StructureList({ site, visible }: { site: ReconstructionSite; visible: VisibleState[] }) {
+  return (
+    <ul className="recon-structures">
+      {visible.map(({ structure, state, timingUncertain, timingLabels }) => (
+        <li key={`${structure.id}/${state.label}`} data-certainty={state.certainty}>
+          <strong>{structure.name}</strong>: {state.label}
+          <span className="recon-certainty">
+            {CERTAINTY_TEXT[state.certainty]}{timingUncertain ? ` · timing uncertain (${timingLabels.join("; ")})` : ""}
+          </span>
+          <SourceList site={site} ids={state.sources} />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** Controls of the Reconstruction tool. */
 export function ReconstructionPanel({ controller }: { controller: ReconstructionController }) {
@@ -30,36 +47,39 @@ export function ReconstructionPanel({ controller }: { controller: Reconstruction
         <>
           <label className="imagery-field">
             <span>Site</span>
-            <select value={site.id} onChange={(event) => controller.selectSite(event.target.value)}>
+            <select aria-label="Reconstruction site" value={site.id} onChange={(event) => controller.selectSite(event.target.value)}>
               {catalog.sites.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
             </select>
           </label>
 
           <div className="recon-transport">
             <button
+              type="button"
               className="act"
               disabled={controller.stepIndex === 0}
               onClick={() => controller.goToStep(controller.stepIndex - 1)}
             >
               Previous
             </button>
-            <button className="act" data-on={controller.playing} onClick={() => controller.setPlaying(!controller.playing)}>
+            <button type="button" className="act" data-on={controller.playing} onClick={() => controller.setPlaying(!controller.playing)}>
               {controller.playing ? "Pause" : "Play"}
             </button>
             <button
+              type="button"
               className="act"
               disabled={controller.stepIndex === site.steps.length - 1}
               onClick={() => controller.goToStep(controller.stepIndex + 1)}
             >
               Next
             </button>
-            <button className="act" onClick={controller.refocus}>Show site</button>
+            <button type="button" className="act" onClick={controller.refocus}>Show site</button>
           </div>
 
           <label className="imagery-field">
             <span>Date · {controller.dateLabel}</span>
             <input
               type="range"
+              aria-label="Reconstruction date"
               min={range.start}
               max={range.end}
               step={DAY_MS}
@@ -73,6 +93,7 @@ export function ReconstructionPanel({ controller }: { controller: Reconstruction
             {site.steps.map((step, index) => (
               <li key={step.id}>
                 <button
+                  type="button"
                   className="navbtn"
                   data-active={index === controller.stepIndex}
                   aria-current={index === controller.stepIndex ? "step" : undefined}
@@ -82,10 +103,11 @@ export function ReconstructionPanel({ controller }: { controller: Reconstruction
                   <span>{step.date.label}</span>
                 </button>
                 {index === controller.stepIndex && (
-                  <div className="recon-step-text">
+                  <section className="recon-step-text recon-evidence" aria-label="Current date evidence">
+                    <h2>{compareDay === null ? "Current date evidence" : "Right date evidence"} · {step.date.label}</h2>
                     <p>{step.description}</p>
-                    <SourceList site={site} ids={step.sources} />
-                  </div>
+                    <SourceList site={site} ids={step.sources} label="Current step sources" />
+                  </section>
                 )}
               </li>
             ))}
@@ -98,6 +120,7 @@ export function ReconstructionPanel({ controller }: { controller: Reconstruction
           <label className="recon-check">
             <input
               type="checkbox"
+              aria-label="Compare with an earlier or later date"
               checked={compareDay !== null}
               onChange={(event) => controller.setCompareDay(event.target.checked ? range.start : null)}
             />
@@ -108,6 +131,7 @@ export function ReconstructionPanel({ controller }: { controller: Reconstruction
               <span>Left of the divider · {formatDay(compareDay)}</span>
               <input
                 type="date"
+                aria-label="Left of the divider · Comparison date"
                 min={toISODay(range.start)}
                 max={toISODay(range.end)}
                 value={toISODay(compareDay)}
@@ -120,19 +144,20 @@ export function ReconstructionPanel({ controller }: { controller: Reconstruction
 
           <ModelSection controller={controller} />
 
-          <h2>Standing on this date</h2>
-          <ul className="recon-structures">
-            {controller.visible.map(({ structure, state, timingUncertain }) => (
-              <li key={`${structure.id}/${state.label}`} data-certainty={state.certainty}>
-                <strong>{structure.name}</strong>: {state.label}
-                <span className="recon-certainty">
-                  {CERTAINTY_TEXT[state.certainty]}{timingUncertain ? ` · timing uncertain (${state.from.label})` : ""}
-                </span>
-                <SourceList site={site} ids={state.sources} />
-              </li>
-            ))}
-          </ul>
+          <h2>{compareDay === null ? "Standing on this date" : "Standing on the right date"}</h2>
+          <StructureList site={site} visible={controller.visible} />
           <p className="subtle">{controller.groundNote}.</p>
+          {compareDay !== null && controller.compareStep && (
+            <section className="recon-evidence" aria-label="Left date evidence">
+              <h2>Left date evidence · {controller.compareStep.date.label}</h2>
+              <strong>{controller.compareStep.title}</strong>
+              <p>{controller.compareStep.description}</p>
+              <SourceList site={site} ids={controller.compareStep.sources} label="Left step sources" />
+              <h2>Standing on the left date</h2>
+              <StructureList site={site} visible={controller.compareVisible} />
+              <p className="subtle">{controller.compareGroundNote}.</p>
+            </section>
+          )}
         </>
       )}
     </section>

@@ -299,11 +299,16 @@
 .recon-model { display: grid; gap: 6px; }
 .recon-ground-issue { padding-left: 8px; border-left: 3px solid var(--warn); font-size: 11px; }
 .recon-side {
-  position: absolute; bottom: calc(var(--map-inset-bottom, 0px) + 40px); white-space: nowrap;
+  position: absolute; bottom: calc(var(--map-inset-bottom, 0px) + 40px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   padding: 3px 8px; background: #fff; color: #1a1a1a; border: 1px solid rgb(0 0 0 / .55); font: 600 12px var(--font-sans);
 }
 .recon-sources { margin: 0; padding: 0; list-style: none; font-size: 11px; color: var(--ink-2); }
 .recon-sources a { color: inherit; }
+.recon-left-evidence { border-top: 1px solid var(--line); padding-top: 4px; }
+.recon-evidence { border-top: 1px solid var(--line); padding-top: 8px; overflow-wrap: anywhere; }
+.recon-evidence p { margin: 4px 0; }
+.recon-swipe .map-compare-divider { width: 44px; margin-left: -22px; }
+.recon-swipe .map-compare-divider::before { left: 21px; }
 
 .recon-panel { display: grid; gap: 10px; }
 .recon-panel .subtle { margin: 0; font-size: 12px; }
@@ -332,11 +337,12 @@
 .recon-step-text { display: grid; gap: 4px; padding: 6px 10px 8px; font-size: 12px; }
 .recon-step-text p { margin: 0; }
 
-/* The panel repeats the description and sources; only a wide map has room for both. */
+/* Compact land captions keep the cut visible; panel retains both dates' sources. */
 @media (max-width: 2199px) {
-  .recon-caption p, .recon-caption .recon-sources { display: none; }
+  .recon-caption p, .recon-caption[data-land="true"] .recon-sources { display: none; }
 }
 @media (max-width: 767px) {
+  .recon-caption .recon-sources { font-size: 10px; overflow-wrap: anywhere; }
   .recon-legend, .recon-measure-label { display: none; }
   .recon-date { font-size: 15px; }
   .recon-measure strong { font-size: 24px; }

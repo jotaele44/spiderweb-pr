@@ -123,4 +123,43 @@ describe("SpatialToolsPanel backend GIS modes", () => {
     rerender(<SpatialToolsPanel {...baseState({ mode: "query", drawVertices: [[0, 0], [1, 0], [1, 1]], queryState, exportable: () => true })} />);
     expect(screen.getByRole("button", { name: "Export CSV" })).toBeTruthy();
   });
+  it("distinguishes unavailable public boundaries from a verified zero and hides export", () => {
+    render(<SpatialToolsPanel {...baseState({
+      mode: "query",
+      exportable: () => true,
+      queryState: {status:"ready", data:{
+        contract_version:"gis-query/1.0", total_matched:0, summary:{}, evidence_state:"COMPUTED",
+        layers:[{layer_id:"municipios", matched_count:0, returned_count:0, excluded_count:0, truncated:false, error:"no backing artifact on this deployment",features:[]}],
+      }},
+    })} />);
+    expect(screen.getByText("No queried layer available; no count established.")).toBeTruthy();
+    expect(screen.getByText(/municipios: unavailable/)).toBeTruthy();
+    expect(screen.queryByRole("button", {name:"Export CSV"})).toBeNull();
+  });
+});
+
+describe("validated drawn area", () => {
+  it("disables query and suppresses numeric area for a crossing ring", () => {
+    const drawVertices: PanelState["drawVertices"] = [[0, 0], [2, 2], [0, 2], [2, 0]];
+    const { rerender } = render(<SpatialToolsPanel {...baseState({ mode: "query", drawVertices, drawAreaM2: 12345 })} />);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Run query" }).disabled).toBe(true);
+    expect(screen.getByRole("alert").textContent).toContain("Clear and redraw");
+    expect(screen.queryByText(/12,345/)).toBeNull();
+    rerender(<SpatialToolsPanel {...baseState({ mode: "area", drawVertices, drawAreaM2: 12345 })} />);
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(screen.queryByText(/12,345/)).toBeNull();
+  });
+  it("labels the sum of independent layer matches, not unique identities", () => {
+    render(<SpatialToolsPanel {...baseState({
+      mode: "query", queryArea: "view",
+      queryState: {status:"ready", data:{
+        contract_version:"gis-query/1.0", total_matched:2, summary:{}, evidence_state:"COMPUTED",
+        layers:["a","b"].map(layer_id => ({layer_id, matched_count:1, returned_count:1,
+          excluded_count:0, truncated:false, error:null, features:[]})),
+      }},
+    })} />);
+    expect(screen.getByText(/layer matches in the area \(not unique identities\)/)).toBeTruthy();
+    expect(screen.getByText(/a: 1/)).toBeTruthy();
+    expect(screen.getByText(/b: 1/)).toBeTruthy();
+  });
 });

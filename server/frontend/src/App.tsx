@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import type { ModuleId, PriisData, Selection } from "./types/priis";
 import { priisData as mockData } from "./data/mockData";
 import type { PipelineStream } from "./api/client";
-import { fetchPriisDataWithFallback, startPipeline, stopPipeline, streamPipeline } from "./api/client";
+import { fetchPriisDataWithFallback, getPipelineStatus, startPipeline, stopPipeline, streamPipeline } from "./api/client";
 import { readPreference, readSessionPreference, saveShellSession, writePreference } from "./lib/shellPreferences";
 import { THEME_STORAGE_KEY, resolveInitialTheme, type Theme } from "./theme";
 import { CommandBar } from "./components/CommandBar";
@@ -63,7 +63,7 @@ const isTyping = (target: EventTarget | null): boolean => {
   return Boolean(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable));
 };
 
-type RunState = "idle" | "running" | "done" | "error";
+type RunState = "idle" | "starting" | "running" | "stopping" | "unknown" | "done" | "error";
 
 const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
@@ -100,6 +100,7 @@ export default function App() {
   const [pipelineLog, setPipelineLog] = useState<string[]>([]);
   // Held so a stop (or unmount) can tear down the stream and its status polling.
   const streamRef = useRef<PipelineStream | null>(null);
+  const pipelineBusy = useRef(false);
 
   useEffect(() => () => streamRef.current?.close(), []);
 
@@ -281,54 +282,83 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- toggleRail/closeMobileRail close over the same state listed here
   }, [mobile, mobileOpen, immersive, spatialFirst]);
 
-  async function handlePipelineRun() {
-    if (runState === "running" && jobId) {
-      try {
-        await stopPipeline(jobId);
-      } catch (err) {
-        // The job is probably still alive, so keep the handle and stay in
-        // "running" — clearing it here would strand a live subprocess while the
-        // UI offered to start a second one.
-        setPipelineLog((prev) => [...prev, `stop failed, job still running: ${errorText(err)}`]);
-        return;
-      }
-      streamRef.current?.close();
-      streamRef.current = null;
-      setRunState("idle");
-      setJobId(null);
-      return;
-    }
-    setPipelineLog([]);
-    setRunState("running");
-    let job;
-    try {
-      job = await startPipeline();
-    } catch (err) {
-      // Without this the rejection was unhandled and runState stayed "running",
-      // leaving the button stuck on STOP with no job to stop.
-      setPipelineLog([`pipeline failed to start: ${errorText(err)}`]);
-      setRunState("error");
-      return;
-    }
-    setJobId(job.job_id);
+  function appendPipelineLog(line: string) {
+    setPipelineLog((previous) => [...previous, line].slice(-256));
+  }
+
+  function finishPipeline(rc: number) {
+    streamRef.current = null;
+    setRunState(rc === 0 ? "done" : "error");
+    setJobId(null);
+  }
+
+  function trackPipeline(id: string) {
+    streamRef.current?.close();
     streamRef.current = streamPipeline(
-      job.job_id,
-      (line) => setPipelineLog((prev) => [...prev, line]),
-      (rc) => {
-        streamRef.current = null;
-        setRunState(rc === 0 ? "done" : "error");
-        setJobId(null);
-      },
+      id,
+      appendPipelineLog,
+      finishPipeline,
       (message) => {
         streamRef.current = null;
-        setPipelineLog((prev) => [...prev, message]);
-        setRunState("error");
-        setJobId(null);
+        appendPipelineLog(message);
+        // Unknown is not failed or done: retain identity and never offer a
+        // fresh launch until this job has a verified terminal status.
+        setRunState("unknown");
       },
-      // Degraded, not failed: the log stream dropped but the job is still
-      // tracked by status polling, so stay in "running" and keep the handle.
-      (message) => setPipelineLog((prev) => [...prev, message]),
+      appendPipelineLog,
     );
+  }
+
+  async function handlePipelineRun() {
+    if (pipelineBusy.current) return;
+    pipelineBusy.current = true;
+    try {
+      if (runState === "unknown" && jobId) {
+        try {
+          const status = await getPipelineStatus(jobId);
+          if (status.status === "running") {
+            setRunState("running");
+            setPipelineLog([]);
+            trackPipeline(jobId);
+          } else {
+            finishPipeline(status.returncode!);
+          }
+        } catch (err) {
+          appendPipelineLog(`job status still unconfirmed: ${errorText(err)}`);
+        }
+        return;
+      }
+      if (runState === "running" && jobId) {
+        setRunState("stopping");
+        streamRef.current?.close();
+        streamRef.current = null;
+        try {
+          await stopPipeline(jobId);
+        } catch (err) {
+          appendPipelineLog(`stop not confirmed: ${errorText(err)}`);
+          setRunState("unknown");
+          return;
+        }
+        setRunState("idle");
+        setJobId(null);
+        return;
+      }
+      if (jobId || runState === "starting" || runState === "stopping") return;
+
+      setPipelineLog([]);
+      setRunState("starting");
+      try {
+        const job = await startPipeline();
+        setJobId(job.job_id);
+        setRunState("running");
+        trackPipeline(job.job_id);
+      } catch (err) {
+        setPipelineLog([`pipeline failed to start: ${errorText(err)}`]);
+        setRunState("error");
+      }
+    } finally {
+      pipelineBusy.current = false;
+    }
   }
 
   function renderModule() {

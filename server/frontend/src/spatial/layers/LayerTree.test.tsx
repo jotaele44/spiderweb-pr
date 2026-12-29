@@ -31,6 +31,13 @@ describe("LayerTree", () => {
     expect(screen.getByRole("button", { name: /^Power plants\s*no data$/ })).toBeTruthy();
   });
 
+  it("never calls an unavailable built-in boundary rendered", () => {
+    const missing = groupLayers([{ ...BUILTIN_LAYER_DEFS[0], dataAvailable: false, blockedReason: "Frozen artifact missing" }]);
+    render(<LayerTree groups={missing} layers={{ municipios: true }} status={{ municipios: "loaded" }} drawable onToggle={vi.fn()} />);
+    const row = screen.getByRole("button", {name: /^Municipios\s*no data$/});
+    expect(row.getAttribute("title")).toBe("Frozen artifact missing");
+  });
+
   it("toggles by layer id and counts what is on", () => {
     const onToggle = vi.fn();
     render(<LayerTree groups={groups} layers={{ power_line: true }} status={{ power_line: "loading" }} drawable onToggle={onToggle} />);
