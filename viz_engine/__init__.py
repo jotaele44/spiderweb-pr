@@ -10,6 +10,6 @@ See docs/GEOSPATIAL_VISUALIZATION_ENGINE.md.
 
 from __future__ import annotations
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 RENDERER = "spiderweb-viz-engine"
 EVIDENCE_CLASSES = ("observed", "inferred", "modeled", "unknown")

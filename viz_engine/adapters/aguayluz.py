@@ -13,6 +13,11 @@ A well is therefore drawn only when the caller supplies a locations file, e.g.::
      "wells": {"175934066364800": {"lon": -66.61, "lat": 17.99, "evidence": "observed",
                                    "depth_ft": 150.0}}}
 
+or points *sites* at AguaYLuz's own USGS site inventory
+(``data/hydro/claims_usgs_sites.jsonl``), joined on the USGS site number and nothing
+else.  That file publishes position, finished depth (feet below land surface) and
+land-surface altitude (feet, with its vertical datum).
+
 Wells without an entry are skipped and listed in ``source.skipped``.  An entry that
 does not declare ``evidence`` is recorded as ``unknown``.
 """
@@ -29,6 +34,7 @@ from .base import AdapterError
 NAME = "aguayluz_aquifer_bands"
 SUPPORTED_DEPTH_CONVENTION_PREFIX = "feet below land surface"
 LOCATIONS_SCHEMA = "viz_well_locations/v1"
+SITES_FORMAT = "aguayluz.hydro-claims/v1"
 
 
 def _read_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -57,10 +63,42 @@ class AguaYLuzAquiferAdapter:
         *,
         locations: str | Path | None = None,
         receipt: str | Path | None = None,
+        sites: str | Path | None = None,
+        bbox: list[float] | None = None,
     ) -> None:
+        if locations and sites:
+            raise AdapterError("give either a locations file or a site inventory")
         self.registry = Path(registry)
         self.locations = Path(locations) if locations else None
         self.receipt = Path(receipt) if receipt else None
+        self.sites = Path(sites) if sites else None
+        self.bbox = bbox
+
+    def _load_sites(
+        self, path: Path, wanted: set[str]
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        rows = _read_jsonl(path)
+        header = rows[0] if rows else {}
+        if header.get("_header") != SITES_FORMAT:
+            raise AdapterError(f"site inventory must declare {SITES_FORMAT!r}")
+        wells: dict[str, Any] = {}
+        for row in rows:
+            if row.get("id") not in wanted or "ll" not in row or row.get("x"):
+                continue
+            a = row.get("a", {})
+            wells[row["id"]] = {
+                "lat": row["ll"][0],
+                "lon": row["ll"][1],
+                "evidence": "observed",
+                "depth_ft": a.get("well_constructed_depth"),
+                "altitude_ft": a.get("altitude"),
+                "altitude_datum": a.get("vertical_datum"),
+                "position_accuracy_code": a.get("horizontal_positional_accuracy_code"),
+            }
+        return wells, {
+            k: header.get(k)
+            for k in ("authority", "source_key", "evidence_tier", "retrieved_utc")
+        }
 
     def _load_locations(self) -> tuple[dict[str, Any], dict[str, Any]]:
         if self.locations is None:
@@ -77,8 +115,14 @@ class AguaYLuzAquiferAdapter:
     ) -> dict[str, Any]:
         out = Path(out_dir)
         rows = _current(_read_jsonl(self.registry))
-        wells, loc_source = self._load_locations()
+        wells, loc_source = (
+            self._load_sites(self.sites, {r["site_no"] for r in rows})
+            if self.sites
+            else self._load_locations()
+        )
         inputs = [base.fingerprint(self.registry)]
+        if self.sites:
+            inputs.append(base.fingerprint(self.sites))
         if self.locations:
             inputs.append(base.fingerprint(self.locations))
         source_receipt: dict[str, Any] = {}
@@ -102,6 +146,9 @@ class AguaYLuzAquiferAdapter:
                     {"id": row["asset_id"], "reason": "no_coordinates_supplied"}
                 )
                 continue
+            if self.bbox and not base.in_bbox(self.bbox, loc["lon"], loc["lat"]):
+                skipped.append({"id": row["asset_id"], "reason": "outside_bbox"})
+                continue
             convention = str(row.get("depth_convention", ""))
             props: dict[str, Any] = {
                 "evidence": loc.get("evidence", "unknown"),
@@ -122,7 +169,14 @@ class AguaYLuzAquiferAdapter:
                 "registry_revision": row.get("revision"),
                 "registry_material_digest": row.get("material_digest"),
             }
-            for key in ("depth_ft", "depth_to_water_ft", "observation_date"):
+            for key in (
+                "depth_ft",
+                "depth_to_water_ft",
+                "observation_date",
+                "altitude_ft",
+                "altitude_datum",
+                "position_accuracy_code",
+            ):
                 if loc.get(key) is not None:
                     props[key] = loc[key]
             features.append(
@@ -137,7 +191,7 @@ class AguaYLuzAquiferAdapter:
             )
         if not features:
             raise AdapterError(
-                "no well has coordinates; supply a locations file "
+                "no well has coordinates; supply a locations file or site inventory "
                 f"(skipped: {[s['id'] for s in skipped]})"
             )
         base.write_layer(

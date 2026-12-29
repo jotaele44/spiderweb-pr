@@ -51,6 +51,14 @@ GitHub Release using the matching section below (T6-53).
   findings. The routes remain off by default.
 
 ### Added
+- **Real-data snapshots for the visualization engine.** `python -m viz_engine snapshot`
+  freezes USGS 3DEP terrain, NHD streams and waterbodies and aquifer-band wells for any
+  Puerto Rico window, read-only from an AguaYLuz checkout and a local tile cache. Terrain is
+  one embedded image, streams are draped in 3D, and flow direction is judged on
+  full-resolution terrain within NHD's mapping accuracy. Layers covering several river
+  basins no longer fail for being separate networks. The first real section passes; the
+  first real maps fail validation because some NHD reaches run uphill, and are reported as
+  such. See `docs/GEOSPATIAL_VISUALIZATION_ENGINE.md`.
 - **A 3D model builder.** `python -m model_builder` turns a readable recipe into a
   true-scale `.glb` model: walls with doors, windows and arches, roofs, stairs,
   domes, towers, trusses and cables. It gathers lidar, aerial photos and archive

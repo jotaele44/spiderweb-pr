@@ -49,10 +49,10 @@ def test_every_registration_is_accounted_for(catalog: dict) -> None:
 def test_universe_counts_are_pinned(catalog: dict) -> None:
     # Pinned so a new registration shows up as a reviewed change, not silently.
     universe = registration_universe()
-    assert len(universe) == 72
-    assert len({r.path for r in universe}) == 22
-    assert len(catalog["products"]) == 31
-    assert sum(len(p["aliases"]) for p in catalog["products"]) == 53
+    assert len(universe) == 73
+    assert len({r.path for r in universe}) == 23
+    assert len(catalog["products"]) == 32
+    assert sum(len(p["aliases"]) for p in catalog["products"]) == 54
     assert len(catalog["non_product_registrations"]) == 19
 
 
