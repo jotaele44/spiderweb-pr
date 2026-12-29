@@ -1,7 +1,7 @@
 {
   "schema_version": "federation.gui-backend-contract/1.0",
   "repository": "jotaele44/spiderweb-pr",
-  "source_commit": "266dae1852d3d692fe1a4e6f726acc46fa1e17ff",
+  "source_commit": "2bd3cbc68a051579a2c9252d849fd6ddfd3fc472",
   "policy": {
     "require_zero_material_residue": true,
     "dimensions": [
@@ -312,6 +312,66 @@
         "server/frontend/src/spatial/gis/externalLinks.ts",
         "server/frontend/src/spatial/gis/gis.test.ts",
         "server/frontend/tests/public-admin-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/spatial/reconstruction/LandSection\\.tsx:38:unlabeled\\-control$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Dynamic accessible Whole, North\u2013south and East\u2013west controls change local cut direction, exclusive aria-pressed state verified in real Cesium at 1440 and 390. No backend operation or new terrain observation.",
+      "evidence": [
+        "server/frontend/src/spatial/reconstruction/LandSection.tsx:38",
+        "server/frontend/src/spatial/reconstruction/useReconstruction.ts",
+        "server/frontend/src/spatial/reconstruction/reconstruction.test.tsx",
+        "server/frontend/src/spatial/reconstruction/landBlock.test.ts",
+        "server/frontend/tests/reconstruction-land-model-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/spatial/reconstruction/LandSection\\.tsx:52:unlabeled\\-control$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Native labeled range edits local slice position, ArrowRight changes actual value at both widths. No source modification or geographic data admission.",
+      "evidence": [
+        "server/frontend/src/spatial/reconstruction/LandSection.tsx:52",
+        "server/frontend/src/spatial/reconstruction/useReconstruction.ts",
+        "server/frontend/src/spatial/reconstruction/reconstruction.test.tsx",
+        "server/frontend/src/spatial/reconstruction/landBlock.test.ts",
+        "server/frontend/tests/reconstruction-land-model-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/spatial/reconstruction/LandSection\\.tsx:72:unlabeled\\-control$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Named layer button expands/collapses local evidence and displays its supplied source list at both widths. Does not qualify geological accuracy or source authenticity.",
+      "evidence": [
+        "server/frontend/src/spatial/reconstruction/LandSection.tsx:72",
+        "server/frontend/src/spatial/reconstruction/useReconstruction.ts",
+        "server/frontend/src/spatial/reconstruction/reconstruction.test.tsx",
+        "server/frontend/src/spatial/reconstruction/landBlock.test.ts",
+        "server/frontend/tests/reconstruction-land-model-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/spatial/reconstruction/ModelSection\\.tsx:13:unlabeled\\-control$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Named model part expands/collapses and displays supplied part sources and caption in real Cesium at both widths. No model construction or source verification is claimed.",
+      "evidence": [
+        "server/frontend/src/spatial/reconstruction/ModelSection.tsx:13",
+        "server/frontend/src/spatial/reconstruction/useReconstruction.ts",
+        "server/frontend/src/spatial/reconstruction/models.test.tsx",
+        "server/frontend/src/spatial/runtime/cesiumModels.test.ts",
+        "server/frontend/tests/reconstruction-land-model-runtime.mjs"
+      ]
+    },
+    {
+      "pattern": "^server/frontend/src/spatial/reconstruction/ModelSection\\.tsx:44:unlabeled\\-control$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Named native checkbox toggles local certainty rendering on and off; actual checked state and rendered caption exercised at both widths. No change to source certainty or underlying evidence.",
+      "evidence": [
+        "server/frontend/src/spatial/reconstruction/ModelSection.tsx:44",
+        "server/frontend/src/spatial/reconstruction/useReconstruction.ts",
+        "server/frontend/src/spatial/reconstruction/models.test.tsx",
+        "server/frontend/src/spatial/runtime/cesiumModels.test.ts",
+        "server/frontend/tests/reconstruction-land-model-runtime.mjs"
       ]
     }
   ],
