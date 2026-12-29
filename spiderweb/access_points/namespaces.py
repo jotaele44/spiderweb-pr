@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from federation.spatial_core import canonical_json_sha256
+from spiderweb.errors import SpiderwebError
 
 
 class Namespace(StrEnum):
@@ -73,11 +74,11 @@ class IdentifierKind(StrEnum):
     LEGACY = "LEGACY"
 
 
-class NamespaceCollisionError(ValueError):
+class NamespaceCollisionError(SpiderwebError, ValueError):
     """Raised when records from different namespaces are treated as one thing."""
 
 
-class ReservedTokenError(ValueError):
+class ReservedTokenError(SpiderwebError, ValueError):
     """Raised when a new machine identifier would reuse a legacy token."""
 
 

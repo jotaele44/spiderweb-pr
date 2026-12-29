@@ -38,6 +38,7 @@ import numpy as np
 import yaml
 
 from federation.spatial_core import canonical_json_sha256
+from spiderweb.errors import SpiderwebError
 
 from . import CONTRACT_VERSION, survey
 from .acquisition import replay_transport
@@ -58,7 +59,7 @@ DISCOVERY_CATALOGUE = (
 _HEX = set("0123456789abcdef")
 
 
-class ReplicationSearchError(ValueError):
+class ReplicationSearchError(SpiderwebError, ValueError):
     """The search declaration or its committed evidence is not usable."""
 
 

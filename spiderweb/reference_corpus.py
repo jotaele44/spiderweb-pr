@@ -6,10 +6,11 @@ import json
 from pathlib import Path
 from typing import Any
 
+from spiderweb.errors import SpiderwebError
 from spiderweb.location_query import load_registry, route_query
 
 
-class ReferenceCorpusError(ValueError):
+class ReferenceCorpusError(SpiderwebError, ValueError):
     """Fail-closed reference corpus error."""
 
 

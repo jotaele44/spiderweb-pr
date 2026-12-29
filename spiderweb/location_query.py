@@ -15,6 +15,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from spiderweb.errors import SpiderwebError
+
 from .location_query_sources import build_request_specs, query_bbox
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -26,7 +28,7 @@ VALID_MODES = {"plan", "cache_only", "fetch"}
 VALID_GEOMETRY_TYPES = {"point", "radius", "bbox", "polygon", "geojson"}
 
 
-class LocationQueryError(ValueError):
+class LocationQueryError(SpiderwebError, ValueError):
     """Raised when the canonical LOCATION_QUERY contract is invalid."""
 
 

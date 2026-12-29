@@ -12,10 +12,11 @@ import math
 from pathlib import Path
 from typing import Any
 
+from spiderweb.errors import SpiderwebError
 from spiderweb.location_query_sources import query_bbox
 
 
-class SSURGOSpatialError(ValueError):
+class SSURGOSpatialError(SpiderwebError, ValueError):
     """Fail-closed SSURGO spatial adjudication error."""
 
 

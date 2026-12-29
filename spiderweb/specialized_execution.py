@@ -11,8 +11,10 @@ import json
 from pathlib import Path
 from typing import Any
 
+from spiderweb.errors import SpiderwebError
 
-class SpecializedExecutionError(RuntimeError):
+
+class SpecializedExecutionError(SpiderwebError, RuntimeError):
     """Fail-closed specialized execution error."""
 
 

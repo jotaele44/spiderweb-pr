@@ -39,6 +39,7 @@ from gebco.marine_evidence import (
     VerticalCompatibilityError,
     VerticalReference,
 )
+from spiderweb.errors import SpiderwebError
 
 __all__ = [
     "BoundVertical",
@@ -62,7 +63,7 @@ __all__ = [
 ]
 
 
-class UnknownVerticalDatumError(VerticalCompatibilityError):
+class UnknownVerticalDatumError(SpiderwebError, VerticalCompatibilityError):
     """The vertical datum is missing, a placeholder, or not in the vocabulary."""
 
 

@@ -55,6 +55,7 @@ from shapely.geometry import Point, box
 from shapely.geometry.base import BaseGeometry
 
 from federation.spatial_core import canonical_json_sha256
+from spiderweb.errors import SpiderwebError
 
 from . import CONTRACT_VERSION, survey, survey_run
 from . import reference as refsets
@@ -80,7 +81,7 @@ TILE_SCHEMA = "access_point_validation_tile/1.0"
 MIN_COVERAGE = 0.99
 
 
-class ValidationError(ValueError):
+class ValidationError(SpiderwebError, ValueError):
     """The validation run or its committed evidence is not usable."""
 
 

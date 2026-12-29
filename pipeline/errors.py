@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from spiderweb.errors import SpiderwebError
 
-class PipelineError(Exception):
+
+class PipelineError(SpiderwebError):
     """Base class for recoverable pipeline boundary failures."""
 
 

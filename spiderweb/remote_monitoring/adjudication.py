@@ -20,11 +20,13 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+from spiderweb.errors import SpiderwebError
+
 from . import schemas
 from .detections import RemoteObservation
 
 
-class AdjudicationError(ValueError):
+class AdjudicationError(SpiderwebError, ValueError):
     """Raised on an illegal state transition."""
 
 

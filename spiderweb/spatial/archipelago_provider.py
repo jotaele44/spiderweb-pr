@@ -13,8 +13,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from spiderweb.errors import SpiderwebError
 
-class ArchipelagoSnapshotError(RuntimeError):
+
+class ArchipelagoSnapshotError(SpiderwebError, RuntimeError):
     """Raised when a geography snapshot cannot be admitted to runtime."""
 
 
@@ -65,7 +67,7 @@ def load_certified_snapshot(root: str | Path) -> CertifiedArchipelagoSnapshot:
         raise ArchipelagoSnapshotError("missing manifest.json")
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except Exception as exc:
+    except (OSError, ValueError) as exc:  # ValueError covers JSON and UTF-8 decode errors
         raise ArchipelagoSnapshotError(f"invalid manifest.json: {exc}") from exc
 
     certification = manifest.get("certification") or {}

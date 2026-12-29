@@ -11,7 +11,7 @@ from spiderweb.schemas.headstart_schema import LAYER_ID
 
 try:  # Validate public grid cells against the canonical schema before publishing.
     from integration.schema_validation import SchemaValidator
-except Exception:  # pragma: no cover - validator optional in minimal installs
+except ImportError:  # pragma: no cover - validator optional in minimal installs
     SchemaValidator = None
 
 

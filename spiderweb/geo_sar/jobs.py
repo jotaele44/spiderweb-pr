@@ -47,6 +47,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterator, Mapping, Sequence
 
+from spiderweb.errors import SpiderwebError
+
 SCHEMA_VERSION = "spiderweb.geo_sar.job_ledger.v1"
 
 LEVEL_NONE = "NONE"
@@ -131,7 +133,7 @@ CREATE INDEX IF NOT EXISTS operations_state ON operations(state);
 """
 
 
-class LedgerError(RuntimeError):
+class LedgerError(SpiderwebError, RuntimeError):
     """Base class for ledger refusals."""
 
 

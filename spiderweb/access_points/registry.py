@@ -32,6 +32,7 @@ from gebco.marine_evidence import (
     SensorType,
     VerticalReference,
 )
+from spiderweb.errors import SpiderwebError
 
 from . import CONTRACT_VERSION
 from .models import (
@@ -73,11 +74,11 @@ from .vocabulary import (
 DOCUMENT_SCHEMA = "access_point_registry/1.0"
 
 
-class RegistryConflictError(ValueError):
+class RegistryConflictError(SpiderwebError, ValueError):
     """An identifier is already bound to different content."""
 
 
-class PromotionError(ValueError):
+class PromotionError(SpiderwebError, ValueError):
     """A status was requested that the evidence does not allow."""
 
     def __init__(self, message: str, blockers: Iterable[str] = ()) -> None:
@@ -85,7 +86,7 @@ class PromotionError(ValueError):
         self.blockers = tuple(blockers)
 
 
-class RegistryIntegrityError(ValueError):
+class RegistryIntegrityError(SpiderwebError, ValueError):
     """A stored registry document is corrupt, truncated or inconsistent."""
 
 

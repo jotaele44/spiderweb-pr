@@ -13,10 +13,11 @@ from pathlib import Path
 from typing import Any
 
 from scripts.location_query_fetch import execute as execute_generic
+from spiderweb.errors import SpiderwebError
 from spiderweb.specialized_execution import execute_specialized_calls
 
 
-class LocationRunError(RuntimeError):
+class LocationRunError(SpiderwebError, RuntimeError):
     """Fail-closed unified execution error."""
 
 

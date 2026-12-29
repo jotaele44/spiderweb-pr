@@ -307,7 +307,7 @@ class MultiFactorMissionScorer:
             count = cursor.fetchone()[0]
             conn.close()
             return min(1.0, count / 10.0)
-        except Exception:
+        except sqlite3.Error:
             return 0.0
 
     def _score_time_pattern(self, takeoff_time: str, operating_hours: str) -> float:
@@ -316,7 +316,7 @@ class MultiFactorMissionScorer:
         try:
             dt = datetime.fromisoformat(takeoff_time)
             hour = dt.hour
-        except Exception:
+        except (TypeError, ValueError):
             return 0.5
         if operating_hours == "daytime":
             if 7 <= hour <= 18:
@@ -559,7 +559,7 @@ class MarkovChainPredictor:
             try:
                 dt = datetime.fromisoformat(takeoff)
                 hour, dow = dt.hour, dt.weekday()
-            except Exception:
+            except (TypeError, ValueError):
                 continue
 
             if callsign in prev_by_callsign:

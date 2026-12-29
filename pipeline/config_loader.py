@@ -13,8 +13,10 @@ import warnings
 from pathlib import Path
 from typing import Any, Dict, Iterable, Optional
 
+from spiderweb.errors import SpiderwebError
 
-class ConfigError(ValueError):
+
+class ConfigError(SpiderwebError, ValueError):
     """Raised when a config file is missing, unparseable, or fails validation."""
 
 

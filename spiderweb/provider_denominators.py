@@ -11,8 +11,10 @@ import json
 import xml.etree.ElementTree as ET
 from typing import Any
 
+from spiderweb.errors import SpiderwebError
 
-class DenominatorError(ValueError):
+
+class DenominatorError(SpiderwebError, ValueError):
     """Fail-closed metadata denominator error."""
 
 

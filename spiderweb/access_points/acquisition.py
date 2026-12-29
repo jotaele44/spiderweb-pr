@@ -53,6 +53,7 @@ from pipeline.marine_sources import (
     fetch_all_nos_bag_pages,
     freeze_http_response,
 )
+from spiderweb.errors import SpiderwebError
 
 from . import CONTRACT_VERSION
 from .models import SourceManifestation
@@ -96,7 +97,7 @@ class StepOutcome(StrEnum):
     NOT_APPLICABLE = "NOT_APPLICABLE"
 
 
-class LifecycleError(RuntimeError):
+class LifecycleError(SpiderwebError, RuntimeError):
     """A lifecycle step was attempted out of order or after a failure."""
 
 
@@ -993,9 +994,7 @@ def discover_sources(
                 )
             )
             continue
-        except (
-            Exception
-        ) as exc:  # noqa: BLE001 - every source failure is reported, none hidden
+        except Exception as exc:  # noqa: BLE001 - every source failure is reported, none hidden
             runs.append(
                 ProviderRun(
                     spec.provider_id,

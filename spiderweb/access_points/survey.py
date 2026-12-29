@@ -43,6 +43,7 @@ from typing import Any, Sequence
 import numpy as np
 
 from gebco.marine_evidence import VerticalReference
+from spiderweb.errors import SpiderwebError
 
 from .detection import (
     Detection,
@@ -63,7 +64,7 @@ from .vertical import bind, regional_plausibility
 SURVEY_VERSION = "access-point-survey-processing/1.0"
 
 
-class SurveyReadError(ValueError):
+class SurveyReadError(SpiderwebError, ValueError):
     """A product cannot be read as the surface it is claimed to be."""
 
 

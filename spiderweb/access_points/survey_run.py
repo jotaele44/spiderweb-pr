@@ -30,6 +30,7 @@ import yaml
 
 from federation.spatial_core import canonical_json_sha256
 from pipeline.marine_sources import BoundingBox
+from spiderweb.errors import SpiderwebError
 
 from . import CONTRACT_VERSION, survey
 from .acquisition import replay_transport
@@ -60,7 +61,7 @@ REGISTRY_FILES = {
 }
 
 
-class SurveyRunError(ValueError):
+class SurveyRunError(SpiderwebError, ValueError):
     """The run configuration or its committed evidence is not usable."""
 
 

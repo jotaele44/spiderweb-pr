@@ -10,8 +10,10 @@ import json
 from typing import Any
 from urllib.parse import urlencode
 
+from spiderweb.errors import SpiderwebError
 
-class PlaceResolverError(ValueError):
+
+class PlaceResolverError(SpiderwebError, ValueError):
     """Fail-closed geocoder planning/parsing error."""
 
 

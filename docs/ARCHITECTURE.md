@@ -136,6 +136,18 @@ Tests: `tests/test_federation_source_monitors.py`.
 | Canonical export | `python3 scripts/federation_export.py --mode test` |
 | Federation manifest | `federation.json` |
 
+## Errors
+
+Every error class in `spiderweb/` and `pipeline/` derives from
+`spiderweb.errors.SpiderwebError` and keeps its builtin parent
+(`class GisQueryError(SpiderwebError, ValueError)`), so `except ValueError`
+still works. Each class has a stable `code` (snake_case of the class name
+unless set) and `to_dict()` for reporting. `tests/test_error_taxonomy.py`
+checks every class. Handlers in these packages catch the exceptions they
+expect, such as `sqlite3.Error` or `(TypeError, ValueError)`. A blind
+`except Exception` fails lint (ruff `BLE001`) unless it re-raises or carries a
+`# noqa: BLE001 - <reason>`.
+
 ## Optional resident subsystems
 
 Spiderweb still contains optional packages that are not the active airspace producer role:

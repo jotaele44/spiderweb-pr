@@ -96,6 +96,10 @@ frontend, lock, and advisory security jobs provide the remaining gates.
 Ruff's E501 fires past 120 characters (`[tool.ruff.lint.pycodestyle]`). Black and
 ruff's import wrapping stay at 88.
 
+Ruff `BLE001` (blind `except Exception`) is enforced in `spiderweb/` and
+`pipeline/` only; the `per-file-ignores` entry in `pyproject.toml` exempts
+every other path (SPW-003).
+
 ### Job: `test` — Spiderweb + LLM Pipeline + EarthGPT
 
 Python versions: **3.11**, **3.12**

@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from spiderweb.errors import SpiderwebError
+
 from .adapters import synthetic_scene
 from .metrics import FixtureMetric
 from .models import PROVIDER_SCENE, SceneRecord, Site
@@ -43,7 +45,7 @@ _SCENE_KEYS = frozenset(
 )
 
 
-class FixtureError(ValueError):
+class FixtureError(SpiderwebError, ValueError):
     """The fixture is malformed. Raised instead of guessing."""
 
 
