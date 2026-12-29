@@ -62,6 +62,7 @@ NAD27_TO_NAD83 = (66.7536111 - 66.7532308, 18.3468946 - 18.3488889)
 MAP_FIT_M = (-10.0, -18.0)
 M_PER_DEG = (105_650.0, 110_690.0)
 DISH_CLEARANCE_M = 0.5
+DISH_MARGIN_M = 13
 
 LARES, CIBAO, VOLCANIC = 0, 1, 2
 # Per map: PDF, west edge, corner pixels (NW, NE, SW, SE) at 200 dpi, unit colours.
@@ -298,7 +299,8 @@ def clear_dish(ground: np.ndarray, site: dict) -> np.ndarray:
         (lat - dish["center"][1]) * M_PER_DEG[1]
     ) ** 2
     curve = dish["curvatureRadiusM"]
-    inside = square <= dish["radiusM"] ** 2
+    # One grid step past the rim too: the slope down to the last cleared point starts there.
+    inside = square <= (dish["radiusM"] + DISH_MARGIN_M) ** 2
     surface = dish["lowestM"] + curve - np.sqrt(np.maximum(curve**2 - square, 0))
     cleared = np.where(
         inside, np.minimum(ground, surface - DISH_CLEARANCE_M), ground

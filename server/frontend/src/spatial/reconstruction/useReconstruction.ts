@@ -7,7 +7,8 @@ import { formatDay } from "./dates";
 import type { Slice } from "./land";
 import { keptBounds, landBlock, layersOnCut, type LayerOnCut } from "./landBlock";
 import { SITE_CATALOG, type ReconstructionSite, type ReconstructionStep, type SiteCatalog } from "./site";
-import { activeStepIndex, groundAt, groundPad, measureLines, sceneShapes, siteRange, statesAt, type VisibleState } from "./timeline";
+import { MODELS, type ModelInfo, type ModelPartInfo } from "./models";
+import { activeStepIndex, groundAt, groundPad, measureLines, modelsShown, sceneShapes, siteRange, statesAt, type VisibleState } from "./timeline";
 
 /** How long playback stays on a step, including the camera flight to it. */
 export const STEP_PLAY_MS = 5_000;
@@ -60,6 +61,16 @@ export interface ReconstructionController {
   /** Id of the layer picked in the scene or the list. */
   selectedLayer: string | null;
   selectLayer: (id: string | null) => void;
+  /** Detailed models on screen on the main date, with the parts of them that stand. */
+  models: { info: ModelInfo; parts: ModelPartInfo[] }[];
+  /** Colour models by how each part is known. */
+  showCertainty: boolean;
+  setShowCertainty: (show: boolean) => void;
+  /** `<model>/<part>` picked in the scene or the list, while it stands. */
+  selectedPart: string | null;
+  selectPart: (id: string | null) => void;
+  /** Names of models whose file could not be loaded. */
+  modelIssues: string[];
 }
 
 /** Looking straight at a cut face, from far enough to see all of it. */
@@ -88,6 +99,9 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
   const [groundStatus, setGroundStatus] = useState<Partial<Record<string, GroundStatus>>>({});
   const [slice, setSliceState] = useState<Slice | null>(site?.steps[0].slice ?? null);
   const [selectedLayer, selectLayer] = useState<string | null>(null);
+  const [showCertainty, setShowCertainty] = useState(false);
+  const [pickedPart, selectPart] = useState<string | null>(null);
+  const [failedModels, setFailedModels] = useState<string[]>([]);
   const playing = wantsPlay && active;
 
   const stepIndex = site ? activeStepIndex(site, day) : 0;
@@ -131,10 +145,10 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
 
   const scene = useMemo(() => {
     if (!site) return null;
-    const { volumes, meshes, lines } = sceneShapes(site, day, compareDay, keptBounds(site.bounds, slice));
+    const { volumes, meshes, lines, models } = sceneShapes(site, day, compareDay, keptBounds(site.bounds, slice));
     lines.push(...measureLines(site.steps[activeStepIndex(site, day)]));
     if (land) {
-      return { bounds: site.bounds, volumes, meshes: [...land.meshes, ...meshes], lines: [...land.lines, ...lines], ground: [] };
+      return { bounds: site.bounds, volumes, meshes: [...land.meshes, ...meshes], lines: [...land.lines, ...lines], models, showCertainty, ground: [] };
     }
     const ground: SceneGround[] = [];
     const lay = (side: SceneSide, on: number) => {
@@ -158,8 +172,8 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
       lay("left", compareDay);
       lay("right", day);
     }
-    return { bounds: site.bounds, volumes, meshes, lines, ground };
-  }, [site, day, compareDay, photos, groundStatus, slice, land]);
+    return { bounds: site.bounds, volumes, meshes, lines, models, showCertainty, ground };
+  }, [site, day, compareDay, photos, groundStatus, slice, land, showCertainty]);
 
   useEffect(() => {
     if (!active || !scene) return;
@@ -183,12 +197,19 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
     const runtime = runtimeRef.current;
     const unsubscribe = runtime?.onReconstructionGroundStatus?.((datasetId, status) =>
       setGroundStatus((current) => ({ ...current, [datasetId]: status })));
-    const stopPicking = runtime?.onReconstructionPick?.(selectLayer);
+    const stopPicking = runtime?.onReconstructionPick?.((id) => {
+      if (id.startsWith("model/")) selectPart(id.slice("model/".length));
+      else selectLayer(id);
+    });
+    const stopModelErrors = runtime?.onReconstructionModelError?.((id) =>
+      setFailedModels((current) => (current.includes(id) ? current : [...current, id])));
     return () => {
       unsubscribe?.();
       stopPicking?.();
+      stopModelErrors?.();
       runtime?.setReconstruction?.(null);
       setGroundStatus({});
+      setFailedModels([]);
     };
   }, [active, runtimeRef]);
 
@@ -205,6 +226,9 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
   }, [playing, day]);
 
   const visible = useMemo(() => (site ? statesAt(site, day) : []), [site, day]);
+
+  const models = useMemo(() => modelsShown(visible), [visible]);
+  const selectedPart = models.some(({ info, parts }) => parts.some(({ id }) => `${info.id}/${id}` === pickedPart)) ? pickedPart : null;
 
   const compared = compareDay !== null && site ? statesAt(site, compareDay) : [];
   const plannedShown = [...visible, ...compared].some(({ state }) => state.certainty === "planned");
@@ -240,6 +264,7 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
       setPlayingState(false);
       setSliceState(next.steps[0].slice ?? null);
       selectLayer(null);
+      selectPart(null);
     },
     range,
     day,
@@ -287,5 +312,11 @@ export function useReconstruction({ runtimeRef, active, catalog = SITE_CATALOG }
     layers,
     selectedLayer,
     selectLayer,
+    models,
+    showCertainty,
+    setShowCertainty,
+    selectedPart,
+    selectPart,
+    modelIssues: failedModels.filter((id) => scene?.models.some((model) => model.pickId === id)).map((id) => MODELS.get(id)?.name ?? id),
   };
 }

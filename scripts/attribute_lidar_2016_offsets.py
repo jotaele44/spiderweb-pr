@@ -448,6 +448,8 @@ S3_THROTTLE = _Throttle(0.0)             # NOAA on S3: no gap, but the same shar
 class RangeFile(io.RawIOBase):
     """A read-only, seekable view of a remote file that fetches fixed blocks by HTTP Range and counts bytes."""
 
+    user_agent = USER_AGENT
+
     def __init__(self, url: str, block: int = 1 << 18, throttle: _Throttle | None = None):
         super().__init__()
         self.url, self.block, self.pos, self.cache = url, block, 0, {}
@@ -477,7 +479,7 @@ class RangeFile(io.RawIOBase):
                      "content_length": self.size}
 
     def _open(self, rng, attempts: int = 12):
-        headers = {"User-Agent": USER_AGENT}
+        headers = {"User-Agent": self.user_agent}
         if rng is not None:
             headers["Range"] = f"bytes={rng[0]}-{rng[1]}"
         for k in range(attempts):

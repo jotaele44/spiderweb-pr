@@ -5,11 +5,13 @@ time in the 3D view: pick a site, press Play or drag the date, and structures
 appear, change and disappear while the camera flies to each step. "Compare"
 puts two dates side by side behind a divider.
 
-Two sites are bundled:
+Three sites are bundled:
 
 - **Arecibo Observatory sinkhole**: real terrain, the rock below it, and the
   telescope from before 1960 to its collapse in 2020. See
   [Slicing the ground](#slicing-the-ground).
+- **Porta Coeli, San Germán**: a detailed 3D model of the church, from its 1935
+  drawings and the 2016 lidar.
 - **Plaza Imaginaria** is made up: the place, the dates and the sources. It lies
   in open sea south of Puerto Rico and is labelled as made up wherever it is
   shown.
@@ -35,6 +37,16 @@ open: all of them, not only those at the site, because Google content must not b
 combined with another base map. They return, with the camera where it was, when
 the panel closes.
 
+## Detailed 3D models
+
+The telescope, up to its collapse, and Porta Coeli are detailed models made with the
+[model builder](MODEL_BUILDER.md). They have their own colours and cast shadows. The
+panel lists their parts. Click a part, in the scene or in the list, to see how it is
+known and its sources. **Colour by how each part is known** paints them blue
+(measured by lidar), green (from drawings, photos or publications) or orange
+(guessed). Models are sliced and compared like everything else. If a file cannot be
+loaded, the caption says so.
+
 ## Slicing the ground
 
 A site with `land` stands on a block of real terrain with rock layers below it.
@@ -50,12 +62,12 @@ does not reach there. For the Arecibo site:
 
 | Part | Basis |
 |---|---|
-| Terrain | USGS lidar on a grid of about 12.5 m. It is recent on every date, so it shows the bowl shaped for the telescope. It is lowered by up to 7 m where the coarse grid would poke through the dish |
+| Terrain | USGS lidar on a grid of about 12.5 m. It is recent on every date, so it shows the bowl shaped for the telescope. It is lowered where the coarse grid would poke through the dish: mostly by less than 7 m, and by up to 24 m at a few points of the steep bank round the rim |
 | Rock at the surface | USGS maps I-525 (1968) and I-480 (1967), read by colour from the printed sheets |
 | Cibao/Lares boundary | A smooth surface that keeps every mapped rock where the maps put it |
 | Everything deeper | **Estimated** from the USGS cross-section on map I-480, 3 km to the east. No rock log of the 1961 well on the site was found; one would settle much of this |
 | The well | Drawn from the terrain with its recorded depths. The record gives the ground there as 280 m; lidar shows about 311 m, so its position or its height is off |
-| Telescope | Positions from USGS aerial imagery, sizes from the sources listed. The platform is drawn about 150 m above the dish; other sources say 137 m. The damage of 2020 is approximate |
+| Telescope | Measured from lidar flown between 2015 and 2017, so every earlier date shows it in that shape. Many cables are placed by symmetry, and which main cable of Tower 4 broke is a guess. The gash and the wreck of 2020 are simple shapes, and approximate |
 
 `python3 tools/build_reconstruction_land.py` rebuilds the terrain and layer grids
 from the USGS sources; `--check` only reports what would change.
@@ -79,6 +91,7 @@ rules are in `server/frontend/src/spatial/reconstruction/site.ts`.
 | `parts[]` | `tone`, `footprint` (`[lon, lat]` corners), `baseM`, `topM` in metres above the site's ground, or above sea level when the site has `land` |
 | `parts[]` with `shape: "dish"` | `tone`, `center`, `lowestM`, `radiusM`, `curvatureRadiusM`, optional `gaps[]` (outlines left out) |
 | `parts[]` with `shape: "cable"` | `tone`, `paths[]` of `[lon, lat, metres]` points |
+| `parts[]` with `shape: "model"` | `model`, the id of a built model, and optional `parts[]`, the ids of the parts to show (all if left out). Position, size and colours come from the model. Without `land` it stands on the flat ground |
 | `steps[].slice` | Optional, needs `land`: `axis` (`"north-south"` or `"east-west"`) and `at`, 0 to 1 from the west or south edge |
 | `steps[].measure` | Optional measuring line: `label`, `at`, `fromM`, `toM` |
 | `land` | Optional: `columns`, `rows`, `floorM`, `groundM[]`, `groundNote`, `sources`, `layers[]`. Not together with `ground` |
@@ -107,10 +120,11 @@ Reopening the panel tries again.
 
 ## Limits
 
-- Structures are footprints raised to a height, dishes and straight cables: no
-  textures, sloped roofs, interiors or imported 3D models. Without `land` the
-  terrain is flat.
+- Apart from detailed models, structures are footprints raised to a height, dishes
+  and straight cables. Models show simple surface patterns, not photo textures.
+  Without `land` the terrain is flat.
+- A model is built in a Claude session with the model builder, not from a button in
+  the app.
 - A slice works only where a site file has `land`; it is not available anywhere on
   the island. No caves are drawn.
-- There are no crowds, demolition effects, video export or automatic modelling
-  from photographs.
+- There are no crowds, demolition effects or video export.
