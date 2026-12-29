@@ -1,5 +1,6 @@
 import * as Cesium from "cesium";
 
+import { ModelLayer, pickedModelPart, SPLIT } from "./cesiumModels";
 import type { GroundStatus, ReconstructionCamera, ReconstructionScene, SceneGround, SceneLine, SceneMesh, SceneSide, SceneVolume } from "./reconstructionScene";
 import type { ViewInsets } from "./SpatialRuntime";
 
@@ -56,6 +57,8 @@ function volumePrimitives(volume: SceneVolume): Cesium.Primitive[] {
         closed: true,
         fragmentShaderSource: shader(volume.side, LIT),
       }),
+      // Shadows are only on while a detailed model is shown.
+      shadows: translucent ? Cesium.ShadowMode.DISABLED : Cesium.ShadowMode.RECEIVE_ONLY,
       asynchronous: false,
     }),
     new Cesium.Primitive({
@@ -105,6 +108,7 @@ function meshPrimitive(mesh: SceneMesh): Cesium.Primitive {
       fragmentShaderSource: shader(mesh.side, LIT),
     }),
     allowPicking: mesh.pickId !== undefined,
+    shadows: mesh.opacity < 1 ? Cesium.ShadowMode.DISABLED : Cesium.ShadowMode.RECEIVE_ONLY,
     asynchronous: false,
   });
 }
@@ -161,12 +165,6 @@ export function framingInUncoveredArea(
   const frame = Cesium.Transforms.eastNorthUpToFixedFrame(target);
   return { center: Cesium.Matrix4.multiplyByPoint(frame, offset, new Cesium.Cartesian3()), rangeM };
 }
-
-const SPLIT: Record<SceneSide, Cesium.SplitDirection> = {
-  both: Cesium.SplitDirection.NONE,
-  left: Cesium.SplitDirection.LEFT,
-  right: Cesium.SplitDirection.RIGHT,
-};
 
 /**
  * Retries a photo's failed tiles and reports how the photo as a whole is doing.
@@ -226,6 +224,7 @@ function watchTiles(provider: Cesium.UrlTemplateImageryProvider, report: (status
 export class ReconstructionLayer {
   private readonly primitives: Cesium.PrimitiveCollection;
   private readonly drawn = new Map<string, Cesium.Primitive[]>();
+  private readonly models: ModelLayer;
   private readonly photos = new Map<string, Cesium.ImageryLayer>();
   private readonly underlay: Cesium.ImageryLayer;
   private readonly restore: () => void;
@@ -237,14 +236,18 @@ export class ReconstructionLayer {
     private readonly insets: () => ViewInsets,
     private readonly onGroundStatus: (datasetId: string, status: GroundStatus) => void,
     onPick: (id: string) => void = () => undefined,
+    onModelError: (pickId: string) => void = () => undefined,
   ) {
     this.clicks = new Cesium.ScreenSpaceEventHandler(viewer.canvas);
     this.clicks.setInputAction(({ position }: Cesium.ScreenSpaceEventHandler.PositionedEvent) => {
       const picked = viewer.scene.pick(position) as { id?: unknown } | undefined;
-      if (typeof picked?.id === "string") onPick(picked.id);
+      const part = pickedModelPart(picked);
+      if (part) onPick(part);
+      else if (typeof picked?.id === "string") onPick(picked.id);
     }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
     this.primitives = new Cesium.PrimitiveCollection();
     viewer.scene.primitives.add(this.primitives);
+    this.models = new ModelLayer(viewer.scene, this.primitives, onModelError);
     // Cesium stretches the edges of the lowest visible imagery layer over the
     // whole globe. With the normal grid hidden that would be a photo, smeared
     // into ground nobody photographed, so an invisible layer goes beneath.
@@ -297,6 +300,8 @@ export class ReconstructionLayer {
       primitives.forEach((primitive) => this.primitives.add(primitive));
       this.drawn.set(key, primitives);
     }
+
+    this.models.update(next.models ?? [], next.showCertainty ?? false);
 
     const ground = new Map(next.ground.map((photo) => [JSON.stringify([photo, next.bounds]), photo]));
     for (const [key, layer] of this.photos) {
@@ -355,6 +360,7 @@ export class ReconstructionLayer {
 
   destroy(): void {
     this.clicks.destroy();
+    this.models.destroy();
     this.viewer.scene.primitives.remove(this.primitives);
     this.photos.forEach((layer) => this.viewer.imageryLayers.remove(layer));
     this.viewer.imageryLayers.remove(this.underlay);

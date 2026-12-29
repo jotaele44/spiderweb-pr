@@ -332,6 +332,16 @@
         "governance/change_log.json",
         "evidence/access_points/real_survey/2026-12-21-replication-stage1/"
       ]
+    },
+    {
+      "date": "2026-12-28",
+      "summary": "Replication stage 2 at the owner's request relayed via the session handoff queue, on a fresh branch from main (PR #559 merged). The reading (unchanged stage-1 definitions; download order 0004, 0006, 0009, 0010, 0001, 0002, 0025; cap 1,267,382,675 B; stop rule; 'out of reach' for 6.50 m = both remaining files NCEI returns for its box, 0009 and 0010, tested without covering it) was committed before any download. Downloaded one at a time from data.ngdc.noaa.gov, each matching its catalog size: 0004 (199,669,222 B), 0006 (219,512,220 B), 0009 (206,487,159 B), 0010 (221,714,954 B), 0001 (115,847,619 B); 963,231,174 B in all, held outside the repository, manifests committed. Stage-1 0005 was still held and matched its manifest. The stop rule was met after 0001; 0002 and 0025 not needed. Pooled with 0005 (23,253,342 valid soundings): 4.78 m REPLICATED in all six runs (98% of the footprint, floor 77.84 m equal to W00247, relief 4.84 against 4.89 m), confidence about 70% to about 95%; 6.50 m PARTLY COVERED (11%) and out of reach, unchanged about 88%; 2.78 m NOT DECIDED (position), NE rim as deep as the floor, unchanged about 60%. Seven other NF2202 EM2040 files in the 6.50 m box (937,827,698 B) named, not downloaded. No code, registry record or hub export changed.",
+      "files": [
+        "docs/ACCESS_POINT_REGISTRIES.md",
+        "CHANGELOG.md",
+        "governance/change_log.json",
+        "evidence/access_points/real_survey/2026-12-28-replication-stage2/"
+      ]
     }
   ]
 }

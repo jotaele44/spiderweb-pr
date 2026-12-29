@@ -17,8 +17,8 @@ const rockAt = (lng: number, lat: number) => {
   return land.layers.find(({ baseM }) => land.groundM[i] - (baseM?.[i] ?? land.floorM) > 0.05)?.id;
 };
 const drawn = (iso: string) => {
-  const { volumes, meshes, lines } = sceneShapes(site, day(iso), null);
-  return new Set([...volumes, ...meshes, ...lines].map(({ id }) => id.split("/")[0]));
+  const { volumes, meshes, lines, models } = sceneShapes(site, day(iso), null);
+  return new Set([...[...volumes, ...meshes, ...lines].map(({ id }) => id.split("/")[0]), ...models.flatMap(({ parts }) => parts)]);
 };
 
 describe("Arecibo Observatory site", () => {
@@ -49,8 +49,8 @@ describe("Arecibo Observatory site", () => {
   });
 
   it("keeps the ground under the dish", () => {
-    const dish = site.structures.find(({ id }) => id === "dish")!.states[0].parts[0];
-    if (dish.shape !== "dish") throw new Error("not a dish");
+    const dish = site.structures.find(({ id }) => id === "dish")!.states.flatMap(({ parts }) => parts)
+      .find((part) => part.shape === "dish")!;
     const over = land.groundM.flatMap((ground, i) => {
       const lng = west + ((i % land.columns) / (land.columns - 1)) * (east - west);
       const lat = south + (Math.floor(i / land.columns) / (land.rows - 1)) * (north - south);
@@ -65,13 +65,21 @@ describe("Arecibo Observatory site", () => {
   it("tells the telescope's story", () => {
     expect(drawn("1959-06-01")).toEqual(new Set());
     expect(drawn("1961-06-01")).toEqual(new Set(["well"]));
-    expect(drawn("1970-01-01")).toContain("cables-4");
-    expect(drawn("1970-01-01")).not.toContain("gregorian");
-    expect(drawn("2000-01-01")).toContain("gregorian");
-    const cables = (iso: string) => sceneShapes(site, day(iso), null).lines.length;
-    expect(cables("2020-08-11")).toBeLessThan(cables("2020-08-09"));
-    expect(cables("2020-11-07")).toBeLessThan(cables("2020-08-11"));
-    expect(cables("2020-12-02")).toBe(0);
+    const [first, upgraded, august, november, fallen] = ["1970-01-01", "2000-01-01", "2020-08-11", "2020-11-07", "2020-12-02"].map(drawn);
+    for (const part of ["dish", "tower-4", "tower-8", "tower-12", "platform", "arm", "main-cables", "main-cable-tower-4"]) {
+      expect(first).toContain(part);
+    }
+    for (const part of ["gregorian-dome", "ground-screen", "auxiliary-cables", "auxiliary-cable-tower-4"]) {
+      expect(first).not.toContain(part);
+      expect(upgraded).toContain(part);
+    }
+    expect(august).not.toContain("auxiliary-cable-tower-4");
+    expect(august).toContain("main-cable-tower-4");
+    expect(november).not.toContain("main-cable-tower-4");
+    expect(november).toContain("main-cables");
+    expect(sceneShapes(site, day("2020-12-02"), null).models).toEqual([]);
+    expect(fallen).toContain("tower-4");
+    expect(sceneShapes(site, day("2000-01-01"), null).models).toHaveLength(1);
   });
 
   it("cuts the well open with the ground on its step", () => {

@@ -1,5 +1,6 @@
 import { SwipeDivider } from "../imagery/SwipeDivider";
 import { formatDay } from "./dates";
+import { ModelCaption } from "./ModelSection";
 import { SourceList } from "./SourceList";
 import type { ReconstructionController } from "./useReconstruction";
 
@@ -36,6 +37,7 @@ export function ReconstructionOverlay({ controller }: { controller: Reconstructi
         </div>
         <span className="recon-disclaimer">Digital reconstruction, geometry approximate</span>
         {site.land && <span className="recon-disclaimer recon-legend">Rock boundaries: solid line mapped, dashed line estimated, grey not known</span>}
+        <ModelCaption controller={controller} />
         <p>{step.description}</p>
         {controller.plannedShown && <span className="recon-planned">Blue: planned, not built</span>}
         {controller.groundIssues.map((issue) => <span key={issue} className="recon-ground-issue">{issue}</span>)}

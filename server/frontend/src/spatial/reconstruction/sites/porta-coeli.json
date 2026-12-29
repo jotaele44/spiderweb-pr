@@ -1,0 +1,87 @@
+{
+ "schema": "reconstruction_site_v1",
+ "id": "porta-coeli",
+ "name": "Porta Coeli, San Germán",
+ "synthetic": false,
+ "bounds": [
+  -67.041567,
+  18.081501,
+  -67.040385,
+  18.082466
+ ],
+ "sources": [
+  {
+   "id": "habs",
+   "title": "Historic American Buildings Survey PR-45, drawings of 1935 and photographs (Library of Congress)",
+   "url": "https://www.loc.gov/item/pr0002/"
+  },
+  {
+   "id": "lidar-2016",
+   "title": "USGS lidar of Puerto Rico, 2015 to 2017 (NOAA dataset 8630)",
+   "url": "https://www.fisheries.noaa.gov/inport/item/54852"
+  }
+ ],
+ "steps": [
+  {
+   "id": "survey",
+   "date": "1935",
+   "title": "Measured and drawn",
+   "description": "The Historic American Buildings Survey measures the church, inside and out. The sizes of the walls, doors, roof timbers and bell arch in this model come from its drawings.",
+   "sources": [
+    "habs"
+   ],
+   "camera": {
+    "target": [
+     -67.040976,
+     18.081983
+    ],
+    "targetHeightM": 8.3,
+    "headingDegrees": 60,
+    "pitchDegrees": -18,
+    "rangeM": 58
+   }
+  },
+  {
+   "id": "lidar",
+   "date": "2016",
+   "title": "Measured from the air",
+   "description": "Airborne lidar records the roofs, the terrace and the great steps. The model's roofs lie within about 0.2 m of it. The hill and the town around the church are not modelled.",
+   "sources": [
+    "lidar-2016"
+   ],
+   "camera": {
+    "target": [
+     -67.040976,
+     18.081983
+    ],
+    "targetHeightM": 9.3,
+    "headingDegrees": 35,
+    "pitchDegrees": -10,
+    "rangeM": 52
+   }
+  }
+ ],
+ "structures": [
+  {
+   "id": "church",
+   "name": "Church of Porta Coeli",
+   "states": [
+    {
+     "label": "On its terrace, with a wall of the old convent beside it",
+     "from": "1935",
+     "certainty": "documented",
+     "sources": [
+      "habs",
+      "lidar-2016"
+     ],
+     "parts": [
+      {
+       "shape": "model",
+       "model": "porta-coeli"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

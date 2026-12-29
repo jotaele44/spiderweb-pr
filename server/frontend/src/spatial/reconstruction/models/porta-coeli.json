@@ -1,0 +1,186 @@
+{
+ "id": "porta-coeli",
+ "name": "Porta Coeli, San Germán",
+ "shows": "The church as measured in 1935 and photographed since, on the terrace and steps the lidar shows",
+ "place": {
+  "lon": -67.0410972,
+  "lat": 18.0819837,
+  "heading": 1.95,
+  "ground": 58.37
+ },
+ "bounds": [
+  -67.041217,
+  18.081851,
+  -67.040735,
+  18.082116
+ ],
+ "lowestM": -7.3,
+ "sources": [
+  {
+   "id": "habs-2",
+   "title": "HABS PR-45 sheet 2, plan (1935)",
+   "url": "https://www.loc.gov/item/pr0002/"
+  },
+  {
+   "id": "habs-3",
+   "title": "HABS PR-45 sheet 3, elevations and section (1935)",
+   "url": "https://www.loc.gov/item/pr0002/"
+  },
+  {
+   "id": "habs-4",
+   "title": "HABS PR-45 sheet 4, long section and south side (1935)",
+   "url": "https://www.loc.gov/item/pr0002/"
+  },
+  {
+   "id": "habs-6",
+   "title": "HABS PR-45 sheet 6, main entrance (1935)",
+   "url": "https://www.loc.gov/item/pr0002/"
+  },
+  {
+   "id": "habs-photos",
+   "title": "HABS PR-45 photographs",
+   "url": "https://www.loc.gov/item/pr0002/"
+  },
+  {
+   "id": "lidar-2016",
+   "title": "2015-2017 USGS lidar of Puerto Rico, NOAA dataset 8630",
+   "url": "https://www.fisheries.noaa.gov/inport/item/54852"
+  }
+ ],
+ "parts": [
+  {
+   "id": "west-front",
+   "name": "West front",
+   "certainty": "sourced",
+   "sources": [
+    "habs-2",
+    "habs-3",
+    "habs-6"
+   ]
+  },
+  {
+   "id": "bell-gable",
+   "name": "Bell and its arch",
+   "certainty": "sourced",
+   "sources": [
+    "habs-6"
+   ]
+  },
+  {
+   "id": "main-door",
+   "name": "Main doorway",
+   "certainty": "sourced",
+   "sources": [
+    "habs-6"
+   ]
+  },
+  {
+   "id": "nave-walls",
+   "name": "Nave walls",
+   "certainty": "sourced",
+   "sources": [
+    "habs-2",
+    "habs-4"
+   ]
+  },
+  {
+   "id": "nave-trim",
+   "name": "South doorway, plinth, cornice and window hoods",
+   "certainty": "sourced",
+   "sources": [
+    "habs-3",
+    "habs-4",
+    "habs-photos"
+   ]
+  },
+  {
+   "id": "nave-roof",
+   "name": "Nave roof",
+   "certainty": "sourced",
+   "sources": [
+    "habs-4",
+    "habs-photos"
+   ]
+  },
+  {
+   "id": "nave-timber",
+   "name": "Nave columns and trusses",
+   "certainty": "sourced",
+   "sources": [
+    "habs-2",
+    "habs-4"
+   ]
+  },
+  {
+   "id": "sanctuary",
+   "name": "Sanctuary",
+   "certainty": "sourced",
+   "sources": [
+    "habs-2",
+    "habs-3",
+    "habs-4"
+   ]
+  },
+  {
+   "id": "sanctuary-roof",
+   "name": "Sanctuary roof",
+   "certainty": "sourced",
+   "sources": [
+    "habs-3",
+    "habs-4",
+    "habs-photos"
+   ]
+  },
+  {
+   "id": "sacristy",
+   "name": "Sacristy",
+   "certainty": "sourced",
+   "sources": [
+    "habs-2",
+    "habs-4"
+   ]
+  },
+  {
+   "id": "sacristy-roof",
+   "name": "Sacristy roof",
+   "certainty": "measured",
+   "sources": [
+    "lidar-2016"
+   ],
+   "note": "The lidar shows a flat roof here; the 1935 drawing has a lean-to of tiles that it calls new."
+  },
+  {
+   "id": "ruined-wall",
+   "name": "Wall of the old convent",
+   "certainty": "sourced",
+   "sources": [
+    "habs-2",
+    "habs-3",
+    "habs-photos"
+   ],
+   "note": "Its height is dimensioned; its broken top is drawn from the elevation by eye."
+  },
+  {
+   "id": "terrace",
+   "name": "Terrace and its walls",
+   "certainty": "measured",
+   "sources": [
+    "lidar-2016",
+    "habs-3",
+    "habs-4"
+   ],
+   "note": "Edges and levels follow the lidar; the hill around it is not modelled."
+  },
+  {
+   "id": "steps",
+   "name": "Great brick steps",
+   "certainty": "sourced",
+   "sources": [
+    "habs-3",
+    "habs-4",
+    "lidar-2016"
+   ],
+   "note": "Number and shape of the steps from the drawings; length and foot from the lidar."
+  }
+ ]
+}
