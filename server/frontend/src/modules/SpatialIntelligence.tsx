@@ -369,6 +369,7 @@ export function SpatialIntelligence({
   const {
     hostRef,
     mapRef,
+    mapInstance,
     runtimeRef,
     ready: mapReady,
     tilesFailed,
@@ -377,7 +378,6 @@ export function SpatialIntelligence({
     fallbackReason,
     graphicsUnavailableReason,
   } = useSpatialRuntime(DEFAULT_REGIONAL_SCENE_CONFIG, spatialMode);
-  const markersRef = useRef<maplibregl.Marker[]>([]);
   const spatialToolActiveRef = useRef(false);
   // NOAA emergency-response imagery, base-map toggle and the shareable URL
   // fragment. MapLibre-only: in 3D mode mapRef is null and this stays idle.
@@ -854,17 +854,13 @@ export function SpatialIntelligence({
     runtimeRef.current?.setInsets(cameraInsets);
   }, [cameraInsets, runtimeRef, mapReady, activeMode]);
 
-  // Map lifecycle (init/destroy/basemap-error) lives in useSpatialRuntime; this
-  // effect owns the markers, including their teardown. `mapReady` is in the
-  // deps on purpose: a 2D/3D switch swaps mapRef.current behind the same ref
-  // object, which would not re-trigger this effect on its own — markers would
-  // be missing on the rebuilt MapLibre map until some unrelated state changed,
-  // and the ones bound to the destroyed map would leak.
+  // Markers belong to the exact ready MapLibre instance, not a shared ref
+  // or boolean readiness. React may batch the false/true readiness transition.
+  // A cleanup releases only its own markers, never a successor's.
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady) return;
-    markersRef.current.forEach((m) => m.remove());
-    markersRef.current = [];
+    const map = mapInstance;
+    if (!map || !mapReady || mapRef.current !== map) return;
+    const markers: maplibregl.Marker[] = [];
     const unbind: (() => void)[] = [];
     data.sites.forEach((site) => {
       const siteContracts = data.contracts.filter((c) => c.site === site.id);
@@ -916,15 +912,14 @@ export function SpatialIntelligence({
       const marker = new maplibregl.Marker({ element: el })
         .setLngLat([site.lng, site.lat])
         .addTo(map);
-      markersRef.current.push(marker);
+      markers.push(marker);
     });
 
     return () => {
       unbind.forEach((release) => release());
-      markersRef.current.forEach((m) => m.remove());
-      markersRef.current = [];
+      markers.forEach((m) => m.remove());
     };
-  }, [data, markerLayers, bindMarker, mapRef, mapReady]);
+  }, [data, markerLayers, bindMarker, mapRef, mapReady, mapInstance]);
 
   const panelBody: Record<SpatialPanelId, React.ReactNode> = {
     search: flat ? <GisViewerControls {...gisViewer} /> : null,
