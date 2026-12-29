@@ -202,7 +202,7 @@ shared and the interpretation rules differ.
 | A rootless direct observation outranked a rooted one | FIXED in this change |
 | A `source_dependent` datum selection passed datum policy | FIXED in this change |
 | `schemas/ilap_corridor_candidate.schema.json` rejects the output of the bridge it is indexed for | OPEN, outside this change |
-| `scripts/rescore_ilap_clusters.py` emits a field as an object where `schemas/ilap_cluster.schema.json` requires an array | OPEN |
+| `scripts/rescore_ilap_clusters.py` emits a field as an object where `schemas/ilap_cluster.schema.json` requires an array | FIXED: `role_mix` is now a list, and `tests/test_ilap_cluster_geometry.py` checks every cluster against the schema |
 | `tools/pr_dem_batch_runner.py` calls a score-verification script that does not exist | OPEN |
 | Two catalogue layers share one pin identifier prefix because class ids are truncated | OPEN |
 | A gridded survey receipt reports negative values under a positive-down depth label | OPEN; the new sign check would reject it |

@@ -8,17 +8,25 @@ The script groups atomic Pins by ``ilap_cluster_id`` and computes a bounded cohe
 functional-role diversity, domain diversity, evidence tier, contradiction penalties, and cluster
 size. When the registry is still labels-only (``pins: []``), it emits an explicit empty coverage
 ledger instead of inventing cluster assignments.
+
+``cluster_geometry`` is the convex hull of the positions of a cluster's Pins, and nothing more:
+fewer than three positions, or positions on one line, give ``null``, never a buffer or a guess.
+``cluster_geometry_basis`` lists the Pins used and those left out for having no position. The hull
+is the extent of the evidence points, not the outline of a site.
 """
 
 from __future__ import annotations
 
 import argparse
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Iterable, List
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+GEOMETRY_METHOD = "convex_hull_of_pin_positions"
+# Square degrees, about 0.01 m2: below this, a hull is only rounding noise around a line.
+MIN_HULL_AREA = 1e-12
 DEFAULT_REGISTRY = REPO_ROOT / "configs" / "master_pin_registry.yaml"
 DEFAULT_OUTPUT = REPO_ROOT / "outputs" / "RESCORED_ILAP_CLUSTER_LEDGER_v1.yaml"
 
@@ -80,6 +88,43 @@ def score_cluster(nodes: List[Dict]) -> float:
     return bounded(score)
 
 
+def pin_position(node: Dict) -> tuple[float, float] | None:
+    """(lon, lat) of a Pin: its own coordinates, else a Point geometry, else nothing."""
+    lon, lat = node.get("lon"), node.get("lat")
+    if lon is not None and lat is not None:
+        return float(lon), float(lat)
+    geometry = node.get("geometry") or {}
+    if geometry.get("type") == "Point":
+        x, y = geometry["coordinates"][:2]
+        return float(x), float(y)
+    return None
+
+
+def cluster_hull(nodes: List[Dict]) -> tuple[Dict | None, Dict]:
+    """Convex hull of the Pin positions as GeoJSON (or None), and what it was made from."""
+    from shapely.geometry import MultiPoint, mapping
+    from shapely.geometry.polygon import orient
+
+    positions = {node.get("pin_uid"): pin_position(node) for node in nodes}
+    used = sorted(uid for uid, position in positions.items() if position)
+    distinct = sorted({position for position in positions.values() if position})
+    basis = {
+        "method": GEOMETRY_METHOD,
+        "pins_used": used,
+        "pins_without_position": sorted(uid for uid, position in positions.items() if not position),
+        "null_reason": None,
+    }
+    if len(distinct) < 3:
+        basis["null_reason"] = "fewer_than_three_distinct_positions"
+        return None, basis
+    hull = MultiPoint(distinct).convex_hull
+    if hull.geom_type != "Polygon" or hull.area <= MIN_HULL_AREA:
+        basis["null_reason"] = "positions_on_one_line"
+        return None, basis
+    ring = mapping(orient(hull))["coordinates"][0]
+    return {"type": "Polygon", "coordinates": [[list(point) for point in ring]]}, basis
+
+
 def build_ledger(registry: Dict) -> Dict:
     pins = registry.get("pins") or []
     grouped: Dict[str, List[Dict]] = defaultdict(list)
@@ -95,7 +140,8 @@ def build_ledger(registry: Dict) -> Dict:
     clusters = []
     for cluster_id, nodes in sorted(grouped.items()):
         area_ids = sorted({node.get("ilap_area_id") for node in nodes if node.get("ilap_area_id")})
-        roles = Counter(node.get("node_role") or "UNRESOLVED_NODE" for node in nodes)
+        roles = sorted({node.get("node_role") or "UNRESOLVED_NODE" for node in nodes})
+        geometry, geometry_basis = cluster_hull(nodes)
         functions = sorted({node.get("system_function") or "unknown" for node in nodes})
         contradictions = sorted({flag for node in nodes for flag in node.get("contradiction_flags", [])})
         score = score_cluster(nodes)
@@ -104,9 +150,11 @@ def build_ledger(registry: Dict) -> Dict:
                 "ilap_area_id": area_ids[0] if area_ids else "ILAP_AREA_UNASSIGNED_000",
                 "ilap_cluster_id": cluster_id,
                 "cluster_name": cluster_id.replace("ILAP_CLUSTER_", "").replace("_", " ").title(),
+                "cluster_geometry": geometry,
+                "cluster_geometry_basis": geometry_basis,
                 "node_count": len(nodes),
                 "pin_uids": [node.get("pin_uid") for node in nodes if node.get("pin_uid")],
-                "role_mix": dict(sorted(roles.items())),
+                "role_mix": roles,
                 "system_functions": functions,
                 "dominant_evidence_tier": dominant_tier(node.get("evidence_tier") for node in nodes),
                 "cluster_coherence_score": score,
@@ -153,8 +201,9 @@ def main() -> int:
     ledger = build_ledger(registry)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(yaml.safe_dump(ledger, sort_keys=False, allow_unicode=True, width=100), encoding="utf-8")
-    print(f"wrote {args.output.relative_to(REPO_ROOT)}")
-    print(f"clusters={ledger['coverage_ledger']['cluster_count']} coverage={ledger['coverage_ledger']['coverage_pct']}%")
+    coverage = ledger["coverage_ledger"]
+    print(f"wrote {args.output}")
+    print(f"clusters={coverage['cluster_count']} coverage={coverage['coverage_pct']}%")
     return 0
 
 

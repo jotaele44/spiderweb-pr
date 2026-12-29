@@ -51,6 +51,12 @@ GitHub Release using the matching section below (T6-53).
   findings. The routes remain off by default.
 
 ### Added
+- **ILAP cluster geometry.** `scripts/rescore_ilap_clusters.py` now derives each cluster's
+  geometry as the convex hull of its Pins' positions, records which Pins were used or left
+  out, and gives `null` rather than a buffer when three distinct positions are not
+  available. The visualization engine reads the ledger directly. The ledger's `role_mix` is
+  now a list of roles, as `schemas/ilap_cluster.schema.json` always required; it was a map of
+  counts. Real output stays empty until Pins are entered.
 - **A 3D model builder.** `python -m model_builder` turns a readable recipe into a
   true-scale `.glb` model: walls with doors, windows and arches, roofs, stairs,
   domes, towers, trusses and cables. It gathers lidar, aerial photos and archive

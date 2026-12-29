@@ -1,15 +1,16 @@
 """ILAP cluster adapter.
 
-Source: a JSON list (or ``{"ilap_clusters": [...]}``) of records shaped like
+Source: the YAML ledger written by ``scripts/rescore_ilap_clusters.py`` (``clusters``), or
+a JSON list or ``{"ilap_clusters": [...]}``, of records shaped like
 ``schemas/ilap_cluster.schema.json``.  A cluster is an analytic grouping, "not
 proof": whatever its evidence tier, it is carried as ``inferred`` and keeps the
 ``CANDIDATE_NOT_IDENTITY`` flag.  Clusters without a Polygon geometry, and rejected
 clusters, are skipped and listed.  ILAP corridor candidates are flight-based and are
 never turned into connections.
 
-Today ``configs/master_pin_registry.yaml`` holds ``ilap_clusters: []`` and
-``scripts/rescore_ilap_clusters.py`` emits no ``cluster_geometry``, so real input is
-empty; the adapter then raises rather than inventing clusters.
+A geometry is the convex hull of the cluster's Pin positions: the extent of the evidence
+points, not the outline of a site.  Today ``configs/master_pin_registry.yaml`` holds no
+Pins, so the real ledger is empty; the adapter then raises rather than inventing clusters.
 """
 
 from __future__ import annotations
@@ -30,12 +31,23 @@ class IlapClusterAdapter:
     def __init__(self, clusters: str | Path) -> None:
         self.clusters = Path(clusters)
 
+    def _records(self) -> list[dict[str, Any]]:
+        text = self.clusters.read_text(encoding="utf-8")
+        if self.clusters.suffix in (".yaml", ".yml"):
+            import yaml
+
+            doc = yaml.safe_load(text)
+        else:
+            doc = json.loads(text)
+        if isinstance(doc, dict):
+            doc = doc["clusters"] if "clusters" in doc else doc.get("ilap_clusters")
+        return list(doc or [])
+
     def build(
         self, out_dir: str | Path, *, snapshot_id: str, version: str
     ) -> dict[str, Any]:
         out = Path(out_dir)
-        doc = json.loads(self.clusters.read_text(encoding="utf-8"))
-        records = doc.get("ilap_clusters", []) if isinstance(doc, dict) else doc
+        records = self._records()
         features: list[dict[str, Any]] = []
         skipped: list[dict[str, str]] = []
         for rec in records:
@@ -60,6 +72,7 @@ class IlapClusterAdapter:
                             "ilap_area_id": rec.get("ilap_area_id"),
                             "cluster_name": rec.get("cluster_name"),
                             "node_count": rec.get("node_count"),
+                            "geometry_basis": rec.get("cluster_geometry_basis"),
                             "dominant_evidence_tier": rec.get("dominant_evidence_tier"),
                             "confidence_band": rec.get("confidence_band"),
                             "cluster_coherence_score": rec.get(
