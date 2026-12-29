@@ -172,7 +172,7 @@ not built.
 ## Not built yet
 
 PNG/GeoTIFF/GeoJSON/3D Tiles export, temporal wet/dry comparison, hydrostratigraphic
-layers and volumes, real well coordinates and ILAP cluster geometry for the adapters, composing an adapter snapshot with a DEM, and the map-based
+layers and volumes, real well coordinates and real ILAP Pins for the adapters, composing an adapter snapshot with a DEM, and the map-based
 controls (drawing a transect or extent on the MapLibre map, an in-browser Cesium 3D view;
 the existing `server/frontend/src/spatial/runtime/` runtimes are the intended consumers
 of the same scene and receipt JSON). Promoting any of this as a
