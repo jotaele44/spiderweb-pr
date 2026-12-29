@@ -1,0 +1,275 @@
+{
+ "steps": [
+  {
+   "after_order": 1,
+   "file_added": "0004_20220416_063118_NancyFoster.all.mb58.gz",
+   "files_held": [
+    "0005",
+    "0004"
+   ],
+   "final_verdicts": {
+    "6.50_m": "NOT_COVERED",
+    "4.78_m": "PARTLY_COVERED",
+    "2.78_m": "NOT_DECIDED (position)"
+   },
+   "stop_rule": {
+    "a_4.78_no_empty_sector_any_run": false,
+    "b_6.50_covered_all_runs": false,
+    "b_6.50_out_of_reach": false,
+    "stop_downloading": false,
+    "4.78_empty_sectors_per_run": {
+     "given": [
+      "N",
+      "SW"
+     ],
+     "E16": [
+      "N",
+      "S",
+      "SW"
+     ],
+     "W16": [
+      "N",
+      "SW"
+     ],
+     "N16": [
+      "N",
+      "S",
+      "SW"
+     ],
+     "S16": [
+      "N",
+      "SW"
+     ],
+     "beam_limit_1x": [
+      "N",
+      "NE",
+      "S",
+      "SW"
+     ]
+    }
+   }
+  },
+  {
+   "after_order": 2,
+   "file_added": "0006_20220416_072244_NancyFoster.all.mb58.gz",
+   "files_held": [
+    "0005",
+    "0004",
+    "0006"
+   ],
+   "final_verdicts": {
+    "6.50_m": "NOT_COVERED",
+    "4.78_m": "PARTLY_COVERED",
+    "2.78_m": "NOT_DECIDED (position)"
+   },
+   "stop_rule": {
+    "a_4.78_no_empty_sector_any_run": false,
+    "b_6.50_covered_all_runs": false,
+    "b_6.50_out_of_reach": false,
+    "stop_downloading": false,
+    "4.78_empty_sectors_per_run": {
+     "given": [
+      "N"
+     ],
+     "E16": [
+      "N"
+     ],
+     "W16": [
+      "N"
+     ],
+     "N16": [
+      "N"
+     ],
+     "S16": [
+      "N"
+     ],
+     "beam_limit_1x": [
+      "N",
+      "NE"
+     ]
+    }
+   }
+  },
+  {
+   "after_order": 3,
+   "file_added": "0009_20220416_083918_NancyFoster.all.mb58.gz",
+   "files_held": [
+    "0005",
+    "0004",
+    "0006",
+    "0009"
+   ],
+   "final_verdicts": {
+    "6.50_m": "NOT_COVERED",
+    "4.78_m": "PARTLY_COVERED",
+    "2.78_m": "NOT_DECIDED (position)"
+   },
+   "stop_rule": {
+    "a_4.78_no_empty_sector_any_run": false,
+    "b_6.50_covered_all_runs": false,
+    "b_6.50_out_of_reach": false,
+    "stop_downloading": false,
+    "4.78_empty_sectors_per_run": {
+     "given": [
+      "N"
+     ],
+     "E16": [
+      "N"
+     ],
+     "W16": [
+      "N"
+     ],
+     "N16": [
+      "N"
+     ],
+     "S16": [
+      "N"
+     ],
+     "beam_limit_1x": [
+      "N",
+      "NE"
+     ]
+    }
+   }
+  },
+  {
+   "after_order": 4,
+   "file_added": "0010_20220416_092143_NancyFoster.all.mb58.gz",
+   "files_held": [
+    "0005",
+    "0004",
+    "0006",
+    "0009",
+    "0010"
+   ],
+   "final_verdicts": {
+    "6.50_m": "PARTLY_COVERED",
+    "4.78_m": "PARTLY_COVERED",
+    "2.78_m": "NOT_DECIDED (position)"
+   },
+   "stop_rule": {
+    "a_4.78_no_empty_sector_any_run": false,
+    "b_6.50_covered_all_runs": false,
+    "b_6.50_out_of_reach": true,
+    "stop_downloading": false,
+    "4.78_empty_sectors_per_run": {
+     "given": [
+      "N"
+     ],
+     "E16": [
+      "N"
+     ],
+     "W16": [
+      "N"
+     ],
+     "N16": [
+      "N"
+     ],
+     "S16": [
+      "N"
+     ],
+     "beam_limit_1x": [
+      "N",
+      "NE"
+     ]
+    }
+   }
+  },
+  {
+   "after_order": 5,
+   "file_added": "0001_20220416_045210_NancyFoster.all.mb58.gz",
+   "files_held": [
+    "0005",
+    "0001",
+    "0004",
+    "0006",
+    "0009",
+    "0010"
+   ],
+   "final_verdicts": {
+    "6.50_m": "PARTLY_COVERED",
+    "4.78_m": "REPLICATED",
+    "2.78_m": "NOT_DECIDED (position)"
+   },
+   "stop_rule": {
+    "a_4.78_no_empty_sector_any_run": true,
+    "b_6.50_covered_all_runs": false,
+    "b_6.50_out_of_reach": true,
+    "stop_downloading": true,
+    "4.78_empty_sectors_per_run": {
+     "given": [],
+     "E16": [],
+     "W16": [],
+     "N16": [],
+     "S16": [],
+     "beam_limit_1x": []
+    }
+   }
+  }
+ ],
+ "fetched": [
+  {
+   "file": "0004_20220416_063118_NancyFoster.all.mb58.gz",
+   "size_bytes": 199669222
+  },
+  {
+   "file": "0006_20220416_072244_NancyFoster.all.mb58.gz",
+   "size_bytes": 219512220
+  },
+  {
+   "file": "0009_20220416_083918_NancyFoster.all.mb58.gz",
+   "size_bytes": 206487159
+  },
+  {
+   "file": "0010_20220416_092143_NancyFoster.all.mb58.gz",
+   "size_bytes": 221714954
+  },
+  {
+   "file": "0001_20220416_045210_NancyFoster.all.mb58.gz",
+   "size_bytes": 115847619
+  }
+ ],
+ "fetched_total_bytes": 963231174,
+ "not_needed": [
+  {
+   "file": "0002_20220416_052700_NancyFoster.all.mb58.gz",
+   "size_bytes": 208481030
+  },
+  {
+   "file": "0025_20220417_073252_NancyFoster.all.mb58.gz",
+   "size_bytes": 95670471
+  }
+ ],
+ "stage1_0005": "still held from stage 1; SHA-256 matched the committed stage-1 manifest; not re-fetched",
+ "nf2202_em2040_files_in_6.50_m_box_outside_the_seven_not_downloaded": [
+  {
+   "file": "0012_20220416_101137_NancyFoster.all.mb58.gz",
+   "size_bytes": 186876594
+  },
+  {
+   "file": "0014_20220417_023732_NancyFoster.all.mb58.gz",
+   "size_bytes": 140887801
+  },
+  {
+   "file": "0016_20220417_032308_NancyFoster.all.mb58.gz",
+   "size_bytes": 172355970
+  },
+  {
+   "file": "0017_20220417_035429_NancyFoster.all.mb58.gz",
+   "size_bytes": 126197988
+  },
+  {
+   "file": "0018_20220417_042529_NancyFoster.all.mb58.gz",
+   "size_bytes": 126025658
+  },
+  {
+   "file": "0019_20220417_045121_NancyFoster.all.mb58.gz",
+   "size_bytes": 95610270
+  },
+  {
+   "file": "0028_20220417_090156_NancyFoster.all.mb58.gz",
+   "size_bytes": 89873417
+  }
+ ],
+ "nf2202_em2040_outside_total_bytes": 937827698
+}

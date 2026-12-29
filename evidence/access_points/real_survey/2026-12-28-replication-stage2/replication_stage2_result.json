@@ -1,0 +1,1662 @@
+{
+ "files_tested": [
+  "0005_20220416_070038_NancyFoster.all.mb58.gz",
+  "0001_20220416_045210_NancyFoster.all.mb58.gz",
+  "0004_20220416_063118_NancyFoster.all.mb58.gz",
+  "0006_20220416_072244_NancyFoster.all.mb58.gz",
+  "0009_20220416_083918_NancyFoster.all.mb58.gz",
+  "0010_20220416_092143_NancyFoster.all.mb58.gz"
+ ],
+ "integrity": {
+  "0005_20220416_070038_NancyFoster.all.mb58.gz": {
+   "manifest": "evidence/access_points/real_survey/2026-12-21-replication-stage1/0005_20220416_070038_NancyFoster.all.mb58.gz.manifest.json",
+   "sha256_matches_committed_manifest": true,
+   "size_bytes": 86525737,
+   "size_equals_catalog": true
+  },
+  "0001_20220416_045210_NancyFoster.all.mb58.gz": {
+   "manifest": "evidence/access_points/real_survey/2026-12-28-replication-stage2/0001_20220416_045210_NancyFoster.all.mb58.gz.manifest.json",
+   "sha256_matches_committed_manifest": true,
+   "size_bytes": 115847619,
+   "size_equals_catalog": true
+  },
+  "0004_20220416_063118_NancyFoster.all.mb58.gz": {
+   "manifest": "evidence/access_points/real_survey/2026-12-28-replication-stage2/0004_20220416_063118_NancyFoster.all.mb58.gz.manifest.json",
+   "sha256_matches_committed_manifest": true,
+   "size_bytes": 199669222,
+   "size_equals_catalog": true
+  },
+  "0006_20220416_072244_NancyFoster.all.mb58.gz": {
+   "manifest": "evidence/access_points/real_survey/2026-12-28-replication-stage2/0006_20220416_072244_NancyFoster.all.mb58.gz.manifest.json",
+   "sha256_matches_committed_manifest": true,
+   "size_bytes": 219512220,
+   "size_equals_catalog": true
+  },
+  "0009_20220416_083918_NancyFoster.all.mb58.gz": {
+   "manifest": "evidence/access_points/real_survey/2026-12-28-replication-stage2/0009_20220416_083918_NancyFoster.all.mb58.gz.manifest.json",
+   "sha256_matches_committed_manifest": true,
+   "size_bytes": 206487159,
+   "size_equals_catalog": true
+  },
+  "0010_20220416_092143_NancyFoster.all.mb58.gz": {
+   "manifest": "evidence/access_points/real_survey/2026-12-28-replication-stage2/0010_20220416_092143_NancyFoster.all.mb58.gz.manifest.json",
+   "sha256_matches_committed_manifest": true,
+   "size_bytes": 221714954,
+   "size_equals_catalog": true
+  }
+ },
+ "decode": {
+  "0005_20220416_070038_NancyFoster.all.mb58.gz": {
+   "em_model": [
+    2040
+   ],
+   "bytes_skipped": 0,
+   "pings": 4761,
+   "pings_inside_position_fixes": 4756,
+   "position_fixes": 827,
+   "time_utc": [
+    "2022-04-16T07:00:39.028000+00:00",
+    "2022-04-16T07:14:25.482000+00:00"
+   ],
+   "valid_soundings": 1856289
+  },
+  "0001_20220416_045210_NancyFoster.all.mb58.gz": {
+   "em_model": [
+    2040
+   ],
+   "bytes_skipped": 0,
+   "pings": 6682,
+   "pings_inside_position_fixes": 6672,
+   "position_fixes": 1050,
+   "time_utc": [
+    "2022-04-16T04:52:10.338000+00:00",
+    "2022-04-16T05:09:39.951000+00:00"
+   ],
+   "valid_soundings": 2597924
+  },
+  "0004_20220416_063118_NancyFoster.all.mb58.gz": {
+   "em_model": [
+    2040
+   ],
+   "bytes_skipped": 0,
+   "pings": 11081,
+   "pings_inside_position_fixes": 11075,
+   "position_fixes": 1760,
+   "time_utc": [
+    "2022-04-16T06:31:18.775000+00:00",
+    "2022-04-16T07:00:38.698000+00:00"
+   ],
+   "valid_soundings": 4403936
+  },
+  "0006_20220416_072244_NancyFoster.all.mb58.gz": {
+   "em_model": [
+    2040
+   ],
+   "bytes_skipped": 0,
+   "pings": 12296,
+   "pings_inside_position_fixes": 12291,
+   "position_fixes": 1876,
+   "time_utc": [
+    "2022-04-16T07:22:45.216000+00:00",
+    "2022-04-16T07:54:01.560000+00:00"
+   ],
+   "valid_soundings": 4894659
+  },
+  "0009_20220416_083918_NancyFoster.all.mb58.gz": {
+   "em_model": [
+    2040
+   ],
+   "bytes_skipped": 0,
+   "pings": 11637,
+   "pings_inside_position_fixes": 11631,
+   "position_fixes": 1772,
+   "time_utc": [
+    "2022-04-16T08:39:18.692000+00:00",
+    "2022-04-16T09:08:46.772000+00:00"
+   ],
+   "valid_soundings": 4630133
+  },
+  "0010_20220416_092143_NancyFoster.all.mb58.gz": {
+   "em_model": [
+    2040
+   ],
+   "bytes_skipped": 0,
+   "pings": 12370,
+   "pings_inside_position_fixes": 12364,
+   "position_fixes": 1883,
+   "time_utc": [
+    "2022-04-16T09:21:43.705000+00:00",
+    "2022-04-16T09:53:06.914000+00:00"
+   ],
+   "valid_soundings": 4870401
+  }
+ },
+ "per_file_counted_footprint_cells": {
+  "0005_20220416_070038_NancyFoster.all.mb58.gz": {
+   "6.50_m": 0,
+   "4.78_m": 125,
+   "2.78_m": 16
+  },
+  "0001_20220416_045210_NancyFoster.all.mb58.gz": {
+   "6.50_m": 0,
+   "4.78_m": 1,
+   "2.78_m": 0
+  },
+  "0004_20220416_063118_NancyFoster.all.mb58.gz": {
+   "6.50_m": 0,
+   "4.78_m": 16,
+   "2.78_m": 0
+  },
+  "0006_20220416_072244_NancyFoster.all.mb58.gz": {
+   "6.50_m": 0,
+   "4.78_m": 108,
+   "2.78_m": 6
+  },
+  "0009_20220416_083918_NancyFoster.all.mb58.gz": {
+   "6.50_m": 0,
+   "4.78_m": 21,
+   "2.78_m": 0
+  },
+  "0010_20220416_092143_NancyFoster.all.mb58.gz": {
+   "6.50_m": 23,
+   "4.78_m": 0,
+   "2.78_m": 0
+  }
+ },
+ "pooled_valid_soundings": 23253342,
+ "runs": {
+  "given": {
+   "6.50_m": {
+    "footprint_cells": 208,
+    "footprint_cells_counted": 23,
+    "coverage": 0.111,
+    "deepest_point_covered": false,
+    "floor_cells_deepest_first_m": [
+     74.76,
+     74.52,
+     74.16,
+     74.12,
+     74.09
+    ],
+    "H_floor_independent_m": 74.52,
+    "H_floor_W00247_same_cells_m": 75.15,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 12,
+      "rim_median_m": 70.45,
+      "rim_deepest_m": 71.68,
+      "W00247_rim_median_same_cells_m": 70.54
+     },
+     "NE": {
+      "state": "CLOSED",
+      "rim_cells": 14,
+      "rim_median_m": 70.76,
+      "rim_deepest_m": 71.43,
+      "W00247_rim_median_same_cells_m": 70.66
+     },
+     "E": {
+      "state": "CLOSED",
+      "rim_cells": 44,
+      "rim_median_m": 70.57,
+      "rim_deepest_m": 72.09,
+      "W00247_rim_median_same_cells_m": 70.44
+     },
+     "SE": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "S": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "SW": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "W": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 3,
+      "rim_median_m": 70.65,
+      "rim_deepest_m": 70.71,
+      "W00247_rim_median_same_cells_m": 70.56
+     }
+    },
+    "closure_on_cells": "EMPTY_SECTOR",
+    "empty_sectors": [
+     "SE",
+     "S",
+     "SW",
+     "W"
+    ],
+    "relief_D_independent_m": 3.77,
+    "relief_D_W00247_same_cells_m": 4.49,
+    "median_independent_minus_W00247_in_footprint_m": 0.18,
+    "verdict": "PARTLY_COVERED"
+   },
+   "4.78_m": {
+    "footprint_cells": 186,
+    "footprint_cells_counted": 182,
+    "coverage": 0.978,
+    "deepest_point_covered": true,
+    "floor_cells_deepest_first_m": [
+     78.54,
+     77.84,
+     77.81,
+     77.77,
+     77.74
+    ],
+    "H_floor_independent_m": 77.84,
+    "H_floor_W00247_same_cells_m": 77.84,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 8,
+      "rim_median_m": 70.37,
+      "rim_deepest_m": 72.21,
+      "W00247_rim_median_same_cells_m": 70.28
+     },
+     "NE": {
+      "state": "CLOSED",
+      "rim_cells": 13,
+      "rim_median_m": 70.37,
+      "rim_deepest_m": 74.03,
+      "W00247_rim_median_same_cells_m": 70.4
+     },
+     "E": {
+      "state": "CLOSED",
+      "rim_cells": 38,
+      "rim_median_m": 72.48,
+      "rim_deepest_m": 74.54,
+      "W00247_rim_median_same_cells_m": 71.92
+     },
+     "SE": {
+      "state": "CLOSED",
+      "rim_cells": 67,
+      "rim_median_m": 72.1,
+      "rim_deepest_m": 73.94,
+      "W00247_rim_median_same_cells_m": 72.21
+     },
+     "S": {
+      "state": "CLOSED",
+      "rim_cells": 29,
+      "rim_median_m": 72.53,
+      "rim_deepest_m": 73.73,
+      "W00247_rim_median_same_cells_m": 72.49
+     },
+     "SW": {
+      "state": "CLOSED",
+      "rim_cells": 22,
+      "rim_median_m": 73.0,
+      "rim_deepest_m": 73.56,
+      "W00247_rim_median_same_cells_m": 72.95
+     },
+     "W": {
+      "state": "CLOSED",
+      "rim_cells": 26,
+      "rim_median_m": 72.81,
+      "rim_deepest_m": 73.82,
+      "W00247_rim_median_same_cells_m": 72.73
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 20,
+      "rim_median_m": 68.61,
+      "rim_deepest_m": 73.25,
+      "W00247_rim_median_same_cells_m": 68.59
+     }
+    },
+    "closure_on_cells": "CLOSED",
+    "empty_sectors": [],
+    "relief_D_independent_m": 4.84,
+    "relief_D_W00247_same_cells_m": 4.89,
+    "median_independent_minus_W00247_in_footprint_m": 0.06,
+    "depth_comparable": true,
+    "verdict": "REPLICATED"
+   },
+   "2.78_m": {
+    "footprint_cells": 16,
+    "footprint_cells_counted": 16,
+    "coverage": 1.0,
+    "deepest_point_covered": true,
+    "floor_cells_deepest_first_m": [
+     78.51,
+     78.28,
+     78.01,
+     77.76,
+     77.45
+    ],
+    "H_floor_independent_m": 78.28,
+    "H_floor_W00247_same_cells_m": 78.19,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 2,
+      "rim_median_m": 74.22,
+      "rim_deepest_m": 75.01,
+      "W00247_rim_median_same_cells_m": 74.41
+     },
+     "NE": {
+      "state": "OPEN",
+      "rim_cells": 2,
+      "rim_median_m": 78.03,
+      "rim_deepest_m": 79.02,
+      "W00247_rim_median_same_cells_m": 75.49
+     },
+     "E": {
+      "state": "UNCLEAR",
+      "rim_cells": 2,
+      "rim_median_m": 76.73,
+      "rim_deepest_m": 77.74,
+      "W00247_rim_median_same_cells_m": 75.35
+     },
+     "SE": {
+      "state": "CLOSED",
+      "rim_cells": 9,
+      "rim_median_m": 69.81,
+      "rim_deepest_m": 74.56,
+      "W00247_rim_median_same_cells_m": 69.37
+     },
+     "S": {
+      "state": "CLOSED",
+      "rim_cells": 11,
+      "rim_median_m": 69.85,
+      "rim_deepest_m": 75.18,
+      "W00247_rim_median_same_cells_m": 69.8
+     },
+     "SW": {
+      "state": "CLOSED",
+      "rim_cells": 11,
+      "rim_median_m": 72.69,
+      "rim_deepest_m": 74.47,
+      "W00247_rim_median_same_cells_m": 72.52
+     },
+     "W": {
+      "state": "CLOSED",
+      "rim_cells": 14,
+      "rim_median_m": 74.16,
+      "rim_deepest_m": 75.61,
+      "W00247_rim_median_same_cells_m": 74.01
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 8,
+      "rim_median_m": 74.09,
+      "rim_deepest_m": 75.87,
+      "W00247_rim_median_same_cells_m": 73.91
+     }
+    },
+    "closure_on_cells": "OPEN",
+    "empty_sectors": [],
+    "relief_D_independent_m": 0.25,
+    "relief_D_W00247_same_cells_m": 2.69,
+    "median_independent_minus_W00247_in_footprint_m": 0.1,
+    "verdict": "NOT_REPLICATED"
+   }
+  },
+  "E16": {
+   "6.50_m": {
+    "footprint_cells": 208,
+    "footprint_cells_counted": 22,
+    "coverage": 0.106,
+    "deepest_point_covered": false,
+    "floor_cells_deepest_first_m": [
+     74.83,
+     74.61,
+     74.26,
+     74.24,
+     74.01
+    ],
+    "H_floor_independent_m": 74.61,
+    "H_floor_W00247_same_cells_m": 75.15,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 12,
+      "rim_median_m": 70.31,
+      "rim_deepest_m": 71.66,
+      "W00247_rim_median_same_cells_m": 70.54
+     },
+     "NE": {
+      "state": "CLOSED",
+      "rim_cells": 14,
+      "rim_median_m": 70.72,
+      "rim_deepest_m": 71.68,
+      "W00247_rim_median_same_cells_m": 70.66
+     },
+     "E": {
+      "state": "CLOSED",
+      "rim_cells": 44,
+      "rim_median_m": 70.56,
+      "rim_deepest_m": 72.95,
+      "W00247_rim_median_same_cells_m": 70.44
+     },
+     "SE": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "S": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "SW": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "W": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 3,
+      "rim_median_m": 70.83,
+      "rim_deepest_m": 71.07,
+      "W00247_rim_median_same_cells_m": 70.56
+     }
+    },
+    "closure_on_cells": "EMPTY_SECTOR",
+    "empty_sectors": [
+     "SE",
+     "S",
+     "SW",
+     "W"
+    ],
+    "relief_D_independent_m": 3.78,
+    "relief_D_W00247_same_cells_m": 4.49,
+    "median_independent_minus_W00247_in_footprint_m": 0.23,
+    "verdict": "PARTLY_COVERED"
+   },
+   "4.78_m": {
+    "footprint_cells": 186,
+    "footprint_cells_counted": 182,
+    "coverage": 0.978,
+    "deepest_point_covered": true,
+    "floor_cells_deepest_first_m": [
+     78.2,
+     77.88,
+     77.88,
+     77.87,
+     77.8
+    ],
+    "H_floor_independent_m": 77.88,
+    "H_floor_W00247_same_cells_m": 77.84,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 8,
+      "rim_median_m": 70.24,
+      "rim_deepest_m": 71.95,
+      "W00247_rim_median_same_cells_m": 70.28
+     },
+     "NE": {
+      "state": "CLOSED",
+      "rim_cells": 12,
+      "rim_median_m": 70.37,
+      "rim_deepest_m": 74.11,
+      "W00247_rim_median_same_cells_m": 70.27
+     },
+     "E": {
+      "state": "CLOSED",
+      "rim_cells": 38,
+      "rim_median_m": 72.63,
+      "rim_deepest_m": 74.65,
+      "W00247_rim_median_same_cells_m": 71.92
+     },
+     "SE": {
+      "state": "CLOSED",
+      "rim_cells": 67,
+      "rim_median_m": 71.95,
+      "rim_deepest_m": 74.47,
+      "W00247_rim_median_same_cells_m": 72.21
+     },
+     "S": {
+      "state": "CLOSED",
+      "rim_cells": 29,
+      "rim_median_m": 72.46,
+      "rim_deepest_m": 73.54,
+      "W00247_rim_median_same_cells_m": 72.49
+     },
+     "SW": {
+      "state": "CLOSED",
+      "rim_cells": 22,
+      "rim_median_m": 72.99,
+      "rim_deepest_m": 73.5,
+      "W00247_rim_median_same_cells_m": 72.95
+     },
+     "W": {
+      "state": "CLOSED",
+      "rim_cells": 26,
+      "rim_median_m": 72.81,
+      "rim_deepest_m": 74.49,
+      "W00247_rim_median_same_cells_m": 72.73
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 20,
+      "rim_median_m": 68.59,
+      "rim_deepest_m": 73.54,
+      "W00247_rim_median_same_cells_m": 68.59
+     }
+    },
+    "closure_on_cells": "CLOSED",
+    "empty_sectors": [],
+    "relief_D_independent_m": 4.89,
+    "relief_D_W00247_same_cells_m": 4.89,
+    "median_independent_minus_W00247_in_footprint_m": 0.01,
+    "depth_comparable": true,
+    "verdict": "REPLICATED"
+   },
+   "2.78_m": {
+    "footprint_cells": 16,
+    "footprint_cells_counted": 16,
+    "coverage": 1.0,
+    "deepest_point_covered": true,
+    "floor_cells_deepest_first_m": [
+     78.56,
+     78.52,
+     77.62,
+     77.58,
+     77.37
+    ],
+    "H_floor_independent_m": 78.52,
+    "H_floor_W00247_same_cells_m": 78.19,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 2,
+      "rim_median_m": 73.94,
+      "rim_deepest_m": 74.55,
+      "W00247_rim_median_same_cells_m": 74.41
+     },
+     "NE": {
+      "state": "CLOSED",
+      "rim_cells": 1,
+      "rim_median_m": 76.96,
+      "rim_deepest_m": 76.96,
+      "W00247_rim_median_same_cells_m": 75.57
+     },
+     "E": {
+      "state": "CLOSED",
+      "rim_cells": 2,
+      "rim_median_m": 75.9,
+      "rim_deepest_m": 76.08,
+      "W00247_rim_median_same_cells_m": 75.62
+     },
+     "SE": {
+      "state": "CLOSED",
+      "rim_cells": 9,
+      "rim_median_m": 69.76,
+      "rim_deepest_m": 74.82,
+      "W00247_rim_median_same_cells_m": 69.37
+     },
+     "S": {
+      "state": "CLOSED",
+      "rim_cells": 11,
+      "rim_median_m": 69.78,
+      "rim_deepest_m": 75.61,
+      "W00247_rim_median_same_cells_m": 69.8
+     },
+     "SW": {
+      "state": "CLOSED",
+      "rim_cells": 11,
+      "rim_median_m": 72.69,
+      "rim_deepest_m": 74.73,
+      "W00247_rim_median_same_cells_m": 72.52
+     },
+     "W": {
+      "state": "CLOSED",
+      "rim_cells": 14,
+      "rim_median_m": 74.1,
+      "rim_deepest_m": 75.51,
+      "W00247_rim_median_same_cells_m": 74.01
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 8,
+      "rim_median_m": 74.02,
+      "rim_deepest_m": 75.55,
+      "W00247_rim_median_same_cells_m": 73.91
+     }
+    },
+    "closure_on_cells": "CLOSED",
+    "empty_sectors": [],
+    "relief_D_independent_m": 1.56,
+    "relief_D_W00247_same_cells_m": 2.57,
+    "median_independent_minus_W00247_in_footprint_m": 0.07,
+    "depth_comparable": true,
+    "verdict": "REPLICATED"
+   }
+  },
+  "W16": {
+   "6.50_m": {
+    "footprint_cells": 208,
+    "footprint_cells_counted": 24,
+    "coverage": 0.115,
+    "deepest_point_covered": false,
+    "floor_cells_deepest_first_m": [
+     75.38,
+     74.74,
+     74.43,
+     74.12,
+     74.11
+    ],
+    "H_floor_independent_m": 74.74,
+    "H_floor_W00247_same_cells_m": 75.55,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 12,
+      "rim_median_m": 70.55,
+      "rim_deepest_m": 71.85,
+      "W00247_rim_median_same_cells_m": 70.54
+     },
+     "NE": {
+      "state": "CLOSED",
+      "rim_cells": 14,
+      "rim_median_m": 70.75,
+      "rim_deepest_m": 71.72,
+      "W00247_rim_median_same_cells_m": 70.66
+     },
+     "E": {
+      "state": "CLOSED",
+      "rim_cells": 44,
+      "rim_median_m": 70.57,
+      "rim_deepest_m": 71.84,
+      "W00247_rim_median_same_cells_m": 70.44
+     },
+     "SE": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "S": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "SW": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "W": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 3,
+      "rim_median_m": 70.26,
+      "rim_deepest_m": 70.47,
+      "W00247_rim_median_same_cells_m": 70.56
+     }
+    },
+    "closure_on_cells": "EMPTY_SECTOR",
+    "empty_sectors": [
+     "SE",
+     "S",
+     "SW",
+     "W"
+    ],
+    "relief_D_independent_m": 3.99,
+    "relief_D_W00247_same_cells_m": 4.89,
+    "median_independent_minus_W00247_in_footprint_m": 0.01,
+    "verdict": "PARTLY_COVERED"
+   },
+   "4.78_m": {
+    "footprint_cells": 186,
+    "footprint_cells_counted": 179,
+    "coverage": 0.962,
+    "deepest_point_covered": true,
+    "floor_cells_deepest_first_m": [
+     78.56,
+     77.91,
+     77.82,
+     77.75,
+     77.73
+    ],
+    "H_floor_independent_m": 77.91,
+    "H_floor_W00247_same_cells_m": 77.84,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 9,
+      "rim_median_m": 70.36,
+      "rim_deepest_m": 72.5,
+      "W00247_rim_median_same_cells_m": 70.55
+     },
+     "NE": {
+      "state": "CLOSED",
+      "rim_cells": 13,
+      "rim_median_m": 70.4,
+      "rim_deepest_m": 74.4,
+      "W00247_rim_median_same_cells_m": 70.4
+     },
+     "E": {
+      "state": "CLOSED",
+      "rim_cells": 42,
+      "rim_median_m": 72.59,
+      "rim_deepest_m": 74.44,
+      "W00247_rim_median_same_cells_m": 71.82
+     },
+     "SE": {
+      "state": "CLOSED",
+      "rim_cells": 67,
+      "rim_median_m": 72.07,
+      "rim_deepest_m": 74.03,
+      "W00247_rim_median_same_cells_m": 72.21
+     },
+     "S": {
+      "state": "CLOSED",
+      "rim_cells": 29,
+      "rim_median_m": 72.42,
+      "rim_deepest_m": 73.97,
+      "W00247_rim_median_same_cells_m": 72.49
+     },
+     "SW": {
+      "state": "CLOSED",
+      "rim_cells": 22,
+      "rim_median_m": 73.01,
+      "rim_deepest_m": 73.63,
+      "W00247_rim_median_same_cells_m": 72.95
+     },
+     "W": {
+      "state": "CLOSED",
+      "rim_cells": 26,
+      "rim_median_m": 72.89,
+      "rim_deepest_m": 73.82,
+      "W00247_rim_median_same_cells_m": 72.73
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 18,
+      "rim_median_m": 68.67,
+      "rim_deepest_m": 73.49,
+      "W00247_rim_median_same_cells_m": 68.55
+     }
+    },
+    "closure_on_cells": "CLOSED",
+    "empty_sectors": [],
+    "relief_D_independent_m": 4.9,
+    "relief_D_W00247_same_cells_m": 4.89,
+    "median_independent_minus_W00247_in_footprint_m": 0.08,
+    "depth_comparable": true,
+    "verdict": "REPLICATED"
+   },
+   "2.78_m": {
+    "footprint_cells": 16,
+    "footprint_cells_counted": 16,
+    "coverage": 1.0,
+    "deepest_point_covered": true,
+    "floor_cells_deepest_first_m": [
+     78.36,
+     77.9,
+     77.78,
+     77.75,
+     77.44
+    ],
+    "H_floor_independent_m": 77.9,
+    "H_floor_W00247_same_cells_m": 78.19,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 2,
+      "rim_median_m": 74.49,
+      "rim_deepest_m": 75.26,
+      "W00247_rim_median_same_cells_m": 74.41
+     },
+     "NE": {
+      "state": "OPEN",
+      "rim_cells": 2,
+      "rim_median_m": 77.83,
+      "rim_deepest_m": 79.26,
+      "W00247_rim_median_same_cells_m": 75.49
+     },
+     "E": {
+      "state": "OPEN",
+      "rim_cells": 2,
+      "rim_median_m": 76.9,
+      "rim_deepest_m": 77.97,
+      "W00247_rim_median_same_cells_m": 75.35
+     },
+     "SE": {
+      "state": "CLOSED",
+      "rim_cells": 9,
+      "rim_median_m": 69.87,
+      "rim_deepest_m": 75.25,
+      "W00247_rim_median_same_cells_m": 69.37
+     },
+     "S": {
+      "state": "CLOSED",
+      "rim_cells": 11,
+      "rim_median_m": 70.24,
+      "rim_deepest_m": 73.11,
+      "W00247_rim_median_same_cells_m": 69.8
+     },
+     "SW": {
+      "state": "CLOSED",
+      "rim_cells": 11,
+      "rim_median_m": 72.19,
+      "rim_deepest_m": 74.98,
+      "W00247_rim_median_same_cells_m": 72.52
+     },
+     "W": {
+      "state": "CLOSED",
+      "rim_cells": 14,
+      "rim_median_m": 74.1,
+      "rim_deepest_m": 75.9,
+      "W00247_rim_median_same_cells_m": 74.01
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 8,
+      "rim_median_m": 74.06,
+      "rim_deepest_m": 75.95,
+      "W00247_rim_median_same_cells_m": 73.91
+     }
+    },
+    "closure_on_cells": "OPEN",
+    "empty_sectors": [],
+    "relief_D_independent_m": 0.07,
+    "relief_D_W00247_same_cells_m": 2.69,
+    "median_independent_minus_W00247_in_footprint_m": 0.12,
+    "verdict": "NOT_REPLICATED"
+   }
+  },
+  "N16": {
+   "6.50_m": {
+    "footprint_cells": 208,
+    "footprint_cells_counted": 21,
+    "coverage": 0.101,
+    "deepest_point_covered": false,
+    "floor_cells_deepest_first_m": [
+     74.87,
+     74.83,
+     74.62,
+     74.23,
+     74.21
+    ],
+    "H_floor_independent_m": 74.83,
+    "H_floor_W00247_same_cells_m": 75.15,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 10,
+      "rim_median_m": 70.59,
+      "rim_deepest_m": 72.09,
+      "W00247_rim_median_same_cells_m": 70.54
+     },
+     "NE": {
+      "state": "CLOSED",
+      "rim_cells": 14,
+      "rim_median_m": 70.77,
+      "rim_deepest_m": 71.34,
+      "W00247_rim_median_same_cells_m": 70.66
+     },
+     "E": {
+      "state": "CLOSED",
+      "rim_cells": 42,
+      "rim_median_m": 70.56,
+      "rim_deepest_m": 73.73,
+      "W00247_rim_median_same_cells_m": 70.4
+     },
+     "SE": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "S": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "SW": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "W": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 2,
+      "rim_median_m": 70.21,
+      "rim_deepest_m": 70.36,
+      "W00247_rim_median_same_cells_m": 70.38
+     }
+    },
+    "closure_on_cells": "EMPTY_SECTOR",
+    "empty_sectors": [
+     "SE",
+     "S",
+     "SW",
+     "W"
+    ],
+    "relief_D_independent_m": 4.05,
+    "relief_D_W00247_same_cells_m": 4.49,
+    "median_independent_minus_W00247_in_footprint_m": 0.12,
+    "verdict": "PARTLY_COVERED"
+   },
+   "4.78_m": {
+    "footprint_cells": 186,
+    "footprint_cells_counted": 182,
+    "coverage": 0.978,
+    "deepest_point_covered": true,
+    "floor_cells_deepest_first_m": [
+     78.46,
+     77.76,
+     77.75,
+     77.74,
+     77.74
+    ],
+    "H_floor_independent_m": 77.76,
+    "H_floor_W00247_same_cells_m": 77.84,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 8,
+      "rim_median_m": 70.14,
+      "rim_deepest_m": 71.16,
+      "W00247_rim_median_same_cells_m": 70.28
+     },
+     "NE": {
+      "state": "CLOSED",
+      "rim_cells": 12,
+      "rim_median_m": 70.19,
+      "rim_deepest_m": 74.78,
+      "W00247_rim_median_same_cells_m": 70.27
+     },
+     "E": {
+      "state": "CLOSED",
+      "rim_cells": 39,
+      "rim_median_m": 72.68,
+      "rim_deepest_m": 74.93,
+      "W00247_rim_median_same_cells_m": 71.92
+     },
+     "SE": {
+      "state": "CLOSED",
+      "rim_cells": 67,
+      "rim_median_m": 71.54,
+      "rim_deepest_m": 74.6,
+      "W00247_rim_median_same_cells_m": 72.21
+     },
+     "S": {
+      "state": "CLOSED",
+      "rim_cells": 29,
+      "rim_median_m": 72.5,
+      "rim_deepest_m": 73.7,
+      "W00247_rim_median_same_cells_m": 72.49
+     },
+     "SW": {
+      "state": "CLOSED",
+      "rim_cells": 22,
+      "rim_median_m": 72.95,
+      "rim_deepest_m": 73.42,
+      "W00247_rim_median_same_cells_m": 72.95
+     },
+     "W": {
+      "state": "CLOSED",
+      "rim_cells": 26,
+      "rim_median_m": 72.85,
+      "rim_deepest_m": 73.9,
+      "W00247_rim_median_same_cells_m": 72.73
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 20,
+      "rim_median_m": 69.0,
+      "rim_deepest_m": 74.11,
+      "W00247_rim_median_same_cells_m": 68.59
+     }
+    },
+    "closure_on_cells": "CLOSED",
+    "empty_sectors": [],
+    "relief_D_independent_m": 4.8,
+    "relief_D_W00247_same_cells_m": 4.89,
+    "median_independent_minus_W00247_in_footprint_m": 0.01,
+    "depth_comparable": true,
+    "verdict": "REPLICATED"
+   },
+   "2.78_m": {
+    "footprint_cells": 16,
+    "footprint_cells_counted": 16,
+    "coverage": 1.0,
+    "deepest_point_covered": true,
+    "floor_cells_deepest_first_m": [
+     78.93,
+     78.09,
+     78.08,
+     77.43,
+     77.29
+    ],
+    "H_floor_independent_m": 78.09,
+    "H_floor_W00247_same_cells_m": 78.19,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 2,
+      "rim_median_m": 74.54,
+      "rim_deepest_m": 75.38,
+      "W00247_rim_median_same_cells_m": 74.41
+     },
+     "NE": {
+      "state": "CLOSED",
+      "rim_cells": 2,
+      "rim_median_m": 75.76,
+      "rim_deepest_m": 76.3,
+      "W00247_rim_median_same_cells_m": 74.97
+     },
+     "E": {
+      "state": "CLOSED",
+      "rim_cells": 2,
+      "rim_median_m": 76.03,
+      "rim_deepest_m": 76.38,
+      "W00247_rim_median_same_cells_m": 75.62
+     },
+     "SE": {
+      "state": "CLOSED",
+      "rim_cells": 9,
+      "rim_median_m": 70.09,
+      "rim_deepest_m": 73.64,
+      "W00247_rim_median_same_cells_m": 69.37
+     },
+     "S": {
+      "state": "CLOSED",
+      "rim_cells": 11,
+      "rim_median_m": 70.0,
+      "rim_deepest_m": 75.36,
+      "W00247_rim_median_same_cells_m": 69.8
+     },
+     "SW": {
+      "state": "CLOSED",
+      "rim_cells": 11,
+      "rim_median_m": 72.68,
+      "rim_deepest_m": 76.21,
+      "W00247_rim_median_same_cells_m": 72.52
+     },
+     "W": {
+      "state": "CLOSED",
+      "rim_cells": 14,
+      "rim_median_m": 74.53,
+      "rim_deepest_m": 75.69,
+      "W00247_rim_median_same_cells_m": 74.01
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 8,
+      "rim_median_m": 74.15,
+      "rim_deepest_m": 75.91,
+      "W00247_rim_median_same_cells_m": 73.91
+     }
+    },
+    "closure_on_cells": "CLOSED",
+    "empty_sectors": [],
+    "relief_D_independent_m": 2.06,
+    "relief_D_W00247_same_cells_m": 2.57,
+    "median_independent_minus_W00247_in_footprint_m": 0.01,
+    "depth_comparable": true,
+    "verdict": "REPLICATED"
+   }
+  },
+  "S16": {
+   "6.50_m": {
+    "footprint_cells": 208,
+    "footprint_cells_counted": 27,
+    "coverage": 0.13,
+    "deepest_point_covered": false,
+    "floor_cells_deepest_first_m": [
+     75.49,
+     74.67,
+     74.42,
+     74.38,
+     74.18
+    ],
+    "H_floor_independent_m": 74.67,
+    "H_floor_W00247_same_cells_m": 75.55,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 12,
+      "rim_median_m": 70.67,
+      "rim_deepest_m": 72.0,
+      "W00247_rim_median_same_cells_m": 70.54
+     },
+     "NE": {
+      "state": "CLOSED",
+      "rim_cells": 14,
+      "rim_median_m": 70.77,
+      "rim_deepest_m": 72.19,
+      "W00247_rim_median_same_cells_m": 70.66
+     },
+     "E": {
+      "state": "CLOSED",
+      "rim_cells": 45,
+      "rim_median_m": 70.41,
+      "rim_deepest_m": 72.23,
+      "W00247_rim_median_same_cells_m": 70.47
+     },
+     "SE": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "S": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "SW": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "W": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 3,
+      "rim_median_m": 70.77,
+      "rim_deepest_m": 71.07,
+      "W00247_rim_median_same_cells_m": 70.56
+     }
+    },
+    "closure_on_cells": "EMPTY_SECTOR",
+    "empty_sectors": [
+     "SE",
+     "S",
+     "SW",
+     "W"
+    ],
+    "relief_D_independent_m": 3.89,
+    "relief_D_W00247_same_cells_m": 4.89,
+    "median_independent_minus_W00247_in_footprint_m": -0.01,
+    "verdict": "PARTLY_COVERED"
+   },
+   "4.78_m": {
+    "footprint_cells": 186,
+    "footprint_cells_counted": 178,
+    "coverage": 0.957,
+    "deepest_point_covered": true,
+    "floor_cells_deepest_first_m": [
+     78.24,
+     77.88,
+     77.83,
+     77.78,
+     77.74
+    ],
+    "H_floor_independent_m": 77.88,
+    "H_floor_W00247_same_cells_m": 77.84,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 10,
+      "rim_median_m": 70.22,
+      "rim_deepest_m": 73.26,
+      "W00247_rim_median_same_cells_m": 70.28
+     },
+     "NE": {
+      "state": "CLOSED",
+      "rim_cells": 13,
+      "rim_median_m": 70.61,
+      "rim_deepest_m": 74.1,
+      "W00247_rim_median_same_cells_m": 70.4
+     },
+     "E": {
+      "state": "CLOSED",
+      "rim_cells": 42,
+      "rim_median_m": 72.5,
+      "rim_deepest_m": 74.56,
+      "W00247_rim_median_same_cells_m": 71.82
+     },
+     "SE": {
+      "state": "CLOSED",
+      "rim_cells": 67,
+      "rim_median_m": 72.39,
+      "rim_deepest_m": 74.51,
+      "W00247_rim_median_same_cells_m": 72.21
+     },
+     "S": {
+      "state": "CLOSED",
+      "rim_cells": 29,
+      "rim_median_m": 72.52,
+      "rim_deepest_m": 73.92,
+      "W00247_rim_median_same_cells_m": 72.49
+     },
+     "SW": {
+      "state": "CLOSED",
+      "rim_cells": 22,
+      "rim_median_m": 73.05,
+      "rim_deepest_m": 73.72,
+      "W00247_rim_median_same_cells_m": 72.95
+     },
+     "W": {
+      "state": "CLOSED",
+      "rim_cells": 26,
+      "rim_median_m": 72.72,
+      "rim_deepest_m": 73.91,
+      "W00247_rim_median_same_cells_m": 72.73
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 18,
+      "rim_median_m": 68.39,
+      "rim_deepest_m": 74.7,
+      "W00247_rim_median_same_cells_m": 68.55
+     }
+    },
+    "closure_on_cells": "CLOSED",
+    "empty_sectors": [],
+    "relief_D_independent_m": 4.84,
+    "relief_D_W00247_same_cells_m": 4.89,
+    "median_independent_minus_W00247_in_footprint_m": 0.1,
+    "depth_comparable": true,
+    "verdict": "REPLICATED"
+   },
+   "2.78_m": {
+    "footprint_cells": 16,
+    "footprint_cells_counted": 16,
+    "coverage": 1.0,
+    "deepest_point_covered": true,
+    "floor_cells_deepest_first_m": [
+     78.73,
+     77.94,
+     77.92,
+     77.65,
+     77.38
+    ],
+    "H_floor_independent_m": 77.94,
+    "H_floor_W00247_same_cells_m": 78.19,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 2,
+      "rim_median_m": 73.84,
+      "rim_deepest_m": 74.41,
+      "W00247_rim_median_same_cells_m": 74.41
+     },
+     "NE": {
+      "state": "OPEN",
+      "rim_cells": 2,
+      "rim_median_m": 78.76,
+      "rim_deepest_m": 80.02,
+      "W00247_rim_median_same_cells_m": 75.49
+     },
+     "E": {
+      "state": "OPEN",
+      "rim_cells": 2,
+      "rim_median_m": 76.93,
+      "rim_deepest_m": 78.0,
+      "W00247_rim_median_same_cells_m": 75.35
+     },
+     "SE": {
+      "state": "CLOSED",
+      "rim_cells": 9,
+      "rim_median_m": 69.11,
+      "rim_deepest_m": 75.49,
+      "W00247_rim_median_same_cells_m": 69.37
+     },
+     "S": {
+      "state": "CLOSED",
+      "rim_cells": 11,
+      "rim_median_m": 71.19,
+      "rim_deepest_m": 72.99,
+      "W00247_rim_median_same_cells_m": 69.8
+     },
+     "SW": {
+      "state": "CLOSED",
+      "rim_cells": 11,
+      "rim_median_m": 73.19,
+      "rim_deepest_m": 75.2,
+      "W00247_rim_median_same_cells_m": 72.52
+     },
+     "W": {
+      "state": "CLOSED",
+      "rim_cells": 14,
+      "rim_median_m": 74.05,
+      "rim_deepest_m": 75.58,
+      "W00247_rim_median_same_cells_m": 74.01
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 8,
+      "rim_median_m": 73.91,
+      "rim_deepest_m": 75.81,
+      "W00247_rim_median_same_cells_m": 73.91
+     }
+    },
+    "closure_on_cells": "OPEN",
+    "empty_sectors": [],
+    "relief_D_independent_m": -0.81,
+    "relief_D_W00247_same_cells_m": 2.69,
+    "median_independent_minus_W00247_in_footprint_m": 0.11,
+    "verdict": "NOT_REPLICATED"
+   }
+  },
+  "beam_limit_1x": {
+   "6.50_m": {
+    "footprint_cells": 208,
+    "footprint_cells_counted": 9,
+    "coverage": 0.043,
+    "deepest_point_covered": false,
+    "floor_cells_deepest_first_m": [
+     74.42,
+     73.94,
+     73.8,
+     73.61,
+     73.25
+    ],
+    "H_floor_independent_m": 73.94,
+    "H_floor_W00247_same_cells_m": 73.94,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 7,
+      "rim_median_m": 71.28,
+      "rim_deepest_m": 72.83,
+      "W00247_rim_median_same_cells_m": 70.75
+     },
+     "NE": {
+      "state": "CLOSED",
+      "rim_cells": 13,
+      "rim_median_m": 70.66,
+      "rim_deepest_m": 71.25,
+      "W00247_rim_median_same_cells_m": 70.89
+     },
+     "E": {
+      "state": "CLOSED",
+      "rim_cells": 38,
+      "rim_median_m": 70.4,
+      "rim_deepest_m": 72.26,
+      "W00247_rim_median_same_cells_m": 70.31
+     },
+     "SE": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "S": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "SW": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "W": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 1,
+      "rim_median_m": 70.6,
+      "rim_deepest_m": 70.6,
+      "W00247_rim_median_same_cells_m": 70.56
+     }
+    },
+    "closure_on_cells": "EMPTY_SECTOR",
+    "empty_sectors": [
+     "SE",
+     "S",
+     "SW",
+     "W"
+    ],
+    "relief_D_independent_m": 2.66,
+    "relief_D_W00247_same_cells_m": 3.05,
+    "median_independent_minus_W00247_in_footprint_m": 0.19,
+    "verdict": "PARTLY_COVERED"
+   },
+   "4.78_m": {
+    "footprint_cells": 186,
+    "footprint_cells_counted": 164,
+    "coverage": 0.882,
+    "deepest_point_covered": true,
+    "floor_cells_deepest_first_m": [
+     78.54,
+     77.86,
+     77.84,
+     77.82,
+     77.77
+    ],
+    "H_floor_independent_m": 77.86,
+    "H_floor_W00247_same_cells_m": 77.84,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 4,
+      "rim_median_m": 72.68,
+      "rim_deepest_m": 73.21,
+      "W00247_rim_median_same_cells_m": 71.07
+     },
+     "NE": {
+      "state": "CLOSED",
+      "rim_cells": 8,
+      "rim_median_m": 70.34,
+      "rim_deepest_m": 72.87,
+      "W00247_rim_median_same_cells_m": 70.15
+     },
+     "E": {
+      "state": "CLOSED",
+      "rim_cells": 10,
+      "rim_median_m": 71.62,
+      "rim_deepest_m": 74.67,
+      "W00247_rim_median_same_cells_m": 71.81
+     },
+     "SE": {
+      "state": "CLOSED",
+      "rim_cells": 65,
+      "rim_median_m": 72.04,
+      "rim_deepest_m": 75.22,
+      "W00247_rim_median_same_cells_m": 72.21
+     },
+     "S": {
+      "state": "CLOSED",
+      "rim_cells": 29,
+      "rim_median_m": 72.52,
+      "rim_deepest_m": 73.99,
+      "W00247_rim_median_same_cells_m": 72.49
+     },
+     "SW": {
+      "state": "CLOSED",
+      "rim_cells": 22,
+      "rim_median_m": 72.95,
+      "rim_deepest_m": 74.29,
+      "W00247_rim_median_same_cells_m": 72.95
+     },
+     "W": {
+      "state": "CLOSED",
+      "rim_cells": 25,
+      "rim_median_m": 72.95,
+      "rim_deepest_m": 73.56,
+      "W00247_rim_median_same_cells_m": 72.87
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 13,
+      "rim_median_m": 68.38,
+      "rim_deepest_m": 73.25,
+      "W00247_rim_median_same_cells_m": 68.29
+     }
+    },
+    "closure_on_cells": "CLOSED",
+    "empty_sectors": [],
+    "relief_D_independent_m": 4.9,
+    "relief_D_W00247_same_cells_m": 4.89,
+    "median_independent_minus_W00247_in_footprint_m": 0.05,
+    "depth_comparable": true,
+    "verdict": "REPLICATED"
+   },
+   "2.78_m": {
+    "footprint_cells": 16,
+    "footprint_cells_counted": 15,
+    "coverage": 0.938,
+    "deepest_point_covered": true,
+    "floor_cells_deepest_first_m": [
+     78.74,
+     78.29,
+     78.28,
+     78.01,
+     77.93
+    ],
+    "H_floor_independent_m": 78.29,
+    "H_floor_W00247_same_cells_m": 78.19,
+    "sectors": {
+     "N": {
+      "state": "CLOSED",
+      "rim_cells": 1,
+      "rim_median_m": 76.49,
+      "rim_deepest_m": 76.49,
+      "W00247_rim_median_same_cells_m": 74.76
+     },
+     "NE": {
+      "state": "EMPTY",
+      "rim_cells": 0,
+      "rim_median_m": null,
+      "rim_deepest_m": null,
+      "W00247_rim_median_same_cells_m": null
+     },
+     "E": {
+      "state": "CLOSED",
+      "rim_cells": 1,
+      "rim_median_m": 75.69,
+      "rim_deepest_m": 75.69,
+      "W00247_rim_median_same_cells_m": 75.66
+     },
+     "SE": {
+      "state": "CLOSED",
+      "rim_cells": 8,
+      "rim_median_m": 69.52,
+      "rim_deepest_m": 74.13,
+      "W00247_rim_median_same_cells_m": 69.68
+     },
+     "S": {
+      "state": "CLOSED",
+      "rim_cells": 11,
+      "rim_median_m": 69.85,
+      "rim_deepest_m": 75.94,
+      "W00247_rim_median_same_cells_m": 69.8
+     },
+     "SW": {
+      "state": "CLOSED",
+      "rim_cells": 11,
+      "rim_median_m": 72.46,
+      "rim_deepest_m": 74.05,
+      "W00247_rim_median_same_cells_m": 72.52
+     },
+     "W": {
+      "state": "CLOSED",
+      "rim_cells": 14,
+      "rim_median_m": 74.04,
+      "rim_deepest_m": 75.41,
+      "W00247_rim_median_same_cells_m": 74.01
+     },
+     "NW": {
+      "state": "CLOSED",
+      "rim_cells": 6,
+      "rim_median_m": 73.58,
+      "rim_deepest_m": 74.95,
+      "W00247_rim_median_same_cells_m": 73.52
+     }
+    },
+    "closure_on_cells": "EMPTY_SECTOR",
+    "empty_sectors": [
+     "NE"
+    ],
+    "relief_D_independent_m": 1.8,
+    "relief_D_W00247_same_cells_m": 2.53,
+    "median_independent_minus_W00247_in_footprint_m": 0.11,
+    "verdict": "PARTLY_COVERED"
+   }
+  }
+ },
+ "final_verdicts": {
+  "6.50_m": "PARTLY_COVERED",
+  "4.78_m": "REPLICATED",
+  "2.78_m": "NOT_DECIDED (position)"
+ },
+ "stop_rule": {
+  "a_4.78_no_empty_sector_any_run": true,
+  "b_6.50_covered_all_runs": false,
+  "b_6.50_out_of_reach": true,
+  "stop_downloading": true,
+  "4.78_empty_sectors_per_run": {
+   "given": [],
+   "E16": [],
+   "W16": [],
+   "N16": [],
+   "S16": [],
+   "beam_limit_1x": []
+  }
+ }
+}
