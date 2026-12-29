@@ -1,7 +1,5 @@
-import type { ReconstructionSite } from "./site";
-
-/** Source titles by id, linked where the site file gives an address. */
-export function SourceList({ site, ids }: { site: ReconstructionSite; ids: string[] }) {
+/** Source titles by id, linked where the file gives an address. */
+export function SourceList({ site, ids }: { site: { sources: { id: string; title: string; url?: string }[] }; ids: string[] }) {
   return (
     <ul className="recon-sources">
       {ids.map((id) => {

@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { ReconstructionCamera } from "../runtime/reconstructionScene";
 import { parseDateSpec, type DateSpec } from "./dates";
 import { landProblems, landSchema, sliceSchema } from "./land";
+import { MODELS } from "./models";
 
 /**
  * A reconstruction site file: one site, its dated steps, its structures and the
@@ -55,16 +56,35 @@ const cableSchema = z.strictObject({
   paths: z.array(z.array(z.tuple([...lngLat.def.items, z.number()])).min(2)).min(1),
 });
 
+/** A model from ./models, or only the parts of it named here. It brings its own position and colours. */
+const modelSchema = z.strictObject({
+  shape: z.literal("model"),
+  model: text,
+  parts: z.array(text).min(1).optional(),
+});
+
 const partSchema = z.preprocess(
   (raw) => (typeof raw === "object" && raw !== null && !("shape" in raw) ? { shape: "prism", ...raw } : raw),
-  z.discriminatedUnion("shape", [prismSchema, dishSchema, cableSchema]),
+  z.discriminatedUnion("shape", [prismSchema, dishSchema, cableSchema, modelSchema]),
 );
 
 /** Every [lon, lat] a part reaches, for the check against the site bounds. */
 function partCorners(part: z.infer<typeof partSchema>): [number, number][] {
   if (part.shape === "prism") return part.footprint;
   if (part.shape === "cable") return part.paths.flat().map(([lng, lat]) => [lng, lat]);
-  return [part.center];
+  if (part.shape === "dish") return [part.center];
+  const bounds = MODELS.get(part.model)?.bounds;
+  return bounds ? [[bounds[0], bounds[1]], [bounds[2], bounds[3]]] : [];
+}
+
+/** Names in a model part that match nothing. */
+function modelProblems(part: z.infer<typeof partSchema>): string[] {
+  if (part.shape !== "model") return [];
+  const model = MODELS.get(part.model);
+  if (!model) return [`names unknown model "${part.model}"`];
+  return (part.parts ?? [])
+    .filter((id) => !model.parts.some((entry) => entry.id === id))
+    .map((id) => `names unknown part "${id}" of model "${part.model}"`);
 }
 
 const stateSchema = z.strictObject({
@@ -121,6 +141,7 @@ export type ReconstructionStep = ReconstructionSite["steps"][number] & { camera:
 export type ReconstructionStructure = ReconstructionSite["structures"][number];
 export type StructureState = ReconstructionStructure["states"][number];
 export type StructurePart = StructureState["parts"][number];
+export type Tone = z.infer<typeof tone>;
 export type DishPart = Extract<StructurePart, { shape: "dish" }>;
 
 function repeated(ids: string[]): string | undefined {
@@ -166,6 +187,7 @@ function crossChecks(site: ReconstructionSite): string[] {
     for (const state of structure.states) {
       const owner = `structure "${structure.id}", "${state.label}"`;
       checkSources(owner, state.sources);
+      problems.push(...state.parts.flatMap(modelProblems).map((problem) => `${owner} ${problem}`));
       if (state.until && state.until.earliest <= state.from.earliest) problems.push(`${owner} ends before it starts`);
       if (state.from.earliest > end) problems.push(`${owner} starts after the last step, so it would never show`);
       const outside = state.parts.some((part) =>

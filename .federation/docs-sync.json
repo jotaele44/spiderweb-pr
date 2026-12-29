@@ -27,6 +27,12 @@
   ],
   "couplings": [
     {
+      "doc": "docs/MODEL_BUILDER.md",
+      "covers": ["model_builder/*.py"],
+      "on": ["add", "delete", "rename"],
+      "why": "The guide walks through each command of the package and is what a new session follows."
+    },
+    {
       "doc": "README.md",
       "covers": [
         "PRII-SPIDERWEB.*",

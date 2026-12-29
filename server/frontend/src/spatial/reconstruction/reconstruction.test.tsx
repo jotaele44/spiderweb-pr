@@ -160,7 +160,7 @@ describe("reconstruction tool", () => {
       expect(cutKeys()).toContain("north-south@");
       step(/The telescope opens/);
       expect(pressed("Whole")).toBe("true");
-      expect(overlay().getByText("190 m")).toBeTruthy();
+      expect(overlay().getByText("193 m")).toBeTruthy();
     });
 
     it("turns to a new cut, and leaves the camera alone while it is dragged", () => {

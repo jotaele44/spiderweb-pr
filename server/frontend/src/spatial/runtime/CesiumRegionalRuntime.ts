@@ -135,6 +135,7 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
   private reconstruction: ReconstructionLayer | null = null;
   private insets: ViewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
   private readonly pickListeners = new Set<(id: string) => void>();
+  private readonly modelErrorListeners = new Set<(pickId: string) => void>();
   private readonly groundStatusListeners = new Set<(datasetId: string, status: GroundStatus) => void>();
 
   initialize(container: HTMLElement, config: SpatialSceneConfig): Promise<void> {
@@ -389,6 +390,7 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
         () => this.insets,
         (datasetId, status) => this.groundStatusListeners.forEach((listener) => listener(datasetId, status)),
         (id) => this.pickListeners.forEach((listener) => listener(id)),
+        (pickId) => this.modelErrorListeners.forEach((listener) => listener(pickId)),
       );
       this.reconstruction.update(scene);
     } else {
@@ -411,6 +413,11 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
   onReconstructionGroundStatus(listener: (datasetId: string, status: GroundStatus) => void): Unsubscribe {
     this.groundStatusListeners.add(listener);
     return () => this.groundStatusListeners.delete(listener);
+  }
+
+  onReconstructionModelError(listener: (pickId: string) => void): Unsubscribe {
+    this.modelErrorListeners.add(listener);
+    return () => this.modelErrorListeners.delete(listener);
   }
 
   onReconstructionPick(listener: (id: string) => void): Unsubscribe {

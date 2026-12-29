@@ -1,0 +1,2361 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model recipe",
+  "description": "What a 3D model is made of and how each part is known. Written by `python -m model_builder schema`; do not edit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "shows",
+    "place",
+    "sources",
+    "materials",
+    "parts"
+  ],
+  "properties": {
+    "schema": {
+      "const": "model_recipe_v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "shows": {
+      "type": "string",
+      "minLength": 1
+    },
+    "notes": {},
+    "place": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lon",
+        "lat",
+        "heading",
+        "ground"
+      ],
+      "properties": {
+        "lon": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "heading": {
+          "type": "number",
+          "description": "degrees clockwise from north that the model's +y points"
+        },
+        "ground": {
+          "$ref": "#/$defs/length",
+          "description": "altitude of the model's zero height"
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "licence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "date": {
+            "type": "string",
+            "minLength": 1
+          },
+          "licence": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 0
+    },
+    "materials": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "colour"
+        ],
+        "properties": {
+          "colour": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "pattern": {
+            "enum": [
+              "plain",
+              "brick",
+              "stone",
+              "tile",
+              "planks",
+              "metal",
+              "plaster",
+              "weathered"
+            ]
+          },
+          "scale": {
+            "$ref": "#/$defs/length"
+          },
+          "roughness": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "metallic": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "components": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/piece"
+        },
+        "minItems": 1
+      }
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "certainty",
+          "pieces"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "certainty": {
+            "enum": [
+              "measured",
+              "sourced",
+              "guessed"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "material": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pieces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/piece"
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "length": {
+      "description": "Metres as a number, or feet and inches as text: 12'-5 1/2",
+      "type": [
+        "number",
+        "string"
+      ]
+    },
+    "opening": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "sill",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/length",
+          "description": "distance of the opening's centre from the start of the wall"
+        },
+        "sill": {
+          "$ref": "#/$defs/length",
+          "description": "height of its bottom edge"
+        },
+        "width": {
+          "$ref": "#/$defs/length",
+          "description": "clear width"
+        },
+        "height": {
+          "$ref": "#/$defs/length",
+          "description": "from the sill to the highest point"
+        },
+        "head": {
+          "enum": [
+            "flat",
+            "round",
+            "pointed",
+            "segmental"
+          ],
+          "description": "shape of the top"
+        },
+        "rise": {
+          "$ref": "#/$defs/length",
+          "description": "height of the curved part, for a segmental or pointed head"
+        },
+        "fill": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "material"
+          ],
+          "properties": {
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "recess": {
+              "$ref": "#/$defs/length"
+            },
+            "thickness": {
+              "$ref": "#/$defs/length"
+            }
+          },
+          "description": "a door, shutter or pane set into it: {material, recess, thickness}"
+        },
+        "frame": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width"
+          ],
+          "properties": {
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "width": {
+              "$ref": "#/$defs/length"
+            },
+            "project": {
+              "$ref": "#/$defs/length"
+            }
+          },
+          "description": "a raised surround: {material, width, project}"
+        }
+      }
+    },
+    "piece": {
+      "oneOf": [
+        {
+          "title": "box",
+          "description": "A block between two opposite corners.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piece",
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "lowest corner"
+            },
+            "to": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "highest corner"
+            },
+            "piece": {
+              "const": "box"
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn": {
+              "type": "number",
+              "description": "degrees anticlockwise, about `about`"
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "move": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/length"
+                },
+                "y": {
+                  "$ref": "#/$defs/length"
+                },
+                "keep": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "repeat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "step": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "around": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "angle": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "slab",
+          "description": "Any outline raised to a height. `batter` leans the sides inward, as a fortress wall does.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piece",
+            "outline",
+            "base",
+            "top"
+          ],
+          "properties": {
+            "outline": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/length"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 2,
+              "description": "corners [x, y] in order"
+            },
+            "base": {
+              "$ref": "#/$defs/length",
+              "description": "height of the underside"
+            },
+            "top": {
+              "$ref": "#/$defs/length",
+              "description": "height of the top"
+            },
+            "holes": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 3
+              },
+              "minItems": 0,
+              "description": "outlines cut out of it"
+            },
+            "batter": {
+              "$ref": "#/$defs/length",
+              "description": "how far each side has moved in by the top"
+            },
+            "piece": {
+              "const": "slab"
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn": {
+              "type": "number",
+              "description": "degrees anticlockwise, about `about`"
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "move": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/length"
+                },
+                "y": {
+                  "$ref": "#/$defs/length"
+                },
+                "keep": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "repeat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "step": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "around": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "angle": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "extrude",
+          "description": "A flat outline drawn upright, thickened: for gables, brackets, scrolls and anything cut from a sheet.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piece",
+            "from",
+            "outline",
+            "thickness"
+          ],
+          "properties": {
+            "from": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "where the drawing's [0, 0] sits"
+            },
+            "outline": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/length"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 2,
+              "description": "corners [along, up] in order"
+            },
+            "holes": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 3
+              },
+              "minItems": 0,
+              "description": "outlines cut out of it"
+            },
+            "thickness": {
+              "$ref": "#/$defs/length",
+              "description": "how thick"
+            },
+            "direction": {
+              "type": "number",
+              "description": "degrees from x that `along` points; the thickness goes to its left"
+            },
+            "piece": {
+              "const": "extrude"
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn": {
+              "type": "number",
+              "description": "degrees anticlockwise, about `about`"
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "move": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/length"
+                },
+                "y": {
+                  "$ref": "#/$defs/length"
+                },
+                "keep": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "repeat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "step": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "around": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "angle": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "turned",
+          "description": "An outline spun round an upright axis: columns, balusters, finials, urns, round towers.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piece",
+            "at",
+            "profile"
+          ],
+          "properties": {
+            "at": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "foot of the axis"
+            },
+            "profile": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/length"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 2,
+              "description": "[radius, height] from bottom to top"
+            },
+            "segments": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 400,
+              "description": "sides of the circle"
+            },
+            "sweep": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "[from, to] degrees, for part of a turn"
+            },
+            "hollow": {
+              "type": "boolean",
+              "description": "true: the profile is a closed outline away from the axis, turned into a ring"
+            },
+            "piece": {
+              "const": "turned"
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn": {
+              "type": "number",
+              "description": "degrees anticlockwise, about `about`"
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "move": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/length"
+                },
+                "y": {
+                  "$ref": "#/$defs/length"
+                },
+                "keep": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "repeat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "step": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "around": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "angle": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "dome",
+          "description": "Part of a sphere, or a squashed one, with a shell thickness. `open: up` makes a dish.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piece",
+            "at",
+            "radius",
+            "rise"
+          ],
+          "properties": {
+            "at": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "centre of the rim"
+            },
+            "radius": {
+              "$ref": "#/$defs/length",
+              "description": "radius of the rim"
+            },
+            "rise": {
+              "$ref": "#/$defs/length",
+              "description": "height of the crown above the rim"
+            },
+            "thickness": {
+              "$ref": "#/$defs/length",
+              "description": "shell thickness; solid if left out"
+            },
+            "open": {
+              "enum": [
+                "down",
+                "up"
+              ],
+              "description": "which way the hollow faces"
+            },
+            "segments": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 400,
+              "description": "sides of the circle"
+            },
+            "sweep": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "[from, to] degrees, for half a dome"
+            },
+            "piece": {
+              "const": "dome"
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn": {
+              "type": "number",
+              "description": "degrees anticlockwise, about `about`"
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "move": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/length"
+                },
+                "y": {
+                  "$ref": "#/$defs/length"
+                },
+                "keep": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "repeat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "step": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "around": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "angle": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "wall",
+          "description": "A straight wall, seen from its right-hand side, with doors, windows and arches cut through it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piece",
+            "from",
+            "to",
+            "thickness",
+            "base",
+            "top"
+          ],
+          "properties": {
+            "from": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "start [x, y] of the outer face"
+            },
+            "to": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "end [x, y] of the outer face"
+            },
+            "thickness": {
+              "$ref": "#/$defs/length",
+              "description": "goes to the left of the direction from `from` to `to`"
+            },
+            "base": {
+              "$ref": "#/$defs/length",
+              "description": "height of the foot"
+            },
+            "top": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/length"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/length"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 2
+                }
+              ],
+              "description": "height, or [[along, height], ...] for a gable or a ruin"
+            },
+            "openings": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/opening"
+              },
+              "minItems": 0,
+              "description": "holes through the wall"
+            },
+            "piece": {
+              "const": "wall"
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn": {
+              "type": "number",
+              "description": "degrees anticlockwise, about `about`"
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "move": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/length"
+                },
+                "y": {
+                  "$ref": "#/$defs/length"
+                },
+                "keep": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "repeat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "step": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "around": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "angle": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "battlement",
+          "description": "A row of merlons along a wall top.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piece",
+            "from",
+            "to",
+            "base",
+            "height",
+            "thickness",
+            "merlon",
+            "gap"
+          ],
+          "properties": {
+            "from": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "start [x, y] of the outer face"
+            },
+            "to": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "end of the outer face"
+            },
+            "base": {
+              "$ref": "#/$defs/length",
+              "description": "height of the wall top"
+            },
+            "height": {
+              "$ref": "#/$defs/length",
+              "description": "height of a merlon"
+            },
+            "thickness": {
+              "$ref": "#/$defs/length",
+              "description": "goes to the left"
+            },
+            "merlon": {
+              "$ref": "#/$defs/length",
+              "description": "width of a merlon"
+            },
+            "gap": {
+              "$ref": "#/$defs/length",
+              "description": "space between"
+            },
+            "piece": {
+              "const": "battlement"
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn": {
+              "type": "number",
+              "description": "degrees anticlockwise, about `about`"
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "move": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/length"
+                },
+                "y": {
+                  "$ref": "#/$defs/length"
+                },
+                "keep": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "repeat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "step": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "around": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "angle": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "column",
+          "description": "A column with a base block and a capital, round or square.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piece",
+            "at",
+            "height",
+            "radius"
+          ],
+          "properties": {
+            "at": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "centre of its foot"
+            },
+            "height": {
+              "$ref": "#/$defs/length",
+              "description": "total height"
+            },
+            "radius": {
+              "$ref": "#/$defs/length",
+              "description": "of the shaft at the foot"
+            },
+            "top_radius": {
+              "$ref": "#/$defs/length",
+              "description": "of the shaft at the top"
+            },
+            "shape": {
+              "enum": [
+                "round",
+                "square"
+              ],
+              "description": "section of the shaft"
+            },
+            "plinth": {
+              "$ref": "#/$defs/length",
+              "description": "height of the base block; 0 for none"
+            },
+            "capital": {
+              "$ref": "#/$defs/length",
+              "description": "height of the capital; 0 for none"
+            },
+            "piece": {
+              "const": "column"
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn": {
+              "type": "number",
+              "description": "degrees anticlockwise, about `about`"
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "move": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/length"
+                },
+                "y": {
+                  "$ref": "#/$defs/length"
+                },
+                "keep": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "repeat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "step": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "around": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "angle": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "moulding",
+          "description": "A profile run along a line on plan, mitred at the corners: cornices, plinths, string courses, kerbs.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piece",
+            "path",
+            "base",
+            "profile"
+          ],
+          "properties": {
+            "path": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/length"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 2,
+              "description": "corners [x, y]; the profile sticks out to the right of the line"
+            },
+            "base": {
+              "$ref": "#/$defs/length",
+              "description": "height of the profile's zero"
+            },
+            "profile": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/length"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 2,
+              "description": "[out, up] corners in order"
+            },
+            "closed": {
+              "type": "boolean",
+              "description": "join the end to the start"
+            },
+            "piece": {
+              "const": "moulding"
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn": {
+              "type": "number",
+              "description": "degrees anticlockwise, about `about`"
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "move": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/length"
+                },
+                "y": {
+                  "$ref": "#/$defs/length"
+                },
+                "keep": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "repeat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "step": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "around": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "angle": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "stairs",
+          "description": "A straight flight, solid down to `base`. Climbs along +y from `at`.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piece",
+            "at",
+            "width",
+            "steps",
+            "rise",
+            "run"
+          ],
+          "properties": {
+            "at": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "middle of the foot of the first riser"
+            },
+            "width": {
+              "$ref": "#/$defs/length",
+              "description": "width at the top"
+            },
+            "steps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 400,
+              "description": "number of risers"
+            },
+            "rise": {
+              "$ref": "#/$defs/length",
+              "description": "height climbed"
+            },
+            "run": {
+              "$ref": "#/$defs/length",
+              "description": "length on plan"
+            },
+            "left": {
+              "$ref": "#/$defs/length",
+              "description": "how much wider the foot is on the left"
+            },
+            "right": {
+              "$ref": "#/$defs/length",
+              "description": "how much wider on the right"
+            },
+            "piece": {
+              "const": "stairs"
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn": {
+              "type": "number",
+              "description": "degrees anticlockwise, about `about`"
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "move": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/length"
+                },
+                "y": {
+                  "$ref": "#/$defs/length"
+                },
+                "keep": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "repeat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "step": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "around": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "angle": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "roof",
+          "description": "A roof over a rectangle. Heights are of its upper surface; `eave` is above the wall line.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piece",
+            "from",
+            "to",
+            "kind",
+            "eave",
+            "ridge"
+          ],
+          "properties": {
+            "from": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "lowest corner of the walls"
+            },
+            "to": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "highest corner of the walls"
+            },
+            "kind": {
+              "enum": [
+                "gable",
+                "hip",
+                "shed",
+                "barrel"
+              ],
+              "description": "form"
+            },
+            "eave": {
+              "$ref": "#/$defs/length",
+              "description": "height above the walls"
+            },
+            "ridge": {
+              "$ref": "#/$defs/length",
+              "description": "height of the highest line"
+            },
+            "along": {
+              "enum": [
+                "x",
+                "y"
+              ],
+              "description": "direction of the ridge"
+            },
+            "overhang": {
+              "$ref": "#/$defs/length",
+              "description": "reach past the eaves"
+            },
+            "verge": {
+              "$ref": "#/$defs/length",
+              "description": "reach past the ends of a ridge"
+            },
+            "thickness": {
+              "$ref": "#/$defs/length",
+              "description": "measured straight down"
+            },
+            "low": {
+              "enum": [
+                "x0",
+                "x1",
+                "y0",
+                "y1"
+              ],
+              "description": "low side of a shed roof"
+            },
+            "tiles": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "properties": {
+                "spacing": {
+                  "$ref": "#/$defs/length"
+                },
+                "material": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "description": "raised rows of barrel tiles: {spacing, material}"
+            },
+            "piece": {
+              "const": "roof"
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn": {
+              "type": "number",
+              "description": "degrees anticlockwise, about `about`"
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "move": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/length"
+                },
+                "y": {
+                  "$ref": "#/$defs/length"
+                },
+                "keep": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "repeat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "step": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "around": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "angle": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "beam",
+          "description": "A straight or bent bar through points in space.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piece",
+            "points"
+          ],
+          "properties": {
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/length"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "minItems": 2,
+              "description": "two or more points [x, y, z] along its middle"
+            },
+            "width": {
+              "$ref": "#/$defs/length",
+              "description": "for a square or rectangular bar"
+            },
+            "height": {
+              "$ref": "#/$defs/length",
+              "description": "same as the width if left out"
+            },
+            "radius": {
+              "$ref": "#/$defs/length",
+              "description": "for a round bar"
+            },
+            "piece": {
+              "const": "beam"
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn": {
+              "type": "number",
+              "description": "degrees anticlockwise, about `about`"
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "move": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/length"
+                },
+                "y": {
+                  "$ref": "#/$defs/length"
+                },
+                "keep": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "repeat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "step": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "around": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "angle": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "cable",
+          "description": "A rope or cable between two points.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piece",
+            "from",
+            "to",
+            "radius"
+          ],
+          "properties": {
+            "from": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "one end"
+            },
+            "to": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "other end"
+            },
+            "radius": {
+              "$ref": "#/$defs/length",
+              "description": "of the cable"
+            },
+            "sag": {
+              "$ref": "#/$defs/length",
+              "description": "how far its middle hangs below the straight line"
+            },
+            "piece": {
+              "const": "cable"
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn": {
+              "type": "number",
+              "description": "degrees anticlockwise, about `about`"
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "move": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/length"
+                },
+                "y": {
+                  "$ref": "#/$defs/length"
+                },
+                "keep": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "repeat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "step": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "around": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "angle": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "truss",
+          "description": "A lattice of bars between two points: towers, bridge girders, masts, booms.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piece",
+            "from",
+            "to",
+            "width",
+            "bays",
+            "chord",
+            "brace"
+          ],
+          "properties": {
+            "from": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "middle of one end"
+            },
+            "to": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "middle of the other end"
+            },
+            "width": {
+              "$ref": "#/$defs/length",
+              "description": "across the section at the start"
+            },
+            "end_width": {
+              "$ref": "#/$defs/length",
+              "description": "across the section at the end"
+            },
+            "height": {
+              "$ref": "#/$defs/length",
+              "description": "section height, if not square"
+            },
+            "bays": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 400,
+              "description": "panels along its length"
+            },
+            "chord": {
+              "$ref": "#/$defs/length",
+              "description": "thickness of the main bars"
+            },
+            "brace": {
+              "$ref": "#/$defs/length",
+              "description": "thickness of the bracing"
+            },
+            "sides": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 400,
+              "description": "3 for a triangular section, 4 for a square one"
+            },
+            "pattern": {
+              "enum": [
+                "x",
+                "zigzag"
+              ],
+              "description": "bracing"
+            },
+            "piece": {
+              "const": "truss"
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn": {
+              "type": "number",
+              "description": "degrees anticlockwise, about `about`"
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "move": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/length"
+                },
+                "y": {
+                  "$ref": "#/$defs/length"
+                },
+                "keep": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "repeat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "step": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "around": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "angle": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "girder",
+          "description": "A lattice between an upper and a lower line, straight or curved: arched trusses, crane arms, ring girders.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piece",
+            "top",
+            "bottom",
+            "bays",
+            "chord",
+            "brace"
+          ],
+          "properties": {
+            "top": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/length"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "minItems": 2,
+              "description": "points along the middle of the upper edge; end where you start for a ring"
+            },
+            "bottom": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/length"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "minItems": 2,
+              "description": "points along the middle of the lower edge, one for each upper point"
+            },
+            "width": {
+              "$ref": "#/$defs/length",
+              "description": "between its two faces; a single flat lattice if left out"
+            },
+            "bays": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 400,
+              "description": "panels along its length"
+            },
+            "chord": {
+              "$ref": "#/$defs/length",
+              "description": "thickness of the main bars"
+            },
+            "brace": {
+              "$ref": "#/$defs/length",
+              "description": "thickness of the bracing"
+            },
+            "bracing": {
+              "enum": [
+                "x",
+                "zigzag"
+              ],
+              "description": "bracing"
+            },
+            "piece": {
+              "const": "girder"
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn": {
+              "type": "number",
+              "description": "degrees anticlockwise, about `about`"
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "move": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/length"
+                },
+                "y": {
+                  "$ref": "#/$defs/length"
+                },
+                "keep": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "repeat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "step": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "around": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "angle": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "use",
+          "description": "A component drawn here.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piece",
+            "component"
+          ],
+          "properties": {
+            "piece": {
+              "const": "use"
+            },
+            "component": {
+              "type": "string",
+              "minLength": 1
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn": {
+              "type": "number",
+              "description": "degrees anticlockwise, about `about`"
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "move": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/length"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/length"
+                },
+                "y": {
+                  "$ref": "#/$defs/length"
+                },
+                "keep": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "repeat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "step": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "around": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "angle": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
