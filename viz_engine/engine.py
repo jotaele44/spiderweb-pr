@@ -10,7 +10,7 @@ from typing import Any
 
 from federation.spatial_core import canonical_json_sha256
 
-from . import RENDERER, VERSION
+from . import RENDERER, VERSION, exports
 from .frame import footer, watermark
 from .receipt import build_receipt, render_id_for
 from .render_3d import render_3d
@@ -40,13 +40,27 @@ class RenderResult:
     def status(self) -> str:
         return str(self.receipt["validation"]["status"])
 
+    def output(self, fmt: str | None = None) -> tuple[Path, str]:
+        """Path and recorded sha256 of the artifact, or of one of its extra formats."""
+        if fmt is None:
+            return self.artifact, str(self.receipt["output"]["sha256"])
+        for entry in self.receipt.get("outputs", []):
+            if entry["format"] == fmt:
+                return self.artifact.parent / entry["file"], str(entry["sha256"])
+        raise KeyError(fmt)
+
 
 def render(
-    snapshot_dir: str | Path, view: str, config: dict[str, Any], out_dir: str | Path
+    snapshot_dir: str | Path,
+    view: str,
+    config: dict[str, Any],
+    out_dir: str | Path,
+    formats: list[str] | None = None,
 ) -> RenderResult:
     if view not in VIEWS:
         raise ValueError(f"unknown view {view!r}; expected one of {sorted(VIEWS)}")
     ext, renderer = VIEWS[view]
+    wanted = exports.check_formats(view, formats or [])
     snap = load_snapshot(snapshot_dir)  # raises SnapshotIntegrityError on changed bytes
     render_id = render_id_for(snap, view, config)
     issues = validate_snapshot(snap)
@@ -66,10 +80,19 @@ def render(
         doc["asset"]["extras"]["validation_status"] = status
         content = json.dumps(doc, sort_keys=True, separators=(",", ":")) + "\n"
     data = content.encode("utf-8")
+    stem = f"{snap.manifest['snapshot_id']}_{view}"
+    name = f"{stem}.{ext}"
+    files, more = exports.make(
+        snap, view, config, wanted, product, data, render_id, status
+    )
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    name = f"{snap.manifest['snapshot_id']}_{view}.{ext}"
     (out / name).write_bytes(data)
+    outputs = []
+    for fmt, content_bytes in files.items():
+        file = stem + exports.SUFFIX[fmt]
+        (out / file).write_bytes(content_bytes)
+        outputs.append(exports.describe(fmt, file, content_bytes))
     receipt = build_receipt(
         snap,
         view,
@@ -77,10 +100,11 @@ def render(
         render_id,
         issues,
         drawn,
-        steps,
+        steps + more,
         name,
         hashlib.sha256(data).hexdigest(),
         len(data),
+        outputs,
     )
     receipt_path = out / f"{name}.receipt.json"
     receipt_path.write_text(
@@ -89,8 +113,13 @@ def render(
     return RenderResult(out / name, receipt_path, receipt)
 
 
-def validated_publication_bytes(result: RenderResult) -> tuple[bytes, bytes]:
-    """Return the verified bytes without creating a publication directory."""
+def validated_publication_bytes(
+    result: RenderResult, fmt: str | None = None
+) -> tuple[bytes, bytes]:
+    """Return the verified bytes without creating a publication directory.
+
+    *fmt* picks an extra format; ``KeyError`` if the receipt does not list it.
+    """
     if result.status != "PASS" or not result.receipt.get("publication_ready"):
         codes = sorted(
             {
@@ -104,7 +133,8 @@ def validated_publication_bytes(result: RenderResult) -> tuple[bytes, bytes]:
         )
     receipt_bytes = result.receipt_path.read_bytes()
     on_disk = json.loads(receipt_bytes)
-    artifact_bytes = result.artifact.read_bytes()
+    path, recorded = result.output(fmt)
+    artifact_bytes = path.read_bytes()
     artifact_sha = hashlib.sha256(artifact_bytes).hexdigest()
     receipt_body = {
         key: value for key, value in on_disk.items() if key != "receipt_sha256"
@@ -112,7 +142,7 @@ def validated_publication_bytes(result: RenderResult) -> tuple[bytes, bytes]:
     if (
         on_disk != result.receipt
         or canonical_json_sha256(receipt_body) != result.receipt["receipt_sha256"]
-        or artifact_sha != result.receipt["output"]["sha256"]
+        or artifact_sha != recorded
     ):
         raise PublicationBlocked(
             "artifact or receipt on disk no longer matches the validated render "
@@ -124,17 +154,22 @@ def validated_publication_bytes(result: RenderResult) -> tuple[bytes, bytes]:
 def export_publication(result: RenderResult, dest_dir: str | Path) -> Path:
     """Persist verified artifact and receipt for explicit CLI publication export."""
     artifact_bytes, receipt_bytes = validated_publication_bytes(result)
+    files = {result.artifact.name: artifact_bytes}
+    for entry in result.receipt.get("outputs", []):
+        files[entry["file"]], _ = validated_publication_bytes(result, entry["format"])
     dest = Path(dest_dir)
     dest.mkdir(parents=True, exist_ok=True)
-    (dest / result.artifact.name).write_bytes(artifact_bytes)
+    for file, content in files.items():
+        (dest / file).write_bytes(content)
     (dest / result.receipt_path.name).write_bytes(receipt_bytes)
     return dest / result.artifact.name
 
 
 def verify_artifact(artifact: str | Path, receipt_path: str | Path) -> bool:
-    """True if the artifact bytes still match the receipt's recorded hash."""
+    """True if the bytes still match the hash the receipt records for that file."""
     receipt = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
-    return (
-        hashlib.sha256(Path(artifact).read_bytes()).hexdigest()
-        == receipt["output"]["sha256"]
-    )
+    recorded = receipt["output"]["sha256"]
+    for entry in receipt.get("outputs", []):
+        if entry["file"] == Path(artifact).name:
+            recorded = entry["sha256"]
+    return hashlib.sha256(Path(artifact).read_bytes()).hexdigest() == recorded

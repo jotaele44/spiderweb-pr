@@ -55,6 +55,7 @@ def render_xy(
     map_h = round(width * (n - s) / ((e - w) * math.cos(math.radians(lat0))))
     top, left, bottom = 30, 10, 130
     svg = Svg(width + 2 * left, map_h + top + bottom)
+    svg.map_area = ((left, top, width, map_h), [w, s, e, n])
     steps = [
         "load snapshot (layer hashes verified)",
         "validate reference frames, identities, network, connections",

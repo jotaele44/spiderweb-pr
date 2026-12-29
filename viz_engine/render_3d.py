@@ -11,6 +11,7 @@ from federation.spatial_core import geodesic_distance_m
 
 from . import dem as demlib
 from .frame import LINK_STYLE
+from .placement import place
 from .render_section import FT_TO_M
 from .render_xy import visible
 from .snapshot import Snapshot
@@ -273,6 +274,7 @@ def render_3d(
                 "crs": snap.manifest["crs"],
                 "vertical_datum": snap.manifest["vertical_datum"],
                 "vertical_exaggeration": ve,
+                "placement": place([w, s, e, n], mx, my),
                 "note": "visual only; a drawn line is not evidence of a connection",
             },
         },

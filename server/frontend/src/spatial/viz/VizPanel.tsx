@@ -5,6 +5,7 @@ import {
   absoluteUrl,
   buildRequest,
   fetchVizSnapshots,
+  formatTitle,
   layersForKinds,
   postVizRender,
   VIEW_TITLES,
@@ -171,7 +172,7 @@ export function VizPanel() {
           Render failed: {render.message}
         </p>
       )}
-      {render.status === "ready" && <RenderResult response={render.response} />}
+      {render.status === "ready" && <RenderResult key={render.response.receipt.receipt_sha256} response={render.response} />}
     </div>
     </>
   );
@@ -179,6 +180,7 @@ export function VizPanel() {
 
 function RenderResult({ response }: { response: VizRenderResponse }) {
   const { receipt } = response;
+  const [format, setFormat] = useState("");
   const failed = response.status === "FAIL";
   const isImage = receipt.output.file.endsWith(".svg");
   const artifact = absoluteUrl(response.artifact_url);
@@ -200,9 +202,24 @@ function RenderResult({ response }: { response: VizRenderResponse }) {
         </p>
       )}
       {response.publication_ready ? (
-        <a className="act" href={absoluteUrl(response.export_url)} download>
-          Export publication
-        </a>
+        <div className="viz-export">
+          <label htmlFor="viz-format">Export format</label>
+          <select id="viz-format" value={format} onChange={(e) => setFormat(e.target.value)}>
+            <option value="">{isImage ? "SVG drawing" : "glTF scene"}</option>
+            {(receipt.outputs ?? []).map((output) => (
+              <option key={output.format} value={output.format}>
+                {formatTitle(output.format)}
+              </option>
+            ))}
+          </select>
+          <a
+            className="act"
+            href={absoluteUrl(response.export_url) + (format && `?format=${encodeURIComponent(format)}`)}
+            download
+          >
+            Export publication
+          </a>
+        </div>
       ) : (
         <button type="button" className="act" disabled>
           Export blocked

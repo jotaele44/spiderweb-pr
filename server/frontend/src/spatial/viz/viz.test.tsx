@@ -93,7 +93,7 @@ describe("request building", () => {
     const xy = buildRequest({ ...FORM, date: "2025-03-01", extent: "-66.2,18,-66,18.2" });
     expect(xy).toEqual({
       ok: true,
-      request: { snapshot: "pilot", view: "xy", config: { date: "2025-03-01", extent: [-66.2, 18, -66, 18.2] } },
+      request: { snapshot: "pilot", view: "xy", config: { date: "2025-03-01", extent: [-66.2, 18, -66, 18.2] }, formats: ["png", "geotiff", "terrain_geotiff"] },
     });
     const section = buildRequest({ ...FORM, view: "section", transect: "-66.1,18.19; -66.1,18.0", verticalExaggeration: "8" });
     expect(section).toMatchObject({ ok: true, request: { config: { vertical_exaggeration: 8, transect: [[-66.1, 18.19], [-66.1, 18]] } } });
@@ -141,7 +141,24 @@ describe("VizPanel", () => {
     expect(screen.getByText(/observed 9 · modeled 0 · inferred 1 · unknown 1/)).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
     const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST")!;
-    expect(JSON.parse(post[1]?.body as string)).toEqual({ snapshot: "pilot", view: "xy", config: {} });
+    expect(JSON.parse(post[1]?.body as string)).toEqual({
+      snapshot: "pilot",
+      view: "xy",
+      config: {},
+      formats: ["png", "geotiff", "terrain_geotiff"],
+    });
+  });
+
+  it("offers only the formats the receipt lists, and exports the chosen one", async () => {
+    const receipt = { ...RECEIPT, outputs: [{ format: "png", file: "pilot_fixture_xy.png" }] };
+    stubFetch((url) => (url.endsWith("/snapshots") ? response({ snapshots: [SNAPSHOT] }) : response(renderOk(receipt, true))));
+    render(<VizPanel />);
+    fireEvent.click(await screen.findByRole("button", { name: "Render" }));
+    const picker = await screen.findByLabelText<HTMLSelectElement>("Export format");
+    expect([...picker.options].map((o) => o.text)).toEqual(["SVG drawing", "PNG image"]);
+    expect(screen.getByText("Export publication").getAttribute("href")).toMatch(/\/export$/);
+    fireEvent.change(picker, { target: { value: "png" } });
+    expect(screen.getByText("Export publication").getAttribute("href")).toMatch(/\/export\?format=png$/);
   });
 
   it("blocks export and says why when validation failed", async () => {

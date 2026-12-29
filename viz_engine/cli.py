@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from .engine import VIEWS, render, verify_artifact
+from .exports import FORMATS
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -20,6 +21,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     r.add_argument("--config", required=True, help="scene/config JSON")
     r.add_argument("--out", required=True)
+    r.add_argument(
+        "--format",
+        nargs="+",
+        default=[],
+        choices=sorted({f for formats in FORMATS.values() for f in formats}),
+        help="extra formats besides the SVG or glTF",
+    )
     v = sub.add_parser("verify", help="check an artifact against its receipt hash")
     v.add_argument("--artifact", required=True)
     v.add_argument("--receipt", required=True)
@@ -67,8 +75,10 @@ def main(argv: list[str] | None = None) -> int:
         print("OK" if ok else "HASH MISMATCH")
         return 0 if ok else 1
     config = json.loads(Path(args.config).read_text(encoding="utf-8"))
-    res = render(args.snapshot, args.view, config, args.out)
+    res = render(args.snapshot, args.view, config, args.out, args.format)
     print(f"{res.status} {res.artifact} {res.receipt['output']['sha256']}")
+    for entry in res.receipt["outputs"]:
+        print(f"{entry['format']} {Path(args.out) / entry['file']} {entry['sha256']}")
     return 0 if res.status == "PASS" else 3
 
 

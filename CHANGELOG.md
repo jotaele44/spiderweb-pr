@@ -51,6 +51,10 @@ GitHub Release using the matching section below (T6-53).
   findings. The routes remain off by default.
 
 ### Added
+- **PNG, GeoTIFF and 3D Tiles from the visualization engine.** `--format` on the command
+  line, `formats` in the API and a picker in the panel. The receipt lists every file with
+  its hash. A render that fails validation gets only a watermarked PNG and cannot be
+  exported in any format.
 - **Real-data snapshots for the visualization engine.** `python -m viz_engine snapshot`
   freezes USGS 3DEP terrain, NHD streams and waterbodies and aquifer-band wells for any
   Puerto Rico window, read-only from an AguaYLuz checkout and a local tile cache. Terrain is

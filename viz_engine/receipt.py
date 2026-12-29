@@ -39,6 +39,7 @@ def build_receipt(
     output_name: str,
     output_sha256: str,
     output_bytes: int,
+    outputs: list[dict[str, Any]],
 ) -> dict[str, Any]:
     m = snap.manifest
     counts = {c: 0 for c in EVIDENCE_CLASSES}
@@ -83,5 +84,6 @@ def build_receipt(
         "validation": {"status": status_of(issues), "issues": issues},
         "publication_ready": status_of(issues) == "PASS",
         "output": {"file": output_name, "sha256": output_sha256, "bytes": output_bytes},
+        "outputs": outputs,
     }
     return {**body, "receipt_sha256": canonical_json_sha256(body)}

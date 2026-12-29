@@ -73,6 +73,16 @@
       "required": ["file", "sha256", "bytes"],
       "properties": {"file": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "bytes": {"type": "integer"}}
     },
+    "outputs": {
+      "type": "array",
+      "description": "Extra formats made from the same render, in addition to output.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["format", "file", "sha256", "bytes"],
+        "properties": {"format": {"enum": ["png", "geotiff", "terrain_geotiff", "3dtiles"]}, "file": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "bytes": {"type": "integer"}}
+      }
+    },
     "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
   }
 }

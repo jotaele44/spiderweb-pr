@@ -93,7 +93,6 @@ scripts/source_adapters/sdk/download.py
 scripts/source_adapters/sdk/manifest.py
 scripts/trace_lidar_2016_place_pattern.py
 scripts/validate_pr_grid.py
-server/backend/viz_api.py
 server/ingestion/seed_demo.py
 source_adapters/dem_platform/catalog.py
 source_adapters/dem_platform/policy.py
