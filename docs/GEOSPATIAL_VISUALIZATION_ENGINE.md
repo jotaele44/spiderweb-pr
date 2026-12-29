@@ -206,11 +206,11 @@ render is stored under its `render_id`, so the same request always gives the sam
 A failed validation still returns the watermarked image and receipt, but never an export.
 
 `server/frontend/src/spatial/viz/` holds the panel (`VizPanel`, `ReceiptSummary`,
-`vizApi`), shown in the Spatial module's 2D mode below the control cross-section. It hides
+`vizApi`), shown in the Spatial module's Section tool below the control cross-section, in 2D and 3D mode. It hides
 itself when the routes are off or no snapshot is registered. Controls: snapshot, view,
 layers, measurement date, vertical exaggeration, an extent and a typed two-point
-transect. The image is shown as an `<img>`; 3D is a download link. Export is disabled
-unless the receipt is PASS. An in-browser 3D view is not built yet.
+transect. The image is shown as an `<img>`; a 3D scene can be downloaded or shown in the 3D map. Export is disabled
+unless the receipt is PASS.
 
 On the 2D map, "Draw transect on map" and "Draw extent on map" take two clicks and fill
 those fields; "Use current view" fills the extent. The fields stay editable, and whatever
@@ -218,6 +218,15 @@ they hold is outlined on the map. Escape cancels. Drawing and the spatial tools 
 click lock, so starting either switches the other off. A drawn line only says where to
 render: it is never stored as a feature or as evidence. `useVizDrawing` holds this logic
 and is not available in 3D mode.
+
+"Show in the 3D map" loads the glTF (`vizScene`), refuses it if its `render_id` is not the
+receipt's, and shows it in Cesium at its recorded `placement` (`cesiumVizScene`). Nothing
+else is drawn with it: Google's mesh, the globe and the site markers are hidden until it is
+closed, and a reconstruction takes its place. The light is fixed, so the relief does not
+depend on the time of day. The scene's own caption (`VizSceneOverlay`) always shows a failed
+validation, the exaggeration, the colour key, and that a drawn line is not evidence.
+In 3D, lines cannot be dashed, so colour alone tells the evidence class: streams are blue
+when observed, purple when modeled, orange when inferred and grey when unknown.
 
 ## Contracts and fixtures
 
@@ -233,14 +242,13 @@ and is not available in 3D mode.
   `tests/test_viz_engine_adapters.py`, `tests/test_viz_engine_real_data.py`,
   `tests/test_viz_exports.py`, `tests/test_viz_api.py` (`make test-viz`); the panel
   is covered by `viz.test.tsx` and `vizDrawing.test.tsx` in
-  `server/frontend/src/spatial/viz/` (`npm test`).
+  `server/frontend/src/spatial/viz/`, and the 3D view by
+  `server/frontend/src/spatial/runtime/cesiumVizScene.test.ts` and
+  `server/frontend/src/modules/SpatialIntelligence.vizScene.test.tsx` (`npm test`).
 
 ## Not built yet
 
 GeoJSON export, temporal wet/dry comparison, hydrostratigraphic
-layers and volumes, ILAP cluster geometry, and the map-based
-controls (an in-browser Cesium 3D view;
-the existing `server/frontend/src/spatial/runtime/` runtimes are the intended consumers
-of the same scene and receipt JSON). Promoting any of this as a
+layers and volumes, and ILAP cluster geometry. Promoting any of this as a
 shared federation contract needs a `federation-spatial-impact/1.0` report and hub
 coordination (`thehub-pr` owns correlation authority).

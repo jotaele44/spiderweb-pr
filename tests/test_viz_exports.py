@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import io
 import json
 import math
@@ -24,6 +25,7 @@ from viz_engine.engine import (
 )
 from viz_engine.placement import WGS84_A, ecef, place
 from viz_engine.raster import SCALE, svg_to_png
+from viz_engine.render_3d import _normals, _rgb
 from viz_engine.snapshot import freeze_snapshot, load_snapshot
 from viz_engine.svg import Svg
 
@@ -146,6 +148,59 @@ def test_a_scene_too_wide_for_a_flat_tile_is_refused(tmp_path):
     doc["asset"]["extras"]["placement"]["flat_plane_error_m"] = 51
     with pytest.raises(ValueError, match="too wide"):
         exports.tiles_zip(json.dumps(doc).encode())
+
+
+def test_terrain_has_unit_normals_and_lines_are_coloured_by_evidence(tmp_path):
+    doc = json.loads(render(SNAP, "3d", cfg("3d"), tmp_path).artifact.read_text())
+    blob = base64.b64decode(doc["buffers"][0]["uri"].split(",")[1])
+
+    def vectors(accessor: int) -> np.ndarray:
+        a = doc["accessors"][accessor]
+        off = doc["bufferViews"][a["bufferView"]]["byteOffset"]
+        return np.frombuffer(blob, "<f4", a["count"] * 3, off).reshape(-1, 3)
+
+    terrain = doc["meshes"][0]["primitives"][0]
+    normals = vectors(terrain["attributes"]["NORMAL"])
+    assert np.allclose(np.linalg.norm(normals, axis=1), 1, atol=1e-6)
+    assert (normals[:, 1] > 0).all()  # up is +y
+    assert all(
+        "NORMAL" not in m["primitives"][0]["attributes"] for m in doc["meshes"][1:]
+    )
+
+
+def test_normals_lean_downhill():
+    # ground rising to the east: the normal points up and west
+    verts = [(0.0, 0.0, 0.0), (0.0, 0.0, 1.0), (1.0, 1.0, 0.0)]
+    x, y, z = _normals(verts, [0, 1, 2])[0]
+    assert (x, y, z) == pytest.approx((-(0.5**0.5), 0.5**0.5, 0))
+
+
+def test_colours_are_linear_and_inferred_streams_differ_from_observed(tmp_path):
+    assert _rgb("#ffffff") == [1, 1, 1, 1]
+    assert _rgb("#808080")[0] == pytest.approx(0.21586, abs=1e-5)
+    snap = tmp_path / "s"
+    shutil.copytree(SNAP, snap)
+    path = next(
+        p
+        for p in (snap / "layers").iterdir()
+        if json.loads(p.read_text()).get("kind") == "hydro_network"
+    )
+    layer = json.loads(path.read_text())
+    layer["features"][0]["properties"]["evidence"] = "observed"
+    layer["features"][1]["properties"]["evidence"] = "inferred"
+    path.write_text(json.dumps(layer))
+    m = json.loads((snap / "snapshot.json").read_text())
+    keep = ("snapshot_id", "version", "crs", "vertical_datum", "extent")
+    freeze_snapshot(snap, **{k: m[k] for k in keep})
+    doc = json.loads(render(snap, "3d", cfg("3d"), tmp_path / "o").artifact.read_text())
+    colour = {
+        mesh["name"]: doc["materials"][mesh["primitives"][0]["material"]][
+            "pbrMetallicRoughness"
+        ]["baseColorFactor"]
+        for mesh in doc["meshes"]
+    }
+    assert colour["hydro_network:observed"] == _rgb("#1f78b4")
+    assert colour["hydro_network:inferred"] == _rgb("#c77700")
 
 
 # --- GeoTIFF ----------------------------------------------------------------------------

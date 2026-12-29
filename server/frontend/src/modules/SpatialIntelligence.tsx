@@ -31,6 +31,8 @@ import { ReconstructionOverlay } from "../spatial/reconstruction/ReconstructionO
 import { ReconstructionPanel } from "../spatial/reconstruction/ReconstructionPanel";
 import { useReconstruction } from "../spatial/reconstruction/useReconstruction";
 import { VizPanel } from "../spatial/viz/VizPanel";
+import { VizSceneOverlay } from "../spatial/viz/VizSceneOverlay";
+import type { VizScene } from "../spatial/viz/vizScene";
 import { useVizDrawing } from "../spatial/viz/useVizDrawing";
 import type { SpatialRuntimeMode } from "../spatial/runtime/RuntimeFactory";
 import { useSpatialTools, SpatialToolsPanel } from "./SpatialToolsPanel";
@@ -337,7 +339,7 @@ const SPATIAL_PANELS = [
   { id: "tools", label: "Tools", title: "Spatial tools", flatOnly: true },
   { id: "imagery", label: "Imagery", title: "Aerial imagery", flatOnly: true },
   { id: "access", label: "Access points", title: "Access points", flatOnly: false },
-  { id: "section", label: "Section", title: "Cross-section and visualization", flatOnly: true },
+  { id: "section", label: "Section", title: "Cross-section and visualization", flatOnly: false },
   { id: "reconstruction", label: "Reconstruction", title: "Site reconstruction over time", flatOnly: false },
   { id: "anomalies", label: "Anomalies", title: "Top spatial anomalies", flatOnly: false },
 ] as const;
@@ -404,6 +406,17 @@ export function SpatialIntelligence({
   // tab or switching to 2D puts the normal scene back.
   const reconstructing = mode === "full" && mapReady && activeMode === "cesium" && panels.isOpen("reconstruction");
   const reconstruction = useReconstruction({ runtimeRef, active: reconstructing });
+  // A 3D scene of the visualization engine, kept until it is closed. The
+  // reconstruction comes first, because both replace the normal scene.
+  const [vizScene, setVizScene] = useState<VizScene | null>(null);
+  const [brokenVizScene, setBrokenVizScene] = useState<VizScene | null>(null);
+  const shownVizScene = mode === "full" && mapReady && activeMode === "cesium" && !reconstructing ? vizScene : null;
+  useEffect(() => {
+    const runtime = runtimeRef.current;
+    if (!shownVizScene) return;
+    runtime?.setVizScene?.(shownVizScene, () => setBrokenVizScene(shownVizScene));
+    return () => runtime?.setVizScene?.(null);
+  }, [shownVizScene, runtimeRef]);
   const launcherRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   // What the launcher and the dock cover, on top of the workbench chrome.
@@ -1004,12 +1017,19 @@ export function SpatialIntelligence({
         Access-point layers are drawn in the 2D map only. Switch to 2D to see them.
       </p>
     ),
-    section: flat ? (
+    section: (
       <>
         <ControlCrossSection />
-        <VizPanel drawing={vizDrawing} />
+        <VizPanel
+          drawing={vizDrawing}
+          onShowScene={(scene) => {
+            panels.close("reconstruction");
+            setVizScene(scene);
+            setSpatialMode("cesium");
+          }}
+        />
       </>
-    ) : null,
+    ),
     reconstruction: flat ? (
       <div className="recon-panel" role="note">
         <span>Reconstructions are drawn in the 3D scene.</span>
@@ -1071,6 +1091,13 @@ export function SpatialIntelligence({
               <GeoJsonMapLayer key={def.id} mapRef={mapRef} ready={mapReady} def={def} onStatus={setStatus} />
             ))}
         {reconstructing && <ReconstructionOverlay controller={reconstruction} />}
+        {shownVizScene && (
+          <VizSceneOverlay
+            scene={shownVizScene}
+            broken={brokenVizScene === shownVizScene}
+            onClose={() => setVizScene(null)}
+          />
+        )}
         {flat && <CoordinateReadout mapRef={mapRef} ready={mapReady} />}
         {graphicsUnavailableReason && (
           <div className="map-error" role="alert">

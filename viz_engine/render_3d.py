@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import math
 import struct
 from typing import Any
 
@@ -22,7 +23,32 @@ STREAM_LIFT_M = 2.0
 
 
 def _rgb(hex_colour: str) -> list[float]:
-    return [int(hex_colour[i : i + 2], 16) / 255 for i in (1, 3, 5)] + [1.0]
+    """glTF colour factors are linear light, hex colours are sRGB."""
+    srgb = [int(hex_colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    return [
+        round(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4, 6)
+        for v in srgb
+    ] + [1.0]
+
+
+def _normals(
+    verts: list[tuple[float, float, float]], index: list[int]
+) -> list[tuple[float, float, float]]:
+    """Smooth normals, so that viewers can shade the relief as drawn (exaggerated)."""
+    total = [[0.0, 0.0, 0.0] for _ in verts]
+    for i in range(0, len(index), 3):
+        (ax, ay, az), (bx, by, bz), (cx, cy, cz) = (verts[j] for j in index[i : i + 3])
+        ux, uy, uz, vx, vy, vz = bx - ax, by - ay, bz - az, cx - ax, cy - ay, cz - az
+        face = (uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx)
+        for j in index[i : i + 3]:
+            for k in range(3):
+                total[j][k] += face[k]
+    out = []
+    for x, y, z in total:
+        size = math.sqrt(x * x + y * y + z * z)
+        # a vertex of no triangle is not drawn, but its normal must still be valid
+        out.append((x / size, y / size, z / size) if size else (0.0, 1.0, 0.0))
+    return out
 
 
 def render_3d(
@@ -130,7 +156,8 @@ def render_3d(
             )
     for ev, (vs, ix) in sorted(streams.items()):
         if ix:
-            colour = "#888888" if ev == "unknown" else "#1f78b4"
+            # lines cannot be dashed here, so the class is told by colour alone
+            colour = "#1f78b4" if ev == "observed" else LINK_STYLE[ev][0]
             prims.append((f"hydro_network:{ev}", vs, ix, 1, colour, ev))
     if streams:
         steps.append(
@@ -229,7 +256,27 @@ def render_3d(
                 "max": hi,
             }
         )
-        pos_acc = len(accessors) - 1
+        attributes = {"POSITION": len(accessors) - 1}
+        if mode == 4 and vs:
+            off = len(blob)
+            blob += b"".join(struct.pack("<3f", *v) for v in _normals(vs, ix))
+            views.append(
+                {
+                    "buffer": 0,
+                    "byteOffset": off,
+                    "byteLength": len(vs) * 12,
+                    "target": 34962,
+                }
+            )
+            accessors.append(
+                {
+                    "bufferView": len(views) - 1,
+                    "componentType": 5126,
+                    "count": len(vs),
+                    "type": "VEC3",
+                }
+            )
+            attributes["NORMAL"] = len(accessors) - 1
         off = len(blob)
         blob += b"".join(struct.pack("<I", i) for i in ix)
         views.append(
@@ -256,7 +303,7 @@ def render_3d(
                 "name": name,
                 "primitives": [
                     {
-                        "attributes": {"POSITION": pos_acc},
+                        "attributes": attributes,
                         "indices": len(accessors) - 1,
                         "mode": mode,
                         "material": k,

@@ -51,6 +51,10 @@ GitHub Release using the matching section below (T6-53).
   findings. The routes remain off by default.
 
 ### Added
+- **Visualization engine scenes in the 3D map.** A rendered 3D scene opens in Cesium at its
+  recorded position, alone, with a failed validation, the exaggeration and the evidence
+  note on the picture. The glTF now has terrain normals, correct colours, and a separate
+  colour for modeled and inferred streams. The Section tool also opens in 3D mode.
 - **PNG, GeoTIFF and 3D Tiles from the visualization engine.** `--format` on the command
   line, `formats` in the API and a picker in the panel. The receipt lists every file with
   its hash. A render that fails validation gets only a watermarked PNG and cannot be

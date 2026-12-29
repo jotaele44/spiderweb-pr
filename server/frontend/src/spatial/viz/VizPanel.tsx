@@ -17,6 +17,7 @@ import {
   type VizView,
 } from "./vizApi";
 import { extentFromCorners, extentText, transectText, type DrawKind, type VizDrawing } from "./useVizDrawing";
+import { failedCodesOf, fetchVizScene, type VizScene } from "./vizScene";
 
 type Availability =
   | { status: "checking" }
@@ -36,8 +37,9 @@ type RenderState =
  *
  * `drawing` adds buttons that fill the transect and extent fields from the 2D map.
  * The fields stay editable, so everything also works from the keyboard.
+ * `onShowScene` receives a rendered 3D scene to show in the 3D map.
  */
-export function VizPanel({ drawing }: { drawing?: VizDrawing }) {
+export function VizPanel({ drawing, onShowScene }: { drawing?: VizDrawing; onShowScene?: (scene: VizScene) => void }) {
   const [availability, setAvailability] = useState<Availability>({ status: "checking" });
   const [render, setRender] = useState<RenderState>({ status: "idle" });
   const [snapshotId, setSnapshotId] = useState("");
@@ -209,7 +211,7 @@ export function VizPanel({ drawing }: { drawing?: VizDrawing }) {
           Render failed: {render.message}
         </p>
       )}
-      {render.status === "ready" && <RenderResult key={render.response.receipt.receipt_sha256} response={render.response} />}
+      {render.status === "ready" && <RenderResult key={render.response.receipt.receipt_sha256} response={render.response} onShowScene={onShowScene} />}
     </div>
     </>
   );
@@ -262,13 +264,23 @@ function DrawControls(props: {
   );
 }
 
-function RenderResult({ response }: { response: VizRenderResponse }) {
+function RenderResult({ response, onShowScene }: { response: VizRenderResponse; onShowScene?: (scene: VizScene) => void }) {
   const { receipt } = response;
   const [format, setFormat] = useState("");
   const failed = response.status === "FAIL";
   const isImage = receipt.output.file.endsWith(".svg");
   const artifact = absoluteUrl(response.artifact_url);
-  const failedCodes = receipt.validation.issues.filter((i) => i.severity === "error").map((i) => i.code);
+  const failedCodes = failedCodesOf(response);
+  const [sceneState, setSceneState] = useState<{ loading: boolean; problem: string }>({ loading: false, problem: "" });
+  const showScene = (show: (scene: VizScene) => void) => {
+    setSceneState({ loading: true, problem: "" });
+    fetchVizScene(response)
+      .then((scene) => {
+        setSceneState({ loading: false, problem: "" });
+        show(scene);
+      })
+      .catch((reason: unknown) => setSceneState({ loading: false, problem: errorMessage(reason) }));
+  };
   return (
     <div className="viz-result">
       {failed && (
@@ -279,11 +291,21 @@ function RenderResult({ response }: { response: VizRenderResponse }) {
       {isImage ? (
         <img className="viz-artifact" src={artifact} alt={`${VIEW_TITLES[receipt.view]} of ${receipt.inputs.snapshot_id}`} />
       ) : (
-        <p>
+        <div className="viz-export">
+          {onShowScene && (
+            <button type="button" className="act" disabled={sceneState.loading} onClick={() => showScene(onShowScene)}>
+              Show in the 3D map
+            </button>
+          )}
           <a href={artifact} download>
             Download the 3D scene (glTF)
           </a>
-        </p>
+          {sceneState.problem && (
+            <p className="ap-alert" role="alert">
+              3D scene not shown: {sceneState.problem}
+            </p>
+          )}
+        </div>
       )}
       {response.publication_ready ? (
         <div className="viz-export">
