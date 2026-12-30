@@ -34,7 +34,7 @@ import { VizPanel } from "../spatial/viz/VizPanel";
 import type { SpatialRuntimeMode } from "../spatial/runtime/RuntimeFactory";
 import { useSpatialTools, SpatialToolsPanel } from "./SpatialToolsPanel";
 import { GisViewerControls, useGisViewer } from "./GisViewerControls";
-import { createGisClient } from "../spatial/gis/gisApi";
+import { backendQueryLayers, createGisClient } from "../spatial/gis/gisApi";
 import { BUILTIN_LAYER_DEFS, addPaintLayers, groupLayers, layerDefs, removePaintLayers, sourceIdFor, type LayerDef } from "../spatial/layers/layerAdapter";
 import { LayerTree, layerStatusText, type LayerStatus } from "../spatial/layers/LayerTree";
 
@@ -567,11 +567,12 @@ export function SpatialIntelligence({
   // The catalog drives the layer list once it arrives; until then, or if the
   // backend cannot be reached, the built-in layers are all there is.
   const catalogDefs = useMemo(() => layerDefs(gisCatalog), [gisCatalog]);
-  // Queries name only layers the catalog knows: a saved view may have switched
-  // on an id this backend does not serve, and the API rejects unknown layers.
+  // Queries name only layers the catalog lists and has data for: a saved view
+  // may have switched on an id this backend does not serve, and the API rejects
+  // unknown layers. Until the catalog arrives there is nothing to ask about.
   const activeBackendLayers = useMemo(
-    () => catalogDefs.filter((def) => layers[def.id]).map((def) => def.id),
-    [catalogDefs, layers],
+    () => backendQueryLayers(gisCatalog, layers),
+    [gisCatalog, layers],
   );
   const layerGroups = useMemo(() => groupLayers(catalogDefs), [catalogDefs]);
   // Point layers that get the pin panel: every point or mixed catalog layer
