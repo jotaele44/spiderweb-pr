@@ -14,10 +14,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from spiderweb.geographic_grid_v2 import GridV2Error  # noqa: E402
-from spiderweb.grid_v2_source_snapshot import strict_json, verify_source_snapshot  # noqa: E402
 from spiderweb.grid_v2_bindings_vnext import (  # noqa: E402
-    bind_exact_geometries, binding_receipt_vnext, validate_schema_pins,
+    bind_exact_geometries,
+    binding_receipt_vnext,
+    validate_schema_pins,
 )
+from spiderweb.grid_v2_source_snapshot import strict_json, verify_source_snapshot  # noqa: E402
 
 
 def read_jsonl_bytes(payload: bytes, path: Path) -> list[dict]:

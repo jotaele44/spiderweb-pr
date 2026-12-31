@@ -3,8 +3,6 @@
 import sqlite3
 from datetime import datetime, timezone
 
-import pytest
-
 from pipeline.operational_intelligence import (
     Alert,
     AlertCategory,
@@ -12,7 +10,6 @@ from pipeline.operational_intelligence import (
     AlertSeverity,
     ReportGenerator,
 )
-
 
 # ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -288,7 +285,6 @@ def test_auto_resolve_resolves_old_alert(tmp_path):
     engine.save_alerts(alerts)
     # Backdate the alert timestamp to 10 days ago
     conn = _sqlite3.connect(db)
-    from datetime import timedelta
     old_ts = (datetime(2020, 1, 1)).isoformat()
     conn.execute("UPDATE alerts SET timestamp=? WHERE alert_id=?",
                  (old_ts, alerts[0].alert_id))

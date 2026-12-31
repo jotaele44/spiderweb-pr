@@ -8,7 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from scripts.source_adapters.pr_hydrography.cli import FetchReceipt, audit_raw_receipt_accounting
+from scripts.source_adapters.pr_hydrography.cli import (
+    FetchReceipt,
+    audit_raw_receipt_accounting,
+)
 from scripts.source_adapters.pr_hydrography.live_acquisition import (
     create_run_layout,
     promote_snapshot_set,
@@ -21,7 +24,10 @@ from scripts.source_adapters.pr_hydrography.step5b_certify import (
     certify_fresh_nid,
     certify_fresh_tiger,
 )
-from scripts.source_adapters.pr_hydrography.step5b_transaction import canonical_tree_manifest, nhd_page_set_manifest
+from scripts.source_adapters.pr_hydrography.step5b_transaction import (
+    canonical_tree_manifest,
+    nhd_page_set_manifest,
+)
 
 
 def _write_dbf(path: Path) -> None:

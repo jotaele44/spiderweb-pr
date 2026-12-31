@@ -5,12 +5,15 @@ specs may overlap and remain separate until independently resolved. `required=Tr
 means a family cannot certify while that manifestation is unresolved.
 """
 from __future__ import annotations
-from dataclasses import asdict, dataclass
-from enum import StrEnum
+
 import hashlib
 import json
+from dataclasses import asdict, dataclass
+from enum import StrEnum
 from typing import Iterable
+
 from .dispatcher import LAYER_FAMILIES
+
 
 class SourceKind(StrEnum):
     ARCGIS_LAYER = "ARCGIS_LAYER"

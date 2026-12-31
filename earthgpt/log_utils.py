@@ -4,7 +4,6 @@ EarthGPT iOS — Lightweight logging utilities.
 Designed for minimal overhead and readable terminal output on iOS / a-Shell.
 """
 
-import sys
 import time
 
 

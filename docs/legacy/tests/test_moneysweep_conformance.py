@@ -19,9 +19,10 @@ from federation.hub.adapters.moneysweep import (
     export_moneysweep_features,
     load_moneysweep_package,
 )
+from readiness.moneysweep_package_gate import assess_moneysweep_package
+
 from federation.hub.layer_registry import get_layer_entry
 from readiness.contract_finance_layer import build_contract_finance_layer
-from readiness.moneysweep_package_gate import assess_moneysweep_package
 
 FIXTURE = Path(__file__).parent / "fixtures" / "moneysweep_v1_2"
 

@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from federation.hub.adapters.moneysweep import (
     ContractSweeperAdapterError,
     export_moneysweep_features,

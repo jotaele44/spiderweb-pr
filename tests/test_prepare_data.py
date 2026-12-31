@@ -4,8 +4,6 @@ import csv
 import json
 from pathlib import Path
 
-import pytest
-
 from llm.prepare_data import (
     MIN_TEXT_LENGTH,
     clean_rows,
@@ -13,7 +11,6 @@ from llm.prepare_data import (
     to_chunks,
     to_finetune,
 )
-
 
 # ------------------------------------------------------------------ helpers
 

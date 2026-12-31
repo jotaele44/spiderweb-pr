@@ -1,4 +1,3 @@
-import json
 
 from spiderweb.subsurface.zone_evidence_pack import build_top8_pack
 

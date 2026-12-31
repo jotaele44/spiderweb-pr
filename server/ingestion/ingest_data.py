@@ -13,11 +13,10 @@ Usage (from repo root):
     python3 server/ingestion/ingest_data.py [--db server/priis.db]
 """
 
+import argparse
 import csv
 import json
 import sqlite3
-import argparse
-import os
 import sys
 from pathlib import Path
 
@@ -26,7 +25,6 @@ if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 from server.ingestion.migrations import run_all as run_migrations  # noqa: E402
-
 
 DB_DEFAULT = Path(__file__).parent.parent / "priis.db"
 OUTPUTS_DIR = Path(__file__).parent.parent.parent / "outputs"

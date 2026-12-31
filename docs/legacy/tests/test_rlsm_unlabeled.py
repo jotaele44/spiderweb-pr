@@ -120,6 +120,7 @@ def test_status_cli_reports_count(tmp_path, capsys):
 
 def test_run_all_print_rlsm_status(tmp_path, capsys):
     from pipeline.flight_analyzer import FlightDatabase
+
     import run_all
 
     db = str(tmp_path / "flights.db")

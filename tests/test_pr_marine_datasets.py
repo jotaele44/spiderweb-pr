@@ -1,6 +1,6 @@
 from pipeline.pr_marine_datasets import (
-    DatasetRole,
     PUERTO_RICO_MARINE_DATASETS,
+    DatasetRole,
     dataset_by_id,
 )
 

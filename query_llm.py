@@ -8,6 +8,5 @@ thin so the backend path resolves without duplicating query logic.
 
 from llm.query_llm import main
 
-
 if __name__ == "__main__":
     main()

@@ -11,10 +11,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-from provenance_utils import reproducibility_metadata, feature_collection_summary
 from integration.mbil import is_mbil_high, mbil_class
 from pipeline.config_loader import ConfigError, load_yaml_config
-
+from provenance_utils import feature_collection_summary, reproducibility_metadata
 
 # Canonical airport registry — single source of truth for node coordinates.
 _REGISTRY_PATH = Path(__file__).resolve().parents[1] / "configs" / "airport_registry.yaml"

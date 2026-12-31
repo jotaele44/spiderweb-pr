@@ -6,6 +6,7 @@ import zipfile
 from pathlib import Path
 
 from scripts.parse_adsb_archive import iter_flight_csvs, parse_flight
+
 from server.ingestion.ingest_data import ingest_fr24_csv, ingest_track_points
 from server.ingestion.migrations import ensure_track_points_table, run_all
 
@@ -72,6 +73,7 @@ def test_end_to_end_ingest_and_dedup(tmp_path):
 
     # Write the events CSV the way the script does, then ingest both layers.
     import csv as _csv
+
     from scripts.parse_adsb_archive import EVENT_CSV_FIELDS
     csv_path = tmp_path / "events.csv"
     with csv_path.open("w", newline="") as f:

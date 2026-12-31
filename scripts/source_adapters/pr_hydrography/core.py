@@ -14,7 +14,6 @@ from typing import Any, Mapping, Sequence
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-
 ADAPTER_VERSION = "pr_hydrography_v0_1"
 PR_STATEFP = "72"
 PR_DISCOVERY_BBOX = (-68.148751, 17.681518837698235, -65.01850795595038, 18.71801230358108)

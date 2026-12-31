@@ -8,6 +8,7 @@ query-hub, no moneysweep-pr adapter.
 from __future__ import annotations
 
 import json
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 from readiness.contract_finance_calibration import (
@@ -32,7 +33,6 @@ from readiness.contract_finance_layer import (
     _tier,
     build_contract_finance_layer,
 )
-from collections import Counter
 
 
 def _point(lon, lat):

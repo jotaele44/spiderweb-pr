@@ -32,8 +32,9 @@ from federation.hub.adapters.moneysweep import (  # noqa: E402
     EXPECTED_VERSION,
     export_moneysweep_features,
 )
-from readiness.contract_finance_layer import build_contract_finance_layer  # noqa: E402
 from readiness.moneysweep_package_gate import assess_moneysweep_package  # noqa: E402
+
+from readiness.contract_finance_layer import build_contract_finance_layer  # noqa: E402
 
 DEFAULT_CS_PATHS = (
     REPO_ROOT.parent / "moneysweep-pr",

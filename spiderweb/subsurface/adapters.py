@@ -1,17 +1,21 @@
 """Network adapters with explicit completeness receipts and raw-page hashing."""
 from __future__ import annotations
-from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+
 import hashlib
 import json
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
+
 from shapely.geometry import shape
+
 from .aoi import FrozenAOI
 from .evidence import EvidenceTier, adjudicate_feature
 from .sources import SourceKind, SourceSpec, SourceStatus
+
 
 @dataclass(frozen=True)
 class PageReceipt:

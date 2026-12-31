@@ -8,7 +8,6 @@ from pathlib import Path
 
 import pytest
 
-
 DOWNSTREAM_SCHEMA = Path(__file__).parent / "fixtures" / "downstream_phase_ready.sql"
 
 

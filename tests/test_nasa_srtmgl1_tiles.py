@@ -5,7 +5,12 @@ from __future__ import annotations
 import pytest
 
 from source_adapters.nasa_srtmgl1.registry import load_tiles
-from source_adapters.nasa_srtmgl1.tiles import grid_extent, parse_tile_id, tile_id_for, tiles_for_bbox
+from source_adapters.nasa_srtmgl1.tiles import (
+    grid_extent,
+    parse_tile_id,
+    tile_id_for,
+    tiles_for_bbox,
+)
 
 PR_AOI = (-67.95, 17.85, -65.20, 18.55)
 

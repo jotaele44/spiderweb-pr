@@ -39,10 +39,9 @@ import re
 import shutil
 import subprocess
 from collections import Counter
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
-
 
 DEFAULT_EXPECTED_DEM_COUNT = 191
 DEFAULT_OUTPUT_DIR = Path("outputs") / "pr_geodata_audit"

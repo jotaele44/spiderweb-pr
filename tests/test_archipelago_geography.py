@@ -3,9 +3,9 @@ from spiderweb.spatial.archipelago import (
     GeometryManifestation,
     GeometryOrigin,
     GeometryRepresentation,
+    assert_manifestation_conservation,
     compare_denominators,
     current_denominator_certification,
-    assert_manifestation_conservation,
 )
 
 

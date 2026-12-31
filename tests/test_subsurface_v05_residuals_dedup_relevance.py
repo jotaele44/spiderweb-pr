@@ -1,6 +1,10 @@
 from spiderweb.subsurface.dedup import canonicalize
 from spiderweb.subsurface.relevance import build_relevance_zones
-from spiderweb.subsurface.residuals import ResidualState, V05_RESIDUAL_ASSESSMENTS, all_residuals_terminal
+from spiderweb.subsurface.residuals import (
+    V05_RESIDUAL_ASSESSMENTS,
+    ResidualState,
+    all_residuals_terminal,
+)
 
 
 def feature(record_id, source_id, x, y, *, family="AQUIFERS_WELLS_SPRINGS", attrs=None, state="FULLY_WITHIN"):

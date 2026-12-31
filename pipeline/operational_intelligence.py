@@ -10,14 +10,13 @@ Components:
 3. OperationalDashboardData — Backend data layer for Phase 4 dashboard
 """
 
-import sqlite3
 import json
-from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Any, Dict, List, Optional
+import sqlite3
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
-
+from pathlib import Path
+from typing import Any, Dict, List
 
 # ============================================================================
 # ALERT SYSTEM

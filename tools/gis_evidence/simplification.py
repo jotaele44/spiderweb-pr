@@ -5,17 +5,19 @@ Discrete Hausdorff is labelled as such and does not claim a continuous bound.
 Point probes preserve all containing and boundary-touching candidates.
 """
 from __future__ import annotations
+
 import argparse
-from pathlib import Path
-import json
 import math
+from pathlib import Path
+
 import numpy as np
 import pyproj
-from pyproj import CRS, Transformer
 import shapely
-from shapely.geometry import shape, Point
+from pyproj import CRS, Transformer
+from shapely.geometry import Point, shape
 from shapely.ops import transform
-from .core import load_geojson, set_receipt, write_new, positive_finite
+
+from .core import load_geojson, positive_finite, set_receipt, write_new
 
 
 def metric_crs(value: str) -> CRS:

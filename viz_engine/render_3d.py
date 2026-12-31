@@ -17,6 +17,7 @@ from .snapshot import Snapshot
 from .validate import evidence_of
 
 MAX_CELLS = 250_000
+STREAM_LIFT_M = 2.0
 
 
 def _rgb(hex_colour: str) -> list[float]:
@@ -92,6 +93,49 @@ def render_3d(
     ] = [("terrain", verts, index, 4, "#b8a98f", None)]
     drawn: list[dict[str, Any]] = []
     anchors: dict[str, tuple[float, float, float]] = {}
+    step_deg = min(dlon, dlat)
+    streams: dict[str, tuple[list[tuple[float, float, float]], list[int]]] = {}
+    for f in (snap.layer("hydro_network") or {}).get("features", []):
+        if not visible(f, config.get("date")):
+            continue
+        ev = evidence_of(f)
+        vs, ix = streams.setdefault(ev, ([], []))
+        shown = False
+        for a, b in zip(f["geometry"]["coordinates"], f["geometry"]["coordinates"][1:]):
+            # follow the ground between vertices instead of cutting through hills
+            parts = max(1, int(max(abs(b[0] - a[0]), abs(b[1] - a[1])) / step_deg) + 1)
+            previous: int | None = None
+            for i in range(parts + 1):
+                lon = a[0] + (b[0] - a[0]) * i / parts
+                lat = a[1] + (b[1] - a[1]) * i / parts
+                g = demlib.sample(dem, lon, lat)
+                if g is None:
+                    previous = None
+                    continue
+                vs.append(local(lon, lat, g + STREAM_LIFT_M))
+                if previous is not None:
+                    ix += [previous, len(vs) - 1]
+                    shown = True
+                previous = len(vs) - 1
+        if shown:
+            drawn.append(
+                {
+                    "id": f["id"],
+                    "layer_id": "hydro_network",
+                    "evidence": ev,
+                    "style": "draped_line",
+                    "observation_date": f["properties"].get("observation_date"),
+                }
+            )
+    for ev, (vs, ix) in sorted(streams.items()):
+        if ix:
+            colour = "#888888" if ev == "unknown" else "#1f78b4"
+            prims.append((f"hydro_network:{ev}", vs, ix, 1, colour, ev))
+    if streams:
+        steps.append(
+            f"streams draped on the terrain, lifted {STREAM_LIFT_M:g} m so they stay visible; "
+            "one mesh per evidence class"
+        )
     for f in (snap.layer("wells") or {}).get("features", []):
         if not visible(f, config.get("date")):
             continue
@@ -248,7 +292,7 @@ def render_3d(
         ],
     }
     steps.append(
-        f"{len(prims) - 1} well/connection line primitive(s) added; unknown-evidence links omitted"
+        f"{len(prims) - 1} stream/well/connection line primitive(s) added; unknown-evidence links omitted"
     )
     return (
         json.dumps(gltf, sort_keys=True, separators=(",", ":")) + "\n",

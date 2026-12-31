@@ -6,7 +6,6 @@ from pathlib import Path
 from spiderweb.location_query import load_registry
 from spiderweb.reference_corpus import build_reference_corpus
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 

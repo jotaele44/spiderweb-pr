@@ -28,8 +28,7 @@ import json
 import re
 from collections import Counter
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
-
+from typing import Any, Dict, List, Optional, Sequence
 
 DEFAULT_CONTEXT_CONFIG = Path("configs") / "pr_dem_follow_up_context_layers.json"
 DEFAULT_QUEUE_DIR = Path("outputs") / "pr_dem_review_queues"

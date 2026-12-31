@@ -6,7 +6,7 @@ anisotropic weighting. Returns empty output gracefully if no anomalies.
 """
 
 import math
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Tuple
 
 from .tile_utils import tile_neighbors
 

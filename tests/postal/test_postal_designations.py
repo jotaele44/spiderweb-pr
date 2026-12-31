@@ -2,9 +2,13 @@
 import pytest
 
 from postal_routes import (
-    Classification, RouteContext, binding_eligible, parse_designation,
+    Classification,
+    RouteContext,
+    binding_eligible,
+    parse_designation,
     reconcile_candidates,
 )
+
 
 @pytest.mark.parametrize("raw,typ,route,box,normalized", [
     ("HC 1 BOX 5191", "HC", "1", "5191", "HC 1 BOX 5191"),

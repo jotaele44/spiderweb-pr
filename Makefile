@@ -1,5 +1,5 @@
 .PHONY: help bootstrap test lint lint-strict format mypy check data-policy-lint \
-	validate-schemas preflight release-check clean
+	validate-schemas preflight release-check clean lint-bugs lint-ratchet
 
 .DEFAULT_GOAL := help
 
@@ -7,8 +7,8 @@
 # Grows as more modules are cleaned in later themes.
 LINT_PATHS := provenance_utils.py run_modes.py integration/mbil.py \
 	pipeline/db_utils.py pipeline/terrain_hook.py federation/envelope.py \
-	federation/readiness.py pipeline/logging_config.py pipeline/config_loader.py \
-	pipeline/seeding.py pipeline/verbosity.py pipeline/path_safety.py
+	federation/readiness.py federation/namespace.py pipeline/logging_config.py \
+	pipeline/config_loader.py pipeline/seeding.py pipeline/verbosity.py pipeline/path_safety.py
 
 help:  ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
@@ -36,7 +36,8 @@ test-prii:
 
 test-viz:  ## Visualization engine contract, determinism and negative gates
 	python -m pytest tests/test_viz_engine.py tests/test_viz_engine_negative.py \
-	  tests/test_viz_engine_adapters.py tests/test_viz_api.py -v
+	  tests/test_viz_engine_adapters.py tests/test_viz_engine_real_data.py \
+	  tests/test_viz_api.py -v
 
 test-phase1:
 	python -m pytest tests/test_hardening_layer.py tests/test_operational_intelligence.py \
@@ -44,8 +45,11 @@ test-phase1:
 
 # ── Lint + type check ─────────────────────────────────────────────────────────
 
-lint:  ## Advisory repo-wide ruff (non-gating)
+lint:  ## Advisory repo-wide ruff (non-gating; shows every finding)
 	python -m ruff check . || true
+
+lint-ratchet:  ## Gating: ruff-clean everywhere except tools/ruff_denylist.txt
+	python tools/check_ruff_ratchet.py
 
 lint-strict:  ## Gating ruff + black --check on the curated allowlist
 	python -m ruff check $(LINT_PATHS)
@@ -55,10 +59,17 @@ format:  ## Auto-fix imports + format the curated allowlist in place
 	python -m ruff check --fix $(LINT_PATHS)
 	python -m black $(LINT_PATHS)
 
+# Bug-class pyflakes rules (undefined names, redefinitions, syntax-level errors)
+# gate every file, independent of the allowlist — must match BUG_RULES in ci.yml.
+BUG_RULES := F821,F811,F822,F823,F632,F7,E9
+
+lint-bugs:  ## Gating repo-wide ruff for bug-class rules only
+	python -m ruff check . --select $(BUG_RULES)
+
 mypy:  ## Type-check the curated allowlist
 	python -m mypy $(LINT_PATHS)
 
-check: lint-strict mypy test  ## Local CI parity: lint + type + test
+check: lint-bugs lint-ratchet lint-strict mypy test  ## Local CI parity: lint + type + test
 
 data-policy-lint:  ## Reject tracked runtime and sensitive export artifacts
 	python scripts/check_data_policy.py
@@ -66,12 +77,7 @@ data-policy-lint:  ## Reject tracked runtime and sensitive export artifacts
 # ── Schema validation ─────────────────────────────────────────────────────────
 
 validate-schemas:  ## Load all schemas and assert the expected count
-	python -c "\
-	from integration.schema_validation import SchemaValidator; \
-	v = SchemaValidator(); \
-	schemas = v.available_schemas(); \
-	print(f'Loaded {len(schemas)} schemas: {schemas}'); \
-	assert len(schemas) >= 11, f'Expected >=11, got {len(schemas)}'"
+	python scripts/validate_schemas.py --json
 
 docs-check:
 	@echo "Checking schema/contract doc alignment..."

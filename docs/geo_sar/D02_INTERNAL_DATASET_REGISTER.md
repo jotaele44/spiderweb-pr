@@ -22,7 +22,7 @@ Seven registries exist. Each belongs to one lane. None references another.
 
 | Inventory | Entries | Notes |
 |---|---|---|
-| `data_sources/elevation/dem_platform_catalog.yml` | 31 products, 19 non-product registrations, 6 recorded conflicts | The only cross-lane dataset catalogue; elevation only. Holds both pilot surveys with their windows. |
+| `data_sources/elevation/dem_platform_catalog.yml` | 32 products, 19 non-product registrations, 6 recorded conflicts | The only cross-lane dataset catalogue; elevation only. Holds both pilot surveys with their windows. |
 | `data_sources/elevation/lidar_comparison_tiles.json` | 8 sites | Files used by the lidar comparison of 2026-11-24, re-run 2026-11-26; records 477 files of this family over Puerto Rico. Since 2026-12-03 also each site's 3 x 3 km core and its 72 2016 OPR tiles (PR_PuertoRico_2015) for the 2016 vs 2018 comparison |
 | `evidence/dem_sources/lidar_comparison_2026-11-26/tiles_provenance.json` | 18 files with SHA-256 | Bytes not kept. Three are pilot files. The same hashes were read on 2026-11-24 and 2026-11-26. |
 | `evidence/dem_sources/lidar_2016_vs_2018_2026-12-15/tiles_provenance.json` | 72 files with SHA-256 | The 2016 OPR tiles; bytes not kept. The 2018, D24 and WorldCover rasters were read as windows and carry ETags only. The same hashes were read on 2026-12-03 and 2026-12-15. |

@@ -9,8 +9,12 @@ from jsonschema import Draft202012Validator
 from spiderweb.geographic_grid_v2 import GridV2Error
 from spiderweb.grid_v2_bindings import ExactPointRecord, bind_exact_point
 from spiderweb.grid_v2_bindings_vnext import (
-    BINDING_SCHEMA_SHA256, BINDING_VERSION, RC1_BINDING_SCHEMA_SHA256,
-    bind_exact_geometries, bind_exact_geometry, binding_receipt_vnext,
+    BINDING_SCHEMA_SHA256,
+    BINDING_VERSION,
+    RC1_BINDING_SCHEMA_SHA256,
+    bind_exact_geometries,
+    bind_exact_geometry,
+    binding_receipt_vnext,
     validate_schema_pins,
 )
 
@@ -326,7 +330,7 @@ def test_cli_smoke_and_hash_bound_receipt(tmp_path):
 
 def test_snapshot_manifest_negative_tampering_and_claims(tmp_path):
     from spiderweb.grid_v2_source_snapshot import (
-        strict_json, verify_source_snapshot,
+        verify_source_snapshot,
     )
     source = tmp_path / "in.jsonl"
     source.write_text(json.dumps(record(
@@ -483,6 +487,7 @@ def test_outside_line_has_explicit_outcome_and_zero_support():
 def test_independent_artifact_audit_success_and_tamper(tmp_path):
     import subprocess
     import sys
+
     from spiderweb.grid_v2_binding_artifact_audit import audit_binding_artifacts
 
     points = [
@@ -547,6 +552,7 @@ def test_independent_artifact_audit_success_and_tamper(tmp_path):
 def test_independent_audit_detects_receipt_level_tamper(tmp_path):
     import subprocess
     import sys
+
     from spiderweb.grid_v2_binding_artifact_audit import audit_binding_artifacts
 
     source = tmp_path / "input.jsonl"

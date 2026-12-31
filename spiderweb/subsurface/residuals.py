@@ -12,9 +12,9 @@ documentary evidence creates executable public identity/geometry vectors.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import asdict, dataclass
 from enum import StrEnum
-import json
 from pathlib import Path
 
 

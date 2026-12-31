@@ -4,7 +4,6 @@ import importlib.util
 import sys
 from pathlib import Path
 
-
 MODULE_PATH = Path(__file__).resolve().parents[1] / "tools" / "spatial_aoi_fetcher.py"
 spec = importlib.util.spec_from_file_location("spatial_aoi_fetcher", MODULE_PATH)
 assert spec and spec.loader

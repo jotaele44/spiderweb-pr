@@ -28,7 +28,7 @@ def load_manifest(path: Path) -> Dict[str, Any]:
     text = path.read_text(encoding="utf-8")
     try:
         return json.loads(text)
-    except json.JSONDecodeError as json_error:
+    except json.JSONDecodeError:
         try:
             import yaml  # type: ignore
         except ImportError as import_error:

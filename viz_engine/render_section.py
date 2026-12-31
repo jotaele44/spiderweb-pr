@@ -112,14 +112,25 @@ def render_section(
         svg.polyline(run, "#5b3a1a", 2)
     drawn: list[dict[str, Any]] = []
     anchor: dict[str, tuple[float, float]] = {}
-    for f, k in wells:
+    for i, (f, k) in enumerate(wells):
         p, d = f["properties"], st[k][0]
         gk = ground[k]
         assert gk is not None  # wells are only kept where the DEM covers them
         x, ytop = px(d, gk)
+        # label above the plot's ground line, with a leader; rows keep neighbours apart
+        label_y = top + 10 + 12 * (i % 4)
+        svg.polyline([(x, label_y + 2), (x, ytop)], "#999999", 0.5)
+        right_half = x > width / 2
+        svg.text(
+            x - 4 if right_half else x + 4,
+            label_y,
+            f["id"],
+            9,
+            "#333",
+            'text-anchor="end"' if right_half else "",
+        )
         if p.get("depth_ft") is None:
             svg.circle(x, ytop, 3, "#fdae6b", "#7f2704")
-            svg.text(x + 4, ytop - 4, f["id"], 9)
             anchor[f["id"]] = (x, ytop)
             style = "well_surface_only"
         else:
@@ -127,7 +138,6 @@ def render_section(
             depth_m = p["depth_ft"] * FT_TO_M
             _, ybot = px(d, gk - depth_m)
             svg.polyline([(x, ytop), (x, ybot)], "#7f2704", 3)
-            svg.text(x + 4, ytop - 4, f["id"], 9)
             if p.get("depth_to_water_ft") is not None:
                 _, yw = px(d, gk - p["depth_to_water_ft"] * FT_TO_M)
                 svg.polygon(
@@ -170,6 +180,8 @@ def render_section(
     )
     svg.footer_y = top + plot_h + 20
     svg.title = config.get("title", "Vertical section")
+    # keep the failure banner below the ground line and off the axis
+    svg.watermark_y = top + plot_h - 34
     svg.text(
         left,
         top - 10,

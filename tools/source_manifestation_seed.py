@@ -23,7 +23,7 @@ import json
 import struct
 import sys
 import urllib.parse
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
 

@@ -5,8 +5,9 @@ Detects available libraries and sets safe execution parameters
 for the constrained a-Shell environment.
 """
 
-import sys
 import platform
+import sys
+
 from .log_utils import log
 
 

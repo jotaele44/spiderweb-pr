@@ -68,6 +68,7 @@ def decode_payload(data: bytes) -> tuple[bytes, str]:
 
 def main() -> int:
     import argparse
+
     import mapbox_vector_tile
 
     ap = argparse.ArgumentParser()

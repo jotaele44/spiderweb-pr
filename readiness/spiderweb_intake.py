@@ -10,16 +10,15 @@ does not modify any PRII modules (pr_intel_adapter, schema_validation, etc.).
 import csv
 import json
 import math
-import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from pipeline.terrain_hook import get_terrain_context
 from provenance_utils import (
-    reproducibility_metadata,
     feature_collection_summary,
     geojson_feature_meta,
+    reproducibility_metadata,
 )
 
 # ── Producer boundary ─────────────────────────────────────────────────────────

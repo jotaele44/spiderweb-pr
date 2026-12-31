@@ -5,7 +5,6 @@ Validates directly with jsonschema.Draft7Validator — no SchemaValidator wrappe
 Skip the entire module if jsonschema is not installed.
 """
 
-import copy
 import json
 from pathlib import Path
 

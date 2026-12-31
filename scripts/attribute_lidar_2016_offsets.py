@@ -119,8 +119,8 @@ from scripts.check_3dep_vertical_realization import (  # noqa: E402
     tnm_listing,
 )
 from scripts.compare_lidar_2016_2018 import (  # noqa: E402
-    CORE_CRS,
     CONFIG_PATH,
+    CORE_CRS,
     GRID_ZONE,
     MAX_SLOPE_DEG,
     OPEN_CLASSES,

@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pytest
 
-
 ROOT = Path(__file__).resolve().parents[1]
 MODULE_PATH = ROOT / "scripts" / "location_query_package.py"
 spec = importlib.util.spec_from_file_location("location_query_package", MODULE_PATH)

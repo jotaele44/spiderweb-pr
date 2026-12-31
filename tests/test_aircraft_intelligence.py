@@ -1,6 +1,5 @@
 """Tests for AircraftIntelligence lookup and unknown deduction."""
 
-import pytest
 
 from pipeline.aircraft_intelligence import AircraftIntelligence
 

@@ -326,6 +326,7 @@ def main() -> int:
     args = parser.parse_args()
 
     import yaml
+
     from pipeline.config_loader import load_yaml_config
 
     catalog = load_yaml_config(CATALOG_PATH, required_keys=["version", "visibility_classes", "families"])

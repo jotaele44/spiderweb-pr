@@ -7,7 +7,6 @@ from typing import Callable, Iterable
 
 from .aoi import FrozenAOI
 
-
 LAYER_FAMILIES: tuple[str, ...] = (
     "GEOLOGY_KARST_CAVES",
     "AQUIFERS_WELLS_SPRINGS",

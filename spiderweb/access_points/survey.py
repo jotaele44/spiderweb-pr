@@ -760,7 +760,6 @@ def horizontal_crs(crs: Any) -> str:
     vertical part is bound separately, from what the product states.
     """
 
-    import re  # noqa: PLC0415
 
     return horizontal_crs_with_basis(crs)[0]
 

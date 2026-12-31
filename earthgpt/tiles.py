@@ -5,7 +5,6 @@ Fetches XYZ map tiles, caches them as PNG files in tile_cache/,
 retries on failure, and validates downloaded images.
 """
 
-import io
 import time
 from pathlib import Path
 from typing import Optional
@@ -13,7 +12,7 @@ from typing import Optional
 import requests
 
 from . import config
-from .log_utils import warn, error
+from .log_utils import error, warn
 from .tile_utils import lat_lon_to_tile
 
 try:

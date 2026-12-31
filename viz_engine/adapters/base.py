@@ -38,11 +38,20 @@ def fingerprint(path: Path) -> dict[str, Any]:
     }
 
 
-def write_layer(out_dir: Path, filename: str, layer: dict[str, Any]) -> None:
+def write_layer(
+    out_dir: Path, filename: str, layer: dict[str, Any], *, compact: bool = False
+) -> None:
+    """Write one layer file; *compact* drops the indentation for large rasters and networks."""
     target = out_dir / "layers"
     target.mkdir(parents=True, exist_ok=True)
     (target / filename).write_text(
-        json.dumps(layer, indent=1, sort_keys=True) + "\n", encoding="utf-8"
+        (
+            json.dumps(layer, sort_keys=True, separators=(",", ":"))
+            if compact
+            else json.dumps(layer, indent=1, sort_keys=True)
+        )
+        + "\n",
+        encoding="utf-8",
     )
 
 
@@ -50,6 +59,22 @@ def _points(coords: Any) -> list[tuple[float, float]]:
     if coords and isinstance(coords[0], (int, float)):
         return [(float(coords[0]), float(coords[1]))]
     return [pt for part in coords for pt in _points(part)]
+
+
+def in_bbox(bbox: list[float], lon: float, lat: float) -> bool:
+    return bbox[0] <= lon <= bbox[2] and bbox[1] <= lat <= bbox[3]
+
+
+def overlaps(bbox: list[float], coords: Any) -> bool:
+    """True when the bounding box of *coords* meets *bbox*."""
+    pts = _points(coords)
+    lons, lats = [p[0] for p in pts], [p[1] for p in pts]
+    return not (
+        max(lons) < bbox[0]
+        or min(lons) > bbox[2]
+        or max(lats) < bbox[1]
+        or min(lats) > bbox[3]
+    )
 
 
 def extent_of(features: list[dict[str, Any]]) -> list[float]:
@@ -71,6 +96,7 @@ def finish(
     version: str,
     features: list[dict[str, Any]],
     vertical_datum: str = NO_VERTICAL_REFERENCE,
+    extent: list[float] | None = None,
 ) -> dict[str, Any]:
     return freeze_snapshot(
         out_dir,
@@ -78,5 +104,5 @@ def finish(
         version=version,
         crs="EPSG:4326",
         vertical_datum=vertical_datum,
-        extent=extent_of(features),
+        extent=extent or extent_of(features),
     )

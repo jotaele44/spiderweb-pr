@@ -8,9 +8,8 @@ These helpers ensure safe, resumable, and tolerant I/O.
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
-from typing import Generator, List, Optional
+from typing import Generator, List
 
 
 def iter_jsonl(path: str | Path) -> Generator[dict, None, None]:

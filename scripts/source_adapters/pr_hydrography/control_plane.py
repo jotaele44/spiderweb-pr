@@ -8,7 +8,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from .core import SnapshotRecord, canonical_json, schema_fingerprint, sha256_file, utc_now
+from .core import (
+    SnapshotRecord,
+    canonical_json,
+    schema_fingerprint,
+    sha256_file,
+    utc_now,
+)
 
 ARTIFACT_ROLES = (
     "SOURCE",

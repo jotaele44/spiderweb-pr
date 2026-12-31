@@ -14,7 +14,11 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-from server.ingestion.ingest_tiger_pr import LAYER_SPECS, _build_layer_gdf, _serialize_with_size_check
+from server.ingestion.ingest_tiger_pr import (
+    LAYER_SPECS,
+    _build_layer_gdf,
+    _serialize_with_size_check,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "data" / "tiger" / "2025" / "manifest.json"

@@ -7,13 +7,13 @@ Existing provider-specific adapters remain authoritative for discovery/fetch.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import date
 import hashlib
 import json
 import os
+from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from .location_query_sources import build_request_specs, query_bbox
 

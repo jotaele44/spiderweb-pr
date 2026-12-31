@@ -7,7 +7,11 @@ import yaml
 
 from scripts.build_martin_config import compile_config
 from scripts.check_martin_promotion import check
-from server.backend.martin_ingress import UPSTREAM_BASE_URL, create_router, published_source_ids
+from server.backend.martin_ingress import (
+    UPSTREAM_BASE_URL,
+    create_router,
+    published_source_ids,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 

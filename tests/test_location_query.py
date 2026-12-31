@@ -1,12 +1,15 @@
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
 
-from spiderweb.location_query import LocationQueryError, load_registry, route_query, validate_query
-
+from spiderweb.location_query import (
+    LocationQueryError,
+    load_registry,
+    route_query,
+    validate_query,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY_PATH = ROOT / "configs/location_query_providers.json"

@@ -14,8 +14,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from earthgpt.io_utils import read_jsonl, write_jsonl
-from earthgpt.seam_chain import build_seam_chains
 from earthgpt.log_utils import log
+from earthgpt.seam_chain import build_seam_chains
 
 
 def main() -> None:

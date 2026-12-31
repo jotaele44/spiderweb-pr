@@ -8,7 +8,7 @@ import json
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 try:
     import pyarrow as pa
@@ -26,9 +26,9 @@ except ImportError:
     _SCHEMA_VALIDATION_AVAILABLE = False
 
 from provenance_utils import (
-    reproducibility_metadata,
     feature_collection_summary,
     geojson_feature_meta,
+    reproducibility_metadata,
 )
 
 # Best-effort artifact → schema mapping (full mapping lives in

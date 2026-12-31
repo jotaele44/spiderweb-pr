@@ -15,11 +15,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from earthgpt.io_utils import iter_jsonl, append_jsonl, load_done_ids
+from earthgpt import config
+from earthgpt.io_utils import append_jsonl, iter_jsonl, load_done_ids
+from earthgpt.log_utils import error, log, progress
 from earthgpt.pipeline import analyze_node
 from earthgpt.tile_utils import lat_lon_to_tile
-from earthgpt.log_utils import log, error, progress
-from earthgpt import config
 
 
 def main() -> None:

@@ -1,9 +1,10 @@
 from pathlib import Path
 
+from pipeline.rlsm_ontology_gate import run_gate
+
 from pipeline.normalize_locations import load_simple_yaml, normalize_location
 from pipeline.normalize_missions import normalize_blackout, normalize_mission
 from pipeline.normalize_operators import normalize_aircraft_identity, normalize_operator
-from pipeline.rlsm_ontology_gate import run_gate
 
 CONFIG_DIR = Path("configs")
 

@@ -13,7 +13,6 @@ Usage (CLI):
 
 import hashlib
 import json
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -227,7 +226,7 @@ def ingest_from_cli(manifest_path: str, dry_run: bool = False) -> int:
         print(f"  ✓ Manifest accepted{note}")
         return 0
     else:
-        print(f"  ✗ Manifest rejected:")
+        print("  ✗ Manifest rejected:")
         for err in result["errors"]:
             print(f"    - {err}")
         return 1

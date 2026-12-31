@@ -2,12 +2,15 @@ from __future__ import annotations
 
 from spiderweb.subsurface.public_exhaustion import current_public_exhaustion_certificate
 from spiderweb.subsurface.residuals import (
-    ResidualState,
     V05_RESIDUAL_ASSESSMENTS,
     V06_RESIDUAL_ASSESSMENTS,
+    ResidualState,
 )
 from spiderweb.subsurface.sources_exhaustion_v05 import SOURCE_DENOMINATOR_V05
-from spiderweb.subsurface.sources_exhaustion_v06 import BOUND_V06, SOURCE_DENOMINATOR_V06
+from spiderweb.subsurface.sources_exhaustion_v06 import (
+    BOUND_V06,
+    SOURCE_DENOMINATOR_V06,
+)
 
 
 def test_v06_adds_four_historical_workings_manifests_without_mutating_v05() -> None:

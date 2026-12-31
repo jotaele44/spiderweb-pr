@@ -10,7 +10,6 @@ import importlib.util
 import json
 from pathlib import Path
 
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = REPO_ROOT / "data_sources" / "noaa" / "ncei_coastal_dems.yml"
 SCHEMA_PATH = REPO_ROOT / "schemas" / "raster_source_manifest.schema.json"

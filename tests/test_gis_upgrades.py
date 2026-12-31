@@ -1,7 +1,6 @@
 """Theme 7 — GIS / export upgrade tests (T7-57/58/59/60/61/65)."""
 from __future__ import annotations
 
-import csv
 import json
 from pathlib import Path
 
@@ -12,7 +11,6 @@ from integration.ilap_airspace_bridge import (
     ILAPAirspaceBridge,
     corridor_activity_label,
 )
-
 
 # ── T7-57 GeoJSON _meta bag ──────────────────────────────────────────────────
 

@@ -125,12 +125,12 @@ def test_set_global_seed_seeds_numpy():
 
 def test_health_endpoint_reports_integrity(tmp_path, monkeypatch):
     fastapi = pytest.importorskip("fastapi")  # noqa: F841
+    # Point the app at a small valid sqlite DB.
+    import sqlite3
+
     from fastapi.testclient import TestClient
 
     import server.backend.main as backend
-
-    # Point the app at a small valid sqlite DB.
-    import sqlite3
     db = tmp_path / "priis.db"
     conn = sqlite3.connect(db)
     conn.execute("CREATE TABLE t (id INTEGER)")

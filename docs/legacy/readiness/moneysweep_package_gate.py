@@ -7,9 +7,9 @@ engine scoring. It does not import moneysweep-pr.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from datetime import datetime, timezone
-import json
 from pathlib import Path
 from typing import Any
 

@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from scripts.build_export_package import build_package  # noqa: E402
-from scripts.validate_export import validate_package    # noqa: E402
+from scripts.validate_export import validate_package  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 

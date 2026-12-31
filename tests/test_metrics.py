@@ -49,6 +49,7 @@ def test_metrics_with_real_image():
     try:
         import numpy as np
         from PIL import Image
+
         from earthgpt.metrics import compute_single_metrics
 
         arr = (np.random.rand(256, 256, 3) * 255).astype("uint8")

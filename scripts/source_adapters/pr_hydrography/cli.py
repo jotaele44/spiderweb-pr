@@ -14,7 +14,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from .control_plane import bind_historical_file, certification_gate, rebuild_from_snapshot_store
+from .control_plane import (
+    bind_historical_file,
+    certification_gate,
+    rebuild_from_snapshot_store,
+)
 from .core import (
     SOURCE_SPECS,
     ImmutableSnapshotStore,
@@ -32,7 +36,11 @@ from .core import (
 )
 from .resolver import resolve_document
 from .spine import build_spine
-from .transport import STEP5A_FAILURE_CLASSES, classify_transport_outcome, step5a_failure_class
+from .transport import (
+    STEP5A_FAILURE_CLASSES,
+    classify_transport_outcome,
+    step5a_failure_class,
+)
 
 DEFAULT_RUNTIME_ROOT = Path("data/raw/pr_hydrography")
 DEFAULT_MANIFEST_ROOT = Path("manifests/pr_hydrography/runtime")
