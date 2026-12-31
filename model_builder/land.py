@@ -355,7 +355,10 @@ def river_path(ground: np.ndarray, bounds: Bounds, start, end) -> list[list[floa
     graph = coo_matrix((np.concatenate(cost), (np.concatenate(a), np.concatenate(b))), shape=(index.size,) * 2).tocsr()
 
     def cell(place) -> int:
-        return int(index[round((place[1] - south) / (north - south) * (rows - 1)), round((place[0] - west) / (east - west) * (columns - 1))])
+        """The lowest point within about 60 m: a place read off a map is rarely right in the channel."""
+        i, j = round((place[1] - south) / (north - south) * (rows - 1)), round((place[0] - west) / (east - west) * (columns - 1))
+        near = (slice(max(0, i - size // 2), i + size // 2 + 1), slice(max(0, j - size // 2), j + size // 2 + 1))
+        return int(index[near].ravel()[ground[near].argmin()])
 
     first, last = cell(start), cell(end)
     _, back = dijkstra(graph, indices=first, return_predecessors=True)
@@ -363,8 +366,9 @@ def river_path(ground: np.ndarray, bounds: Bounds, start, end) -> list[list[floa
     while path[-1] != first:
         path.append(int(back[path[-1]]))
     cells = path[::-1]
-    # Water does not run uphill: bumps left by the grid are cut through.
-    level = np.minimum.accumulate(ground.ravel()[cells])
+    # A metre above the drawn ground, so that the ground never hides the water. Where the grid
+    # is too coarse for the channel the line therefore climbs a little, which water does not.
+    level = ground.ravel()[cells]
     return [[round(west + (c % columns) / (columns - 1) * (east - west), 6), round(south + (c // columns) / (rows - 1) * (north - south), 6), round(float(z) + 1, 1)]
             for c, z in zip(cells, level, strict=True)]
 

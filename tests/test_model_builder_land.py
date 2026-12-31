@@ -76,7 +76,7 @@ def test_the_same_input_gives_the_same_text(valley):
     assert len(texts) == 1
 
 
-def test_a_river_falls_over_a_waterfall_and_never_runs_uphill(valley):
+def test_a_river_falls_over_a_waterfall_and_does_not_climb_on_smooth_ground(valley):
     recipe, ground, _ = valley
     path = np.array(land.river_path(ground, recipe.bounds, recipe.raw["rivers"][0]["from"], recipe.raw["rivers"][0]["to"]))
     assert (np.diff(path[:, 2]) <= 0).all()
@@ -171,3 +171,21 @@ def test_the_command_measures_a_cut_without_the_network(capsys):
     assert main(["land", "canon-san-cristobal", "--cut", "north-south", "0.427"]) == 0
     assert json.loads(capsys.readouterr().out)["depth_m"] > 150
     assert main(["land", "canon-san-cristobal", "--cut", "north-south", "2"]) == 1
+
+
+@pytest.mark.parametrize("path", sorted(LAND_RECIPES.glob("*.json")), ids=lambda p: p.stem)
+def test_committed_rivers_stay_above_the_drawn_ground_and_in_their_channel(path):
+    recipe = land.load(path)
+    site = json.loads((SITES / f"{recipe.id}.json").read_text(encoding="utf-8"))
+    for structure in site["structures"]:
+        river = np.array(structure["states"][0]["parts"][0]["paths"][0])
+        ground = land.height_at(site["land"], recipe.bounds, river[:, 0], river[:, 1])
+        assert (river[:, 2] > ground).all(), structure["id"]
+        assert np.maximum(np.diff(river[:, 2]), 0).max() < 8, structure["id"]
+
+
+def test_a_river_named_beside_its_channel_starts_and_ends_in_it(valley):
+    recipe, ground, _ = valley
+    west, south, east, north = recipe.bounds
+    path = land.river_path(ground, recipe.bounds, [west, (south + north) / 2 + 50 / NY], [east, (south + north) / 2 - 50 / NY])
+    assert path[0][2] == 201 and path[-1][2] == 161
