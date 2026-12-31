@@ -210,8 +210,14 @@ A failed validation still returns the watermarked image and receipt, but never a
 itself when the routes are off or no snapshot is registered. Controls: snapshot, view,
 layers, measurement date, vertical exaggeration, an extent and a typed two-point
 transect. The image is shown as an `<img>`; 3D is a download link. Export is disabled
-unless the receipt is PASS. Drawing the transect on the map and an in-browser 3D view are
-not built.
+unless the receipt is PASS. An in-browser 3D view is not built yet.
+
+On the 2D map, "Draw transect on map" and "Draw extent on map" take two clicks and fill
+those fields; "Use current view" fills the extent. The fields stay editable, and whatever
+they hold is outlined on the map. Escape cancels. Drawing and the spatial tools share one
+click lock, so starting either switches the other off. A drawn line only says where to
+render: it is never stored as a feature or as evidence. `useVizDrawing` holds this logic
+and is not available in 3D mode.
 
 ## Contracts and fixtures
 
@@ -224,14 +230,16 @@ not built.
   receipt, a synthetic well-locations file (coordinates are invented, evidence
   `unknown`) and synthetic ILAP clusters.
 - Tests: `tests/test_viz_engine.py`, `tests/test_viz_engine_negative.py`,
-  `tests/test_viz_engine_adapters.py`, `tests/test_viz_engine_real_data.py`, `tests/test_viz_api.py` (`make test-viz`); the panel
-  is covered by `server/frontend/src/spatial/viz/viz.test.tsx` (`npm test`).
+  `tests/test_viz_engine_adapters.py`, `tests/test_viz_engine_real_data.py`,
+  `tests/test_viz_api.py` (`make test-viz`); the panel
+  is covered by `viz.test.tsx` and `vizDrawing.test.tsx` in
+  `server/frontend/src/spatial/viz/` (`npm test`).
 
 ## Not built yet
 
 GeoJSON export, temporal wet/dry comparison, hydrostratigraphic
 layers and volumes, ILAP cluster geometry, and the map-based
-controls (drawing a transect or extent on the MapLibre map, an in-browser Cesium 3D view;
+controls (an in-browser Cesium 3D view;
 the existing `server/frontend/src/spatial/runtime/` runtimes are the intended consumers
 of the same scene and receipt JSON). Promoting any of this as a
 shared federation contract needs a `federation-spatial-impact/1.0` report and hub

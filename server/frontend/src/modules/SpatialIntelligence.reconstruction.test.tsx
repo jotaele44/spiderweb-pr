@@ -59,7 +59,8 @@ it("offers the switch to 3D, shows the site there, and restores the scene when t
 
   fireEvent.click(screen.getByRole("button", { name: "Switch to 3D" }));
   await screen.findByTestId("reconstruction-overlay");
-  expect(cesium.setReconstruction).toHaveBeenLastCalledWith(expect.objectContaining({ ground: [] }));
+  // The overlay can be on screen just before the effect that hands the runtime its scene.
+  await waitFor(() => expect(cesium.setReconstruction).toHaveBeenLastCalledWith(expect.objectContaining({ ground: [] })));
   await waitFor(() => expect(cesium.flyToReconstruction).toHaveBeenCalled());
 
   fireEvent.click(screen.getByRole("button", { name: "Reconstruction" }));
