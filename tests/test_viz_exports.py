@@ -307,3 +307,31 @@ def test_text_in_the_map_group_is_cut_at_the_map_edge_in_the_png():
 
     assert ink_right_of_the_map(clipped=False)
     assert not ink_right_of_the_map(clipped=True)
+
+
+def test_a_map_between_terrain_nodes_is_drawn_without_the_terrain_file(tmp_path):
+    config = {**cfg("xy"), "extent": [-66.195, 18.005, -66.19, 18.01]}
+    res = render(SNAP, "xy", config, tmp_path, ["png", "geotiff", "terrain_geotiff"])
+    assert res.status == "PASS"
+    assert [o["format"] for o in res.receipt["outputs"]] == ["png", "geotiff"]
+    steps = " ".join(res.receipt["processing_steps"])
+    assert "terrain_geotiff not written: no terrain node inside the map" in steps
+
+
+def test_a_scene_too_wide_for_a_tile_is_still_returned(tmp_path, monkeypatch):
+    monkeypatch.setattr(exports, "MAX_FLAT_ERROR_M", -1.0)
+    res = render(SNAP, "3d", cfg("3d"), tmp_path, ["3dtiles"])
+    assert (res.status, res.receipt["outputs"]) == ("PASS", [])
+    assert "3dtiles not written: scene is too wide" in " ".join(
+        res.receipt["processing_steps"]
+    )
+
+
+def test_a_drawing_error_still_stops_the_render(tmp_path, monkeypatch):
+    def broken(*_args):
+        raise ValueError("SVG <x> not supported in PNG")
+
+    monkeypatch.setattr(exports, "svg_to_png", broken)
+    with pytest.raises(ValueError, match="not supported"):
+        render(SNAP, "xy", cfg("xy"), tmp_path, ["png"])
+    assert not list(tmp_path.iterdir())
