@@ -293,3 +293,17 @@ def test_a_format_the_view_does_not_have_is_refused_before_anything_is_written(
     with pytest.raises(ValueError, match="not available for view section"):
         render(SNAP, "section", cfg("section"), tmp_path / "o", ["geotiff"])
     assert not (tmp_path / "o").exists()
+
+
+def test_text_in_the_map_group_is_cut_at_the_map_edge_in_the_png():
+    def ink_right_of_the_map(clipped: bool) -> bool:
+        svg = Svg(200, 100)
+        if clipped:
+            svg.open_clip(0, 0, 100, 100)
+        svg.text(80, 50, "a long well label", size=12)
+        if clipped:
+            svg.close_clip()
+        return bool((pixels(svg)[:, 100 * SCALE + 2 :] < 250).any())
+
+    assert ink_right_of_the_map(clipped=False)
+    assert not ink_right_of_the_map(clipped=True)

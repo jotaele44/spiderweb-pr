@@ -197,7 +197,7 @@ nothing committed there); renders are written under `SPIDERWEB_VIZ_OUTPUTS` (def
 | Route | Does |
 |---|---|
 | `GET /v1/viz/snapshots` | Lists the snapshots (id, version, CRS, datum, extent, layer kinds). |
-| `POST /v1/viz/render` | Body `{snapshot, view, config, formats}`; `formats` is optional and lists extra formats for that view. `config` is checked against `schemas/viz_scene_v1.schema.json`. Returns the receipt and URLs for the artifact, receipt and export. `404` unknown snapshot, `409` a layer no longer matches its pinned hash, `422` bad id, config or exaggeration, or a section without a transect. |
+| `POST /v1/viz/render` | Body `{snapshot, view, config, formats}`; `formats` is optional and lists extra formats for that view. Asking again for the same render keeps the formats already made. `config` is checked against `schemas/viz_scene_v1.schema.json`. Returns the receipt and URLs for the artifact, receipt and export. `404` unknown snapshot, `409` a layer no longer matches its pinned hash, `422` bad id, config or exaggeration, or a section without a transect. |
 | `GET /v1/viz/renders/{render_id}/artifact`, `/receipt` | The stored files. The artifact is served with `Content-Security-Policy: sandbox` and `nosniff`. `?format=png` picks an extra format; `404` if the receipt does not list it. |
 | `GET /v1/viz/renders/{render_id}/export` | The artifact as a download, or `409` unless the receipt is PASS and the files on disk still match it. Also takes `?format=`. |
 
