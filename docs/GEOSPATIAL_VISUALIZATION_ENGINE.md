@@ -124,7 +124,7 @@ out and listed under the layer's `source.skipped`, which the receipt carries.
 | `AguaYLuzAquiferAdapter` | AguaYLuz `aquifer_band_registry.jsonl` (+ optional receipt) and either AguaYLuz `data/hydro/claims_usgs_sites.jsonl` (`sites=`) or a caller-supplied `viz_well_locations/v1` file | `wells` layer; latest revision per well; PRDNER/USGS condition bands, tier T2, carried in the properties. The registry has **no coordinates and no hole depth**, so a well is drawn only when one of those files gives it a position, joined on the USGS site number. The site inventory also gives finished depth and land-surface altitude, and its positions are `observed`; evidence from a locations file is whatever that file declares, else `unknown`. With no usable well the adapter raises `AdapterError`. |
 | `AguaYLuzHydroAdapter` | An AguaYLuz checkout: `data/geo/streams/*.geojson`, `data/geo/pr_waterbodies.geojson` | `hydro_network` and `waterbody` layers. Segments share a node only when their end coordinates are identical; nothing is snapped. Downstream direction is claimed only where NHD publishes it (`flowdir: with_digitized`). Streams, canals and pipelines are `observed`; connectors, artificial paths and underground conduits are `inferred`. |
 | `Dem3depAdapter` | USGS 3DEP 1 arc-second tiles in a local cache, each checked against its recorded sha256 | `raster_dem` layer on PRVD02: the tiles' own values, or the plain mean of N x N cells (`--factor N`). Needs `rasterio` and `numpy`. |
-| `IlapClusterAdapter` | JSON list or `{"ilap_clusters": [...]}` shaped like `schemas/ilap_cluster.schema.json` | `areas` layer (Polygon only). A cluster is analytic, so it is always `inferred` whatever its evidence tier, and keeps `CANDIDATE_NOT_IDENTITY`. Rejected clusters, clusters without geometry and non-Polygon geometry are skipped. ILAP corridor candidates are not turned into connections. Today the repo holds no cluster geometry (`ilap_clusters: []`), so real input raises `AdapterError`. |
+| `IlapClusterAdapter` | The YAML ledger from `scripts/rescore_ilap_clusters.py`, or a JSON list or `{"ilap_clusters": [...]}` shaped like `schemas/ilap_cluster.schema.json` | `areas` layer (Polygon only). A cluster is analytic, so it is always `inferred` whatever its evidence tier, and keeps `CANDIDATE_NOT_IDENTITY`. Rejected clusters, clusters without geometry and non-Polygon geometry are skipped. ILAP corridor candidates are not turned into connections. A geometry is the convex hull of the cluster's Pin positions, not a site outline. Today the registry holds no Pins (`pins: []`), so the real ledger is empty and raises `AdapterError`. |
 
 The AguaYLuz and ILAP adapters write a planimetric snapshot (vertical datum `NOT_APPLICABLE`): the top-down map
 works, section and 3D report `NO_RASTER` until a DEM is added. A well without
@@ -253,6 +253,6 @@ when observed, purple when modeled, orange when inferred and grey when unknown.
 ## Not built yet
 
 GeoJSON export, temporal wet/dry comparison, hydrostratigraphic
-layers and volumes, and ILAP cluster geometry. Promoting any of this as a
+layers and volumes, and real ILAP Pins (the registry holds none). Promoting any of this as a
 shared federation contract needs a `federation-spatial-impact/1.0` report and hub
 coordination (`thehub-pr` owns correlation authority).

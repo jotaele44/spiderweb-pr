@@ -18,6 +18,48 @@
     "ilap_cluster_id": {"type": "string", "pattern": "^ILAP_CLUSTER_[A-Z0-9_]+$"},
     "cluster_name": {"type": "string", "minLength": 1},
     "cluster_geometry": {"type": ["object", "null"], "description": "Optional GeoJSON envelope, hull, centroid, or multi-geometry."},
+    "cluster_geometry_basis": {
+      "type": "object",
+      "description": "How cluster_geometry was derived, and from which Pins. The hull is the extent of the evidence points, not a site outline.",
+      "required": [
+        "method",
+        "pins_used",
+        "pins_without_position",
+        "null_reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": [
+            "convex_hull_of_pin_positions"
+          ]
+        },
+        "pins_used": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pins_without_position": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "null_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "fewer_than_three_distinct_positions",
+            "positions_on_one_line",
+            null
+          ]
+        }
+      }
+    },
     "node_count": {"type": "integer", "minimum": 0},
     "pin_uids": {"type": "array", "items": {"type": "string", "pattern": "^PIN_[A-Z0-9]+(_[A-Z0-9]+)*_[0-9]{6}$"}},
     "role_mix": {"type": "array", "items": {"type": "string"}},

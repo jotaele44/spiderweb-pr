@@ -61,7 +61,6 @@ scripts/make_resume_queue.py
 scripts/pipelines_rc4_quarantine.py
 scripts/prepa_indexed_batch_match.py
 scripts/refine_candidates.py
-scripts/rescore_ilap_clusters.py
 scripts/run_dem_vs_3dep_lidar.py
 scripts/run_ex1502l3_vertical_adjudication.py
 scripts/run_ex1502l3_w00247_morphology_rank.py

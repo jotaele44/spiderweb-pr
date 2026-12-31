@@ -80,5 +80,17 @@ The output contains:
 - coverage percentage
 - cluster count
 - unresolved pin list
-- cluster records
+- cluster records, each matching `schemas/ilap_cluster.schema.json`
 - contradiction and gap flags
+
+## Cluster geometry
+
+`cluster_geometry` is the convex hull of the positions of the cluster's Pins (`lon`/`lat`, or a
+Point `geometry`). It shows the extent of the evidence points, not the outline of a site or of
+anything underground. Fewer than three distinct positions, or positions on one line, give `null`;
+no buffer is ever drawn around them. `cluster_geometry_basis` records the method, the Pins used,
+the Pins left out for having no position, and why a geometry is `null`.
+
+`viz_engine/adapters/ilap.py` reads this ledger and draws clusters as `inferred` areas. The step
+has been tested with made-up Pins only: the registry holds no Pins yet, so the real ledger has no
+cluster and no geometry.
