@@ -41,6 +41,10 @@ MAX_FLAT_ERROR_M = 50.0
 NODATA = -9999.0
 
 
+class FormatUnavailable(ValueError):
+    """This picture has no such file; the picture itself is fine."""
+
+
 def check_formats(view: str, formats: list[str]) -> list[str]:
     wrong = sorted(set(formats) - set(FORMATS[view]))
     if wrong:
@@ -75,7 +79,7 @@ def map_geotiff(svg: Svg, png: bytes, tags: dict[str, str]) -> bytes:
     from PIL import Image
 
     if svg.map_area is None:
-        raise ValueError("this drawing has no map area")
+        raise FormatUnavailable("this drawing has no map area")
     (x, y, w, h), bounds = svg.map_area
     pixels = np.asarray(Image.open(io.BytesIO(png)).convert("RGB"))
     x, y, w, h = (v * SCALE for v in (x, y, w, h))
@@ -97,7 +101,7 @@ def terrain_geotiff(
     r0 = max(0, math.ceil((n - extent[3]) / dlat - tiny))
     r1 = min(dem["nrows"] - 1, math.floor((n - extent[1]) / dlat + tiny))
     if c1 < c0 or r1 < r0:
-        raise ValueError("no terrain node inside the map extent")
+        raise FormatUnavailable("no terrain node inside the map extent")
     values = np.array(
         [
             [v if demlib._valid(dem, v) else NODATA for v in row[c0 : c1 + 1]]
@@ -119,7 +123,7 @@ def tiles_zip(gltf: bytes) -> bytes:
     info = doc["asset"]["extras"]
     placement = info["placement"]
     if placement["flat_plane_error_m"] > MAX_FLAT_ERROR_M:
-        raise ValueError(
+        raise FormatUnavailable(
             f"scene is too wide for one flat tile: {placement['flat_plane_error_m']} m off at "
             f"its edge, limit {MAX_FLAT_ERROR_M:g} m"
         )
@@ -159,6 +163,33 @@ def tiles_zip(gltf: bytes) -> bytes:
     return out.getvalue()
 
 
+def _write(
+    files: dict[str, bytes],
+    fmt: str,
+    snap: Snapshot,
+    config: dict[str, Any],
+    product: Any,
+    png: bytes,
+    artifact: bytes,
+    tags: dict[str, str],
+) -> str:
+    """Add one data format to *files* and return the processing step that made it."""
+    if fmt == "geotiff":
+        files[fmt] = map_geotiff(product, png, tags)
+        return f"map area as GeoTIFF, EPSG:4326, rasterio {version('rasterio')}"
+    if fmt == "terrain_geotiff":
+        dem = snap.layer("raster_dem")
+        if dem is None or "terrain" not in (config.get("layers") or ["terrain"]):
+            raise FormatUnavailable("the map draws no terrain")
+        extent = config.get("extent") or snap.manifest["extent"]
+        files[fmt] = terrain_geotiff(dem, extent, {**tags, "UNITS": "metre"})
+        return (
+            f"terrain values as GeoTIFF, not resampled, rasterio {version('rasterio')}"
+        )
+    files[fmt] = tiles_zip(artifact)
+    return "3D Tiles 1.1: one flat tile, geoid offset not applied"
+
+
 def make(
     snap: Snapshot,
     view: str,
@@ -191,24 +222,12 @@ def make(
             steps.append(f"{fmt} not written: validation FAIL")
         elif fmt.endswith("geotiff") and find_spec("rasterio") is None:
             steps.append(f"{fmt} not written: rasterio is not installed")
-        elif fmt == "geotiff":
-            files[fmt] = map_geotiff(product, png, tags)
-            steps.append(
-                f"map area as GeoTIFF, EPSG:4326, rasterio {version('rasterio')}"
-            )
-        elif fmt == "terrain_geotiff":
-            dem = snap.layer("raster_dem")
-            if dem is None or "terrain" not in (config.get("layers") or ["terrain"]):
-                steps.append("terrain_geotiff not written: the map draws no terrain")
-                continue
-            extent = config.get("extent") or snap.manifest["extent"]
-            files[fmt] = terrain_geotiff(dem, extent, {**tags, "UNITS": "metre"})
-            steps.append(
-                f"terrain values as GeoTIFF, not resampled, rasterio {version('rasterio')}"
-            )
         else:
-            files[fmt] = tiles_zip(artifact)
-            steps.append("3D Tiles 1.1: one flat tile, geoid offset not applied")
+            try:
+                step = _write(files, fmt, snap, config, product, png, artifact, tags)
+            except FormatUnavailable as exc:
+                step = f"{fmt} not written: {exc}"
+            steps.append(step)
     return files, steps
 
 

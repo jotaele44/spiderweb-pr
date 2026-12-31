@@ -180,6 +180,10 @@ A `FAIL` render gets only the PNG, which shows the watermark; the other formats 
 written, and nothing from it can be exported. The GeoTIFFs need `rasterio` (the `server`
 extra); without it the receipt says they were not written.
 
+A file that cannot be made for one picture never blocks the picture. A map that lies between
+terrain nodes gets no `terrain_geotiff`, and a scene too wide for one flat tile gets no
+`3dtiles`; the receipt's processing steps say why.
+
 **Position of a 3D scene.** `asset.extras.placement` in the glTF holds the matrix that puts
 its flat local metres on the globe, touching the ellipsoid at the middle of the terrain.
 `flat_plane_error_m` is how far the flat scene is off at its edge (8.25 m for the 14 km Ponce
