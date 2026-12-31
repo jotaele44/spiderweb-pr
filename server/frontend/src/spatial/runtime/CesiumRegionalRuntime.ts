@@ -7,6 +7,7 @@ import * as Cesium from "cesium";
 // in this file.
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import { CESIUM_ION_TOKEN } from "../../config";
+import { ARCHIPELAGO_ATTRIBUTION, ARCHIPELAGO_COLOR, loadArchipelago, type CoastLine } from "../config/archipelago";
 import { clampRegionalCameraHeight, REGIONAL_CAMERA_CONSTRAINTS } from "../config/regionalScene";
 import { framedCameraDestination, viewCenterOnGround } from "./cameraFraming";
 import { ReconstructionLayer } from "./cesiumReconstruction";
@@ -110,8 +111,8 @@ const SITE_COLORS: Record<SceneSiteTone, string> = {
   default: "#4dc4d6",
 };
 const BOUNDARY_COLOR = "#ffe08a";
-// On the grid globe the outlines sit just above the preview rectangle (drawn at
-// height 0), which would otherwise hide lines draped on the surface under it.
+// On the grid globe, which has no terrain to drape on, the outlines and the
+// shoreline are drawn flat at this height above the surface.
 const GRID_BOUNDARY_HEIGHT_M = 60;
 // Site names appear once the camera is this close; from further out they pile up.
 const SITE_LABEL_MAX_DISTANCE_M = 160_000;
@@ -129,6 +130,11 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
   // Kept so overlays handed over before the viewer exists are drawn once it does.
   private overlays: SceneOverlays = EMPTY_OVERLAYS;
   private overlayEntities: Cesium.Entity[] = [];
+  // The pinned shoreline: fetched once per viewer, redrawn when the base changes.
+  private coastLines: CoastLine[] = [];
+  private coastEntities: Cesium.Entity[] = [];
+  private coastUnavailable = false;
+  private coastAbort: AbortController | null = null;
   // True while Google's mesh is the ground; false on the grid globe.
   private googleBase = false;
   private gridLayer: Cesium.ImageryLayer | null = null;
@@ -182,50 +188,11 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     this.viewer = viewer;
     const [longitude, latitude] = config.initialView.center;
     this.initialCenter = [longitude, latitude];
-    const previewExtent = Cesium.Rectangle.fromDegrees(
-      longitude - 1.6,
-      latitude - 0.8,
-      longitude + 1.6,
-      latitude + 0.8,
-    );
-
-    // This is a scene-orientation aid derived from the configured preview
-    // extent, not a coastline, jurisdiction, or canonical boundary. Keeping it
-    // visibly rectangular prevents the phase-2 shell from implying more
-    // geographic precision than it currently has.
-    viewer.entities.add({
-      name: "Regional preview extent (not a canonical boundary)",
-      rectangle: {
-        coordinates: previewExtent,
-        height: 0,
-        material: Cesium.Color.fromCssColorString("#0f6b78").withAlpha(0.72),
-        outline: true,
-        outlineColor: Cesium.Color.fromCssColorString("#7ee5d3"),
-      },
-    });
-    viewer.entities.add({
-      name: "Regional preview center",
-      position: Cesium.Cartesian3.fromDegrees(longitude, latitude, 250),
-      point: {
-        color: Cesium.Color.fromCssColorString("#f4d35e"),
-        outlineColor: Cesium.Color.fromCssColorString("#06111a"),
-        outlineWidth: 2,
-        pixelSize: 12,
-      },
-      label: {
-        text: "REGIONAL PREVIEW EXTENT\nNOT A CANONICAL BOUNDARY",
-        font: "12px monospace",
-        fillColor: Cesium.Color.WHITE,
-        outlineColor: Cesium.Color.fromCssColorString("#06111a"),
-        outlineWidth: 3,
-        pixelOffset: new Cesium.Cartesian2(0, -30),
-        style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-      },
-    });
     viewer.camera.setView(
       framedView([longitude, latitude], REGIONAL_CAMERA_CONSTRAINTS.cesium.initialHeightMeters),
     );
     this.drawOverlays(viewer);
+    this.loadCoastline(viewer);
     viewer.resize();
     viewer.scene.requestRender();
     this.firstFrame = window.requestAnimationFrame(() => {
@@ -253,6 +220,11 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     this.viewer = null;
     // The viewer took its entities with it; the overlay data is kept for a re-initialize.
     this.overlayEntities = [];
+    this.coastAbort?.abort();
+    this.coastAbort = null;
+    this.coastLines = [];
+    this.coastEntities = [];
+    this.coastUnavailable = false;
     this.initialCenter = null;
     this.basemapFailed = false;
     this.basemapErrorListeners.clear();
@@ -319,6 +291,76 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     if (this.viewer && !this.viewer.isDestroyed()) {
       this.drawOverlays(this.viewer);
       this.viewer.scene.requestRender();
+    }
+  }
+
+  /**
+   * Fetches the pinned shoreline and draws it once it has been checked against
+   * its pinned line count, coordinate count and extent. A file that fails the
+   * check, or does not arrive, is not drawn: the scene says the shoreline is
+   * unavailable instead of showing a stand-in shape.
+   */
+  private loadCoastline(viewer: Cesium.Viewer): void {
+    const controller = new AbortController();
+    this.coastAbort = controller;
+    const isCurrent = (): boolean => !controller.signal.aborted && this.viewer === viewer && !viewer.isDestroyed();
+    loadArchipelago(controller.signal).then(
+      (lines) => {
+        if (!isCurrent()) return;
+        this.coastLines = lines;
+        viewer.creditDisplay.addStaticCredit(new Cesium.Credit(ARCHIPELAGO_ATTRIBUTION, true));
+        this.drawCoastline(viewer);
+        viewer.scene.requestRender();
+      },
+      (error: unknown) => {
+        if (!isCurrent()) return;
+        console.warn("Shoreline not drawn:", error);
+        this.coastUnavailable = true;
+        this.drawCoastline(viewer);
+        viewer.scene.requestRender();
+      },
+    );
+  }
+
+  /** The shoreline, draped or flat by the same rule as the boundary outlines. */
+  private drawCoastline(viewer: Cesium.Viewer): void {
+    for (const entity of this.coastEntities) viewer.entities.remove(entity);
+    this.coastEntities = [];
+    if (this.coastUnavailable && this.initialCenter) {
+      const [longitude, latitude] = this.initialCenter;
+      this.coastEntities.push(
+        viewer.entities.add({
+          name: "Shoreline unavailable",
+          position: Cesium.Cartesian3.fromDegrees(longitude, latitude, 250),
+          label: {
+            text: "SHORELINE UNAVAILABLE",
+            font: "12px monospace",
+            fillColor: Cesium.Color.WHITE,
+            outlineColor: Cesium.Color.fromCssColorString("#06111a"),
+            outlineWidth: 3,
+            style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+            disableDepthTestDistance: Number.POSITIVE_INFINITY,
+          },
+        }),
+      );
+      return;
+    }
+    const drape = this.googleBase;
+    const material = Cesium.Color.fromCssColorString(ARCHIPELAGO_COLOR).withAlpha(0.95);
+    for (const line of this.coastLines) {
+      this.coastEntities.push(
+        viewer.entities.add({
+          name: ARCHIPELAGO_ATTRIBUTION,
+          polyline: {
+            positions: drape
+              ? Cesium.Cartesian3.fromDegreesArray(line.flat())
+              : Cesium.Cartesian3.fromDegreesArrayHeights(line.flatMap(([lng, lat]) => [lng, lat, GRID_BOUNDARY_HEIGHT_M])),
+            width: 2,
+            material,
+            clampToGround: drape,
+          },
+        }),
+      );
     }
   }
 
@@ -531,6 +573,7 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
       container.dataset.spatialBasemap = "google-photorealistic";
       this.applyBase(viewer);
       this.drawOverlays(viewer);
+      this.drawCoastline(viewer);
       viewer.scene.requestRender();
     };
     const onTileFailed = (): void => {
@@ -601,6 +644,7 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     this.applyBase(viewer);
     container.dataset.spatialBasemap = "grid-fallback";
     this.drawOverlays(viewer);
+    this.drawCoastline(viewer);
     viewer.scene.requestRender();
     this.reportBasemapFailure();
   }

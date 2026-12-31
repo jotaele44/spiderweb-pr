@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type * as maplibregl from "maplibre-gl";
+import { ARCHIPELAGO_SOURCE_ID, ARCHIPELAGO_URL, addArchipelagoCoastline } from "../config/archipelago";
 import type { EriDataset } from "./eriApi";
 import {
   ERI_FOOTPRINT_LAYERS,
@@ -58,6 +59,18 @@ function fakeMap(initial: FakeLayer[]) {
 }
 
 describe("ERI imagery layer", () => {
+  it("goes under the shoreline, which is credited to its source", () => {
+    const { map, layers, sources } = fakeMap([{ id: "osm", type: "raster" }]);
+    addArchipelagoCoastline(map);
+    addEriImagery(map, dataset, 1, "NOAA");
+    expect(layers.map((layer) => layer.id)).toEqual(["osm", ERI_IMAGERY_ID, ARCHIPELAGO_SOURCE_ID]);
+    expect(sources.get(ARCHIPELAGO_SOURCE_ID)).toMatchObject({
+      type: "geojson",
+      data: ARCHIPELAGO_URL,
+      attribution: "U.S. Census Bureau TIGER/Line 2025 COASTLINE",
+    });
+  });
+
   it("is inserted above the base map and hillshade but below vector overlays", () => {
     const { map, layers, sources } = fakeMap([
       { id: "osm", type: "raster" },
