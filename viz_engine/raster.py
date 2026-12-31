@@ -149,6 +149,7 @@ def svg_to_png(svg: str, description: str, scale: int = SCALE) -> bytes:
             if clip:
                 x, y, w, h = clip
                 artist.set_clip_path(Rectangle((x, y), w, h, transform=ax.transData))
+                artist.set_clip_on(True)  # text starts with clipping switched off
 
         order = [0]
         for child in root:
