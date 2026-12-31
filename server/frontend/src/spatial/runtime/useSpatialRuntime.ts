@@ -24,6 +24,8 @@ export function useSpatialRuntime(
   const runtimeRef = useRef<SpatialRuntime | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [ready, setReady] = useState(false);
+  // Ready identity is reactive: boolean readiness can be coalesced across swaps.
+  const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null);
   const [tilesFailed, setTilesFailed] = useState(false);
   const [activeMode, setActiveMode] = useState<SpatialRuntimeMode>(mode);
   const [fallbackReason, setFallbackReason] = useState<string | null>(null);
@@ -61,6 +63,7 @@ export function useSpatialRuntime(
         if (cancelled) return;
         runtimeRef.current = null;
         mapRef.current = null;
+        setMapInstance(null);
         setReady(false);
         setTilesFailed(false);
         setActiveMode("maplibre");
@@ -110,6 +113,7 @@ export function useSpatialRuntime(
       unsubscribeError = runtime.onBasemapError(() => setTilesFailed(true));
       runtimeRef.current = runtime;
       mapRef.current = mapLibre?.getMapLibreInstance() ?? null;
+      setMapInstance(mapRef.current);
       setActiveMode(resolvedMode);
       setFallbackReason(fallback);
       setGraphicsUnavailableReason(null);
@@ -124,6 +128,7 @@ export function useSpatialRuntime(
       runtimeRef.current?.destroy();
       runtimeRef.current = null;
       mapRef.current = null;
+      setMapInstance(null);
       setReady(false);
       setGraphicsUnavailableReason(null);
     };
@@ -168,6 +173,7 @@ export function useSpatialRuntime(
   return {
     hostRef,
     mapRef,
+    mapInstance,
     runtimeRef,
     ready,
     tilesFailed,

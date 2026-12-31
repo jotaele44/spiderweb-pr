@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import urllib.request
 from datetime import datetime, timezone
@@ -173,9 +174,11 @@ class Dem3depAdapter:
         self, bbox: list[float]
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         """Unaveraged elevations for *bbox* (in memory only) and where they came from."""
+        import numpy as np
+
         grid, col0, row0, used = self._read(bbox, 1)
         nrows, ncols = grid.shape
-        grid[grid != grid] = NODATA
+        grid[np.isnan(grid)] = NODATA
         dem = {
             "bbox": self._node_bbox(col0, row0, nrows, ncols, 1),
             "nrows": nrows,
@@ -200,7 +203,8 @@ class Dem3depAdapter:
         blocks = grid.reshape(nrows, k, ncols, k).mean(axis=(1, 3))
         bbox = self._node_bbox(col0, row0, nrows, ncols, k)
         values = [
-            [NODATA if v != v else round(float(v), 2) for v in line] for line in blocks
+            [NODATA if math.isnan(v) else round(float(v), 2) for v in line]
+            for line in blocks
         ]
         layer = {
             "layer_id": "usgs_3dep_dem",
