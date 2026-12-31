@@ -59,6 +59,8 @@ def render(
 ) -> RenderResult:
     if view not in VIEWS:
         raise ValueError(f"unknown view {view!r}; expected one of {sorted(VIEWS)}")
+    # The view becomes part of the file names, so use the table's own copy of it.
+    view = next(known for known in VIEWS if known == view)
     ext, renderer = VIEWS[view]
     wanted = exports.check_formats(view, formats or [])
     snap = load_snapshot(snapshot_dir)  # raises SnapshotIntegrityError on changed bytes
@@ -89,7 +91,7 @@ def render(
     out.mkdir(parents=True, exist_ok=True)
     (out / name).write_bytes(data)
     outputs = []
-    # File names come from the fixed table, never from the request's format names.
+    # As with the view, file names come from the fixed table, not from the request.
     for fmt, suffix in exports.SUFFIX.items():
         if fmt in files:
             file = stem + suffix
