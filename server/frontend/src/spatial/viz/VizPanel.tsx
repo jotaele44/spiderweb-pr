@@ -6,6 +6,8 @@ import {
   buildRequest,
   fetchVizSnapshots,
   layersForKinds,
+  parseExtent,
+  parseTransect,
   postVizRender,
   VIEW_TITLES,
   VIEWS,
@@ -13,6 +15,7 @@ import {
   type VizSnapshot,
   type VizView,
 } from "./vizApi";
+import { extentFromCorners, extentText, transectText, type DrawKind, type VizDrawing } from "./useVizDrawing";
 
 type Availability =
   | { status: "checking" }
@@ -29,8 +32,11 @@ type RenderState =
  * Renders a frozen snapshot with the visualization engine and shows the image
  * next to its receipt. The engine is fixture-certified and the backend routes
  * are off by default, so the panel hides itself when they are not there.
+ *
+ * `drawing` adds buttons that fill the transect and extent fields from the 2D map.
+ * The fields stay editable, so everything also works from the keyboard.
  */
-export function VizPanel() {
+export function VizPanel({ drawing }: { drawing?: VizDrawing }) {
   const [availability, setAvailability] = useState<Availability>({ status: "checking" });
   const [render, setRender] = useState<RenderState>({ status: "idle" });
   const [snapshotId, setSnapshotId] = useState("");
@@ -59,6 +65,27 @@ export function VizPanel() {
       cancelled = true;
     };
   }, []);
+
+  const shown = availability.status === "ready";
+  const cancelDrawing = drawing?.cancel;
+  const previewDrawing = drawing?.preview;
+  const drawingActive = drawing?.active ?? null;
+  // The map shows whatever the field for this view holds, typed or drawn.
+  useEffect(() => {
+    if (!previewDrawing || !shown || drawingActive) return;
+    if (view === "section") {
+      const parsed = parseTransect(transect);
+      previewDrawing("transect", parsed.ok ? parsed.points : null);
+    } else {
+      const parsed = view === "xy" ? parseExtent(extent) : null;
+      const box = parsed?.ok ? parsed.extent : null;
+      previewDrawing("extent", box ? [[box[0], box[1]], [box[2], box[3]]] : null);
+    }
+  }, [drawingActive, extent, previewDrawing, shown, transect, view]);
+  useEffect(() => () => {
+    cancelDrawing?.();
+    previewDrawing?.("extent", null);
+  }, [cancelDrawing, previewDrawing]);
 
   if (availability.status !== "ready") return null;
 
@@ -113,7 +140,10 @@ export function VizPanel() {
           ))}
         </select>
         <label htmlFor="viz-view">View</label>
-        <select id="viz-view" value={view} onChange={(e) => setView(e.target.value as VizView)}>
+        <select id="viz-view" value={view} onChange={(e) => {
+            drawing?.cancel();
+            setView(e.target.value as VizView);
+          }}>
           {VIEWS.map((v) => (
             <option key={v} value={v}>
               {VIEW_TITLES[v]}
@@ -153,12 +183,19 @@ export function VizPanel() {
           <>
             <label htmlFor="viz-extent">Extent west,south,east,north (optional)</label>
             <input id="viz-extent" type="text" value={extent} placeholder={snapshot.extent.join(",")} onChange={(e) => setExtent(e.target.value)} />
+            <DrawControls
+              drawing={drawing}
+              kind="extent"
+              onPoints={(points) => setExtent(extentText(extentFromCorners(...points)))}
+              onView={(box) => setExtent(extentText(box))}
+            />
           </>
         )}
         {view === "section" && (
           <>
             <label htmlFor="viz-transect">Transect lon,lat; lon,lat</label>
             <input id="viz-transect" type="text" value={transect} onChange={(e) => setTransect(e.target.value)} />
+            <DrawControls drawing={drawing} kind="transect" onPoints={(points) => setTransect(transectText(points))} />
           </>
         )}
         <button type="submit" className="act" disabled={render.status === "loading"}>
@@ -174,6 +211,53 @@ export function VizPanel() {
       {render.status === "ready" && <RenderResult response={render.response} />}
     </div>
     </>
+  );
+}
+
+const DRAW_STEPS: Record<DrawKind, [string, string]> = {
+  transect: ["Click the start of the transect (A).", "Click its end (A')."],
+  extent: ["Click one corner of the extent.", "Click the opposite corner."],
+};
+
+function DrawControls(props: {
+  drawing: VizDrawing | undefined;
+  kind: DrawKind;
+  onPoints: (points: [[number, number], [number, number]]) => void;
+  onView?: (extent: [number, number, number, number]) => void;
+}) {
+  const { drawing, kind, onPoints, onView } = props;
+  const [viewProblem, setViewProblem] = useState(false);
+  if (!drawing?.available) return null;
+  const active = drawing.active === kind;
+  return (
+    <div className="viz-draw">
+      <button
+        type="button"
+        className="act"
+        aria-pressed={active}
+        onClick={() => (active ? drawing.cancel() : drawing.start(kind, onPoints))}
+      >
+        {active ? "Cancel drawing" : `Draw ${kind} on map`}
+      </button>
+      {onView && (
+        <button
+          type="button"
+          className="act"
+          onClick={() => {
+            const box = drawing.currentView();
+            setViewProblem(!box);
+            if (!box) return;
+            drawing.cancel();
+            onView(box);
+          }}
+        >
+          Use current view
+        </button>
+      )}
+      <p className="ap-note" role="status">
+        {active ? `${DRAW_STEPS[kind][drawing.placed > 0 ? 1 : 0]} Escape cancels.` : viewProblem ? "The current view cannot be used as one box." : ""}
+      </p>
+    </div>
   );
 }
 

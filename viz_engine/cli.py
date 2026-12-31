@@ -1,4 +1,4 @@
-"""Command line: ``python -m viz_engine render|verify``."""
+"""Command line: ``python -m viz_engine snapshot|render|verify``."""
 
 from __future__ import annotations
 
@@ -23,7 +23,45 @@ def main(argv: list[str] | None = None) -> int:
     v = sub.add_parser("verify", help="check an artifact against its receipt hash")
     v.add_argument("--artifact", required=True)
     v.add_argument("--receipt", required=True)
+    b = sub.add_parser(
+        "snapshot",
+        help="freeze a Puerto Rico snapshot from an AguaYLuz checkout and a DEM cache",
+    )
+    b.add_argument("--aguayluz", required=True, help="AguaYLuz checkout (read only)")
+    b.add_argument("--dem-cache", default="data/viz_dem_3dep")
+    b.add_argument(
+        "--bbox", nargs=4, type=float, required=True, metavar=("W", "S", "E", "N")
+    )
+    b.add_argument(
+        "--factor", type=int, default=1, help="average NxN arc-second DEM cells"
+    )
+    b.add_argument(
+        "--include",
+        nargs="+",
+        choices=("hydro", "wells"),
+        default=["hydro", "wells"],
+        help="layers besides the terrain; use only 'wells' for a section",
+    )
+    b.add_argument("--id", required=True)
+    b.add_argument("--version", required=True)
+    b.add_argument("--out", required=True)
     args = ap.parse_args(argv)
+    if args.cmd == "snapshot":
+        from .build import build_puerto_rico
+
+        manifest = build_puerto_rico(
+            args.aguayluz,
+            args.dem_cache,
+            args.out,
+            bbox=args.bbox,
+            factor=args.factor,
+            snapshot_id=args.id,
+            version=args.version,
+            include=args.include,
+        )
+        for layer in manifest["layers"]:
+            print(f"{layer['layer_id']} {layer['bytes']} {layer['sha256']}")
+        return 0
     if args.cmd == "verify":
         ok = verify_artifact(args.artifact, args.receipt)
         print("OK" if ok else "HASH MISMATCH")

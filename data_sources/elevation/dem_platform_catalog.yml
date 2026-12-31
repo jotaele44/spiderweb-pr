@@ -1742,6 +1742,48 @@
       "platforms": [],
       "instruments": [],
       "sensor_type": null,
+      "consumed_by": [],
+      "distribution_hosts": [
+        "USGS The National Map (S3)"
+      ],
+      "platform_status": "verified",
+      "notes": "Read by viz_engine/adapters/dem_3dep.py from an operator-local cache; never committed. Built from the D24 lidar, so it does not corroborate usgs_3dep_1m_pr_puertoricousvi_d24. The tile metadata gives content periods starting between 1941 and 1966, depending on the tile, but names no source other than PR_PuertoRicoUSVI_D24.",
+      "source_id": "usgs_3dep_1arcsec_seamless_pr",
+      "name": "USGS 3DEP 1 arc-second seamless DEM, Puerto Rico tiles (n18-n19, w066-w068)",
+      "platform_class": "compiled",
+      "surface_model": "bare_earth",
+      "acquisition_window": {
+        "start": "1941-01-01",
+        "end": "2025-03-20"
+      },
+      "vertical_datum": "PRVD02",
+      "vertical_datum_as_stated": "NAVD88 in the tile metadata, whose abstract adds that the vertical reference will vary outside the conterminous United States; PRVD02 height - Geoid18 in the source lidar's survey report",
+      "geoid_model": "GEOID18",
+      "horizontal_datum": "NAD83",
+      "native_resolution": "1 arc-second",
+      "acquisition_roots": [
+        {
+          "root_id": "tnm:6a753f0e1ba49b79d0c347d8",
+          "kind": "measurement"
+        }
+      ],
+      "aliases": [
+        {
+          "path": "viz_engine/adapters/dem_3dep.py",
+          "id": "usgs_3dep_1arcsec",
+          "authority": true
+        }
+      ],
+      "platform_basis": {
+        "evidence_tier": "T1",
+        "source": "USGS tile metadata (USGS_1_<tile>.xml, published 2026-07-29): seamless layer compiled from the best available source DEMs; the projects named are PR_PuertoRicoUSVI_1_D24 to _6_D24",
+        "checked": "2026-12-29"
+      }
+    },
+    {
+      "platforms": [],
+      "instruments": [],
+      "sensor_type": null,
       "consumed_by": [
         {
           "provider_ref": "configs/remote_monitoring/providers.yaml#landsat_archive",

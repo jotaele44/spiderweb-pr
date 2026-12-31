@@ -7,15 +7,13 @@ never evidence of a connection.**
 
 ## Status
 
-`DESIGN-IMPLEMENTED / FIXTURE-CERTIFIED / NOT ACTIVATED`. The engine is exercised
-only against the synthetic snapshot in `tests/fixtures/viz/pilot_snapshot/`
-(invented data; it says nothing about real Puerto Rico hydrology) and against tiny
-fixture copies of the AguaYLuz and ILAP sources. Two adapters exist (below) but they
-are read-only helpers that nothing calls in production. An HTTP API and a Spatial-map
-panel exist (below) but are off by default and have no snapshot to show until an
-operator points them at one. Real-data wiring (NHD flowlines, 3DEP/GEBCO DEM, real well
-coordinates and ILAP cluster geometry) is a later change; the NHD/NID acquisition gates in
-`docs/PR_HYDROGRAPHY_MAX_VECTOR_STATUS_v0_1.md` are still open.
+`DESIGN-IMPLEMENTED / FIXTURE-CERTIFIED / NOT ACTIVATED`. Automated tests use synthetic
+data only (`tests/fixtures/viz/`; it says nothing about real Puerto Rico hydrology). An
+operator can also freeze a snapshot from real data (USGS 3DEP terrain, NHD streams and
+waterbodies and aquifer-band wells from AguaYLuz) with the `snapshot` command below; none
+is committed. The adapters are read-only helpers that nothing calls in production. An HTTP
+API and a Spatial-map panel exist (below) but are off by default and have no snapshot to
+show until an operator points them at one. ILAP cluster geometry does not exist yet.
 
 ## Ownership
 
@@ -38,20 +36,22 @@ snapshot dir (snapshot.json + layers/*.json, every layer pinned by sha256)
 CLI:
 
 ```bash
+python -m viz_engine.adapters.dem_3dep --acknowledge-no-commit   # downloads the terrain tiles
+python -m viz_engine snapshot --aguayluz AGUAYLUZ_CHECKOUT --bbox W S E N --id ID --version V --out DIR
 python -m viz_engine render --view xy|section|3d --snapshot DIR --config scene.json --out OUT
 python -m viz_engine verify --artifact OUT/x.svg --receipt OUT/x.svg.receipt.json
 ```
 
-`render` exits 0 on `PASS` and 3 on `FAIL` (the artifact is still written, but
+See [Real-data snapshots](#real-data-snapshots). `render` exits 0 on `PASS` and 3 on `FAIL` (the artifact is still written, but
 watermarked `VALIDATION FAILED - NOT FOR PUBLICATION`).
 
 ## Views
 
 | View | Output | Controls (`schemas/viz_scene_v1.schema.json`) |
 |---|---|---|
-| `xy` | SVG: Horn hillshade, waterbody, flow network, wells, connections | `extent`, `layers`, `date`, `width` |
+| `xy` | SVG: Horn hillshade (one embedded PNG, at most 1,000,000 DEM cells), waterbody, flow network, wells, connections | `extent`, `layers`, `date`, `width` |
 | `section` | SVG: DEM profile along a transect, wells to depth, water level, connections | `transect`, `vertical_exaggeration`, `buffer_m`, `samples`, `date` |
-| `3d` | glTF 2.0 (self-contained): terrain mesh, well lines, connections | `vertical_exaggeration`, `date`; capped at 250,000 DEM cells |
+| `3d` | glTF 2.0 (self-contained): terrain mesh, streams draped on it, well lines, connections | `vertical_exaggeration`, `date`; capped at 250,000 DEM cells |
 
 `date` selects one measurement date in every view: features (wells and connections alike) whose
 `observation_date` differs are left out; features with no date are always shown.
@@ -89,11 +89,13 @@ output directory cannot be exported under an earlier run's `PASS`.
 | `UNSUPPORTED_VERTICAL_UNIT` | the snapshot's vertical unit is not metres; the renderers compute in metres and never convert elevations, so a consistently declared feet-based snapshot is refused rather than rendered wrongly |
 | `DUPLICATE_FEATURE_ID` | one feature id appears more than once across layers |
 | `MERGED_ID_WITHOUT_ADJUDICATION` | `merged_from` is set without `identity_adjudication` (proximity never merges identities: `CANDIDATE_NOT_IDENTITY`) |
-| `REVERSED_FLOW` | a segment digitised downstream rises more than 1 m against the DEM |
+| `REVERSED_FLOW` | a segment digitised downstream rises more than 1 m against the DEM. When the layer states `horizontal_accuracy_m`, the lowest ground within that distance of its lower end must exceed the highest ground within it of its upper end by more than 1 m. Pressurised pipelines are not tested |
 | `DISCONNECTED_SEGMENT` | a segment is not in the main network and is not `network_role: isolated_declared` |
+| `FRAGMENTED_NETWORK` (warning) | replaces `DISCONNECTED_SEGMENT` for a layer that declares `network_scope: multi_basin`, because separate rivers are not connected; gives the number of networks and lists segments touching no other |
 | `MISSING_RASTER_COVERAGE` / `NO_RASTER` | the map extent, transect or a well falls outside the DEM or on nodata, or there is no DEM (a 3D run without a DEM still writes an empty glTF scene and a `FAIL` receipt) |
 | `UNSUPPORTED_CONNECTION` / `CONNECTION_ENDPOINT_MISSING` | see above |
 | `WELL_DEPTH_UNKNOWN` (warning) | a well has no `depth_ft`; it is shown at the surface only |
+| `WELL_ALTITUDE_DISAGREES` (warning) | a well's published altitude is more than 1 m outside the range of the DEM cell it stands in, or is on another vertical datum and so was not compared |
 | `DEPTH_REFERENCE_UNSUPPORTED` | a well's depth reference is not `below_land_surface` |
 
 A layer file whose bytes no longer match the manifest is rejected before any
@@ -119,14 +121,48 @@ out and listed under the layer's `source.skipped`, which the receipt carries.
 
 | Adapter | Source | Result |
 |---|---|---|
-| `AguaYLuzAquiferAdapter` | AguaYLuz `aquifer_band_registry.jsonl` (+ optional receipt) and a caller-supplied `viz_well_locations/v1` file | `wells` layer; latest revision per well; PRDNER/USGS condition bands, tier T2, carried in the properties. The registry has **no coordinates and no hole depth**, so a well is drawn only when the locations file gives it a position; evidence for that position is whatever the locations file declares, else `unknown`. With no usable well the adapter raises `AdapterError`. |
+| `AguaYLuzAquiferAdapter` | AguaYLuz `aquifer_band_registry.jsonl` (+ optional receipt) and either AguaYLuz `data/hydro/claims_usgs_sites.jsonl` (`sites=`) or a caller-supplied `viz_well_locations/v1` file | `wells` layer; latest revision per well; PRDNER/USGS condition bands, tier T2, carried in the properties. The registry has **no coordinates and no hole depth**, so a well is drawn only when one of those files gives it a position, joined on the USGS site number. The site inventory also gives finished depth and land-surface altitude, and its positions are `observed`; evidence from a locations file is whatever that file declares, else `unknown`. With no usable well the adapter raises `AdapterError`. |
+| `AguaYLuzHydroAdapter` | An AguaYLuz checkout: `data/geo/streams/*.geojson`, `data/geo/pr_waterbodies.geojson` | `hydro_network` and `waterbody` layers. Segments share a node only when their end coordinates are identical; nothing is snapped. Downstream direction is claimed only where NHD publishes it (`flowdir: with_digitized`). Streams, canals and pipelines are `observed`; connectors, artificial paths and underground conduits are `inferred`. |
+| `Dem3depAdapter` | USGS 3DEP 1 arc-second tiles in a local cache, each checked against its recorded sha256 | `raster_dem` layer on PRVD02: the tiles' own values, or the plain mean of N x N cells (`--factor N`). Needs `rasterio` and `numpy`. |
 | `IlapClusterAdapter` | JSON list or `{"ilap_clusters": [...]}` shaped like `schemas/ilap_cluster.schema.json` | `areas` layer (Polygon only). A cluster is analytic, so it is always `inferred` whatever its evidence tier, and keeps `CANDIDATE_NOT_IDENTITY`. Rejected clusters, clusters without geometry and non-Polygon geometry are skipped. ILAP corridor candidates are not turned into connections. Today the repo holds no cluster geometry (`ilap_clusters: []`), so real input raises `AdapterError`. |
 
-Both write a planimetric snapshot (vertical datum `NOT_APPLICABLE`): the top-down map
+The AguaYLuz and ILAP adapters write a planimetric snapshot (vertical datum `NOT_APPLICABLE`): the top-down map
 works, section and 3D report `NO_RASTER` until a DEM is added. A well without
 `depth_ft` is drawn at the surface only (`WELL_DEPTH_UNKNOWN` warning; not drawn in 3D).
 When `layers` is not given, the top-down map draws every layer kind present, and the
 terrain only if the snapshot has a DEM.
+
+## Real-data snapshots
+
+`python -m viz_engine snapshot` runs the adapters above and joins their layers with
+`viz_engine/compose.py`, which copies each layer byte for byte and refuses parts that differ
+in CRS, units or vertical datum, or that hold the same kind of layer twice.
+
+- **Nothing is committed.** Tiles stay in `data/viz_dem_3dep/` (git-ignored), with a manifest
+  of URL, sha256 and dates.
+- **Vertical datum.** The tile metadata says NAVD88, which is not defined for Puerto Rico. The
+  only project it names, `PR_PuertoRicoUSVI_D24`, is on PRVD02 (GEOID18). The layer is
+  recorded as PRVD02 and carries both statements.
+- **Horizontal datum.** NAD83 coordinates are used as EPSG:4326 without a shift, a difference
+  of the order of a metre against a 30 m cell.
+- **Flow direction** is always judged on the full 1 arc-second terrain, whatever resolution is
+  drawn. NHD in Puerto Rico is mapped at 1:20,000, so 10.2 m is used as its accuracy
+  (National Map Accuracy Standards, 1/50 inch).
+- **Sections.** Every layer in a snapshot is validated, drawn or not. Build a section's
+  snapshot with `--include wells`, so that its receipt covers only what it shows.
+
+Pilots run on 2026-12-29, with AguaYLuz at commit `27651298a` (the branch of aguayluz-pr
+#554, not merged at that time). Each was rendered twice with identical bytes:
+
+| Pilot | Result |
+|---|---|
+| North-south section through USGS well 175934066364800 (Constancia 3, Ponce) | `PASS` |
+| Ponce coast, map and 3D | `FAIL`: 7 NHD reaches run uphill against the terrain |
+| Main island map | `FAIL`: 131 such reaches, and 4 extent sample points without terrain |
+
+The uphill reaches are conflicts between two published sources. They are reported, not
+corrected: the renderer does not edit AguaYLuz data, and the tolerance is not raised to make
+a map pass.
 
 ## HTTP API and Spatial panel
 
@@ -152,8 +188,14 @@ A failed validation still returns the watermarked image and receipt, but never a
 itself when the routes are off or no snapshot is registered. Controls: snapshot, view,
 layers, measurement date, vertical exaggeration, an extent and a typed two-point
 transect. The image is shown as an `<img>`; 3D is a download link. Export is disabled
-unless the receipt is PASS. Drawing the transect on the map and an in-browser 3D view are
-not built.
+unless the receipt is PASS. An in-browser 3D view is not built yet.
+
+On the 2D map, "Draw transect on map" and "Draw extent on map" take two clicks and fill
+those fields; "Use current view" fills the extent. The fields stay editable, and whatever
+they hold is outlined on the map. Escape cancels. Drawing and the spatial tools share one
+click lock, so starting either switches the other off. A drawn line only says where to
+render: it is never stored as a feature or as evidence. `useVizDrawing` holds this logic
+and is not available in 3D mode.
 
 ## Contracts and fixtures
 
@@ -166,14 +208,16 @@ not built.
   receipt, a synthetic well-locations file (coordinates are invented, evidence
   `unknown`) and synthetic ILAP clusters.
 - Tests: `tests/test_viz_engine.py`, `tests/test_viz_engine_negative.py`,
-  `tests/test_viz_engine_adapters.py`, `tests/test_viz_api.py` (`make test-viz`); the panel
-  is covered by `server/frontend/src/spatial/viz/viz.test.tsx` (`npm test`).
+  `tests/test_viz_engine_adapters.py`, `tests/test_viz_engine_real_data.py`,
+  `tests/test_viz_api.py` (`make test-viz`); the panel
+  is covered by `viz.test.tsx` and `vizDrawing.test.tsx` in
+  `server/frontend/src/spatial/viz/` (`npm test`).
 
 ## Not built yet
 
 PNG/GeoTIFF/GeoJSON/3D Tiles export, temporal wet/dry comparison, hydrostratigraphic
-layers and volumes, real well coordinates and ILAP cluster geometry for the adapters, composing an adapter snapshot with a DEM, and the map-based
-controls (drawing a transect or extent on the MapLibre map, an in-browser Cesium 3D view;
+layers and volumes, ILAP cluster geometry, and the map-based
+controls (an in-browser Cesium 3D view;
 the existing `server/frontend/src/spatial/runtime/` runtimes are the intended consumers
 of the same scene and receipt JSON). Promoting any of this as a
 shared federation contract needs a `federation-spatial-impact/1.0` report and hub
