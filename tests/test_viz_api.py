@@ -99,12 +99,16 @@ def test_a_passing_render_returns_receipt_artifact_and_export(env, view, media):
     assert "sandbox" in art.headers["content-security-policy"]
     assert art.headers["x-content-type-options"] == "nosniff"
     assert client.get(body["receipt_url"]).json() == body["receipt"]
-    before = {str(p.relative_to(out)): p.read_bytes() for p in out.rglob("*") if p.is_file()}
+    before = {
+        str(p.relative_to(out)): p.read_bytes() for p in out.rglob("*") if p.is_file()
+    }
     exported = client.get(body["export_url"])
     assert exported.status_code == 200 and exported.content == art.content
     assert "attachment" in exported.headers["content-disposition"]
     assert not (out / body["render_id"] / "publication").exists()
-    assert {str(p.relative_to(out)): p.read_bytes() for p in out.rglob("*") if p.is_file()} == before
+    assert {
+        str(p.relative_to(out)): p.read_bytes() for p in out.rglob("*") if p.is_file()
+    } == before
 
 
 def test_the_same_request_lands_in_the_same_place_with_the_same_bytes(env):
@@ -138,7 +142,12 @@ def post_formats(client, view, formats):
     return client.post(
         "/v1/viz/render",
         headers={"Authorization": "Bearer " + "t" * 40},
-        json={"snapshot": "pilot", "view": view, "config": cfg(view), "formats": formats},
+        json={
+            "snapshot": "pilot",
+            "view": view,
+            "config": cfg(view),
+            "formats": formats,
+        },
     )
 
 
@@ -177,6 +186,18 @@ def test_a_format_name_that_is_not_listed_writes_nothing(env, tmp_path, name):
     before = sorted(tmp_path.rglob("*"))
     assert post_formats(client, "section", [name]).status_code == 422
     assert sorted(tmp_path.rglob("*")) == before
+
+
+def test_a_later_request_keeps_the_formats_already_made(env):
+    client, *_ = env
+    first = post_formats(client, "section", ["png"]).json()
+    png = client.get(first["export_url"], params={"format": "png"})
+    assert png.status_code == 200
+    again = post_formats(client, "section", []).json()
+    assert again["render_id"] == first["render_id"]
+    assert [o["format"] for o in again["receipt"]["outputs"]] == ["png"]
+    kept = client.get(first["export_url"], params={"format": "png"})
+    assert (kept.status_code, kept.content) == (200, png.content)
 
 
 def test_export_refuses_when_the_stored_artifact_was_changed(env):

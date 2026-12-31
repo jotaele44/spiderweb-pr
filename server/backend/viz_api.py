@@ -19,7 +19,8 @@ Boundaries that are deliberate:
   path is ever opened.
 * A render is stored under its ``render_id`` (a hash of the snapshot manifest, view,
   config and renderer version), so the same request always lands in the same place
-  and a different request can never overwrite it.
+  and a different request can never overwrite it.  Extra formats do not change the id:
+  asking again keeps the formats already made and adds the new ones.
 * A render that fails validation is still returned, watermarked, with its receipt, so
   the failure can be seen.  It is never exportable: ``export`` answers 409 unless the
   receipt is PASS and the files on disk still match it.
@@ -35,6 +36,7 @@ import json
 import logging
 import os
 import re
+import threading
 from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import quote
@@ -114,6 +116,7 @@ def create_router(
     outputs = Path(outputs_dir) if outputs_dir else default_outputs_dir()
     validator = _scene_validator(scene_schema)
     router = APIRouter(prefix="/v1/viz", tags=["viz"])
+    writing = threading.Lock()  # one render at a time reads and replaces a receipt
 
     def snapshot_dir(snapshot_id: str) -> Path:
         if not SNAPSHOT_ID.fullmatch(snapshot_id):
@@ -145,6 +148,15 @@ def create_router(
             receipt_path=path / f"{name}.receipt.json",
             receipt=receipt,
         )
+
+    def formats_made(out: Path) -> list[str]:
+        """Formats an earlier request for the same render already stored in *out*."""
+        try:
+            receipt = json.loads((out / "receipt.json").read_text(encoding="utf-8"))
+            made = {entry["format"] for entry in receipt.get("outputs", [])}
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            return []  # nothing stored, or unreadable: this render replaces it
+        return [fmt for fmt in FORMAT_MEDIA_TYPES if fmt in made]
 
     def chosen(result: RenderResult, fmt: str | None) -> tuple[Path, str]:
         """File and media type of a format the receipt lists; the artifact by default."""
@@ -200,14 +212,16 @@ def create_router(
             snap = load_snapshot(src)  # verifies every layer hash
             render_id = render_id_for(snap, body.view, body.config)
             out = _contained(outputs, render_id)
-            result = render(src, body.view, body.config, out, body.formats)
+            with writing:
+                formats = sorted({*body.formats, *formats_made(out)})
+                result = render(src, body.view, body.config, out, formats)
+                (out / "receipt.json").write_text(
+                    json.dumps(result.receipt, sort_keys=True), encoding="utf-8"
+                )
         except SnapshotIntegrityError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
-        (out / "receipt.json").write_text(
-            json.dumps(result.receipt, sort_keys=True), encoding="utf-8"
-        )
         base = f"/v1/viz/renders/{render_id}"
         return {
             "render_id": render_id,
@@ -235,7 +249,9 @@ def create_router(
     @router.get("/renders/{render_id}/export")
     def export(render_id: str, format: str | None = None) -> Response:
         result = stored(render_id)
-        if result.status == "PASS":  # a FAIL render is refused below, whatever the format
+        if (
+            result.status == "PASS"
+        ):  # a FAIL render is refused below, whatever the format
             path, media_type = chosen(result, format)
         else:
             path, media_type, format = result.artifact, "", None
