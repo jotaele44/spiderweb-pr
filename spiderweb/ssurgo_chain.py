@@ -13,10 +13,12 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
+from spiderweb.errors import SpiderwebError
+
 SDA_TABULAR_ENDPOINT = "https://sdmdataaccess.sc.egov.usda.gov/Tabular/post.rest"
 
 
-class SSURGOChainError(ValueError):
+class SSURGOChainError(SpiderwebError, ValueError):
     """Fail-closed SSURGO chain error."""
 
 

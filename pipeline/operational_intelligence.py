@@ -167,7 +167,7 @@ class AlertEngine:
         try:
             dt = datetime.fromisoformat(flight.get("takeoff_time", ""))
             hour = dt.hour
-        except Exception:
+        except (TypeError, ValueError):
             return []
         if 7 <= hour <= 19:
             return []
@@ -235,7 +235,7 @@ class AlertEngine:
             )
             count = cursor.fetchone()[0]
             conn.close()
-        except Exception:
+        except sqlite3.Error:
             return []
         if count == 0:
             return []
@@ -261,7 +261,7 @@ class AlertEngine:
             cursor.execute("SELECT COUNT(*) FROM flights WHERE callsign = ?", (callsign,))
             count = cursor.fetchone()[0]
             conn.close()
-        except Exception:
+        except sqlite3.Error:
             return []
         if count > 1:
             return []
@@ -290,7 +290,7 @@ class AlertEngine:
             row = cursor.fetchone()
             conn.close()
             avg_confidence = row[0] if row and row[0] else None
-        except Exception:
+        except sqlite3.Error:
             return []
         if avg_confidence is None or avg_confidence >= 0.75:
             return []
@@ -340,7 +340,7 @@ class AlertEngine:
                 f"ORDER BY {severity_order}, timestamp DESC LIMIT ?",
                 (limit,),
             ).fetchall()
-        except Exception:
+        except sqlite3.Error:
             rows = []
         finally:
             conn.close()
@@ -356,7 +356,7 @@ class AlertEngine:
                 (datetime.now(timezone.utc).replace(tzinfo=None).isoformat(), alert_id),
             ).rowcount
             conn.commit()
-        except Exception:
+        except sqlite3.Error:
             affected = 0
         finally:
             conn.close()
@@ -377,7 +377,7 @@ class AlertEngine:
                 (cutoff,),
             ).rowcount
             conn.commit()
-        except Exception:
+        except sqlite3.Error:
             affected = 0
         finally:
             conn.close()
@@ -395,7 +395,7 @@ class AlertEngine:
                 "SELECT 1 FROM alerts WHERE flight_id=? AND category=? AND timestamp >= ? LIMIT 1",
                 (flight_id, category, cutoff),
             ).fetchone()
-        except Exception:
+        except sqlite3.Error:
             row = None
         finally:
             conn.close()
@@ -415,7 +415,7 @@ class AlertEngine:
                 "SELECT * FROM alerts WHERE timestamp >= ? ORDER BY timestamp DESC",
                 (cutoff,),
             ).fetchall()
-        except Exception:
+        except sqlite3.Error:
             rows = []
         finally:
             conn.close()
@@ -425,7 +425,7 @@ class AlertEngine:
             d = dict(r)
             try:
                 d["evidence"] = json.loads(d.get("evidence") or "[]")
-            except Exception:
+            except (TypeError, ValueError):  # JSONDecodeError is a ValueError
                 pass
             alerts.append(d)
 
@@ -448,7 +448,7 @@ class AlertEngine:
                 "FROM alerts WHERE timestamp >= ?",
                 (cutoff,),
             ).fetchall()
-        except Exception:
+        except sqlite3.Error:
             rows = []
         finally:
             conn.close()
@@ -650,7 +650,7 @@ class ReportGenerator:
                 "WHERE timestamp >= ? GROUP BY severity",
                 (cutoff,),
             ).fetchall()
-        except Exception:
+        except sqlite3.Error:
             rows = []
         finally:
             conn.close()
@@ -673,7 +673,7 @@ class ReportGenerator:
                 "ORDER BY alert_count DESC LIMIT ?",
                 (cutoff, limit),
             ).fetchall()
-        except Exception:
+        except sqlite3.Error:
             rows = []
         finally:
             conn.close()
@@ -713,7 +713,7 @@ class ReportGenerator:
                 (start_iso, end_iso),
             ).fetchall()
             top_callsigns = [dict(r) for r in callsign_rows]
-        except Exception:
+        except sqlite3.Error:
             flights_total = 0
             alert_summary = {}
             top_callsigns = []
@@ -766,7 +766,7 @@ class ReportGenerator:
                 LIMIT 10
             ''')
             infra = [dict(r) for r in cursor.fetchall()]
-        except Exception:
+        except sqlite3.Error:
             infra = []
         conn.close()
 
@@ -864,7 +864,7 @@ class Phase4Pipeline:
             rows = [dict(r) for r in cursor.fetchall()]
             conn.close()
             return rows
-        except Exception:
+        except sqlite3.Error:
             return []
 
 

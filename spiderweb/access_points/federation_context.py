@@ -30,6 +30,7 @@ from typing import Any, Iterable, Mapping, Sequence
 from federation.spatial_core import validate_lon_lat
 from federation.spatial_relations import SpatialRelation, within_distance
 from pipeline.path_safety import safe_join
+from spiderweb.errors import SpiderwebError
 
 from .models import EvidenceAssertion, SourceManifestation
 from .namespaces import TypedRef
@@ -58,7 +59,7 @@ CANONICAL_SCHEMA_IDS: frozenset[str] = frozenset(
 _FIXTURE_PATH_PARTS = frozenset({"samples", "conformance", "fixtures", "examples"})
 
 
-class PackageIntegrityError(ValueError):
+class PackageIntegrityError(SpiderwebError, ValueError):
     """A federation package is missing, altered or not what it claims to be."""
 
 

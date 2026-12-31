@@ -39,6 +39,7 @@ from shapely.geometry.base import BaseGeometry
 from shapely.ops import transform as shapely_transform
 
 from gebco.marine_evidence import CoverageState, ProductStage
+from spiderweb.errors import SpiderwebError
 
 from .models import HORIZONTAL_INTERCHANGE_CRS, SourceManifestation
 from .namespaces import source_id
@@ -49,7 +50,7 @@ REFERENCE_PATH = "configs/access_point_reference_sets.yaml"
 _GEOGRAPHIC = frozenset({"OGC:CRS84", "EPSG:4326", "EPSG:4269"})
 
 
-class ReferenceSetError(ValueError):
+class ReferenceSetError(SpiderwebError, ValueError):
     """A reference set is not usable as declared."""
 
 

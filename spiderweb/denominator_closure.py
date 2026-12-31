@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from spiderweb.denominator_chain import build_usace_service_metadata_plan
+from spiderweb.errors import SpiderwebError
 from spiderweb.provider_denominators import (
     freeze_arcgis_layer_denominator,
     freeze_arcgis_service_denominator,
@@ -19,7 +20,7 @@ from spiderweb.provider_denominators import (
 from spiderweb.provider_promotion import adjudicate_layer_denominator
 
 
-class DenominatorClosureError(ValueError):
+class DenominatorClosureError(SpiderwebError, ValueError):
     """Fail-closed offline closure error."""
 
 

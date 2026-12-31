@@ -25,6 +25,7 @@ from typing import Any, Mapping
 import yaml
 
 from gebco.marine_evidence import CoverageState, ProductStage, SensorType
+from spiderweb.errors import SpiderwebError
 
 from . import bathymetry_run
 from . import reference as reference_sets
@@ -73,7 +74,7 @@ REGISTRY_DIR = "registry/access_points"
 ADJACENCY_THRESHOLD_M = 2000.0
 
 
-class SeedingError(ValueError):
+class SeedingError(SpiderwebError, ValueError):
     """An input file is missing, malformed or asks for something not allowed."""
 
 

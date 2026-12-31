@@ -38,6 +38,7 @@ import yaml
 from federation.spatial_core import canonical_json_sha256
 from gebco.marine_evidence import SensorType
 from pipeline.marine_alternate_products import parse_nos_product_links
+from spiderweb.errors import SpiderwebError
 
 from . import CONTRACT_VERSION, survey
 from .acquisition import replay_transport
@@ -62,7 +63,7 @@ _RUN_ID = set("abcdefghijklmnopqrstuvwxyz0123456789-")
 _HEX = set("0123456789abcdef")
 
 
-class SeabedRunError(ValueError):
+class SeabedRunError(SpiderwebError, ValueError):
     """The run configuration or its committed evidence is not usable."""
 
 

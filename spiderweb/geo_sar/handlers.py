@@ -19,11 +19,12 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from pipeline.path_safety import safe_join
+from spiderweb.errors import SpiderwebError
 
 from .jobs import Claim, JobLedger
 
 
-class HandlerError(RuntimeError):
+class HandlerError(SpiderwebError, RuntimeError):
     """A handler failed.  ``retryable`` says whether another attempt can help."""
 
     def __init__(self, message: str, *, retryable: bool = True) -> None:

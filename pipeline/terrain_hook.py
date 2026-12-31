@@ -69,7 +69,9 @@ def _get_gebco_dataset():
             from gebco.io import open_gebco
 
             _gebco_ds_cache[path] = open_gebco(path)
-        except Exception:
+        except (ImportError, OSError, RuntimeError, ValueError):
+            # Missing DEM stack, unreadable file, or an xarray/netCDF4 decode
+            # failure: fall back to the bbox heuristic.
             _gebco_ds_cache[path] = None
     return _gebco_ds_cache[path]
 
@@ -115,7 +117,7 @@ def get_terrain_context(lat: float, lon: float) -> str:
             terrain_class = classify_point(lat, lon, dataset=dataset)
             if terrain_class in ("offshore", "coastal", "inland"):
                 return terrain_class
-        except Exception:
+        except (ImportError, ValueError):
             pass  # fall through to the bbox heuristic below
 
     # Fallback: points outside the island's lon range but still in-lat are

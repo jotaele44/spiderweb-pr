@@ -32,6 +32,7 @@ from skimage.morphology import reconstruction
 
 from gebco.marine_evidence import VerticalCompatibilityError, VerticalReference
 from gebco.terrain import compute_curvatures, compute_slope
+from spiderweb.errors import SpiderwebError
 
 from .vertical import BoundVertical, CertifiedTransform, DatumKind, bind
 
@@ -41,19 +42,19 @@ PROCESSING_VERSION = "access-point-surface-processing/1.0"
 NUMERICAL_DEPTH_FLOOR_M = 1e-6
 
 
-class MissingCRSError(ValueError):
+class MissingCRSError(SpiderwebError, ValueError):
     """A grid was offered without a horizontal coordinate reference system."""
 
 
-class SignConventionError(ValueError):
+class SignConventionError(SpiderwebError, ValueError):
     """Values contradict the declared elevation/depth sign convention."""
 
 
-class NotAnElevationSurfaceError(ValueError):
+class NotAnElevationSurfaceError(SpiderwebError, ValueError):
     """A height operation was requested on a raster that is not a height surface."""
 
 
-class GridMismatchError(ValueError):
+class GridMismatchError(SpiderwebError, ValueError):
     """Two grids do not share the same cells."""
 
 

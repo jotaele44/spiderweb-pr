@@ -10,6 +10,17 @@ GitHub Release using the matching section below (T6-53).
 ## [Unreleased]
 
 ### Changed
+- **One error base for library code (SPW-003).** All 48 error classes in
+  `spiderweb/` and `pipeline/` now derive from the new
+  `spiderweb.errors.SpiderwebError`, which adds a stable `code` and `to_dict()`.
+  Each class keeps its builtin parent (`ValueError`, `RuntimeError`).
+- **Narrower exception handlers in library code.** 29 of the 38 blind `except Exception`
+  clauses now catch only what they expect (`sqlite3.Error`,
+  `(TypeError, ValueError)`, `ImportError`, ...). In
+  `pipeline/aircraft_intelligence.py`, three that silently passed now log a
+  warning. The nine that remain wrap and re-raise or carry a reason, and ruff
+  `BLE001` now gates `spiderweb/` and `pipeline/`. A bug inside one of the
+  intelligence modules now raises instead of looking like an empty result.
 - **One status authority and wider bug-class gate.**
   `docs/unfinished_implementation_ledger.v1.json` is now the single status
   authority. It has been re-scored (71.8), every open item carries a

@@ -9,10 +9,11 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import quote, urlencode
 
+from spiderweb.errors import SpiderwebError
 from spiderweb.location_query_sources import query_bbox
 
 
-class DenominatorChainError(ValueError):
+class DenominatorChainError(SpiderwebError, ValueError):
     """Fail-closed dependent denominator planning error."""
 
 

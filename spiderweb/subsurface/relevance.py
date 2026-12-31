@@ -131,8 +131,8 @@ def build_relevance_zones(
             continue
         try:
             indexed.append((feature, shape(geom)))
-        except Exception:
-            continue
+        except Exception:  # noqa: BLE001 - shapely raises several unrelated types for bad geometry
+            continue  # a malformed evidence geometry is skipped, not scored
 
     output: list[tuple[RelevanceZone, dict]] = []
     ix = 0

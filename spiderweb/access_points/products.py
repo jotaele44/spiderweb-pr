@@ -39,6 +39,7 @@ from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
 
 from pipeline.marine_sources import BoundingBox, FrozenHttpResponse, Transport
+from spiderweb.errors import SpiderwebError
 
 from .acquisition import (
     GENERIC_USER_AGENT,
@@ -65,7 +66,7 @@ class ByteCeilingExceeded(ProductRefused):
     """Fetching the product would pass the authorised byte ceiling."""
 
 
-class ProductIntegrityError(ValueError):
+class ProductIntegrityError(SpiderwebError, ValueError):
     """A held product does not match its manifest."""
 
 

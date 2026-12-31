@@ -18,6 +18,8 @@ from enum import Enum
 from pathlib import Path
 from typing import Iterator, Mapping
 
+from spiderweb.errors import SpiderwebError
+
 GRID_ID = "PR_GRID_GEOGRAPHIC_V2"
 GRID_VERSION = "2.0.0-rc1"
 CRS = "EPSG:6566"
@@ -38,7 +40,7 @@ _CELL_ID_RE = re.compile(
 )
 
 
-class GridV2Error(ValueError):
+class GridV2Error(SpiderwebError, ValueError):
     """Raised when a V2 invariant or compatibility gate fails."""
 
 

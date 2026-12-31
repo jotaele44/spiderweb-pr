@@ -35,6 +35,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from federation.spatial_core import geodesic_distance_m, validate_lon_lat
+from spiderweb.errors import SpiderwebError
 
 CONTRACT_QUERY = "gis-query/1.0"
 QUERY_MODES = ("point", "radius", "bbox", "polygon")
@@ -48,7 +49,7 @@ Ring = tuple[Position, ...]
 PolygonRings = tuple[Ring, ...]  # (outer, *holes)
 
 
-class GisQueryError(ValueError):
+class GisQueryError(SpiderwebError, ValueError):
     """A malformed AOI, time range or request parameter."""
 
 

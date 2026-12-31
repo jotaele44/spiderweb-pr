@@ -36,6 +36,8 @@ import hashlib
 from pathlib import Path
 from typing import Any, Callable
 
+from spiderweb.errors import SpiderwebError
+
 from .namespaces import Namespace
 from .registry import AccessPointRegistry
 from .rules import assertion_rung
@@ -71,7 +73,7 @@ CRS_ASSUMED_METHOD = "LEGACY_REGISTRY_POINT_CRS_ASSUMED"
 LANE_PHASE = "ACCESS_POINT_REGISTRY"
 
 
-class AccessPointExportError(ValueError):
+class AccessPointExportError(SpiderwebError, ValueError):
     """A registry document could not be exported."""
 
 

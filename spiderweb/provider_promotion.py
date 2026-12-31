@@ -8,8 +8,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from spiderweb.errors import SpiderwebError
 
-class PromotionAdjudicationError(ValueError):
+
+class PromotionAdjudicationError(SpiderwebError, ValueError):
     """Fail-closed readiness adjudication error."""
 
 

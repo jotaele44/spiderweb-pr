@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from typing import Any, Callable, Mapping
 
+from spiderweb.errors import SpiderwebError
+
 CONTRACT_CATALOG = "gis-layer-catalog/1.0"
 PRODUCER_REPO = "spiderweb-pr"
 GENERATED_FROM = (
@@ -34,7 +36,7 @@ _BINDING_KIND = {
 }
 
 
-class GisCatalogError(ValueError):
+class GisCatalogError(SpiderwebError, ValueError):
     """The interaction registry names a layer the layer catalog does not."""
 
 

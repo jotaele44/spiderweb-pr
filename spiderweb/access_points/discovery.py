@@ -43,6 +43,7 @@ from pipeline.marine_sources import (
     Transport,
     freeze_http_response,
 )
+from spiderweb.errors import SpiderwebError
 
 from . import CONTRACT_VERSION
 from .acquisition import (
@@ -95,11 +96,11 @@ _CORRIDOR_KEYS = frozenset(
 )
 
 
-class DiscoveryConfigError(ValueError):
+class DiscoveryConfigError(SpiderwebError, ValueError):
     """The corridor file is malformed or states something it may not state."""
 
 
-class DiscoveryEvidenceError(ValueError):
+class DiscoveryEvidenceError(SpiderwebError, ValueError):
     """Committed discovery evidence does not match its own hashes."""
 
 

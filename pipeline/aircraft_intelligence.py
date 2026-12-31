@@ -7,10 +7,13 @@ FlightMissionAnalyzer — Pattern-based mission deduction from flight records
 """
 
 import json
+import logging
 import sqlite3
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List
+
+logger = logging.getLogger(__name__)
 
 # ============================================================================
 # KNOWN OPERATORS DATABASE
@@ -207,8 +210,8 @@ class AircraftIntelligence:
                         profile.primary_mission = mission
                         profile.confidence_level = 0.60
                         break
-        except Exception:
-            pass
+        except sqlite3.Error as exc:
+            logger.warning("aircraft type lookup failed for %s: %s", profile.callsign, exc)
 
         if not profile.primary_mission:
             profile.primary_mission = "Unknown"
@@ -232,8 +235,8 @@ class AircraftIntelligence:
                 profile.total_flights = row[0]
                 profile.first_seen = row[1] or ""
                 profile.last_seen = row[2] or ""
-        except Exception:
-            pass
+        except sqlite3.Error as exc:
+            logger.warning("flight history lookup failed for %s: %s", profile.callsign, exc)
 
     def compile_intelligence_report(self, callsign: str) -> str:
         """Human-readable intelligence report for a callsign."""
@@ -292,7 +295,7 @@ class AircraftIntelligence:
             cursor.execute("SELECT DISTINCT callsign FROM flights WHERE callsign != ''")
             callsigns = [r[0] for r in cursor.fetchall()]
             conn.close()
-        except Exception:
+        except sqlite3.Error:
             return
 
         # Build all rows first, then write them in a single connection. Opening
@@ -322,8 +325,8 @@ class AircraftIntelligence:
             ''', rows)
             conn.commit()
             conn.close()
-        except Exception:
-            pass
+        except sqlite3.Error as exc:
+            logger.warning("could not write aircraft_profiles: %s", exc)
 
 
 # ============================================================================
@@ -361,7 +364,7 @@ class FlightMissionAnalyzer:
             )
             altitudes = [r[0] for r in cursor.fetchall() if r[0]]
             conn.close()
-        except Exception:
+        except sqlite3.Error:
             return MissionAnalysis(
                 flight_id=flight_id, callsign="", route="", duration_minutes=0,
                 max_altitude_ft=0, avg_speed_mph=0.0, likely_mission="Unknown",
@@ -485,7 +488,7 @@ def analyze_all_aircraft(db_path: str = str(Path.home() / "flight_database.db"))
         cursor.execute("SELECT DISTINCT callsign FROM flights WHERE callsign != '' ORDER BY callsign")
         callsigns = [r[0] for r in cursor.fetchall()]
         conn.close()
-    except Exception:
+    except sqlite3.Error:
         callsigns = list(KNOWN_OPERATORS.keys())
 
     for callsign in callsigns:
