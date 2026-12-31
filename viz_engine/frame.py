@@ -53,11 +53,11 @@ def footer(
 def watermark(svg: Svg, issues: list[dict[str, Any]]) -> None:
     svg.text(
         20,
-        svg.height / 2,
+        svg.watermark_y,
         "VALIDATION FAILED - NOT FOR PUBLICATION",
         26,
         "#cc0000",
         'font-weight="bold" opacity="0.8"',
     )
     codes = sorted({i["code"] for i in issues if i["severity"] == "error"})
-    svg.text(20, svg.height / 2 + 22, "issues: " + ", ".join(codes), 12, "#cc0000")
+    svg.text(20, svg.watermark_y + 22, "issues: " + ", ".join(codes), 12, "#cc0000")

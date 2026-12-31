@@ -12,6 +12,20 @@ export const VIEWS = ["xy", "section", "3d"] as const;
 export type VizView = (typeof VIEWS)[number];
 export const VIEW_TITLES: Record<VizView, string> = { xy: "Top-down map", section: "Cross-section", "3d": "3D scene" };
 
+/** Formats asked for with every render, besides the SVG or glTF. The receipt lists those made. */
+export const EXTRA_FORMATS: Record<VizView, string[]> = {
+  xy: ["png", "geotiff", "terrain_geotiff"],
+  section: ["png"],
+  "3d": ["3dtiles"],
+};
+const FORMAT_TITLES: Record<string, string> = {
+  png: "PNG image",
+  geotiff: "GeoTIFF map",
+  terrain_geotiff: "GeoTIFF terrain elevations",
+  "3dtiles": "3D Tiles (zip)",
+};
+export const formatTitle = (format: string) => FORMAT_TITLES[format] ?? format;
+
 export const EVIDENCE_CLASSES = ["observed", "modeled", "inferred", "unknown"] as const;
 
 const snapshotSchema = z.looseObject({
@@ -50,6 +64,7 @@ export const receiptSchema = z.looseObject({
   validation: z.object({ status: z.enum(["PASS", "FAIL"]), issues: z.array(issueSchema) }),
   publication_ready: z.boolean(),
   output: z.looseObject({ file: z.string(), sha256: z.string(), bytes: z.number() }),
+  outputs: z.array(z.looseObject({ format: z.string(), file: z.string() })).optional(),
   receipt_sha256: z.string(),
 });
 
@@ -80,6 +95,7 @@ export interface VizRenderRequest {
   snapshot: string;
   view: VizView;
   config: VizSceneConfig;
+  formats: string[];
 }
 
 export function vizBaseUrl(apiBase: string = API_BASE): string {
@@ -187,7 +203,7 @@ export function buildRequest(form: VizForm): { ok: true; request: VizRenderReque
     if (!transect.ok) return transect;
     config.transect = transect.points;
   }
-  return { ok: true, request: { snapshot: form.snapshot, view: form.view, config } };
+  return { ok: true, request: { snapshot: form.snapshot, view: form.view, config, formats: EXTRA_FORMATS[form.view] } };
 }
 
 /** Layer names the engine understands, for the kinds a snapshot holds. */

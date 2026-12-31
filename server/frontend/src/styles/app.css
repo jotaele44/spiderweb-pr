@@ -439,9 +439,17 @@ button.source-row { width: 100%; border: 0; background: transparent; color: inhe
 /* Visualization engine panel */
 .viz-panel h2 { margin: 0 0 4px; }
 .viz-form { display: grid; gap: 4px; margin: 6px 0; }
+.viz-draw { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.viz-draw p { flex: 1 0 100%; margin: 0; }
+.viz-draw p:empty { display: none; }
 .viz-form fieldset { margin: 0; padding: 4px 8px; border: 1px solid var(--line); }
 .viz-check { display: inline-flex; gap: 4px; margin-right: 10px; font-size: 12px; }
 .viz-artifact { max-width: 100%; border: 1px solid var(--line); background: #fff; }
+.viz-export { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.viz-scene-caption .act { justify-self: start; }
+.viz-scene-key { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 0; padding: 0; list-style: none; font-size: 11px; }
+.viz-scene-key span { display: inline-block; width: 14px; height: 3px; margin-right: 5px; vertical-align: middle; }
+.viz-scene-failed { color: var(--alert); }
 .viz-facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; margin: 4px 0; font-size: 12px; }
 .viz-facts dt { color: var(--muted); }
 .viz-facts dd { margin: 0; word-break: break-word; }

@@ -31,10 +31,13 @@ import { ReconstructionOverlay } from "../spatial/reconstruction/ReconstructionO
 import { ReconstructionPanel } from "../spatial/reconstruction/ReconstructionPanel";
 import { useReconstruction } from "../spatial/reconstruction/useReconstruction";
 import { VizPanel } from "../spatial/viz/VizPanel";
+import { VizSceneOverlay } from "../spatial/viz/VizSceneOverlay";
+import type { VizScene } from "../spatial/viz/vizScene";
+import { useVizDrawing } from "../spatial/viz/useVizDrawing";
 import type { SpatialRuntimeMode } from "../spatial/runtime/RuntimeFactory";
 import { useSpatialTools, SpatialToolsPanel } from "./SpatialToolsPanel";
 import { GisViewerControls, useGisViewer } from "./GisViewerControls";
-import { createGisClient } from "../spatial/gis/gisApi";
+import { backendQueryLayers, createGisClient } from "../spatial/gis/gisApi";
 import { BUILTIN_LAYER_DEFS, addPaintLayers, groupLayers, layerDefs, removePaintLayers, sourceIdFor, type LayerDef } from "../spatial/layers/layerAdapter";
 import { LayerTree, layerStatusText, type LayerStatus } from "../spatial/layers/LayerTree";
 
@@ -336,7 +339,7 @@ const SPATIAL_PANELS = [
   { id: "tools", label: "Tools", title: "Spatial tools", flatOnly: true },
   { id: "imagery", label: "Imagery", title: "Aerial imagery", flatOnly: true },
   { id: "access", label: "Access points", title: "Access points", flatOnly: false },
-  { id: "section", label: "Section", title: "Cross-section and visualization", flatOnly: true },
+  { id: "section", label: "Section", title: "Cross-section and visualization", flatOnly: false },
   { id: "reconstruction", label: "Reconstruction", title: "Site reconstruction over time", flatOnly: false },
   { id: "anomalies", label: "Anomalies", title: "Top spatial anomalies", flatOnly: false },
 ] as const;
@@ -369,6 +372,7 @@ export function SpatialIntelligence({
   const {
     hostRef,
     mapRef,
+    mapInstance,
     runtimeRef,
     ready: mapReady,
     tilesFailed,
@@ -377,7 +381,6 @@ export function SpatialIntelligence({
     fallbackReason,
     graphicsUnavailableReason,
   } = useSpatialRuntime(DEFAULT_REGIONAL_SCENE_CONFIG, spatialMode);
-  const markersRef = useRef<maplibregl.Marker[]>([]);
   const spatialToolActiveRef = useRef(false);
   // NOAA emergency-response imagery, base-map toggle and the shareable URL
   // fragment. MapLibre-only: in 3D mode mapRef is null and this stays idle.
@@ -403,6 +406,17 @@ export function SpatialIntelligence({
   // tab or switching to 2D puts the normal scene back.
   const reconstructing = mode === "full" && mapReady && activeMode === "cesium" && panels.isOpen("reconstruction");
   const reconstruction = useReconstruction({ runtimeRef, active: reconstructing });
+  // A 3D scene of the visualization engine, kept until it is closed. The
+  // reconstruction comes first, because both replace the normal scene.
+  const [vizScene, setVizScene] = useState<VizScene | null>(null);
+  const [brokenVizScene, setBrokenVizScene] = useState<VizScene | null>(null);
+  const shownVizScene = mode === "full" && mapReady && activeMode === "cesium" && !reconstructing ? vizScene : null;
+  useEffect(() => {
+    const runtime = runtimeRef.current;
+    if (!shownVizScene) return;
+    runtime?.setVizScene?.(shownVizScene, () => setBrokenVizScene(shownVizScene));
+    return () => runtime?.setVizScene?.(null);
+  }, [shownVizScene, runtimeRef]);
   const launcherRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   // What the launcher and the dock cover, on top of the workbench chrome.
@@ -567,11 +581,12 @@ export function SpatialIntelligence({
   // The catalog drives the layer list once it arrives; until then, or if the
   // backend cannot be reached, the built-in layers are all there is.
   const catalogDefs = useMemo(() => layerDefs(gisCatalog), [gisCatalog]);
-  // Queries name only layers the catalog knows: a saved view may have switched
-  // on an id this backend does not serve, and the API rejects unknown layers.
+  // Queries name only layers the catalog lists and has data for: a saved view
+  // may have switched on an id this backend does not serve, and the API rejects
+  // unknown layers. Until the catalog arrives there is nothing to ask about.
   const activeBackendLayers = useMemo(
-    () => catalogDefs.filter((def) => layers[def.id]).map((def) => def.id),
-    [catalogDefs, layers],
+    () => backendQueryLayers(gisCatalog, layers),
+    [gisCatalog, layers],
   );
   const layerGroups = useMemo(() => groupLayers(catalogDefs), [catalogDefs]);
   // Point layers that get the pin panel: every point or mixed catalog layer
@@ -599,6 +614,19 @@ export function SpatialIntelligence({
   // Only attaches when the MapLibre (2D) runtime is active — mapRef stays
   // null in Cesium mode, so these tools simply don't render there yet.
   const spatialTools = useSpatialTools({ mapRef, mapReady, targets: spatialToolTargets, interactionLockRef: spatialToolActiveRef, gis: spatialToolsGis });
+  // Drawing for the visualization panel and the tools above share one click lock,
+  // so starting either one switches the other off in the same update.
+  // Keep this after useSpatialTools: its effect must take the lock after that one lets go.
+  const vizDrawing = useVizDrawing({
+    mapRef,
+    mapReady: mapReady && activeMode === "maplibre",
+    interactionLockRef: spatialToolActiveRef,
+    onStart: () => spatialTools.setMode("off"),
+  });
+  const setSpatialToolMode: typeof spatialTools.setMode = (next) => {
+    if (next !== "off") vizDrawing.cancel();
+    spatialTools.setMode(next);
+  };
 
   // Gazetteer-density choropleth: off by default, and only meaningful with
   // the municipios boundary layer itself on (there's nothing to shade
@@ -854,17 +882,13 @@ export function SpatialIntelligence({
     runtimeRef.current?.setInsets(cameraInsets);
   }, [cameraInsets, runtimeRef, mapReady, activeMode]);
 
-  // Map lifecycle (init/destroy/basemap-error) lives in useSpatialRuntime; this
-  // effect owns the markers, including their teardown. `mapReady` is in the
-  // deps on purpose: a 2D/3D switch swaps mapRef.current behind the same ref
-  // object, which would not re-trigger this effect on its own — markers would
-  // be missing on the rebuilt MapLibre map until some unrelated state changed,
-  // and the ones bound to the destroyed map would leak.
+  // Markers belong to the exact ready MapLibre instance, not a shared ref
+  // or boolean readiness. React may batch the false/true readiness transition.
+  // A cleanup releases only its own markers, never a successor's.
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady) return;
-    markersRef.current.forEach((m) => m.remove());
-    markersRef.current = [];
+    const map = mapInstance;
+    if (!map || !mapReady || mapRef.current !== map) return;
+    const markers: maplibregl.Marker[] = [];
     const unbind: (() => void)[] = [];
     data.sites.forEach((site) => {
       const siteContracts = data.contracts.filter((c) => c.site === site.id);
@@ -916,15 +940,14 @@ export function SpatialIntelligence({
       const marker = new maplibregl.Marker({ element: el })
         .setLngLat([site.lng, site.lat])
         .addTo(map);
-      markersRef.current.push(marker);
+      markers.push(marker);
     });
 
     return () => {
       unbind.forEach((release) => release());
-      markersRef.current.forEach((m) => m.remove());
-      markersRef.current = [];
+      markers.forEach((m) => m.remove());
     };
-  }, [data, markerLayers, bindMarker, mapRef, mapReady]);
+  }, [data, markerLayers, bindMarker, mapRef, mapReady, mapInstance]);
 
   const panelBody: Record<SpatialPanelId, React.ReactNode> = {
     search: flat ? <GisViewerControls {...gisViewer} /> : null,
@@ -981,7 +1004,7 @@ export function SpatialIntelligence({
         )}
       </>
     ),
-    tools: flat ? <SpatialToolsPanel {...spatialTools} /> : null,
+    tools: flat ? <SpatialToolsPanel {...spatialTools} setMode={setSpatialToolMode} /> : null,
     imagery: flat ? <ImageryPanel {...imagery.panelProps} /> : null,
     access: flat ? (
       <AccessPointsPanel controller={accessPoints} />
@@ -990,12 +1013,19 @@ export function SpatialIntelligence({
         Access-point layers are drawn in the 2D map only. Switch to 2D to see them.
       </p>
     ),
-    section: flat ? (
+    section: (
       <>
         <ControlCrossSection />
-        <VizPanel />
+        <VizPanel
+          drawing={vizDrawing}
+          onShowScene={(scene) => {
+            panels.close("reconstruction");
+            setVizScene(scene);
+            setSpatialMode("cesium");
+          }}
+        />
       </>
-    ) : null,
+    ),
     reconstruction: flat ? (
       <div className="recon-panel" role="note">
         <span>Reconstructions are drawn in the 3D scene.</span>
@@ -1057,6 +1087,13 @@ export function SpatialIntelligence({
               <GeoJsonMapLayer key={def.id} mapRef={mapRef} ready={mapReady} def={def} onStatus={setStatus} />
             ))}
         {reconstructing && <ReconstructionOverlay controller={reconstruction} />}
+        {shownVizScene && (
+          <VizSceneOverlay
+            scene={shownVizScene}
+            broken={brokenVizScene === shownVizScene}
+            onClose={() => setVizScene(null)}
+          />
+        )}
         {flat && <CoordinateReadout mapRef={mapRef} ready={mapReady} />}
         {graphicsUnavailableReason && (
           <div className="map-error" role="alert">

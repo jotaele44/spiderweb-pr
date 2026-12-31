@@ -86,6 +86,20 @@ export type QueryGeometry =
   | { type: "bbox"; west: number; south: number; east: number; north: number }
   | { type: "polygon"; geojson: Polygon };
 
+/**
+ * The switched-on layers a backend question may name: only ids the catalog
+ * lists, and not ones it reports as having no data. A catalog that does not
+ * report availability is read the way the backend reads it, as available.
+ */
+export function backendQueryLayers(catalog: GisCatalog | null, switchedOn: Readonly<Record<string, boolean>>): string[] {
+  return (catalog?.layers ?? [])
+    .filter((layer) => switchedOn[layer.layer_id] && layer.data_available !== false)
+    .map((layer) => layer.layer_id);
+}
+
+/** Why identify did not run: nothing is switched on to ask about. */
+export const NO_IDENTIFY_LAYERS = "Switch on at least one catalog layer to identify.";
+
 export interface GisClient {
   catalog(signal?: AbortSignal): Promise<GisCatalog>;
   identify(lon: number, lat: number, layers: string[], toleranceM?: number): Promise<IdentifyResponse>;
@@ -138,8 +152,11 @@ export function createGisClient(apiBase: string, fetchImpl: typeof fetch = fetch
       return readJson<GisCatalog>(await fetchImpl(`${apiBase}/gis/catalog`, { signal }));
     },
     async identify(lon, lat, layers, toleranceM = 25) {
+      // The backend reads a missing `layers` as "every layer with data", so an
+      // empty list is refused here rather than sent as a wider question.
+      if (layers.length === 0) throw new Error(NO_IDENTIFY_LAYERS);
       const params = new URLSearchParams({ lon: String(lon), lat: String(lat), tol_m: String(toleranceM) });
-      if (layers.length) params.set("layers", layers.join(","));
+      params.set("layers", layers.join(","));
       return readJson<IdentifyResponse>(await fetchImpl(`${apiBase}/gis/identify?${params.toString()}`));
     },
     async search(query, signal) {

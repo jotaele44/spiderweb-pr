@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 from xml.sax.saxutils import escape
 
 
@@ -16,6 +17,9 @@ class Svg:
         self.parts: list[str] = []
         self.footer_y: float = float(height) - 130.0
         self.title: str = ""
+        self.watermark_y: float = height / 2
+        # pixel box (x, y, w, h) of a map and the lon/lat bounds (w, s, e, n) it shows
+        self.map_area: tuple[tuple[int, int, int, int], list[float]] | None = None
 
     def add(self, markup: str) -> None:
         self.parts.append(markup)
@@ -46,6 +50,37 @@ class Svg:
     ) -> None:
         d = " ".join(f"{n(x)},{n(y)}" for x, y in pts)
         self.add(f'<polygon points="{d}" fill="{fill}" stroke="{stroke}" {extra}/>')
+
+    def rings(
+        self,
+        rings: list[list[tuple[float, float]]],
+        fill: str,
+        stroke: str,
+        extra: str = "",
+    ) -> None:
+        """Polygon with holes: the even-odd rule leaves the inner rings unfilled."""
+        d = " ".join(
+            "M" + " L".join(f"{n(x)},{n(y)}" for x, y in ring) + " Z" for ring in rings
+        )
+        self.add(
+            f'<path d="{d}" fill="{fill}" fill-rule="evenodd" stroke="{stroke}" {extra}/>'
+        )
+
+    def image(self, x: float, y: float, w: float, h: float, png: bytes) -> None:
+        data = base64.b64encode(png).decode("ascii")
+        self.add(
+            f'<image x="{n(x)}" y="{n(y)}" width="{n(w)}" height="{n(h)}" '
+            f'preserveAspectRatio="none" href="data:image/png;base64,{data}"/>'
+        )
+
+    def open_clip(self, x: float, y: float, w: float, h: float) -> None:
+        self.add(
+            f'<clipPath id="map"><rect x="{n(x)}" y="{n(y)}" width="{n(w)}" height="{n(h)}"/></clipPath>'
+            '<g clip-path="url(#map)">'
+        )
+
+    def close_clip(self) -> None:
+        self.add("</g>")
 
     def circle(
         self, x: float, y: float, r: float, fill: str, stroke: str, extra: str = ""

@@ -57,6 +57,26 @@ GitHub Release using the matching section below (T6-53).
   available. The visualization engine reads the ledger directly. The ledger's `role_mix` is
   now a list of roles, as `schemas/ilap_cluster.schema.json` always required; it was a map of
   counts. Real output stays empty until Pins are entered.
+- **Visualization engine scenes in the 3D map.** A rendered 3D scene opens in Cesium at its
+  recorded position, alone, with a failed validation, the exaggeration and the evidence
+  note on the picture. The glTF now has terrain normals, correct colours, and a separate
+  colour for modeled and inferred streams. The Section tool also opens in 3D mode.
+- **PNG, GeoTIFF and 3D Tiles from the visualization engine.** `--format` on the command
+  line, `formats` in the API and a picker in the panel. The receipt lists every file with
+  its hash. A render that fails validation gets only a watermarked PNG and cannot be
+  exported in any format.
+- **Draw on the map for the visualization panel.** Two clicks on the 2D map fill the
+  panel's transect or extent, and "Use current view" fills the extent. The spatial tools
+  and drawing switch each other off. The panel still appears only when the
+  visualization API is turned on.
+- **Real-data snapshots for the visualization engine.** `python -m viz_engine snapshot`
+  freezes USGS 3DEP terrain, NHD streams and waterbodies and aquifer-band wells for any
+  Puerto Rico window, read-only from an AguaYLuz checkout and a local tile cache. Terrain is
+  one embedded image, streams are draped in 3D, and flow direction is judged on
+  full-resolution terrain within NHD's mapping accuracy. Layers covering several river
+  basins no longer fail for being separate networks. The first real section passes; the
+  first real maps fail validation because some NHD reaches run uphill, and are reported as
+  such. See `docs/GEOSPATIAL_VISUALIZATION_ENGINE.md`.
 - **A 3D model builder.** `python -m model_builder` turns a readable recipe into a
   true-scale `.glb` model: walls with doors, windows and arches, roofs, stairs,
   domes, towers, trusses and cables. It gathers lidar, aerial photos and archive

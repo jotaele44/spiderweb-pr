@@ -144,6 +144,16 @@ vi.mock("./cameraFraming", () => ({
   viewCenterOnGround: h.viewCenterOnGround,
 }));
 
+const viz = vi.hoisted(() => ({ created: [] as { destroy: ReturnType<typeof vi.fn> }[] }));
+vi.mock("./cesiumVizScene", () => ({
+  VizSceneLayer: class {
+    destroy = vi.fn();
+    constructor() {
+      viz.created.push(this);
+    }
+  },
+}));
+
 // cesiumReconstruction.ts is covered against real Cesium in its own test; here
 // only what the runtime does around it matters.
 const layer = vi.hoisted(() => ({ update: vi.fn(), flyTo: vi.fn(), setSplit: vi.fn(), destroy: vi.fn() }));
@@ -702,5 +712,42 @@ describe("CesiumRegionalRuntime reconstruction", () => {
     runtime.setReconstruction({ ...SCENE });
     expect(layer.update).toHaveBeenCalledTimes(2);
     expect(layer.destroy).not.toHaveBeenCalled();
+  });
+});
+
+describe("CesiumRegionalRuntime visualization scene", () => {
+  const SCENE = { gltf: {}, transform: [] };
+  beforeEach(() => {
+    viz.created.length = 0;
+  });
+
+  it("stands on nothing: Google's mesh and the globe are hidden while it is shown", async () => {
+    const { runtime, viewer, tileset } = await startWithRoot();
+    tileset.tileLoad.raise();
+    runtime.setVizScene(SCENE);
+    expect([tileset.show, viewer.scene.globe.show]).toEqual([false, false]);
+    runtime.setVizScene(null);
+    expect(viz.created[0].destroy).toHaveBeenCalledTimes(1);
+    expect([tileset.show, viewer.scene.globe.show]).toEqual([true, false]);
+  });
+
+  it("hides the grid globe too, and brings it back", async () => {
+    h.state.token = "";
+    const { runtime, viewer } = await start();
+    const grid = viewer.imageryLayers.addImageryProvider.mock.results[0].value as { show: boolean };
+    runtime.setVizScene(SCENE);
+    expect([grid.show, viewer.scene.globe.show]).toEqual([false, false]);
+    runtime.setVizScene(null);
+    expect([grid.show, viewer.scene.globe.show]).toEqual([true, true]);
+  });
+
+  it("closes the scene before it, and the last one with the viewer", async () => {
+    h.state.token = "";
+    const { runtime } = await start();
+    runtime.setVizScene(SCENE);
+    runtime.setVizScene({ ...SCENE });
+    expect(viz.created[0].destroy).toHaveBeenCalledTimes(1);
+    runtime.destroy();
+    expect(viz.created[1].destroy).toHaveBeenCalledTimes(1);
   });
 });

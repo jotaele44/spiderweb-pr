@@ -10,9 +10,10 @@ import { CESIUM_ION_TOKEN } from "../../config";
 import { clampRegionalCameraHeight, REGIONAL_CAMERA_CONSTRAINTS } from "../config/regionalScene";
 import { framedCameraDestination, viewCenterOnGround } from "./cameraFraming";
 import { ReconstructionLayer } from "./cesiumReconstruction";
+import { VizSceneLayer } from "./cesiumVizScene";
 import type { GroundStatus, ReconstructionCamera, ReconstructionScene } from "./reconstructionScene";
 import { EMPTY_OVERLAYS, type SceneOverlays, type SceneSiteTone } from "./sceneOverlays";
-import type { CameraView, SpatialRuntime, SpatialSceneConfig, Unsubscribe, ViewInsets } from "./SpatialRuntime";
+import type { CameraView, SpatialRuntime, SpatialSceneConfig, Unsubscribe, ViewInsets, VizGltfScene } from "./SpatialRuntime";
 
 // Cesium resolves Workers/ThirdParty/Assets/Widgets via runtime string paths
 // (Web Workers, textures) rather than import statements, so Rollup can't
@@ -133,6 +134,7 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
   private googleBase = false;
   private gridLayer: Cesium.ImageryLayer | null = null;
   private reconstruction: ReconstructionLayer | null = null;
+  private vizScene: VizSceneLayer | null = null;
   private insets: ViewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
   private readonly pickListeners = new Set<(id: string) => void>();
   private readonly modelErrorListeners = new Set<(pickId: string) => void>();
@@ -244,8 +246,11 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     this.providerLoadGeneration += 1;
     if (this.firstFrame !== null) window.cancelAnimationFrame(this.firstFrame);
     this.firstFrame = null;
-    // The viewer takes everything the reconstruction added with it.
+    // The viewer takes everything the reconstruction added with it. A scene may
+    // still be loading, so that one has to be told.
     this.reconstruction = null;
+    this.vizScene?.destroy();
+    this.vizScene = null;
     this.groundStatusListeners.clear();
     this.gridLayer = null;
     this.googleBase = false;
@@ -401,6 +406,15 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
     viewer.scene.requestRender();
   }
 
+  setVizScene(scene: VizGltfScene | null, onError: () => void = () => undefined): void {
+    const viewer = this.viewer;
+    if (!viewer || viewer.isDestroyed()) return;
+    this.vizScene?.destroy();
+    this.vizScene = scene ? new VizSceneLayer(viewer, scene, () => this.insets, onError) : null;
+    this.applyBase(viewer);
+    viewer.scene.requestRender();
+  }
+
   setReconstructionSplit(position: number): void {
     this.reconstruction?.setSplit(position);
     this.viewer?.scene.requestRender();
@@ -432,12 +446,16 @@ export class CesiumRegionalRuntime implements SpatialRuntime {
    * content must not be combined with another base map. While the mesh is still
    * loading it is left alone, because a hidden tileset never loads and would
    * trip the startup timeout; onTileLoad calls back here.
+   *
+   * A visualization scene brings its own terrain and shows wells below it, so
+   * nothing at all stands under one.
    */
   private applyBase(viewer: Cesium.Viewer): void {
     const reconstructing = this.reconstruction !== null;
-    viewer.scene.globe.show = reconstructing || !this.googleBase;
-    if (this.gridLayer) this.gridLayer.show = !reconstructing;
-    if (this.providerTileset && !this.detachTilesetListeners) this.providerTileset.show = !reconstructing;
+    const replaced = reconstructing || this.vizScene !== null;
+    viewer.scene.globe.show = this.vizScene === null && (reconstructing || !this.googleBase);
+    if (this.gridLayer) this.gridLayer.show = !replaced;
+    if (this.providerTileset && !this.detachTilesetListeners) this.providerTileset.show = !replaced;
   }
 
   onBasemapError(listener: () => void): Unsubscribe {

@@ -43,6 +43,35 @@ def covers(dem: dict[str, Any], lon: float, lat: float) -> bool:
     return sample(dem, lon, lat) is not None
 
 
+def elevation_range(
+    dem: dict[str, Any], lon: float, lat: float, radius_m: float
+) -> tuple[float, float] | None:
+    """Lowest and highest DEM node within *radius_m*, always including the enclosing cell.
+
+    This is what a position known only to *radius_m* can say about its elevation.
+    """
+    if sample(dem, lon, lat) is None:
+        return None
+    w, s, e, n = dem["bbox"]
+    dlon, dlat = cell_size_deg(dem)
+    fx, fy = (lon - w) / dlon, (n - lat) / dlat
+    rx = radius_m / geodesic_distance_m(w, lat, e, lat) * (e - w) / dlon
+    ry = radius_m / geodesic_distance_m(w, s, w, n) * (n - s) / dlat
+    found = []
+    for r in range(max(0, int(fy - ry)), min(dem["nrows"] - 1, int(fy + ry) + 1) + 1):
+        for c in range(
+            max(0, int(fx - rx)), min(dem["ncols"] - 1, int(fx + rx) + 1) + 1
+        ):
+            cell = abs(r - fy) < 1 and abs(c - fx) < 1
+            near = (
+                ((r - fy) / ry) ** 2 + ((c - fx) / rx) ** 2 <= 1 if rx and ry else False
+            )
+            v = dem["values"][r][c]
+            if (cell or near) and _valid(dem, v):
+                found.append(float(v))
+    return min(found), max(found)
+
+
 def hillshade(
     dem: dict[str, Any], azimuth: float = 315.0, altitude: float = 45.0
 ) -> list[list[int | None]]:

@@ -50,6 +50,7 @@ from viz_engine.engine import (
     render,
     validated_publication_bytes,
 )
+from viz_engine.exports import MEDIA_TYPES as FORMAT_MEDIA_TYPES
 from viz_engine.receipt import render_id_for
 from viz_engine.snapshot import SnapshotIntegrityError, load_snapshot
 
@@ -69,6 +70,7 @@ class RenderRequest(BaseModel):
     snapshot: str = Field(min_length=1, max_length=80)
     view: Literal["xy", "section", "3d"]
     config: dict[str, Any] = Field(default_factory=dict)
+    formats: list[str] = Field(default_factory=list, max_length=8)
 
 
 def _contained(root: Path, name: str) -> Path:
@@ -133,7 +135,8 @@ def create_router(
         path = render_dir(render_id)
         receipt = json.loads((path / "receipt.json").read_text(encoding="utf-8"))
         name = str(receipt["output"]["file"])
-        if Path(name).name != name:
+        files = [name, *(str(entry["file"]) for entry in receipt.get("outputs", []))]
+        if any(Path(file).name != file for file in files):
             raise HTTPException(
                 status_code=409, detail="stored receipt names a file outside its render"
             )
@@ -142,6 +145,19 @@ def create_router(
             receipt_path=path / f"{name}.receipt.json",
             receipt=receipt,
         )
+
+    def chosen(result: RenderResult, fmt: str | None) -> tuple[Path, str]:
+        """File and media type of a format the receipt lists; the artifact by default."""
+        try:
+            path, _ = result.output(fmt)
+        except KeyError as exc:
+            raise HTTPException(
+                status_code=404, detail="this render has no such format"
+            ) from exc
+        fallback = "application/octet-stream"
+        if fmt is None:
+            return path, MEDIA_TYPES.get(path.suffix, fallback)
+        return path, FORMAT_MEDIA_TYPES.get(fmt, fallback)
 
     @router.get("/snapshots")
     def list_snapshots() -> dict[str, Any]:
@@ -184,7 +200,7 @@ def create_router(
             snap = load_snapshot(src)  # verifies every layer hash
             render_id = render_id_for(snap, body.view, body.config)
             out = _contained(outputs, render_id)
-            result = render(src, body.view, body.config, out)
+            result = render(src, body.view, body.config, out, body.formats)
         except SnapshotIntegrityError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         except ValueError as exc:
@@ -204,13 +220,11 @@ def create_router(
         }
 
     @router.get("/renders/{render_id}/artifact")
-    def artifact(render_id: str) -> FileResponse:
-        result = stored(render_id)
+    def artifact(render_id: str, format: str | None = None) -> FileResponse:
+        path, media_type = chosen(stored(render_id), format)
         return FileResponse(
-            result.artifact,
-            media_type=MEDIA_TYPES.get(
-                result.artifact.suffix, "application/octet-stream"
-            ),
+            path,
+            media_type=media_type,
             headers=ARTIFACT_HEADERS,
         )
 
@@ -219,16 +233,24 @@ def create_router(
         return stored(render_id).receipt
 
     @router.get("/renders/{render_id}/export")
-    def export(render_id: str) -> Response:
+    def export(render_id: str, format: str | None = None) -> Response:
         result = stored(render_id)
+        if result.status == "PASS":  # a FAIL render is refused below, whatever the format
+            path, media_type = chosen(result, format)
+        else:
+            path, media_type, format = result.artifact, "", None
         try:
-            data, _ = validated_publication_bytes(result)
+            data, _ = validated_publication_bytes(result, format)
         except PublicationBlocked as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         return Response(
             data,
-            media_type=MEDIA_TYPES.get(result.artifact.suffix, "application/octet-stream"),
-            headers={**ARTIFACT_HEADERS, "Content-Disposition": "attachment; filename*=UTF-8''" + quote(result.artifact.name, safe="")},
+            media_type=media_type,
+            headers={
+                **ARTIFACT_HEADERS,
+                "Content-Disposition": "attachment; filename*=UTF-8''"
+                + quote(path.name, safe=""),
+            },
         )
 
     return router

@@ -134,6 +134,43 @@ def test_a_failed_render_is_shown_but_never_exportable(env):
     assert blocked.status_code == 409 and "not exportable" in blocked.json()["detail"]
 
 
+def post_formats(client, view, formats):
+    return client.post(
+        "/v1/viz/render",
+        headers={"Authorization": "Bearer " + "t" * 40},
+        json={"snapshot": "pilot", "view": view, "config": cfg(view), "formats": formats},
+    )
+
+
+def test_a_format_is_served_and_exported_only_if_the_receipt_lists_it(env):
+    client, *_ = env
+    body = post_formats(client, "section", ["png"]).json()
+    png = client.get(body["artifact_url"], params={"format": "png"})
+    assert png.headers["content-type"] == "image/png" and png.content[:4] == b"\x89PNG"
+    exported = client.get(body["export_url"], params={"format": "png"})
+    assert exported.content == png.content
+    assert "pilot_fixture_section.png" in exported.headers["content-disposition"]
+    for url in (body["artifact_url"], body["export_url"]):
+        assert client.get(url, params={"format": "geotiff"}).status_code == 404
+        assert client.get(url, params={"format": "../receipt.json"}).status_code == 404
+    refused = post_formats(client, "section", ["geotiff"])
+    assert refused.status_code == 422 and "not available" in refused.json()["detail"]
+
+
+def test_no_format_of_a_failed_render_is_exportable(env):
+    client, snaps, _ = env
+    path = snaps / "pilot" / "layers" / "dem.json"
+    doc = json.loads(path.read_text())
+    doc["vertical_datum"] = "MSL"
+    path.write_text(json.dumps(doc))
+    refreeze(snaps / "pilot")
+    body = post_formats(client, "xy", ["png"]).json()
+    assert body["status"] == "FAIL"
+    assert client.get(body["artifact_url"], params={"format": "png"}).status_code == 200
+    for fmt in ("png", "geotiff"):
+        assert client.get(body["export_url"], params={"format": fmt}).status_code == 409
+
+
 def test_export_refuses_when_the_stored_artifact_was_changed(env):
     client, _, out = env
     body = post(client).json()
