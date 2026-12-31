@@ -5,13 +5,16 @@ time in the 3D view: pick a site, press Play or drag the date, and structures
 appear, change and disappear while the camera flies to each step. "Compare"
 puts two dates side by side behind a divider.
 
-Three sites are bundled:
+Four sites are bundled:
 
 - **Arecibo Observatory sinkhole**: real terrain, the rock below it, and the
   telescope from before 1960 to its collapse in 2020. See
   [Slicing the ground](#slicing-the-ground).
 - **Porta Coeli, San Germán**: a detailed 3D model of the church, from its 1935
   drawings and the 2016 lidar.
+- **Cañón de San Cristóbal**, between Barranquitas and Aibonito: the canyon's real
+  terrain, its two rock formations and its four rivers, made with the model builder's
+  [landform tool](MODEL_BUILDER.md#landforms).
 - **Plaza Imaginaria** is made up: the place, the dates and the sources. It lies
   in open sea south of Puerto Rico and is labelled as made up wherever it is
   shown.
@@ -62,7 +65,7 @@ does not reach there. For the Arecibo site:
 
 | Part | Basis |
 |---|---|
-| Terrain | USGS lidar on a grid of about 12.5 m. It is recent on every date, so it shows the bowl shaped for the telescope. It is lowered where the coarse grid would poke through the dish: mostly by less than 7 m, and by up to 24 m at a few points of the steep bank round the rim |
+| Terrain | USGS lidar on a grid of about 12.5 m. It is recent on every date, so it shows the bowl shaped for the telescope. It is lowered where the coarse grid would poke through the dish: mostly by less than 7 m, and by up to 14 m at a few points of the steep bank round the rim |
 | Rock at the surface | USGS maps I-525 (1968) and I-480 (1967), read by colour from the printed sheets |
 | Cibao/Lares boundary | A smooth surface that keeps every mapped rock where the maps put it |
 | Everything deeper | **Estimated** from the USGS cross-section on map I-480, 3 km to the east. No rock log of the 1961 well on the site was found; one would settle much of this |

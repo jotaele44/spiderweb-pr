@@ -1,0 +1,194 @@
+{
+ "schema": "land_recipe_v1",
+ "id": "canon-san-cristobal",
+ "bounds": [
+  -66.306,
+  18.156,
+  -66.264,
+  18.1805
+ ],
+ "spacingM": 13,
+ "floorM": 100,
+ "groundNote": "Terrain: recent USGS lidar on every date, without buildings or trees. Points are 13 m apart, so cliff edges look rounder than they are",
+ "groundSources": [
+  "ground"
+ ],
+ "map": {
+  "url": "https://pubs.usgs.gov/imap/0336/plate-1.pdf",
+  "bounds": [
+   -66.375,
+   18.125,
+   -66.25,
+   18.25
+  ],
+  "corners": [
+   [
+    415.7,
+    312.7
+   ],
+   [
+    5610.7,
+    302.7
+   ],
+   [
+    414.0,
+    5752.3
+   ],
+   [
+    5614.3,
+    5744.3
+   ]
+  ],
+  "shiftM": [
+   40.2,
+   -220.7
+  ],
+  "colours": [
+   {
+    "rgb": [
+     177,
+     155,
+     94
+    ],
+    "layer": "robles"
+   },
+   {
+    "rgb": [
+     174,
+     156,
+     100
+    ],
+    "layer": "robles"
+   },
+   {
+    "rgb": [
+     155,
+     125,
+     70
+    ],
+    "layer": "robles"
+   },
+   {
+    "rgb": [
+     247,
+     143,
+     163
+    ],
+    "layer": "robles"
+   },
+   {
+    "rgb": [
+     210,
+     136,
+     113
+    ],
+    "layer": "pre-robles"
+   },
+   {
+    "rgb": [
+     192,
+     110,
+     90
+    ],
+    "layer": "pre-robles"
+   },
+   {
+    "rgb": [
+     236,
+     146,
+     78
+    ],
+    "layer": null
+   },
+   {
+    "rgb": [
+     252,
+     243,
+     160
+    ],
+    "layer": null
+   },
+   {
+    "rgb": [
+     252,
+     225,
+     150
+    ],
+    "layer": null
+   }
+  ]
+ },
+ "layers": [
+  {
+   "id": "robles",
+   "name": "Robles Formation",
+   "rock": "Thin-bedded volcanic sandstone, siltstone and tuff, with some lava",
+   "age": "Late Cretaceous",
+   "color": "#a99a5c",
+   "certainty": "documented",
+   "dip": 0.45,
+   "description": "The upper walls and the hills around the canyon. Where it meets the older rock follows the USGS map. Away from there the boundary is estimated: it is drawn going down at 45 m per 100 m, about as the map's cross-section F-F' shows it. The faults are not drawn.",
+   "sources": [
+    "barranquitas"
+   ]
+  },
+  {
+   "id": "pre-robles",
+   "name": "Pre-Robles rocks",
+   "rock": "Dark lava and flow breccia, with massive volcanic conglomerate and breccia",
+   "age": "Cretaceous",
+   "color": "#b5695a",
+   "certainty": "documented",
+   "description": "The oldest rock here. The rivers have cut through the Robles Formation into it, so it shows along the gorge floor and lower walls.",
+   "sources": [
+    "barranquitas"
+   ]
+  }
+ ],
+ "rivers": [
+  {
+   "structure": "usabon",
+   "from": [
+    -66.3055,
+    18.1609
+   ],
+   "to": [
+    -66.2642,
+    18.172
+   ]
+  },
+  {
+   "structure": "barranquitas",
+   "from": [
+    -66.3005,
+    18.1775
+   ],
+   "to": [
+    -66.2921,
+    18.169
+   ]
+  },
+  {
+   "structure": "aibonito",
+   "from": [
+    -66.2898,
+    18.1583
+   ],
+   "to": [
+    -66.2923,
+    18.1652
+   ]
+  },
+  {
+   "structure": "alicia",
+   "from": [
+    -66.2685,
+    18.1585
+   ],
+   "to": [
+    -66.276,
+    18.173
+   ]
+  }
+ ]
+}

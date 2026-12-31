@@ -9,13 +9,15 @@ import sys
 from pathlib import Path
 
 from . import compare as comparing
-from . import gather, glb, measure, schema
+from . import gather, glb, land, measure, schema
 from .recipe import Model, RecipeError, load
 
 ROOT = Path(__file__).resolve().parents[1]
 RECIPES = Path(__file__).parent / "recipes"
 MODELS = ROOT / "server" / "frontend" / "src" / "spatial" / "reconstruction" / "models"
 WORK = ROOT / "outputs" / "model_builder"
+LAND_RECIPES = Path(__file__).parent / "land_recipes"
+SITES = MODELS.parent / "sites"
 LARGEST = 1_000_000
 #: Metres either side of a model that are compared. Farther out there are only cables and roads.
 FARTHEST = 250.0
@@ -115,6 +117,48 @@ def do_build(args) -> int:
     return bad
 
 
+def do_land(args) -> int:
+    path = Path(args.recipe) if args.recipe.endswith(".json") else LAND_RECIPES / f"{args.recipe}.json"
+    recipe = land.load(path)
+    target = SITES / f"{recipe.id}.json"
+    if not target.exists():
+        print(f"Write {target} first, with everything but its land. Copy one that has land.", file=sys.stderr)
+        return 1
+    site = json.loads(target.read_text(encoding="utf-8"))
+    if args.cut:
+        if "land" not in site:
+            print("Build the land before measuring a cut.", file=sys.stderr)
+            return 1
+        axis, at = args.cut[0], float(args.cut[1])
+        if axis not in ("north-south", "east-west") or not 0 <= at <= 1:
+            print("A cut is north-south or east-west, and a place from 0 to 1.", file=sys.stderr)
+            return 1
+        show(land.cut(site["land"], recipe.bounds, axis, at))
+        return 0
+    ground = land.fetch_ground(recipe.bounds, recipe.columns, recipe.rows)
+    block = land.block(recipe, ground, land.read_map(recipe.raw["map"]["url"]))
+    text = land.dump(land.fill(recipe, site, block), recipe.columns, recipe.rows)
+    size = len(text.encode())
+    if size > LARGEST:
+        print(f"{recipe.id}: {size} bytes; the most is {LARGEST}. Use a larger spacingM", file=sys.stderr)
+        return 1
+    if args.check:
+        same = target.read_text(encoding="utf-8") == text
+        if not same:
+            print(f"{target.name} does not match its recipe; run: python -m model_builder land {recipe.id}", file=sys.stderr)
+        return 0 if same else 1
+    target.write_text(text, encoding="utf-8")
+    print(f"{target}: {size // 1000} kB, {recipe.columns} by {recipe.rows} points, ground {min(block['groundM'])} to {max(block['groundM'])} m")
+    return 0
+
+
+def do_land_compare(args) -> int:
+    recipe = land.load(LAND_RECIPES / f"{args.id}.json")
+    block = json.loads((SITES / f"{args.id}.json").read_text(encoding="utf-8"))["land"]
+    show(land.compare(block, recipe.bounds, points_for(f"{args.id}-{args.at[0]}-{args.at[1]}", *args.at, args.half)))
+    return 0
+
+
 def do_compare(args) -> int:
     model: Model = load(recipe_path(args.recipe))
     place = model.raw["place"]
@@ -207,6 +251,14 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("recipe")
     c.add_argument("--no-fit", action="store_true", help="do not look for a better position")
     c.add_argument("--apply", action="store_true", help="write the best position into the recipe, then compare again")
+    c = command("land", do_land, "build the ground and rock layers of a landform")
+    c.add_argument("recipe")
+    c.add_argument("--check", action="store_true", help="only say whether the site file matches")
+    c.add_argument("--cut", nargs=2, metavar=("AXIS", "AT"), help="measure the valley on a cut (north-south or east-west, 0 to 1) and build nothing")
+    c = command("land-compare", do_land_compare, "hold a landform against the full lidar around a spot")
+    c.add_argument("id")
+    c.add_argument("--at", nargs=2, type=float, required=True, metavar=("LON", "LAT"))
+    c.add_argument("--half", type=float, default=100.0, help="metres to each side")
     c = command("render", do_render, "draw a picture of a model")
     c.add_argument("recipe")
     c.add_argument("--azimuth", type=float, default=215.0, help="where the camera stands, degrees clockwise from the model's +y")

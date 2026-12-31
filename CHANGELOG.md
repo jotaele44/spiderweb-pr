@@ -94,6 +94,13 @@ GitHub Release using the matching section below (T6-53).
   drawings for a place, measures them, and reports how far the model is from the
   lidar. Every part says whether it was measured, taken from a source, or guessed.
   See `docs/MODEL_BUILDER.md`.
+- **Landforms**: `python -m model_builder land` builds real terrain with the rock below
+  it anywhere in Puerto Rico, from USGS elevation and a scanned geologic map, traces
+  rivers and measures valleys. The first is the Cañón de San Cristóbal, a new
+  Reconstruction site. See `docs/MODEL_BUILDER.md`.
+- **Fixed: the ground of the Arecibo Observatory site was out of place**, by up to 56 m
+  north-south at its edges and a few metres at the dish. The elevation server had
+  widened the area asked for. The ground and rock layers are rebuilt.
 - **Detailed 3D models in Reconstruction**, with shadows. Click a part to see how it
   is known, or colour the whole model by it. The Arecibo Telescope is now shown as
   the lidar measured it, and Porta Coeli in San Germán is a new site.
