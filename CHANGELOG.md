@@ -51,6 +51,10 @@ GitHub Release using the matching section below (T6-53).
   findings. The routes remain off by default.
 
 ### Added
+- **Draw on the map for the visualization panel.** Two clicks on the 2D map fill the
+  panel's transect or extent, and "Use current view" fills the extent. The spatial tools
+  and drawing switch each other off. The panel still appears only when the
+  visualization API is turned on.
 - **Real-data snapshots for the visualization engine.** `python -m viz_engine snapshot`
   freezes USGS 3DEP terrain, NHD streams and waterbodies and aquifer-band wells for any
   Puerto Rico window, read-only from an AguaYLuz checkout and a local tile cache. Terrain is

@@ -31,6 +31,7 @@ import { ReconstructionOverlay } from "../spatial/reconstruction/ReconstructionO
 import { ReconstructionPanel } from "../spatial/reconstruction/ReconstructionPanel";
 import { useReconstruction } from "../spatial/reconstruction/useReconstruction";
 import { VizPanel } from "../spatial/viz/VizPanel";
+import { useVizDrawing } from "../spatial/viz/useVizDrawing";
 import type { SpatialRuntimeMode } from "../spatial/runtime/RuntimeFactory";
 import { useSpatialTools, SpatialToolsPanel } from "./SpatialToolsPanel";
 import { GisViewerControls, useGisViewer } from "./GisViewerControls";
@@ -600,6 +601,19 @@ export function SpatialIntelligence({
   // Only attaches when the MapLibre (2D) runtime is active — mapRef stays
   // null in Cesium mode, so these tools simply don't render there yet.
   const spatialTools = useSpatialTools({ mapRef, mapReady, targets: spatialToolTargets, interactionLockRef: spatialToolActiveRef, gis: spatialToolsGis });
+  // Drawing for the visualization panel and the tools above share one click lock,
+  // so starting either one switches the other off in the same update.
+  // Keep this after useSpatialTools: its effect must take the lock after that one lets go.
+  const vizDrawing = useVizDrawing({
+    mapRef,
+    mapReady: mapReady && activeMode === "maplibre",
+    interactionLockRef: spatialToolActiveRef,
+    onStart: () => spatialTools.setMode("off"),
+  });
+  const setSpatialToolMode: typeof spatialTools.setMode = (next) => {
+    if (next !== "off") vizDrawing.cancel();
+    spatialTools.setMode(next);
+  };
 
   // Gazetteer-density choropleth: off by default, and only meaningful with
   // the municipios boundary layer itself on (there's nothing to shade
@@ -977,7 +991,7 @@ export function SpatialIntelligence({
         )}
       </>
     ),
-    tools: flat ? <SpatialToolsPanel {...spatialTools} /> : null,
+    tools: flat ? <SpatialToolsPanel {...spatialTools} setMode={setSpatialToolMode} /> : null,
     imagery: flat ? <ImageryPanel {...imagery.panelProps} /> : null,
     access: flat ? (
       <AccessPointsPanel controller={accessPoints} />
@@ -989,7 +1003,7 @@ export function SpatialIntelligence({
     section: flat ? (
       <>
         <ControlCrossSection />
-        <VizPanel />
+        <VizPanel drawing={vizDrawing} />
       </>
     ) : null,
     reconstruction: flat ? (
