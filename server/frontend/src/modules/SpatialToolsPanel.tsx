@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
 import * as maplibregl from "maplibre-gl";
 import { featureCollection, point } from "@turf/helpers";
@@ -8,7 +8,7 @@ import turfDistance from "@turf/distance";
 import turfCircle from "@turf/circle";
 import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 import turfNearestPoint from "@turf/nearest-point";
-import { bboxGeometry, type GisClient, type IdentifyResponse, type QueryGeometry, type QueryResponse } from "../spatial/gis/gisApi";
+import { bboxGeometry, NO_IDENTIFY_LAYERS, type GisClient, type IdentifyResponse, type QueryGeometry, type QueryResponse } from "../spatial/gis/gisApi";
 import { drawPolygonCollection, formatArea, polygonFromVertices, ringAreaM2 } from "../spatial/gis/measure";
 import { googleMapsPointUrl, googleStreetViewUrl } from "../spatial/gis/externalLinks";
 import { downloadBlob } from "../spatial/gis/printMap";
@@ -186,6 +186,11 @@ function candidateLabel(properties: GeoJsonProperties) {
   return "unnamed candidate";
 }
 
+/** One key per set of layers, whatever order they are listed in. */
+function layerSetKey(layers: readonly string[]): string {
+  return JSON.stringify([...layers].sort());
+}
+
 export function useSpatialTools(opts: {
   mapRef: MutableRefObject<maplibregl.Map | null>;
   mapReady: boolean;
@@ -204,7 +209,14 @@ export function useSpatialTools(opts: {
   const [nearestOrigin, setNearestOrigin] = useState<Position | null>(null);
   const [nearestResult, setNearestResult] = useState<NearestResult | null>(null);
   const [drawVertices, setDrawVertices] = useState<Position[]>([]);
-  const [identifyState, setIdentifyState] = useState<RemoteState<IdentifyResponse>>({ status: "idle" });
+  // An identify answer belongs to the layer set it was asked about; once the
+  // active layers differ, it is no longer shown.
+  const [identify, setIdentify] = useState<{ layerKey: string; state: RemoteState<IdentifyResponse> }>({ layerKey: "", state: { status: "idle" } });
+  const identifyState: RemoteState<IdentifyResponse> =
+    identify.layerKey === layerSetKey(gis?.activeLayers() ?? []) ? identify.state : { status: "idle" };
+  // Only the newest identify may write its answer: each click and each clear
+  // moves this on, which retires any request still in flight.
+  const identifyRequest = useRef(0);
   const [queryState, setQueryState] = useState<RemoteState<QueryResponse>>({ status: "idle" });
   const [exportError, setExportError] = useState<string | null>(null);
   const [queryArea, setQueryAreaState] = useState<QueryArea>("polygon");
@@ -251,7 +263,8 @@ export function useSpatialTools(opts: {
     setNearestOrigin(null);
     setNearestResult(null);
     setDrawVertices([]);
-    setIdentifyState({ status: "idle" });
+    identifyRequest.current += 1;
+    setIdentify({ layerKey: "", state: { status: "idle" } });
     setQueryState({ status: "idle" });
     setExportError(null);
     setQueryCenter(null);
@@ -265,11 +278,30 @@ export function useSpatialTools(opts: {
 
   const runIdentify = useCallback((lngLat: Position) => {
     if (!gis) return;
+    const requested = [...gis.activeLayers()];
+    const layerKey = layerSetKey(requested);
+    const setIdentifyState = (state: RemoteState<IdentifyResponse>) => setIdentify({ layerKey, state });
+    identifyRequest.current += 1;
+    const request = identifyRequest.current;
+    if (requested.length === 0) {
+      setIdentifyState({ status: "error", message: NO_IDENTIFY_LAYERS });
+      return;
+    }
+    const isCurrent = () => request === identifyRequest.current;
     setIdentifyState({ status: "loading" });
     gis.client
-      .identify(lngLat[0], lngLat[1], gis.activeLayers())
-      .then((data) => setIdentifyState({ status: "ready", data }))
-      .catch((error: unknown) => setIdentifyState({ status: "error", message: error instanceof Error ? error.message : String(error) }));
+      .identify(lngLat[0], lngLat[1], requested)
+      .then((data) => {
+        if (!isCurrent()) return;
+        if (data.hits.some((hit) => !requested.includes(hit.layer_id))) {
+          setIdentifyState({ status: "error", message: "Identify response includes an unrequested layer." });
+          return;
+        }
+        setIdentifyState({ status: "ready", data });
+      })
+      .catch((error: unknown) => {
+        if (isCurrent()) setIdentifyState({ status: "error", message: error instanceof Error ? error.message : String(error) });
+      });
   }, [gis]);
 
   /** The area the query would cover right now, or why there is none yet. */

@@ -37,9 +37,9 @@ fails when a registration is unaccounted for or a catalog reference goes stale.
 
 | Measure | Count |
 |---|---|
-| Registrations | 72 in 22 files |
-| Aliases of products | 53 |
-| Distinct products | 31 |
+| Registrations | 73 in 23 files |
+| Aliases of products | 54 |
+| Distinct products | 32 |
 | Non-product registrations | 19 |
 | Accounted for | 100.0% |
 
@@ -95,7 +95,7 @@ a source; otherwise the entry would be `unverified`, which fails closed.
 | `okeanos_ex1502l3_multibeam` | Okeanos Explorer EX1502L3 multibeam grid (50 m) | NOAA Ship OKEANOS EXPLORER (R337) | Kongsberg EM302 (Multibeam Echosounder) | bathymetric | undeclared | T1 |
 | `okeanos_ex1811_multibeam` | Okeanos Explorer EX1811 multibeam XYZ (100 m) | NOAA Ship OKEANOS EXPLORER (R337) | MBES (Multibeam Echosounder) | bathymetric | undeclared | T2 |
 
-### Compiled (assembled from several sources): 13
+### Compiled (assembled from several sources): 14
 
 | Source | Name | Platform | Instrument (technique) | Surface | Vertical datum | Basis |
 |---|---|---|---|---|---|---|
@@ -111,6 +111,7 @@ a source; otherwise the entry would be `unverified`, which fails closed.
 | `ncei_san_juan_19_prvd02_2015` | NCEI San Juan 1/9 arc-second DEM (2015) | not named | — | topobathymetric | PRVD02 | T2 |
 | `ncei_st_croix_13_mhw_2014` | NCEI St Croix 1/3 arc-second DEM (2014) | not named | — | topobathymetric | MHW | T2 |
 | `ncei_st_thomas_st_john_13_mhw_2014` | NCEI St Thomas and St John 1/3 arc-second DEM (2014) | not named | — | topobathymetric | MHW | T2 |
+| `usgs_3dep_1arcsec_seamless_pr` | USGS 3DEP 1 arc-second seamless DEM, Puerto Rico tiles (n18-n19, w066-w068) | not named | — | bare earth | PRVD02 (GEOID18) | T1 |
 | `usgs_gls2000_dem` | USGS GLS2000 elevation data (Landsat terrain correction) | not named | — | mixed | undeclared | T1 |
 
 ## Non-product registrations

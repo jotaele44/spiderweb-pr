@@ -97,6 +97,7 @@ EXTRACTORS: dict[str, Callable[[str], set[str]]] = {
     "scripts/run_ex1502l3_w00247_valid_overlap.py": _tokens("EX1502L3"),
     "scripts/run_ex1811_xyz_intersection.py": _tokens("EX1811"),
     "gebco/io.py": _tokens("GEBCO 2023"),
+    "viz_engine/adapters/dem_3dep.py": _tokens("usgs_3dep_1arcsec"),
     "server/frontend/src/modules/SpatialIntelligence.tsx": _tokens("terrarium"),
     "server/frontend/src/spatial/runtime/CesiumRegionalRuntime.ts": _tokens("createGooglePhotorealistic3DTileset"),
 }

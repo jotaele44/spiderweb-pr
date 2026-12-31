@@ -4,12 +4,13 @@ Codes: CRS_MISMATCH, DATUM_MISMATCH, UNIT_MISMATCH, DUPLICATE_FEATURE_ID,
 MERGED_ID_WITHOUT_ADJUDICATION, REVERSED_FLOW, DISCONNECTED_SEGMENT,
 MISSING_RASTER_COVERAGE, NO_RASTER, UNSUPPORTED_CONNECTION,
 CONNECTION_ENDPOINT_MISSING, UNKNOWN_EVIDENCE_CLASS, DEPTH_REFERENCE_UNSUPPORTED,
-UNSUPPORTED_VERTICAL_UNIT, WELL_DEPTH_UNKNOWN (warning).
+UNSUPPORTED_VERTICAL_UNIT, WELL_DEPTH_UNKNOWN (warning), FRAGMENTED_NETWORK
+(warning), WELL_ALTITUDE_DISAGREES (warning).
 """
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from typing import Any, Iterable
 
 from . import EVIDENCE_CLASSES
@@ -18,6 +19,9 @@ from .snapshot import Snapshot
 
 Issue = dict[str, Any]
 FLOW_TOLERANCE_M = 1.0
+MULTI_BASIN = "multi_basin"
+FT_TO_M = 0.3048
+ALTITUDE_TOLERANCE_M = 1.0
 SUPPORTED_DEPTH_REFERENCE = "below_land_surface"
 SUPPORTED_VERTICAL_UNIT = "m"
 
@@ -136,19 +140,51 @@ def check_network(snap: Snapshot) -> list[Issue]:
         return out
     dem = snap.layer("raster_dem")
     segs = net["features"]
+    # Published horizontal accuracy of the lines, when the layer states one.  An end
+    # known only to this radius has a range of possible elevations, not one.
+    radius = float(net.get("horizontal_accuracy_m") or 0.0)
     for f in segs:
         props = f.get("properties") or {}
         if dem is None or props.get("flow_direction") != "digitized_downstream":
+            continue
+        if props.get("pressurised"):
+            continue  # a pipeline may legitimately run uphill
+        if "end_elevations_m" in props:
+            # recorded from full-resolution terrain when the snapshot was built
+            high, low = props["end_elevations_m"]
+            if high is None or low is None:
+                continue  # no terrain under one end: nothing to test against
+            if low[0] - high[1] > FLOW_TOLERANCE_M:
+                out.append(
+                    issue(
+                        "REVERSED_FLOW",
+                        f"segment {f['id']} is digitised downstream but rises at least "
+                        f"{low[0] - high[1]:.1f} m (full-resolution terrain within "
+                        f"{radius:g} m of its ends)",
+                        [f["id"]],
+                    )
+                )
             continue
         coords = f["geometry"]["coordinates"]
         up, down = demlib.sample(dem, *coords[0]), demlib.sample(dem, *coords[-1])
         if up is None or down is None:
             continue  # reported as MISSING_RASTER_COVERAGE by the view checks
-        if up < down - FLOW_TOLERANCE_M:
+        least_rise = down - up
+        if radius:
+            high = demlib.elevation_range(dem, coords[0][0], coords[0][1], radius)
+            low = demlib.elevation_range(dem, coords[-1][0], coords[-1][1], radius)
+            assert high is not None and low is not None  # both ends were sampled above
+            least_rise = low[0] - high[1]
+        if least_rise > FLOW_TOLERANCE_M:
             out.append(
                 issue(
                     "REVERSED_FLOW",
-                    f"segment {f['id']} is digitised downstream but rises {down - up:.1f} m",
+                    f"segment {f['id']} is digitised downstream but rises {down - up:.1f} m"
+                    + (
+                        f" (at least {least_rise:.1f} m within {radius:g} m of its ends)"
+                        if radius
+                        else ""
+                    ),
                     [f["id"]],
                 )
             )
@@ -157,7 +193,23 @@ def check_network(snap: Snapshot) -> list[Issue]:
         for f in segs
     ]
     comps = _components(edges)
-    if len(comps) > 1:
+    if len(comps) > 1 and net.get("network_scope") == MULTI_BASIN:
+        # Separate rivers are not connected to each other, so more than one network is
+        # expected.  A reach touching no other reach is still worth a reviewer's look.
+        touching: Counter[str] = Counter()
+        for _, a, b in edges:
+            touching.update({a, b})
+        alone = [i for i, a, b in edges if touching[a] == 1 and touching[b] == 1]
+        out.append(
+            issue(
+                "FRAGMENTED_NETWORK",
+                f"{len(comps)} separate networks over several basins; "
+                f"{len(alone)} segment(s) touch no other segment",
+                alone,
+                "warning",
+            )
+        )
+    elif len(comps) > 1:
         main = max(comps, key=lambda c: (len(c), sorted(c)))
         for f in segs:
             props = f["properties"]
@@ -252,6 +304,50 @@ def check_wells(snap: Snapshot) -> list[Issue]:
     return out
 
 
+def check_well_altitudes(snap: Snapshot) -> list[Issue]:
+    """Published land-surface altitude against the DEM: an independent look at the datum."""
+    out: list[Issue] = []
+    dem, wells = snap.layer("raster_dem"), snap.layer("wells")
+    if dem is None or wells is None:
+        return out
+    for f in wells["features"]:
+        props = f.get("properties") or {}
+        if props.get("altitude_ft") is None:
+            continue
+        if props.get("altitude_datum") != snap.manifest["vertical_datum"]:
+            out.append(
+                issue(
+                    "WELL_ALTITUDE_DISAGREES",
+                    f"well {f['id']} altitude is on {props.get('altitude_datum')!r}, not "
+                    f"{snap.manifest['vertical_datum']!r}; not compared with the DEM",
+                    [f["id"]],
+                    "warning",
+                )
+            )
+            continue
+        lon, lat = f["geometry"]["coordinates"]
+        band = demlib.elevation_range(dem, lon, lat, 0.0)
+        ground = demlib.sample(dem, lon, lat)
+        if band is None or ground is None:
+            continue
+        published = props["altitude_ft"] * FT_TO_M
+        if not (
+            band[0] - ALTITUDE_TOLERANCE_M
+            <= published
+            <= band[1] + ALTITUDE_TOLERANCE_M
+        ):
+            out.append(
+                issue(
+                    "WELL_ALTITUDE_DISAGREES",
+                    f"well {f['id']} published altitude {published:.2f} m; DEM "
+                    f"{ground:.2f} m (cell range {band[0]:.2f} to {band[1]:.2f} m)",
+                    [f["id"]],
+                    "warning",
+                )
+            )
+    return out
+
+
 def check_extent_coverage(
     snap: Snapshot, points: Iterable[tuple[float, float]], label: str
 ) -> list[Issue]:
@@ -277,6 +373,7 @@ def validate_snapshot(snap: Snapshot) -> list[Issue]:
         *check_network(snap),
         *check_connections(snap),
         *check_wells(snap),
+        *check_well_altitudes(snap),
     ]
 
 

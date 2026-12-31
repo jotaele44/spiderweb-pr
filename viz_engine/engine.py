@@ -106,7 +106,9 @@ def validated_publication_bytes(result: RenderResult) -> tuple[bytes, bytes]:
     on_disk = json.loads(receipt_bytes)
     artifact_bytes = result.artifact.read_bytes()
     artifact_sha = hashlib.sha256(artifact_bytes).hexdigest()
-    receipt_body = {key: value for key, value in on_disk.items() if key != "receipt_sha256"}
+    receipt_body = {
+        key: value for key, value in on_disk.items() if key != "receipt_sha256"
+    }
     if (
         on_disk != result.receipt
         or canonical_json_sha256(receipt_body) != result.receipt["receipt_sha256"]
