@@ -15,6 +15,12 @@ export interface SpatialSceneConfig {
   initialView: CameraView;
 }
 
+/** A parsed glTF and the column-major matrix that puts its z-up local metres on the globe. */
+export interface VizGltfScene {
+  gltf: object;
+  transform: number[];
+}
+
 export type Unsubscribe = () => void;
 
 /**
@@ -82,4 +88,9 @@ export interface SpatialRuntime {
   onReconstructionModelError?(listener: (pickId: string) => void): Unsubscribe;
   /** 3D only. Follow clicks on parts of a reconstruction that have a `pickId`. */
   onReconstructionPick?(listener: (id: string) => void): Unsubscribe;
+  /**
+   * 3D only. Show one scene of the visualization engine alone, or put the
+   * normal scene and its camera back with null. Not together with a reconstruction.
+   */
+  setVizScene?(scene: VizGltfScene | null, onError?: () => void): void;
 }

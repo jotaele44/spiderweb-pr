@@ -164,6 +164,32 @@ The uphill reaches are conflicts between two published sources. They are reporte
 corrected: the renderer does not edit AguaYLuz data, and the tolerance is not raised to make
 a map pass.
 
+## Export formats
+
+`python -m viz_engine render ... --format png geotiff` writes these next to the SVG or glTF,
+and the receipt lists each file with its sha256 under `outputs`.
+
+| Format | Views | What it is |
+|---|---|---|
+| `png` | `xy`, `section` | The finished SVG drawn at 2x with matplotlib. An SVG feature it cannot draw is an error, not an omission. |
+| `geotiff` | `xy` | The map area of that PNG in EPSG:4326, without title and legend. A picture: its values are colours. |
+| `terrain_geotiff` | `xy` | The snapshot's elevations inside the map extent, not resampled, one pixel centred on each node. The vertical datum is in the `VERTICAL_DATUM` tag, not in the CRS. |
+| `3dtiles` | `3d` | A zip with a 3D Tiles 1.1 `tileset.json` and the scene's glTF. |
+
+A `FAIL` render gets only the PNG, which shows the watermark; the other formats are not
+written, and nothing from it can be exported. The GeoTIFFs need `rasterio` (the `server`
+extra); without it the receipt says they were not written.
+
+A file that cannot be made for one picture never blocks the picture. A map that lies between
+terrain nodes gets no `terrain_geotiff`, and a scene too wide for one flat tile gets no
+`3dtiles`; the receipt's processing steps say why.
+
+**Position of a 3D scene.** `asset.extras.placement` in the glTF holds the matrix that puts
+its flat local metres on the globe, touching the ellipsoid at the middle of the terrain.
+`flat_plane_error_m` is how far the flat scene is off at its edge (8.25 m for the 14 km Ponce
+window); a scene more than 50 m off is refused as 3D Tiles. `geoid_offset` is `not_applied`:
+heights above PRVD02 are used as ellipsoidal heights, so the scene is not a survey position.
+
 ## HTTP API and Spatial panel
 
 `server/backend/viz_api.py` exposes the engine at `/v1/viz/*`. It is **off by default**:
@@ -175,20 +201,20 @@ nothing committed there); renders are written under `SPIDERWEB_VIZ_OUTPUTS` (def
 | Route | Does |
 |---|---|
 | `GET /v1/viz/snapshots` | Lists the snapshots (id, version, CRS, datum, extent, layer kinds). |
-| `POST /v1/viz/render` | Body `{snapshot, view, config}`; `config` is checked against `schemas/viz_scene_v1.schema.json`. Returns the receipt and URLs for the artifact, receipt and export. `404` unknown snapshot, `409` a layer no longer matches its pinned hash, `422` bad id, config or exaggeration, or a section without a transect. |
-| `GET /v1/viz/renders/{render_id}/artifact`, `/receipt` | The stored files. The artifact is served with `Content-Security-Policy: sandbox` and `nosniff`. |
-| `GET /v1/viz/renders/{render_id}/export` | The artifact as a download, or `409` unless the receipt is PASS and the files on disk still match it. |
+| `POST /v1/viz/render` | Body `{snapshot, view, config, formats}`; `formats` is optional and lists extra formats for that view. Asking again for the same render keeps the formats already made. `config` is checked against `schemas/viz_scene_v1.schema.json`. Returns the receipt and URLs for the artifact, receipt and export. `404` unknown snapshot, `409` a layer no longer matches its pinned hash, `422` bad id, config or exaggeration, or a section without a transect. |
+| `GET /v1/viz/renders/{render_id}/artifact`, `/receipt` | The stored files. The artifact is served with `Content-Security-Policy: sandbox` and `nosniff`. `?format=png` picks an extra format; `404` if the receipt does not list it. |
+| `GET /v1/viz/renders/{render_id}/export` | The artifact as a download, or `409` unless the receipt is PASS and the files on disk still match it. Also takes `?format=`. |
 
 Clients name a snapshot by id (`^[a-z0-9_-]+$`); no client-supplied path is opened, and every id is also resolved with `realpath` and refused (422) if it leaves its directory, so a symlink inside the snapshots or outputs directory cannot lead elsewhere. A
 render is stored under its `render_id`, so the same request always gives the same files.
 A failed validation still returns the watermarked image and receipt, but never an export.
 
 `server/frontend/src/spatial/viz/` holds the panel (`VizPanel`, `ReceiptSummary`,
-`vizApi`), shown in the Spatial module's 2D mode below the control cross-section. It hides
+`vizApi`), shown in the Spatial module's Section tool below the control cross-section, in 2D and 3D mode. It hides
 itself when the routes are off or no snapshot is registered. Controls: snapshot, view,
 layers, measurement date, vertical exaggeration, an extent and a typed two-point
-transect. The image is shown as an `<img>`; 3D is a download link. Export is disabled
-unless the receipt is PASS. An in-browser 3D view is not built yet.
+transect. The image is shown as an `<img>`; a 3D scene can be downloaded or shown in the 3D map. Export is disabled
+unless the receipt is PASS.
 
 On the 2D map, "Draw transect on map" and "Draw extent on map" take two clicks and fill
 those fields; "Use current view" fills the extent. The fields stay editable, and whatever
@@ -196,6 +222,15 @@ they hold is outlined on the map. Escape cancels. Drawing and the spatial tools 
 click lock, so starting either switches the other off. A drawn line only says where to
 render: it is never stored as a feature or as evidence. `useVizDrawing` holds this logic
 and is not available in 3D mode.
+
+"Show in the 3D map" loads the glTF (`vizScene`), refuses it if its `render_id` is not the
+receipt's, and shows it in Cesium at its recorded `placement` (`cesiumVizScene`). Nothing
+else is drawn with it: Google's mesh, the globe and the site markers are hidden until it is
+closed, and a reconstruction takes its place. The light is fixed, so the relief does not
+depend on the time of day. The scene's own caption (`VizSceneOverlay`) always shows a failed
+validation, the exaggeration, the colour key, and that a drawn line is not evidence.
+In 3D, lines cannot be dashed, so colour alone tells the evidence class: streams are blue
+when observed, purple when modeled, orange when inferred and grey when unknown.
 
 ## Contracts and fixtures
 
@@ -209,16 +244,15 @@ and is not available in 3D mode.
   `unknown`) and synthetic ILAP clusters.
 - Tests: `tests/test_viz_engine.py`, `tests/test_viz_engine_negative.py`,
   `tests/test_viz_engine_adapters.py`, `tests/test_viz_engine_real_data.py`,
-  `tests/test_viz_api.py` (`make test-viz`); the panel
+  `tests/test_viz_exports.py`, `tests/test_viz_api.py` (`make test-viz`); the panel
   is covered by `viz.test.tsx` and `vizDrawing.test.tsx` in
-  `server/frontend/src/spatial/viz/` (`npm test`).
+  `server/frontend/src/spatial/viz/`, and the 3D view by
+  `server/frontend/src/spatial/runtime/cesiumVizScene.test.ts` and
+  `server/frontend/src/modules/SpatialIntelligence.vizScene.test.tsx` (`npm test`).
 
 ## Not built yet
 
-PNG/GeoTIFF/GeoJSON/3D Tiles export, temporal wet/dry comparison, hydrostratigraphic
-layers and volumes, ILAP cluster geometry, and the map-based
-controls (an in-browser Cesium 3D view;
-the existing `server/frontend/src/spatial/runtime/` runtimes are the intended consumers
-of the same scene and receipt JSON). Promoting any of this as a
+GeoJSON export, temporal wet/dry comparison, hydrostratigraphic
+layers and volumes, and ILAP cluster geometry. Promoting any of this as a
 shared federation contract needs a `federation-spatial-impact/1.0` report and hub
 coordination (`thehub-pr` owns correlation authority).

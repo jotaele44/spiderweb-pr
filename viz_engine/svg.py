@@ -18,6 +18,8 @@ class Svg:
         self.footer_y: float = float(height) - 130.0
         self.title: str = ""
         self.watermark_y: float = height / 2
+        # pixel box (x, y, w, h) of a map and the lon/lat bounds (w, s, e, n) it shows
+        self.map_area: tuple[tuple[int, int, int, int], list[float]] | None = None
 
     def add(self, markup: str) -> None:
         self.parts.append(markup)

@@ -99,12 +99,16 @@ def test_a_passing_render_returns_receipt_artifact_and_export(env, view, media):
     assert "sandbox" in art.headers["content-security-policy"]
     assert art.headers["x-content-type-options"] == "nosniff"
     assert client.get(body["receipt_url"]).json() == body["receipt"]
-    before = {str(p.relative_to(out)): p.read_bytes() for p in out.rglob("*") if p.is_file()}
+    before = {
+        str(p.relative_to(out)): p.read_bytes() for p in out.rglob("*") if p.is_file()
+    }
     exported = client.get(body["export_url"])
     assert exported.status_code == 200 and exported.content == art.content
     assert "attachment" in exported.headers["content-disposition"]
     assert not (out / body["render_id"] / "publication").exists()
-    assert {str(p.relative_to(out)): p.read_bytes() for p in out.rglob("*") if p.is_file()} == before
+    assert {
+        str(p.relative_to(out)): p.read_bytes() for p in out.rglob("*") if p.is_file()
+    } == before
 
 
 def test_the_same_request_lands_in_the_same_place_with_the_same_bytes(env):
@@ -132,6 +136,68 @@ def test_a_failed_render_is_shown_but_never_exportable(env):
     assert art.status_code == 200 and "NOT FOR PUBLICATION" in art.text
     blocked = client.get(body["export_url"])
     assert blocked.status_code == 409 and "not exportable" in blocked.json()["detail"]
+
+
+def post_formats(client, view, formats):
+    return client.post(
+        "/v1/viz/render",
+        headers={"Authorization": "Bearer " + "t" * 40},
+        json={
+            "snapshot": "pilot",
+            "view": view,
+            "config": cfg(view),
+            "formats": formats,
+        },
+    )
+
+
+def test_a_format_is_served_and_exported_only_if_the_receipt_lists_it(env):
+    client, *_ = env
+    body = post_formats(client, "section", ["png"]).json()
+    png = client.get(body["artifact_url"], params={"format": "png"})
+    assert png.headers["content-type"] == "image/png" and png.content[:4] == b"\x89PNG"
+    exported = client.get(body["export_url"], params={"format": "png"})
+    assert exported.content == png.content
+    assert "pilot_fixture_section.png" in exported.headers["content-disposition"]
+    for url in (body["artifact_url"], body["export_url"]):
+        assert client.get(url, params={"format": "geotiff"}).status_code == 404
+        assert client.get(url, params={"format": "../receipt.json"}).status_code == 404
+    refused = post_formats(client, "section", ["geotiff"])
+    assert refused.status_code == 422 and "not available" in refused.json()["detail"]
+
+
+def test_no_format_of_a_failed_render_is_exportable(env):
+    client, snaps, _ = env
+    path = snaps / "pilot" / "layers" / "dem.json"
+    doc = json.loads(path.read_text())
+    doc["vertical_datum"] = "MSL"
+    path.write_text(json.dumps(doc))
+    refreeze(snaps / "pilot")
+    body = post_formats(client, "xy", ["png"]).json()
+    assert body["status"] == "FAIL"
+    assert client.get(body["artifact_url"], params={"format": "png"}).status_code == 200
+    for fmt in ("png", "geotiff"):
+        assert client.get(body["export_url"], params={"format": fmt}).status_code == 409
+
+
+@pytest.mark.parametrize("name", ["../x", "png/../../x", "/tmp/x", "PNG", "", "png\0"])
+def test_a_format_name_that_is_not_listed_writes_nothing(env, tmp_path, name):
+    client, *_ = env
+    before = sorted(tmp_path.rglob("*"))
+    assert post_formats(client, "section", [name]).status_code == 422
+    assert sorted(tmp_path.rglob("*")) == before
+
+
+def test_a_later_request_keeps_the_formats_already_made(env):
+    client, *_ = env
+    first = post_formats(client, "section", ["png"]).json()
+    png = client.get(first["export_url"], params={"format": "png"})
+    assert png.status_code == 200
+    again = post_formats(client, "section", []).json()
+    assert again["render_id"] == first["render_id"]
+    assert [o["format"] for o in again["receipt"]["outputs"]] == ["png"]
+    kept = client.get(first["export_url"], params={"format": "png"})
+    assert (kept.status_code, kept.content) == (200, png.content)
 
 
 def test_export_refuses_when_the_stored_artifact_was_changed(env):
