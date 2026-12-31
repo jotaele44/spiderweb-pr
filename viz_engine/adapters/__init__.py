@@ -7,12 +7,16 @@ renderer needs (coordinates, geometry) is left out and listed under the layer's
 """
 
 from .aguayluz import AguaYLuzAquiferAdapter
+from .aguayluz_hydro import AguaYLuzHydroAdapter
 from .base import AdapterError, SnapshotAdapter
+from .dem_3dep import Dem3depAdapter
 from .ilap import IlapClusterAdapter
 
 __all__ = [
     "AdapterError",
     "AguaYLuzAquiferAdapter",
+    "AguaYLuzHydroAdapter",
+    "Dem3depAdapter",
     "IlapClusterAdapter",
     "SnapshotAdapter",
 ]
