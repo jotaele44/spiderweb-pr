@@ -89,10 +89,12 @@ def render(
     out.mkdir(parents=True, exist_ok=True)
     (out / name).write_bytes(data)
     outputs = []
-    for fmt, content_bytes in files.items():
-        file = stem + exports.SUFFIX[fmt]
-        (out / file).write_bytes(content_bytes)
-        outputs.append(exports.describe(fmt, file, content_bytes))
+    # File names come from the fixed table, never from the request's format names.
+    for fmt, suffix in exports.SUFFIX.items():
+        if fmt in files:
+            file = stem + suffix
+            (out / file).write_bytes(files[fmt])
+            outputs.append(exports.describe(fmt, file, files[fmt]))
     receipt = build_receipt(
         snap,
         view,

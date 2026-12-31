@@ -171,6 +171,14 @@ def test_no_format_of_a_failed_render_is_exportable(env):
         assert client.get(body["export_url"], params={"format": fmt}).status_code == 409
 
 
+@pytest.mark.parametrize("name", ["../x", "png/../../x", "/tmp/x", "PNG", "", "png\0"])
+def test_a_format_name_that_is_not_listed_writes_nothing(env, tmp_path, name):
+    client, *_ = env
+    before = sorted(tmp_path.rglob("*"))
+    assert post_formats(client, "section", [name]).status_code == 422
+    assert sorted(tmp_path.rglob("*")) == before
+
+
 def test_export_refuses_when_the_stored_artifact_was_changed(env):
     client, _, out = env
     body = post(client).json()
