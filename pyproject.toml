@@ -61,7 +61,7 @@ rag = [
 earthgpt = [
     "requests>=2.31.0,<3",
     "python-dotenv>=1.0.0,<2",
-    "folium>=0.15.0,<1",
+    "folium>=0.15.0,<2",
     "Pillow>=10.0,<13",
 ]
 # Imagery MCP server — fetch/search/compare satellite imagery over MCP
